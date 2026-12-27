@@ -1,10 +1,39 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-27T11:14:57Z",
+  "generated_at": "2026-12-27T11:20:06Z",
   "feed_title": "US Sanctions & Legislation Watch",
   "base_web_url": "https://rabelais411-art.github.io/us-sanctions-watch/",
-  "total_count": 11,
+  "total_count": 12,
   "items": [
+    {
+      "source": "govinfo_bills",
+      "title": "H.R. 11409 (IH) - China Wrongful Detention Accountability Act",
+      "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11409ih/html/BILLS-119hr11409ih.htm",
+      "published_at": "2026-12-24T07:22:02Z",
+      "agency_group": "CONGRESS",
+      "raw_category": "ih",
+      "fetched_at": "2026-12-27T11:20:06Z",
+      "content_truncated": false,
+      "match_tracks": [
+        "CHINA_SANCTIONS"
+      ],
+      "matched_rules": [
+        "china:People's Republic of China",
+        "china:Chinese Communist Party",
+        "china:China",
+        "china:Chinese",
+        "sanctions:sanctions",
+        "supporting:DESIGNATION"
+      ],
+      "ai_summary_zh": "",
+      "ai_reason_zh": "未取得有效复核结果，按高置信度规则放行。",
+      "id": "govinfo-20261224-04edf5a57e",
+      "agency_label": "美国国会",
+      "article_path": "articles/govinfo-20261224-04edf5a57e.json",
+      "web_archive_path": "web/govinfo-20261224-04edf5a57e.html",
+      "content_excerpt": "[Congressional Bills 119th Congress]\n[From the U.S. Government Publishing Office]\n[H.R. 11409 Introduced in House (IH)]\n<DOC>\n119th CONGRESS\n2d Session\nH. R. 11409\nTo require an annual review with respect to United States nationals\nwrongfully detained in China, to impose certain sanctions to the extent\nthat such wrongful detention persists, and to expand the authority of\nthe Special Presidential E",
+      "content_length": 9389
+    },
     {
       "source": "govinfo_bills",
       "title": "S. 6088 (CPS) - Export Controls Modernization Act of 2026",

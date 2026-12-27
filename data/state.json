@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-27T11:14:57Z",
+  "updated_at": "2026-12-27T11:20:06Z",
   "seen_ids": {
     "govinfo-20261224-0bfa6ea8ec": {
       "url": "https://www.govinfo.gov/content/pkg/BILLS-119s6088cps/html/BILLS-119s6088cps.htm",
@@ -78,6 +78,13 @@
       "first_seen_at": "2026-12-27T11:14:57Z",
       "notified": false,
       "pushed_channels": []
+    },
+    "govinfo-20261224-04edf5a57e": {
+      "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11409ih/html/BILLS-119hr11409ih.htm",
+      "title_hash": "a6c883a9ef51dfb5e75f056391d47a5cf2af497f",
+      "first_seen_at": "2026-12-27T11:20:06Z",
+      "notified": false,
+      "pushed_channels": []
     }
   },
   "seen_urls": {
@@ -91,6 +98,7 @@
     "https://ofac.treasury.gov/recent-actions/20261218": "ofac-20261218-37709621b0",
     "https://www.federalregister.gov/documents/2026/12/16/2026-25537/notice-of-removal-of-designated-chinese-military-company": "fr-20261216-0a32e1a0f2",
     "https://www.federalregister.gov/documents/2026/12/15/2026-25447/implementation-of-certain-controls-on-critical-quantum-and-semiconductor-technologies": "fr-20261215-374e23f8fe",
-    "https://ofac.treasury.gov/recent-actions/20261214": "ofac-20261214-17c2a26602"
+    "https://ofac.treasury.gov/recent-actions/20261214": "ofac-20261214-17c2a26602",
+    "https://www.govinfo.gov/content/pkg/BILLS-119hr11409ih/html/BILLS-119hr11409ih.htm": "govinfo-20261224-04edf5a57e"
   }
 }
