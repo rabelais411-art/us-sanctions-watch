@@ -118,15 +118,6 @@
       "pushed_channels": [
         "dingtalk"
       ]
-    },
-    "govinfo-20261224-bd9c05c903": {
-      "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11572ih/html/BILLS-119hr11572ih.htm",
-      "title_hash": "10175b002b96c7be0e7305bdf06feee0083cca27",
-      "first_seen_at": "2026-12-27T11:47:26Z",
-      "notified": true,
-      "pushed_channels": [
-        "dingtalk"
-      ]
     }
   },
   "seen_urls": {
@@ -142,7 +133,6 @@
     "https://www.federalregister.gov/documents/2026/12/15/2026-25447/implementation-of-certain-controls-on-critical-quantum-and-semiconductor-technologies": "fr-20261215-374e23f8fe",
     "https://ofac.treasury.gov/recent-actions/20261214": "ofac-20261214-17c2a26602",
     "https://www.govinfo.gov/content/pkg/BILLS-119hr11409ih/html/BILLS-119hr11409ih.htm": "govinfo-20261224-04edf5a57e",
-    "https://www.govinfo.gov/content/pkg/BILLS-119hr11571ih/html/BILLS-119hr11571ih.htm": "govinfo-20261224-478fcb7a29",
-    "https://www.govinfo.gov/content/pkg/BILLS-119hr11572ih/html/BILLS-119hr11572ih.htm": "govinfo-20261224-bd9c05c903"
+    "https://www.govinfo.gov/content/pkg/BILLS-119hr11571ih/html/BILLS-119hr11571ih.htm": "govinfo-20261224-478fcb7a29"
   }
 }
