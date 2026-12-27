@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-27T12:05:51Z",
+  "updated_at": "2026-12-27T12:41:23Z",
   "seen_ids": {
     "govinfo-20261224-bd9c05c903": {
       "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11572ih/html/BILLS-119hr11572ih.htm",
@@ -9,6 +9,10 @@
       "notified": true,
       "pushed_channels": [
         "dingtalk"
+      ],
+      "legislative_stage": "",
+      "bill_ids": [
+        "119-hr-11572"
       ]
     },
     "govinfo-20261224-0bfa6ea8ec": {
@@ -18,6 +22,10 @@
       "notified": true,
       "pushed_channels": [
         "dingtalk"
+      ],
+      "legislative_stage": "PASSED_SENATE",
+      "bill_ids": [
+        "119-s-6088"
       ]
     },
     "govinfo-20261223-8e94c8f5e8": {
@@ -27,6 +35,10 @@
       "notified": true,
       "pushed_channels": [
         "dingtalk"
+      ],
+      "legislative_stage": "",
+      "bill_ids": [
+        "119-hr-11406"
       ]
     },
     "fincen-press-20261223-eebcde71ed": {
@@ -275,6 +287,24 @@
       "bill_ids": [
         "119-s-6088"
       ]
+    },
+    "ofac-20261218-37709621b0": {
+      "url": "https://ofac.treasury.gov/recent-actions/20261218",
+      "title_hash": "8a5ef2c82da301ab0b033e73c599d4abb0d79c48",
+      "first_seen_at": "2026-12-27T12:41:23Z",
+      "notified": true,
+      "pushed_channels": [
+        "dingtalk"
+      ]
+    },
+    "fincen-press-20261218-0e3070c443": {
+      "url": "https://www.fincen.gov/news/news-releases/treasury-press-release-fincen-analysis-reveals-319-billion-linked-identity-related-suspicious-activity",
+      "title_hash": "1c17cff8834a8fd57894308ef146c95fd6f3f400",
+      "first_seen_at": "2026-12-27T12:41:23Z",
+      "notified": true,
+      "pushed_channels": [
+        "dingtalk"
+      ]
     }
   },
   "seen_urls": {
@@ -306,7 +336,9 @@
     "https://www.federalregister.gov/documents/2026/12/22/2026-26073/dpas-directive-allocation-order-and-additional-requirements-for-recoverable-critical-minerals-and": "fr-20261222-c679e7a9cf",
     "https://www.federalregister.gov/documents/2026/12/23/2026-26205/whistleblower-incentives-and-protections": "fr-20261223-5d25881a2c",
     "https://www.federalregister.gov/documents/2026/12/23/2026-26095/certain-steel-nails-from-socialist-republic-of-vietnam-rescission-of-countervailing-duty": "fr-20261223-ea3e05c33b",
-    "https://www.federalregister.gov/documents/2026/12/23/2026-26088/van-type-trailers-and-subassemblies-thereof-from-mexico-final-affirmative-countervailing-duty": "fr-20261223-f015bcb44a"
+    "https://www.federalregister.gov/documents/2026/12/23/2026-26088/van-type-trailers-and-subassemblies-thereof-from-mexico-final-affirmative-countervailing-duty": "fr-20261223-f015bcb44a",
+    "https://ofac.treasury.gov/recent-actions/20261218": "ofac-20261218-37709621b0",
+    "https://www.fincen.gov/news/news-releases/treasury-press-release-fincen-analysis-reveals-319-billion-linked-identity-related-suspicious-activity": "fincen-press-20261218-0e3070c443"
   },
   "bill_stages": {
     "119-s-6088": [

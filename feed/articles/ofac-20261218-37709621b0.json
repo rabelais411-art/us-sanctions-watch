@@ -21,10 +21,11 @@
       "url": "https://ofac.treasury.gov/system/files/100/russia_gl131m.pdf"
     }
   ],
-  "fetched_at": "2026-12-27T12:05:51Z",
+  "fetched_at": "2026-12-27T12:41:23Z",
   "content_truncated": false,
   "match_tracks": [
     "CHINA_SANCTIONS",
+    "GLOBAL_SANCTIONS_CONTROL",
     "GLOBAL_SANCTIONS_GUIDANCE"
   ],
   "matched_rules": [
@@ -36,14 +37,19 @@
     "sanctions:SDN List",
     "sanctions:Secondary Sanctions",
     "supporting:Designations",
+    "agency:OFAC",
     "guidance:Frequently Asked Questions",
-    "guidance:General Licenses",
-    "agency:OFAC"
+    "guidance:General Licenses"
   ],
-  "ai_summary_zh": "",
-  "ai_reason_zh": "保留受保护来源的高置信度规则命中。",
-  "ai_title_zh": "",
-  "ai_translation_zh": "",
+  "ai_summary_zh": "OFAC于2026年12月18日发布多项行动，包括针对伊朗石油及石化产品贸易的制裁、对古巴政权金融便利者及经济支持者的进一步制裁，以及“Maniac Murder Cult”的恐怖主义指定。OFAC同时签发伊朗相关一般许可II，授权逐步结束与U M Khona and Co.相关的交易，并签发俄罗斯相关一般许可131M，授权就出售Lukoil International GmbH及相关维护活动谈判和订立或有合同。OFAC还更新了俄罗斯相关常见问题FAQ 1224和1225。SDN名单新增多名个人和实体，涉及古巴、伊朗相关网络；其中位于中国上海的SHANGHAI BREEZE SHIPPING CO LTD依据第13846号行政命令第5(a)(iv)条被列入名单并冻结财产。",
+  "ai_reason_zh": "材料为OFAC 2026年12月18日行动公告，涉及SDN名单新增、伊朗相关一般许可II、俄罗斯相关一般许可131M及FAQ更新，属于全球制裁行动与合规指引；文末SDN名单新增主体中包含位于中国上海的SHANGHAI BREEZE SHIPPING CO LTD，依据第13846号行政命令第5(a)(iv)条被冻结财产，构成涉华制裁焦点，故保留三条候选轨道。",
+  "ai_title_zh": "OFAC发布反恐、古巴、伊朗及跨国犯罪组织指定、更新与移除公告，并签发伊朗相关及修订后的俄罗斯相关一般许可与常见问题",
+  "ai_translation_zh": "反恐、古巴、伊朗相关及跨国犯罪组织指定、更新与移除；签发伊朗相关及修订后的俄罗斯相关一般许可与常见问题\n发布日期\n2026年12月18日\n新闻稿链接\n“经济弃儿行动”继续推进，制裁针对伊朗石油产品和石化产品贸易\n对古巴政权金融便利者和经济支持者的进一步制裁\n“Maniac Murder Cult”的恐怖主义指定\n制裁伊朗石油产品和石化产品贸易\n近期行动正文\n美国财政部外国资产控制办公室（OFAC）正在签发伊朗相关一般许可II，题为“授权逐步结束涉及U M Khona and Co.的交易”。\nOFAC还正在签发俄罗斯相关一般许可131M，题为“授权就出售Lukoil International GmbH及相关维护活动谈判和订立或有合同”。此外，OFAC正在发布更新的俄罗斯相关常见问题，即FAQ 1224和1225。\n最后，OFAC对特别指定国民和被封锁人员名单（SDN List）作出以下变更。\n特别指定国民名单更新\n以下个人已被加入OFAC的SDN名单：\nCORONA CHAVEZ, Yuri，英国伦敦；出生日期1976年8月；国籍古巴；性别男（个人）[CUBA-EO14404]（关联：HAVIN BANK LIMITED）。\nESTRADA JIMENEZ, Leonor de los Dolores，古巴格拉玛省巴亚莫；出生日期1973年12月24日；出生地古巴巴亚莫；国籍古巴；性别女；护照N435516（古巴），有效期至2033年7月2日；国民身份证号73122411491（古巴）（个人）[CUBA-EO14404]。\nGULYUVA, Kadir Fikret（拉丁字母：GÜLYUVA, Kadir Fikret），土耳其加济安泰普省谢希特卡米尔；出生日期1979年5月16日；出生地土耳其加济安泰普；国籍土耳其；性别男；第13846号行政命令信息：冻结财产及财产权益。第5(a)(iv)条；护照U22760116（土耳其）；国民身份证号45592113998（土耳其）（个人）[IRAN-EO13846]（关联：EKONET TEKSTIL VE AMBALAJ SANAYI TICARET ANONIM SIRKETI）。\nKHALIQ, Iltaph，英国伦敦；出生日期1967年11月9日；国籍英国；性别男（个人）[CUBA-EO14404]（关联：HAVIN BANK LIMITED）。\nKRISHNAMURTHI, Gangaikondan Ramasubramaniyan，印度；出生日期1968年5月31日；国籍印度；性别男；第13846号行政命令信息：冻结财产及财产权益。第5(a)(iv)条；身份证号05209784（印度）（个人）[IRAN-EO13846]（关联：AACEN SHIPPING AGENCIES PRIVATE LIMITED）。\nLAPSIA, Harsh Jayant，印度孟买；出生日期1988年2月29日；出生地印度孟买；国籍印度；性别男；第13846号行政命令信息：冻结财产及财产权益。第5(a)(iv)条；护照W1831701（印度），有效期至2032年6月30日（个人）[IRAN-EO13846]（关联：U M KHONA AND CO）。\nLAPSIA, Jayant Laxmichand（又名LAPSIA, Jayyant；又名LAPSIAA, Jayyant），印度孟买；出生日期1957年7月13日；出生地印度孟买；国籍印度；性别男；第13846号行政命令信息：冻结财产及财产权益。第5(a)(iv)条；护照F7802930（印度）（个人）[IRAN-EO13846]（关联：U M KHONA AND CO）。\nRECIO CARBAJAL, Roy Luis，英国；古巴哈瓦那Dragones；出生日期1984年3月；国籍古巴；性别男（个人）[CUBA-EO14404]（关联：HAVIN BANK LIMITED）。\nROCA SANCHEZ, Gustavo Renan，古巴；英国；出生日期1940年12月；国籍古巴；另国籍英国；性别男（个人）[CUBA-EO14404]（关联：HAVIN BANK LIMITED）。\n以下实体已被加入OFAC的SDN名单：\nAACEN SHIPPING AGENCIES PRIVATE LIMITED，印度泰米尔纳德邦图蒂科林Victoria Extension Road Victoria Street 18/B，邮编628002；第13846号行政命令信息：冻结财产及财产权益。第5(a)(iv)条；组织设立日期2024年3月27日；C.I.N. U52292TN2024PTC168823（印度）[IRAN-EO13846]。\nAGS PARAFIN SANAYI VE TICARET ANONIM SIRKETI（拉丁字母：AGS PARAFİN SANAYİ VE TİCARET ANONİM ŞİRKETİ）（又名AGS PARAFIN SAN VE TIC. A.S.），土耳其伊兹密尔博尔诺瓦Doganlar 1419 Sokak 28号，邮编35050；第13846号行政命令信息：冻结财产及财产权益。第5(a)(iv)条；组织设立日期1987年6月1日；税号0080607245（土耳其）；注册号99766（土耳其）[IRAN-EO13846]。\nARYA POLIMER NIKAN MEHR CO（阿拉伯文：شرکت آریا پلیم",
+  "is_china_related": true,
+  "china_focus_zh": "涉华实体：SHANGHAI BREEZE SHIPPING CO LTD（上海，中国），地址为上海市浦东新区Yesheng Lu 188号A-522室，2022年设立，IMO编号6368551；依据第13846号行政命令第5(a)(iv)条被列入OFAC特别指定国民和被封锁人员名单（SDN List），制裁内容为冻结财产及财产权益（BLOCKING PROPERTY AND INTERESTS IN PROPERTY），清单标签为[IRAN-EO13846]。",
+  "legislative_stage": "",
+  "legislative_stage_label": "",
+  "is_stage_update": false,
   "id": "ofac-20261218-37709621b0",
   "agency_label": "财政部 OFAC",
   "article_path": "articles/ofac-20261218-37709621b0.json",
