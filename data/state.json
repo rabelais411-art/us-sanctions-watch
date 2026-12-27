@@ -2,63 +2,6 @@
   "schema_version": 1,
   "updated_at": "2026-12-27T12:41:23Z",
   "seen_ids": {
-    "govinfo-20261224-bd9c05c903": {
-      "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11572ih/html/BILLS-119hr11572ih.htm",
-      "title_hash": "10175b002b96c7be0e7305bdf06feee0083cca27",
-      "first_seen_at": "2026-12-27T12:02:26Z",
-      "notified": true,
-      "pushed_channels": [
-        "dingtalk"
-      ],
-      "legislative_stage": "",
-      "bill_ids": [
-        "119-hr-11572"
-      ]
-    },
-    "govinfo-20261224-0bfa6ea8ec": {
-      "url": "https://www.govinfo.gov/content/pkg/BILLS-119s6088cps/html/BILLS-119s6088cps.htm",
-      "title_hash": "f2d687197cd4f38c1bf58ba493b6096712e72754",
-      "first_seen_at": "2026-12-27T12:05:51Z",
-      "notified": true,
-      "pushed_channels": [
-        "dingtalk"
-      ],
-      "legislative_stage": "PASSED_SENATE",
-      "bill_ids": [
-        "119-s-6088"
-      ]
-    },
-    "govinfo-20261223-8e94c8f5e8": {
-      "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11406ih/html/BILLS-119hr11406ih.htm",
-      "title_hash": "8bdcc65ca45f27bd7179b350209264b24a750330",
-      "first_seen_at": "2026-12-27T12:05:51Z",
-      "notified": true,
-      "pushed_channels": [
-        "dingtalk"
-      ],
-      "legislative_stage": "",
-      "bill_ids": [
-        "119-hr-11406"
-      ]
-    },
-    "fincen-press-20261223-eebcde71ed": {
-      "url": "https://www.fincen.gov/news/news-releases/temporary-limited-exceptive-relief-certain-beneficial-ownership-information-reports-fincen-id-submissions",
-      "title_hash": "e0448bcd3fb4c15b5698f06e66aad6b56091f07f",
-      "first_seen_at": "2026-12-27T12:05:51Z",
-      "notified": true,
-      "pushed_channels": [
-        "dingtalk"
-      ]
-    },
-    "fr-20261222-c9e723f449": {
-      "url": "https://www.federalregister.gov/documents/2026/12/22/2026-26009/additions-and-revisions-to-the-entity-list",
-      "title_hash": "8d26238399915fe00648167643ceaa411d44bd59",
-      "first_seen_at": "2026-12-27T12:05:51Z",
-      "notified": true,
-      "pushed_channels": [
-        "dingtalk"
-      ]
-    },
     "fr-20261216-0a32e1a0f2": {
       "url": "https://www.federalregister.gov/documents/2026/12/16/2026-25537/notice-of-removal-of-designated-chinese-military-company",
       "title_hash": "d4f2a2cbc966c94c03c40bc5fa98ac822bc8bba8",
@@ -203,91 +146,6 @@
         "dingtalk"
       ]
     },
-    "fr-20261221-73188e8f73": {
-      "url": "https://www.federalregister.gov/documents/2026/12/21/2026-25903/export-administration-regulations-combined-space-reform-csr",
-      "title_hash": "29ac8987e19676bde36c33d744b8b8d41ef28651",
-      "first_seen_at": "2026-12-27T12:34:53Z",
-      "notified": true,
-      "pushed_channels": [
-        "dingtalk"
-      ]
-    },
-    "fr-20261221-0c0616d907": {
-      "url": "https://www.federalregister.gov/documents/2026/12/21/2026-25859/notice-of-ofac-sanctions-action",
-      "title_hash": "b13506715420184719a3e6ffdf897e517283a2f6",
-      "first_seen_at": "2026-12-27T12:34:53Z",
-      "notified": true,
-      "pushed_channels": [
-        "dingtalk"
-      ]
-    },
-    "fincen-press-20261221-2d085355bc": {
-      "url": "https://www.fincen.gov/news/news-releases/treasury-press-release-treasury-takes-final-step-begin-whistleblower-awards",
-      "title_hash": "b18f41a5ee22c231065b79b7902d62fadec476be",
-      "first_seen_at": "2026-12-27T12:34:53Z",
-      "notified": true,
-      "pushed_channels": [
-        "dingtalk"
-      ]
-    },
-    "fr-20261222-22bbe07806": {
-      "url": "https://www.federalregister.gov/documents/2026/12/22/2026-26077/notice-of-ofac-sanctions-action",
-      "title_hash": "5ad60414a8d1f74cc9998f1bf243756b06c9d843",
-      "first_seen_at": "2026-12-27T12:34:53Z",
-      "notified": true,
-      "pushed_channels": [
-        "dingtalk"
-      ]
-    },
-    "fr-20261222-c679e7a9cf": {
-      "url": "https://www.federalregister.gov/documents/2026/12/22/2026-26073/dpas-directive-allocation-order-and-additional-requirements-for-recoverable-critical-minerals-and",
-      "title_hash": "6937ec6af8bbea96bfef066243adf636c082ec45",
-      "first_seen_at": "2026-12-27T12:34:53Z",
-      "notified": true,
-      "pushed_channels": [
-        "dingtalk"
-      ]
-    },
-    "fr-20261223-5d25881a2c": {
-      "url": "https://www.federalregister.gov/documents/2026/12/23/2026-26205/whistleblower-incentives-and-protections",
-      "title_hash": "506b0bcb9ee9c83584504c9054a5a9e9148d1859",
-      "first_seen_at": "2026-12-27T12:34:53Z",
-      "notified": true,
-      "pushed_channels": [
-        "dingtalk"
-      ]
-    },
-    "fr-20261223-ea3e05c33b": {
-      "url": "https://www.federalregister.gov/documents/2026/12/23/2026-26095/certain-steel-nails-from-socialist-republic-of-vietnam-rescission-of-countervailing-duty",
-      "title_hash": "7e7801c2e8e5de9f85be1132b7fd6b11ad4edfec",
-      "first_seen_at": "2026-12-27T12:34:53Z",
-      "notified": true,
-      "pushed_channels": [
-        "dingtalk"
-      ]
-    },
-    "fr-20261223-f015bcb44a": {
-      "url": "https://www.federalregister.gov/documents/2026/12/23/2026-26088/van-type-trailers-and-subassemblies-thereof-from-mexico-final-affirmative-countervailing-duty",
-      "title_hash": "cf4ffff5b6292ade23ef1e58b25e467a036b6878",
-      "first_seen_at": "2026-12-27T12:34:53Z",
-      "notified": true,
-      "pushed_channels": [
-        "dingtalk"
-      ]
-    },
-    "govinfo-20261224-fbcb9d18b5": {
-      "url": "https://www.govinfo.gov/content/pkg/BILLS-119s6088cps/html/BILLS-119s6088cps.htm",
-      "title_hash": "2434ea7b8aefe68ec0a65390cd5dc60e8d476aeb",
-      "first_seen_at": "2026-12-27T12:34:53Z",
-      "notified": true,
-      "pushed_channels": [
-        "dingtalk"
-      ],
-      "legislative_stage": "PASSED_SENATE",
-      "bill_ids": [
-        "119-s-6088"
-      ]
-    },
     "ofac-20261218-37709621b0": {
       "url": "https://ofac.treasury.gov/recent-actions/20261218",
       "title_hash": "8a5ef2c82da301ab0b033e73c599d4abb0d79c48",
@@ -308,11 +166,6 @@
     }
   },
   "seen_urls": {
-    "https://www.govinfo.gov/content/pkg/BILLS-119hr11572ih/html/BILLS-119hr11572ih.htm": "govinfo-20261224-bd9c05c903",
-    "https://www.govinfo.gov/content/pkg/BILLS-119s6088cps/html/BILLS-119s6088cps.htm": "govinfo-20261224-0bfa6ea8ec",
-    "https://www.govinfo.gov/content/pkg/BILLS-119hr11406ih/html/BILLS-119hr11406ih.htm": "govinfo-20261223-8e94c8f5e8",
-    "https://www.fincen.gov/news/news-releases/temporary-limited-exceptive-relief-certain-beneficial-ownership-information-reports-fincen-id-submissions": "fincen-press-20261223-eebcde71ed",
-    "https://www.federalregister.gov/documents/2026/12/22/2026-26009/additions-and-revisions-to-the-entity-list": "fr-20261222-c9e723f449",
     "https://www.federalregister.gov/documents/2026/12/16/2026-25537/notice-of-removal-of-designated-chinese-military-company": "fr-20261216-0a32e1a0f2",
     "https://www.federalregister.gov/documents/2026/12/15/2026-25447/implementation-of-certain-controls-on-critical-quantum-and-semiconductor-technologies": "fr-20261215-374e23f8fe",
     "https://ofac.treasury.gov/recent-actions/20261214": "ofac-20261214-17c2a26602",
@@ -329,20 +182,8 @@
     "https://www.federalregister.gov/documents/2026/12/17/2026-25667/notice-of-ofac-sanctions-action": "fr-20261217-b7fef2274f",
     "https://www.federalregister.gov/documents/2026/12/18/2026-25813/notice-of-ofac-sanctions-action": "fr-20261218-90b0dc621f",
     "https://home.treasury.gov/news/press-releases/sb0718": "treasury-20261218-bae11ce36c",
-    "https://www.federalregister.gov/documents/2026/12/21/2026-25903/export-administration-regulations-combined-space-reform-csr": "fr-20261221-73188e8f73",
-    "https://www.federalregister.gov/documents/2026/12/21/2026-25859/notice-of-ofac-sanctions-action": "fr-20261221-0c0616d907",
-    "https://www.fincen.gov/news/news-releases/treasury-press-release-treasury-takes-final-step-begin-whistleblower-awards": "fincen-press-20261221-2d085355bc",
-    "https://www.federalregister.gov/documents/2026/12/22/2026-26077/notice-of-ofac-sanctions-action": "fr-20261222-22bbe07806",
-    "https://www.federalregister.gov/documents/2026/12/22/2026-26073/dpas-directive-allocation-order-and-additional-requirements-for-recoverable-critical-minerals-and": "fr-20261222-c679e7a9cf",
-    "https://www.federalregister.gov/documents/2026/12/23/2026-26205/whistleblower-incentives-and-protections": "fr-20261223-5d25881a2c",
-    "https://www.federalregister.gov/documents/2026/12/23/2026-26095/certain-steel-nails-from-socialist-republic-of-vietnam-rescission-of-countervailing-duty": "fr-20261223-ea3e05c33b",
-    "https://www.federalregister.gov/documents/2026/12/23/2026-26088/van-type-trailers-and-subassemblies-thereof-from-mexico-final-affirmative-countervailing-duty": "fr-20261223-f015bcb44a",
     "https://ofac.treasury.gov/recent-actions/20261218": "ofac-20261218-37709621b0",
     "https://www.fincen.gov/news/news-releases/treasury-press-release-fincen-analysis-reveals-319-billion-linked-identity-related-suspicious-activity": "fincen-press-20261218-0e3070c443"
   },
-  "bill_stages": {
-    "119-s-6088": [
-      "PASSED_SENATE"
-    ]
-  }
+  "bill_stages": {}
 }
