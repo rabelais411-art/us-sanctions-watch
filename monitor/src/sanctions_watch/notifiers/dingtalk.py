@@ -10,7 +10,7 @@ import time
 from urllib.parse import parse_qsl, quote, urlencode, urlsplit
 
 from ..models import Article
-from .base import WebhookNotifier, tracks
+from .base import WebhookNotifier, article_labels, tracks
 
 
 _LIMIT = 16_000
@@ -45,13 +45,18 @@ def _shorten(text: str, excess: int, suffix: str, minimum: int = 0) -> str:
 
 
 def _message(article: Article, links: list[tuple[str, str]]) -> dict:
+    labels = article_labels(article)
     zh = " ".join(article.ai_title_zh.split())
-    headline = zh or article.title
-    title = f"{tracks(article)} | {headline}"[:240]
+    headline = f"{labels.prefix} {zh or article.title}"
+    title = headline[:240]
     parts = {"title": "### " + _markdown(headline)}
     if zh:
         parts["original"] = "原标题：" + _markdown(article.title)
     parts["meta"] = f"**{article.agency_label}** · {article.published_at} · {tracks(article)}"
+    if labels.stage:
+        parts["meta"] += f" · **{_markdown(labels.stage)}**"
+    if labels.focus:
+        parts["focus"] = "**涉华专项标注**\n\n" + _markdown(labels.focus, multiline=True)
     if article.ai_summary_zh.strip():
         parts["guide"] = "**中文导读**\n\n" + _markdown(article.ai_summary_zh)
     translation = _markdown(article.ai_translation_zh, multiline=True)
@@ -70,19 +75,22 @@ def _message(article: Article, links: list[tuple[str, str]]) -> dict:
     excess = _size(result) - _LIMIT
     if excess <= 0:
         return result
-    suffix = "…\n\n" + _NOTICE
+    suffix = "…\n\n" + (_NOTICE if len(links) > 1 else "译文较长，请查看官方原文。")
     if "translation" in parts and _size(translation) > _size(suffix):
         parts["translation"] = _TRANSLATION_LABEL + _shorten(translation, excess, suffix)
         result = payload()
         if _size(result) <= _LIMIT:
             return result
 
-    # If the other blocks alone overflow, trim the longest first. Keep a
-    # readable prefix of each, leaving the English excerpt and links intact.
+    # Shorten the focus only after the translation, guide and titles. Never
+    # truncate the stage, original excerpt or links.
     keys = [key for key in ("guide", "original", "title") if key in parts]
-    for key in sorted(keys, key=lambda k: _size(parts[k]), reverse=True):
+    keys.sort(key=lambda k: _size(parts[k]), reverse=True)
+    if "focus" in parts:
+        keys.append("focus")
+    for key in keys:
         excess = _size(result) - _LIMIT
-        parts[key] = _shorten(parts[key], excess, "…", minimum=240)
+        parts[key] = _shorten(parts[key], excess, "…", minimum=96)
         result = payload()
         if _size(result) <= _LIMIT:
             return result

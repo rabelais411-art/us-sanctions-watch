@@ -6,13 +6,16 @@ from pathlib import Path
 import pytest
 
 from sanctions_watch.config import load_config, validate_rules
-from sanctions_watch.models import Article, canonical_url, deduplicate, iso_utc
+from sanctions_watch.models import LEGISLATIVE_STAGES, TRACKS, Article, canonical_url, deduplicate, iso_utc
 
 
 def test_defaults_environment_and_secret_redaction(monkeypatch):
     defaults = load_config()
     assert defaults.rules["general"]["default_lookback_days"] == 3
     assert defaults.rules["sources"]["congress"]["bill_scan_chars"] == 18000
+    assert defaults.rules["sources"]["congress"]["min_congress"] == 119
+    assert not defaults.rules["sources"]["congress"]["include_introduced_stage"]
+    assert TRACKS == ("CHINA_SANCTIONS", "GLOBAL_SANCTIONS_CONTROL", "GLOBAL_SANCTIONS_GUIDANCE")
     assert defaults.congress_api_key == defaults.llm_api_key == ""
     monkeypatch.setenv("CONGRESS_API_KEY", " mock-congress ")
     monkeypatch.setenv("LLM_API_KEY", "mock-llm")
@@ -30,10 +33,15 @@ def test_defaults_environment_and_secret_redaction(monkeypatch):
     ("sources.ofac_recent.enabled", "false"),
     ("sources.federal_register.agencies", ["treasury-department"]),
     ("sources.congress.govinfo_rss_url", "file:///local"),
+    ("sources.congress.govinfo_plaw_rss_url", "file:///local"),
+    ("sources.congress.include_introduced_stage", "false"),
+    ("sources.congress.min_congress", False),
+    ("fincen_domestic_routine_patterns", ["("]),
     ("sources.dod_rss.max_items_per_run", False),
     ("sources.congress.bill_scan_chars", 0),
     ("llm_review.allow_llm_drop_for_sources", ["other"]),
     ("llm_review.timeout_seconds", 0),
+    ("llm_review.max_china_excerpt_chars", -1),
     ("negative_china_phrases", [""]),
     ("china_signals.standard", ["["]),
     ("sanctions_restriction_signals.strong", "unset"),
@@ -84,8 +92,11 @@ def test_safe_ids_and_article_schema():
         "id", "source", "agency_group", "agency_label", "title", "published_at", "fetched_at",
         "url", "article_path", "web_archive_path", "match_tracks", "matched_rules", "raw_category",
         "ai_title_zh", "ai_summary_zh", "ai_reason_zh", "content_excerpt", "content_length",
-        "content_truncated",
+        "content_truncated", "is_china_related", "china_focus_zh", "legislative_stage",
+        "legislative_stage_label", "is_stage_update",
     }
+    assert index["is_china_related"] is index["is_stage_update"] is False
+    assert index["legislative_stage"] == index["legislative_stage_label"] == index["china_focus_zh"] == ""
     assert index["content_excerpt"] == "X" * 400 and index["content_length"] == 401
     full = json.loads(json.dumps(entry.to_dict()))
     assert set(full) - set(index) == {"content_text", "attachments", "source_metadata", "ai_translation_zh"}
@@ -127,8 +138,37 @@ def test_all_deduplication_keys_and_group_day_scope():
     ("federal_register", "CONGRESS", "https://example.gov"),
     ("ofac_recent", "DOD", "https://example.gov"),
     ("dod_rss", None, "javascript:alert(1)"),
-    ("congress_api", None, "https://user:pass@example.gov"),
+    ("congress_api", None, "https://user:stub@example.gov"),
 ])
 def test_invalid_identity(source, group, url):
     with pytest.raises(ValueError):
         Article(source, "Headline", url, "2026-12-26", agency_group=group)
+
+
+def test_congress_stage_identity_and_same_day_deduplication():
+    assert LEGISLATIVE_STAGES == {
+        "COMMITTEE_REPORTED": "委员会审议报告", "PASSED_HOUSE": "众议院通过",
+        "PASSED_SENATE": "参议院通过", "ENROLLED": "两院通过·呈送总统",
+        "SIGNED_INTO_LAW": "总统签署生效",
+    }
+    entries = [
+        Article("congress_api", "Sanctions Act", "https://example.gov/bill", "2026-12-26",
+                source_metadata={"bill_id": "119-s-6088"}, legislative_stage=stage,
+                legislative_stage_label="旧标签", is_china_related=True, china_focus_zh="涉华条款")
+        for stage in LEGISLATIVE_STAGES
+    ]
+    assert len({a.id for a in entries}) == 5
+    assert deduplicate(entries + entries) == entries
+    for entry in entries:
+        item = entry.to_index_item()
+        assert entry.native_id == f"119-s-6088:{entry.legislative_stage}"
+        assert item["legislative_stage_label"] == LEGISLATIVE_STAGES[entry.legislative_stage]
+        assert item["is_china_related"] and item["china_focus_zh"] == "涉华条款"
+
+
+@pytest.mark.parametrize("source,stage", [
+    ("govinfo_bills", "INTRODUCED"), ("govinfo_plaw", "INVALID"), ("ofac_recent", "ENROLLED"),
+])
+def test_invalid_legislative_stage(source, stage):
+    with pytest.raises(ValueError, match="legislative_stage"):
+        Article(source, "Release", "https://example.gov", "2026-12-26", legislative_stage=stage)

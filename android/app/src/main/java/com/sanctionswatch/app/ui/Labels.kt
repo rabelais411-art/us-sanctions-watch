@@ -1,7 +1,10 @@
 package com.sanctionswatch.app.ui
 
+import android.content.Context
 import androidx.annotation.StringRes
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import com.sanctionswatch.app.R
 import java.time.LocalDate
@@ -25,8 +28,33 @@ fun agencyLabel(code: String, short: Boolean = false): Int = when (code) {
 @StringRes
 fun trackLabel(code: String): Int = when (code) {
     "CHINA_SANCTIONS" -> R.string.track_china
-    "GLOBAL_SANCTIONS_GUIDANCE" -> R.string.track_global
+    "GLOBAL_SANCTIONS_CONTROL" -> R.string.track_control
+    "GLOBAL_SANCTIONS_GUIDANCE" -> R.string.track_guidance
     else -> R.string.track_other
+}
+
+@Composable
+internal fun trackColor(code: String): Color {
+    val colors = MaterialTheme.colorScheme
+    return when (code) {
+        "CHINA_SANCTIONS" -> colors.error
+        "GLOBAL_SANCTIONS_CONTROL" -> colors.primary
+        "GLOBAL_SANCTIONS_GUIDANCE" -> colors.tertiary
+        else -> colors.onSurfaceVariant
+    }
+}
+
+// Only display milestones actually labelled by the feed. Preserve future labels verbatim.
+internal fun Context.legislativeStageName(agency: String, stage: String, label: String): String? {
+    if (agency != "CONGRESS" || label.isBlank()) return null
+    return when (stage) {
+        "COMMITTEE_REPORTED" -> getString(R.string.stage_committee_reported)
+        "PASSED_HOUSE" -> getString(R.string.stage_passed_house)
+        "PASSED_SENATE" -> getString(R.string.stage_passed_senate)
+        "ENROLLED" -> getString(R.string.stage_enrolled)
+        "SIGNED_INTO_LAW" -> getString(R.string.stage_signed_into_law)
+        else -> label
+    }
 }
 
 @Composable

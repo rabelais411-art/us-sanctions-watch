@@ -43,6 +43,11 @@ data class ArticleEntity(
     val contentText: String? = null,
     @ColumnInfo(defaultValue = "''") val aiTranslationZh: String = "",
     @ColumnInfo(defaultValue = "'[]'") val attachmentsJson: String = "[]",
+    @ColumnInfo(defaultValue = "0") val isChinaRelated: Boolean = false,
+    @ColumnInfo(defaultValue = "''") val chinaFocusZh: String = "",
+    @ColumnInfo(defaultValue = "''") val legislativeStage: String = "",
+    @ColumnInfo(defaultValue = "''") val legislativeStageLabel: String = "",
+    @ColumnInfo(defaultValue = "0") val isStageUpdate: Boolean = false,
 ) {
     @get:Ignore
     val attachments: List<AttachmentDto>

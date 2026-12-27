@@ -1,5 +1,7 @@
 package com.sanctionswatch.app
 
+import com.sanctionswatch.app.data.TRACKS
+import com.sanctionswatch.app.data.local.IndexUpdate
 import com.sanctionswatch.app.data.matchesTrack
 import com.sanctionswatch.app.data.notificationCandidates
 import com.sanctionswatch.app.data.remote.DEFAULT_FEED_BASE_URL
@@ -7,6 +9,7 @@ import com.sanctionswatch.app.data.remote.FeedIndexItemDto
 import com.sanctionswatch.app.data.remote.isArticleId
 import com.sanctionswatch.app.data.remote.normalizeBaseUrl
 import com.sanctionswatch.app.data.remote.normalizeMirrorPrefix
+import com.sanctionswatch.app.data.repository.indexChanges
 import com.sanctionswatch.app.ui.detail.bilingualText
 import com.sanctionswatch.app.ui.detail.highlightRanges
 import com.sanctionswatch.app.ui.detail.readingBlocks
@@ -18,16 +21,41 @@ import org.junit.Test
 
 class FilterAndHighlightTest {
     private val china = "CHINA_SANCTIONS"
-    private val global = "GLOBAL_SANCTIONS_GUIDANCE"
+    private val control = "GLOBAL_SANCTIONS_CONTROL"
+    private val guidance = "GLOBAL_SANCTIONS_GUIDANCE"
 
     @Test
-    fun aDualTrackItemAppearsUnderBothExactFilters() {
-        assertTrue(matchesTrack(listOf(china, global), china))
-        assertTrue(matchesTrack(listOf(china, global), global))
+    fun threeTracksMatchExactNamesAndAllowMultipleHits() {
+        assertEquals(listOf(china, control, guidance), TRACKS)
+        assertTrue(matchesTrack(listOf(china, guidance), china))
+        assertTrue(matchesTrack(listOf(china, guidance), guidance))
+        assertTrue(matchesTrack(listOf(control), control))
         assertTrue(matchesTrack(listOf(china), null))
-        assertFalse(matchesTrack(listOf(china), global))
-        assertFalse(matchesTrack(listOf(global), "GUIDANCE"))
+        assertFalse(matchesTrack(listOf(china), guidance))
+        assertFalse(matchesTrack(listOf(control), guidance))
+        assertFalse(matchesTrack(listOf(guidance), control))
+        assertFalse(matchesTrack(listOf(guidance), "GUIDANCE"))
         assertFalse(matchesTrack(emptyList(), china))
+        assertTrue(matchesTrack(emptyList(), china, isChinaRelated = true))
+        assertTrue(matchesTrack(listOf(control), china, isChinaRelated = true))
+        assertFalse(matchesTrack(listOf(control), guidance, isChinaRelated = true))
+    }
+
+    @Test
+    fun eachNewFieldAloneTriggersAnIndexUpdate() {
+        val old = item("bill").copy(agencyGroup = "CONGRESS", source = "govinfo_bills")
+        val known = mapOf(old.id to old)
+        val now = 1234L
+        assertTrue(indexChanges(known, listOf(old.copy()), now).isEmpty())
+        listOf(
+            old.copy(isChinaRelated = true),
+            old.copy(chinaFocusZh = "限制出口"),
+            old.copy(legislativeStage = "PASSED_HOUSE"),
+            old.copy(legislativeStageLabel = "众议院通过"),
+            old.copy(isStageUpdate = true),
+        ).forEach { changed ->
+            assertEquals(listOf(IndexUpdate(changed, now)), indexChanges(known, listOf(changed), now))
+        }
     }
 
     @Test
@@ -97,6 +125,38 @@ class FilterAndHighlightTest {
     }
 
     @Test
+    fun controlAndFlagOnlyItemsAreEligibleForNotifications() {
+        val action = item("control").copy(matchTracks = listOf(control))
+        val flagged = item("flagged").copy(matchTracks = emptyList(), isChinaRelated = true)
+        val incoming = listOf(action, flagged)
+        assertEquals(incoming, notificationCandidates(emptyList(), incoming, true, emptySet()))
+        assertTrue(notificationCandidates(emptyList(), incoming, true, setOf("OFAC")).isEmpty())
+    }
+
+    @Test
+    fun aNewBillStageCanReuseTheSameDayTitleAndUrlButCannotNotifyTwice() {
+        val committee = item("committee").copy(
+            source = "govinfo_bills",
+            agencyGroup = "CONGRESS",
+            title = "Export Control Act",
+            matchTracks = listOf(control),
+            legislativeStage = "COMMITTEE_REPORTED",
+            legislativeStageLabel = "委员会审议报告",
+        )
+        val house = committee.copy(
+            id = "house",
+            legislativeStage = "PASSED_HOUSE",
+            legislativeStageLabel = "众议院通过",
+            isStageUpdate = true,
+        )
+        val sameTitle = house.copy(id = "other-source", source = "congress_api", url = "https://example.org/hr1")
+        val sameUrl = house.copy(id = "other-title", title = "H.R. 1")
+        val incoming = listOf(house, sameTitle, sameUrl, house)
+        assertEquals(listOf(house), notificationCandidates(listOf(committee), incoming, true, emptySet()))
+        assertTrue(notificationCandidates(listOf(house), incoming, true, emptySet()).isEmpty())
+    }
+
+    @Test
     fun aNewChineseTitleDoesNotChangeTheOriginalNotificationIdentity() {
         val old = item("old")
         val revised = old.copy(aiTitleZh = "名单更新")
@@ -130,6 +190,6 @@ class FilterAndHighlightTest {
         fetchedAt = "2026-12-27T12:00:00Z",
         url = "https://example.org/$id",
         articlePath = "articles/$id.json",
-        matchTracks = listOf(global),
+        matchTracks = listOf(guidance),
     )
 }

@@ -26,6 +26,7 @@ def entry():
     return Article(
         "ofac_recent", "PRC sanctions <alert>", "https://agency.test/update?id=1&view=2",
         "2026-12-26", "First line\nFinal paragraph & <script>unsafe()</script>",
+        is_china_related=True,
         match_tracks=["CHINA_SANCTIONS"], matched_rules=["china:PRC", "sanctions:sanctions"],
         ai_summary_zh="涉华动态。", ai_reason_zh="机构指定 & 规则。",
         attachments=[{"label": "附件 <1>", "url": "https://agency.test/file.pdf"},
@@ -69,7 +70,7 @@ def test_ssl_mail_recipients_labels_original_and_escaping(entry):
     assert entry.title in str(message["Subject"])
     assert not list(message.iter_attachments())
     html = message.get_body(("html",)).get_content()
-    for value in ("涉华制裁", entry.agency_label, "打开官方原文", "涉华动态。", "机构指定 &amp; 规则。",
+    for value in ("涉华焦点", entry.agency_label, "打开官方原文", "涉华动态。", "机构指定 &amp; 规则。",
                   "附件 &lt;1&gt;", "https://agency.test/file.pdf", "?id=1&amp;view=2",
                   "First line", "Final paragraph &amp; &lt;script&gt;", "&lt;alert&gt;"):
         assert value in html
@@ -91,7 +92,7 @@ def test_bilingual_email_preserves_text_order_and_escapes_html(entry, long_relea
     assert title in str(message["Subject"]) and entry.title not in str(message["Subject"])
     plain = message.get_body(("plain",)).get_content()
     html = BeautifulSoup(message.get_body(("html",)).get_content(), "html.parser")
-    assert not html.select("script") and html.h2.get_text() == title
+    assert not html.select("script") and html.h2.get_text() == f"🔴【涉华】 {title}"
     assert html.find("a", string="打开官方原文")["href"] == entry.url
     for body in (plain, html.get_text()):
         body = body.replace("\r\n", "\n")
@@ -225,9 +226,9 @@ def test_dingtalk_bilingual_layout_and_multiline_escaping(entry):
     entry.ai_title_zh = "涉华制裁 H.R. 42"
     entry.ai_translation_zh = "第一条：*受限* & <实体>。\r\n\r\n# 第二条\n1. [链接](https://bad.test)"
     message = json.loads(webhook_request(DingTalkNotifier, entry))["markdown"]
-    assert message["title"] == f"涉华制裁 | {entry.ai_title_zh}"
+    assert message["title"] == f"🔴【涉华】 {entry.ai_title_zh}"
     body = message["text"]
-    assert body.startswith(f"### {entry.ai_title_zh}\n\n")
+    assert body.startswith(f"### 🔴【涉华】 {entry.ai_title_zh}\n\n")
     order = [r"原标题：PRC sanctions \<alert\>", entry.agency_label, entry.published_at,
              "**中文导读**", entry.ai_summary_zh, "**中文译文**",
              "第一条：\\*受限\\* & \\<实体\\>。\n\n\\# 第二条\n1\\. \\[链接\\]\\(https://bad.test\\)",
@@ -246,7 +247,7 @@ def test_dingtalk_budget_includes_json_escapes_and_complete_links(entry, unit):
     raw = webhook_request(DingTalkNotifier, entry)
     assert len(raw) <= 16_000
     message = json.loads(raw)["markdown"]
-    assert message["title"] == ("涉华制裁 | " + entry.ai_title_zh)[:240]
+    assert message["title"] == ("🔴【涉华】 " + entry.ai_title_zh)[:240]
     body = message["text"]
     assert entry.ai_title_zh in body and entry.ai_summary_zh in body
     assert "首段。\n\n第二段。" in body and "末段。" not in body and "�" not in body
@@ -278,7 +279,7 @@ def test_dingtalk_oversized_fields_preserve_headings_excerpt_and_links(entry):
     raw = webhook_request(DingTalkNotifier, entry)
     assert len(raw) <= 16_000
     body = json.loads(raw)["markdown"]["text"]
-    for value in ("### 超长标题", "原标题：Original title", "**中文导读**", "涉华导读",
+    for value in ("### 🔴【涉华】 超长标题", "原标题：Original title", "**中文导读**", "涉华导读",
                   "**中文译文**", "译文较长", entry.content_excerpt, entry.url, BASE + entry.web_archive_path):
         assert value in body
 
@@ -287,6 +288,7 @@ def test_dingtalk_oversized_fields_preserve_headings_excerpt_and_links(entry):
 def test_feishu_signed_card(entry, monkeypatch, china):
     monkeypatch.setattr("time.time", lambda: 1700000000.125)
     if not china:
+        entry.is_china_related = False
         entry.match_tracks = ["GLOBAL_SANCTIONS_GUIDANCE"]
         entry.ai_summary_zh = ""
 
@@ -324,7 +326,7 @@ def test_dingtalk_signed_markdown(entry, monkeypatch):
         payload = json.loads(request.content)
         assert payload["msgtype"] == "markdown" and entry.title in payload["markdown"]["title"]
         body = payload["markdown"]["text"]
-        for value in (entry.agency_label, "涉华制裁", entry.ai_summary_zh, "Final paragraph",
+        for value in (entry.agency_label, "涉华焦点", entry.ai_summary_zh, "Final paragraph",
                       f"]({entry.url})", f"]({BASE}{entry.web_archive_path})"):
             assert value in body
         return httpx.Response(200, json={"errcode": 0})

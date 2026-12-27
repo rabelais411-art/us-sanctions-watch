@@ -38,6 +38,16 @@ data class SyncState(
     val lastSuccess: Long? = null,
 )
 
+// Compare the entire index DTO, including China focus and legislative metadata.
+// The partial upsert never supplies read/bookmark state, bodies, translations or attachments.
+internal fun indexChanges(
+    known: Map<String, FeedIndexItemDto>,
+    incoming: List<FeedIndexItemDto>,
+    now: Long,
+): List<IndexUpdate> = incoming.mapNotNull { item ->
+    if (known[item.id] == item) null else IndexUpdate(item, now)
+}
+
 class SanctionsRepository(
     private val context: Context,
     private val db: SanctionsDatabase,
@@ -86,7 +96,7 @@ class SanctionsRepository(
             val now = System.currentTimeMillis()
             val previous = db.withTransaction {
                 val known = dao.indexItems().associateBy { it.id }
-                val changes = incoming.filter { known[it.id] != it }.map { IndexUpdate(it, now) }
+                val changes = indexChanges(known, incoming, now)
                 if (changes.isNotEmpty()) dao.mergeIndex(changes)
                 known
             }

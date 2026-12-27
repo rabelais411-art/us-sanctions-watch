@@ -14,10 +14,10 @@ from tempfile import NamedTemporaryFile
 from urllib.parse import urlsplit
 
 from ..models import Article, canonical_url, iso_utc, parse_date
+from ..notifiers.base import TRACK_LABELS as TRACK_NAMES, article_labels
 
 FEED_TITLE = "US Sanctions & Legislation Watch"
 INDEX_LIMIT = 500
-TRACK_NAMES = {"CHINA_SANCTIONS": "涉华制裁", "GLOBAL_SANCTIONS_GUIDANCE": "全局提示"}
 
 
 def _write_atomic(path: Path, text: str) -> bool:
@@ -80,6 +80,8 @@ article,li{background:white;border:1px solid #dae5eb;border-radius:12px;padding:
 span{display:inline-block;background:#dcf2f3;color:#075f62;padding:2px 9px;border-radius:5px;
 font-size:14px;margin:2px 6px 2px 0;font-weight:600}
 .china{background:#ffebe5;color:#962c21}
+.stage{background:#f0eafa;color:#50357d}
+.focus{background:#fff1ef;color:#962c21;border-color:#b02a20}
 .button{display:block;text-align:center;color:white;background:#075985;border-radius:8px;
 font-weight:700;text-decoration:none;padding:12px;margin:20px 0}
 aside{background:#eff7fc;border-left:4px solid #147c96;padding:5px 16px;margin:20px 0}
@@ -102,8 +104,10 @@ def _page(title: str, content: str, home: str) -> str:
 """
 
 
-def _meta(item: dict) -> str:
+def _meta(item: dict, stage: str) -> str:
     badges = f'<span>{escape(item["agency_label"])}</span>'
+    if stage:
+        badges += f'<span class="stage">{escape(stage)}</span>'
     for track in item["match_tracks"]:
         css = "china" if track == "CHINA_SANCTIONS" else "global"
         badges += f'<span class="{css}">{escape(TRACK_NAMES.get(track, track))}</span>'
@@ -111,13 +115,18 @@ def _meta(item: dict) -> str:
     return f"{badges} <time>{date}</time>"
 
 
+def _focus(text: str) -> str:
+    return f'<aside class="focus"><h2>涉华专项标注</h2><p>{escape(text)}</p></aside>' if text else ""
+
+
 def _article_html(item: dict) -> str:
+    labels = article_labels(item)
     title_zh = (item.get("ai_title_zh") or "").strip()
-    original = escape(item["title"])
+    title = f'{labels.prefix} {title_zh or item["title"]}'
     if title_zh:
-        heading = f'<h1>{escape(title_zh)}</h1><p class="original" lang="en">{original}</p>'
+        heading = f'<h1>{escape(title)}</h1><p class="original" lang="en">{escape(item["title"])}</p>'
     else:
-        heading = f'<h1 lang="en">{original}</h1>'
+        heading = f'<h1 lang="en">{escape(title)}</h1>'
     guide = "".join(
         f"<h2>{label}</h2><p>{escape(item[key])}</p>"
         for key, label in (("ai_summary_zh", "中文导读"), ("ai_reason_zh", "研判依据"))
@@ -137,8 +146,9 @@ def _article_html(item: dict) -> str:
     link = f'<a class="button" href="{escape(item["url"])}">打开官方原文 ↗</a>'
     notice = "<p>此处收录节选，全文请查看官方原文。</p>" if item["content_truncated"] else ""
     body = escape(item["content_text"]) or "未获取到正文，请查看官方原文或附件。"
-    return _page(title_zh or item["title"], f"""<p><a href="../index.html">← 最新动态</a></p>
-<article>{_meta(item)}{heading}{link}
+    return _page(title, f"""<p><a href="../index.html">← 最新动态</a></p>
+<article>{_meta(item, labels.stage)}{heading}{link}
+{_focus(labels.focus)}
 {'<aside>' + guide + '</aside>' if guide else ''}
 {translated}
 <h2>官方原文</h2>{notice}<div class="body" lang="en">{body}</div>
@@ -146,14 +156,17 @@ def _article_html(item: dict) -> str:
 
 
 def _index_row(item: dict) -> str:
+    labels = article_labels(item)
     title_zh = (item.get("ai_title_zh") or "").strip()
     url = item["web_archive_path"]
-    original = escape(item["title"])
+    title = escape(f'{labels.prefix} {title_zh or item["title"]}')
     if title_zh:
-        link = f'<a href="{url}">{escape(title_zh)}</a><small lang="en">{original}</small>'
+        link = f'<a href="{url}">{title}</a><small lang="en">{escape(item["title"])}</small>'
     else:
-        link = f'<a href="{url}" lang="en">{original}</a>'
-    return f'<li>{_meta(item)}{link}</li>\n'
+        link = f'<a href="{url}" lang="en">{title}</a>'
+    summary = item.get("ai_summary_zh")
+    guide = f"<details><summary>中文导读</summary><p>{escape(summary)}</p></details>" if summary else ""
+    return f'<li>{_meta(item, labels.stage)}{link}{_focus(labels.focus)}{guide}</li>\n'
 
 
 def _index_html(index: dict) -> str:
@@ -177,9 +190,14 @@ class FeedBuilder:
         _check_paths(data)
         if data["id"] != article_id:
             raise ValueError("Archive ID mismatch")
-        # Older schema-1 archives predate bilingual review.
+        # Older schema-1 archives predate bilingual review and legislative stages.
         data.setdefault("ai_title_zh", "")
         data.setdefault("ai_translation_zh", "")
+        data.setdefault("is_china_related", "CHINA_SANCTIONS" in data["match_tracks"])
+        data.setdefault("china_focus_zh", "")
+        data.setdefault("legislative_stage", "")
+        data.setdefault("legislative_stage_label", "")
+        data.setdefault("is_stage_update", False)
         article = Article(**{f.name: data[f.name] for f in fields(Article) if f.init and f.name != "native_id"})
         # Native IDs are hashed, never serialized. Use the archived identity for retries.
         article.id = article_id

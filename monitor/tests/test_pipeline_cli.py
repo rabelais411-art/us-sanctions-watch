@@ -13,7 +13,7 @@ import yaml
 from sanctions_watch import cli, pipeline
 from sanctions_watch.collectors import collect_all
 from sanctions_watch.config import DEFAULT_RULES_PATH, load_config
-from sanctions_watch.models import Article
+from sanctions_watch.models import LEGISLATIVE_STAGES, Article
 from sanctions_watch.notifiers import NotificationOutcome
 from sanctions_watch.publisher import FeedBuilder, StateStore
 
@@ -33,7 +33,8 @@ def clean_environment(monkeypatch):
 def entry(number=1, title=None, source="ofac_recent"):
     return Article(source, title or f"PRC sanctions guidance {number}", f"https://example.gov/{number}",
                    NOW - timedelta(minutes=number), "First paragraph.\n\nFull release.",
-                   native_id=f"native-{number}", fetched_at=NOW)
+                   native_id=f"native-{number}", fetched_at=NOW,
+                   legislative_stage="COMMITTEE_REPORTED" if source == "govinfo_bills" else "")
 
 
 @pytest.fixture
@@ -57,6 +58,127 @@ def notifier(name, *, success=True):
     return bot
 
 
+def _bill(stage, source="congress_api", *, day=0, title="Export Controls Act", **metadata):
+    return Article(
+        source, title, f"https://example.gov/{source}/42", NOW + timedelta(days=day),
+        "Section 2. Export controls apply to Macau.",
+        source_metadata={"bill_id": "119-hr-42", **metadata}, legislative_stage=stage, fetched_at=NOW,
+    )
+
+
+def test_same_url_and_title_advance_five_times_across_restarts(run, tmp_path):
+    bot = notifier("email")
+    stages = list(LEGISLATIVE_STAGES)
+    for i, stage in enumerate(stages):
+        article = _bill(stage)
+        result = run([article], hours=i, notifiers=[bot])
+        assert result.hits == [article] and result.attempted == 1
+        assert article.is_stage_update is (i > 0)
+        assert article.is_china_related and "Macau" in article.china_focus_zh
+        archived = FeedBuilder(tmp_path / "feed").load_article(article.id)
+        assert archived.to_dict() == article.to_dict()
+        index = json.loads((tmp_path / "feed/index.json").read_text("utf-8"))
+        row = next(item for item in index["items"] if item["id"] == article.id)
+        assert row["is_stage_update"] is (i > 0)
+        assert row["legislative_stage_label"] == LEGISLATIVE_STAGES[stage]
+        assert StateStore(tmp_path / "data").bill_stages == {"119-hr-42": stages[:i + 1]}
+
+    duplicates = [_bill(stage, "govinfo_bills", day=1, title="Reprinted text") for stage in stages[:-1]]
+    duplicates.append(_bill("SIGNED_INTO_LAW", "govinfo_plaw", day=1, bill_id="119-plaw-16",
+                            origin_bill_id="119-hr-42"))
+    again = run(duplicates, hours=24, notifiers=[bot])
+    assert again.duplicates == 5 and again.attempted == 0 and not again.hits
+    assert bot.send.call_count == 5
+
+
+def test_same_run_reverse_order_cross_source_dedup_and_partial_retry(run, tmp_path):
+    email = notifier("email")
+    chat = notifier("feishu", success=False)
+    first = _bill("COMMITTEE_REPORTED", "govinfo_bills", day=-1)
+    second = _bill("PASSED_HOUSE")
+    rows = [second, _bill("PASSED_HOUSE", "govinfo_bills", title="Reprint"), first]
+    preview = run(rows, dry_run=True, notifiers=[email, chat])
+    assert preview.hits == [second, first] and preview.duplicates == 1
+    assert second.is_stage_update and not first.is_stage_update and not list(tmp_path.iterdir())
+    run(rows, notifiers=[email, chat])
+    assert StateStore(tmp_path / "data").bill_stages == {"119-hr-42": ["COMMITTEE_REPORTED", "PASSED_HOUSE"]}
+    chat.send.return_value = NotificationOutcome("feishu", sent=1)
+    retry = run([_bill("PASSED_HOUSE")], hours=1, notifiers=[email, chat])
+    assert retry.duplicates == 1 and not retry.hits and retry.attempted == 2
+    assert email.send.call_count == 2 and chat.send.call_count == 4
+    assert [c.args[0].is_stage_update for c in chat.send.call_args_list] == [True, False, True, False]
+    assert not run(rows, hours=2, notifiers=[email, chat]).outcomes
+
+
+def test_public_law_uses_explicit_api_reference_for_stage_update(run, tmp_path):
+    bot = notifier("feishu")
+    run([_bill("ENROLLED")], notifiers=[bot])
+    plaw = _bill("SIGNED_INTO_LAW", "govinfo_plaw", bill_id="119-plaw-16")
+    api = _bill("SIGNED_INTO_LAW", public_law_id="119-plaw-16")
+    result = run([plaw, api], hours=2, notifiers=[bot])
+    assert result.hits == [plaw] and result.duplicates == 1 and plaw.is_stage_update
+    assert bot.send.call_count == 2
+    store = StateStore(tmp_path / "data")
+    assert store.bill_stages == {
+        "119-hr-42": ["ENROLLED", "SIGNED_INTO_LAW"], "119-plaw-16": ["SIGNED_INTO_LAW"],
+    }
+    assert store.find_id(_bill("SIGNED_INTO_LAW", day=1)) == plaw.id
+    assert not run([api], hours=3, notifiers=[bot]).outcomes
+
+
+def test_v1_congress_retries_skip_introductions_referrals_and_old_congresses(run, tmp_path):
+    rows = [
+        ("govinfo_bills", 119, {"version": "ih"}),
+        ("congress_api", 119, {"latest_action": {"text": "Referred to committee."}}),
+        ("govinfo_bills", 118, {"version": "es"}),
+        ("govinfo_bills", 119, {"version": "rh"}),
+        ("congress_api", 119, {"latest_action": {"text": "Passed House."}}),
+    ]
+    store = StateStore(tmp_path / "data")
+    articles = [
+        Article(source, f"Sanctions {i}", f"https://example.gov/old/{i}", NOW,
+                source_metadata={"congress": congress, **metadata})
+        for i, (source, congress, metadata) in enumerate(rows)
+    ]
+    FeedBuilder(tmp_path / "feed").publish(articles)
+    for article in articles:
+        store.record(article, now=NOW)
+    store.save(now=NOW)
+    bot = notifier("email")
+    result = run([], hours=1, notifiers=[bot])
+    assert result.attempted == 2 and not result.retry_load_errors
+    assert [(c.args[0].id, c.args[0].legislative_stage_label) for c in bot.send.call_args_list] == [
+        (articles[3].id, "委员会审议报告"), (articles[4].id, "众议院通过"),
+    ]
+    assert not run([], hours=2, notifiers=[bot]).outcomes
+
+
+@pytest.mark.parametrize("action,prior", [
+    ("Introduced in House.", []), ("Reported by committee.", ["COMMITTEE_REPORTED"]),
+    ("Passed House.", ["PASSED_HOUSE"]),
+])
+def test_v1_api_url_allows_progress_but_does_not_resend_a_known_stage(run, tmp_path, action, prior):
+    old = _bill("", latest_action={"text": action})
+    feed = FeedBuilder(tmp_path / "feed")
+    feed.publish([old])
+    original = (tmp_path / "feed" / old.article_path).read_bytes()
+    store = StateStore(tmp_path / "data")
+    store.mark_pushed(store.record(old, now=NOW), "email")
+    store.save(now=NOW)
+    bot = notifier("email")
+    result = run([_bill("PASSED_HOUSE")], hours=1, notifiers=[bot])
+    if "PASSED_HOUSE" in prior:
+        assert not result.hits and result.duplicates == 1
+        bot.send.assert_not_called()
+    else:
+        assert result.hits[0].is_stage_update == bool(prior)
+        bot.send.assert_called_once()
+    history = StateStore(tmp_path / "data")
+    assert history.bill_stages["119-hr-42"] == list(dict.fromkeys([*prior, "PASSED_HOUSE"]))
+    assert history.seen_ids[old.id]["pushed_channels"] == ["email"]
+    assert (tmp_path / "feed" / old.article_path).read_bytes() == original
+
+
 def test_screen_deduplicate_archive_and_cap_counts_articles(run, tmp_path):
     email, chat = notifier("email"), notifier("feishu")
     other = entry(3, "School budget", "govinfo_bills")
@@ -70,7 +192,9 @@ def test_screen_deduplicate_archive_and_cap_counts_articles(run, tmp_path):
     assert result.hits == [new, old] and result.attempted == result.deferred == 1
     index = json.loads((tmp_path / "feed/index.json").read_text("utf-8"))
     assert [i["id"] for i in index["items"]] == [new.id, old.id]
-    assert index["items"][0]["match_tracks"] == ["CHINA_SANCTIONS", "GLOBAL_SANCTIONS_GUIDANCE"]
+    assert index["items"][0]["match_tracks"] == [
+        "CHINA_SANCTIONS", "GLOBAL_SANCTIONS_CONTROL", "GLOBAL_SANCTIONS_GUIDANCE",
+    ]
     assert (tmp_path / "feed" / old.web_archive_path).exists()
     store = StateStore(tmp_path / "data")
     assert store.seen_ids[new.id]["pushed_channels"] == ["email", "feishu"]
@@ -158,6 +282,7 @@ def test_llm_veto_and_guide_are_applied_before_archive(run, tmp_path, monkeypatc
         result = run([keep, drop], no_notify=True)
     assert sorted(calls) == ["govinfo_bills", "ofac_recent"]
     assert result.candidates == 2 and result.hits == [keep]
+    assert not StateStore(tmp_path / "data").bill_stages
     assert not (tmp_path / "feed" / drop.article_path).exists()
     archived = FeedBuilder(tmp_path / "feed").load_article(keep.id)
     assert archived.ai_summary_zh == "列入清单。" and archived.ai_reason_zh == "明确涉及中国主体。"
@@ -176,7 +301,7 @@ def test_llm_veto_and_guide_are_applied_before_archive(run, tmp_path, monkeypatc
 
 
 def test_cli_offline_rss_to_feed_and_redacted_preview(tmp_path, monkeypatch, capsys):
-    token = "redacted-" + "x" * 20
+    token = "stub-" + "x" * 20
     monkeypatch.setenv("CONGRESS_API_KEY", token)
     calls = []
 
@@ -214,7 +339,8 @@ def test_cli_offline_rss_to_feed_and_redacted_preview(tmp_path, monkeypatch, cap
 
 def test_cli_test_only_group_expansion_and_failure_redaction(monkeypatch, capsys):
     assert pipeline.select_sources(["fincen", "congress"]) == {
-        "fincen_advisories", "fincen_press", "fincen_enforcement", "govinfo_bills", "congress_api",
+        "fincen_advisories", "fincen_press", "fincen_enforcement", "govinfo_bills", "govinfo_plaw",
+        "congress_api",
     }
     monkeypatch.setattr(cli, "run_pipeline", Mock(side_effect=AssertionError("must not run")))
     assert cli.main(["--test-notify"]) == 0
@@ -272,10 +398,10 @@ def test_source_mirror_exclusions_and_workflow_mapping(tmp_path, sync):
 
 
 def test_static_scan_reports_paths_and_line_numbers_only(sync, tmp_path):
-    value = "a" * 16
+    value = "stub" + "a" * 12
     rows = [
         "SMTP_PASS" + " = " + repr(value),
-        "token = " + repr("sk-" + value),
+        "token = " + repr("stub-sk-" + value),
         "url = " + repr("https://open.feishu.cn/" + "open-apis/bot/v2/hook/" + value),
         "url = " + repr("https://oapi.dingtalk.com/" + "robot/send?access_token=" + value),
         "CONGRESS_API_KEY" + ": " + value,

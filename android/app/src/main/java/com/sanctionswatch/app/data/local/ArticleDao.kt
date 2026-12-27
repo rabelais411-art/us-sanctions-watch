@@ -9,7 +9,8 @@ import kotlinx.coroutines.flow.Flow
 private const val INDEX_COLUMNS =
     "id, source, agencyGroup, agencyLabel, title, publishedAt, fetchedAt, url, " +
         "articlePath, webArchivePath, matchTracks, matchedRules, rawCategory, " +
-        "aiTitleZh, aiSummaryZh, aiReasonZh, contentExcerpt, contentLength, contentTruncated"
+        "aiTitleZh, aiSummaryZh, aiReasonZh, contentExcerpt, contentLength, contentTruncated, " +
+        "isChinaRelated, chinaFocusZh, legislativeStage, legislativeStageLabel, isStageUpdate"
 
 // Search both bodies in SQLite without loading either into the list cursor.
 internal const val ARTICLE_LIST_SQL = """
@@ -17,7 +18,9 @@ internal const val ARTICLE_LIST_SQL = """
            NULL AS contentText, '' AS aiTranslationZh, '[]' AS attachmentsJson
     FROM articles
     WHERE (:agency IS NULL OR agencyGroup = :agency)
-      AND (:track IS NULL OR instr(matchTracks, '"' || :track || '"') > 0)
+      AND (:track IS NULL
+           OR (:track = 'CHINA_SANCTIONS' AND isChinaRelated = 1)
+           OR instr(matchTracks, '"' || :track || '"') > 0)
       AND (:bookmarkedOnly = 0 OR isBookmarked = 1)
       AND (:query = ''
            OR instr(lower(title), lower(:query)) > 0
@@ -25,6 +28,8 @@ internal const val ARTICLE_LIST_SQL = """
            OR instr(lower(agencyLabel), lower(:query)) > 0
            OR instr(lower(aiSummaryZh), lower(:query)) > 0
            OR instr(lower(aiReasonZh), lower(:query)) > 0
+           OR instr(lower(chinaFocusZh), lower(:query)) > 0
+           OR instr(lower(legislativeStageLabel), lower(:query)) > 0
            OR instr(lower(matchedRules), lower(:query)) > 0
            OR instr(lower(contentExcerpt), lower(:query)) > 0
            OR instr(lower(contentText), lower(:query)) > 0

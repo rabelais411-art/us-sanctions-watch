@@ -6,6 +6,8 @@
     <string name="detail_unbookmark">Remove bookmark</string>
     <string name="detail_share">Share official link</string>
     <string name="detail_official">Open official source</string>
+    <string name="detail_china_focus">China focus</string>
+    <string name="detail_stage_update">Legislative update · %1$s</string>
     <string name="detail_guidance">Chinese brief and matching rules</string>
     <string name="detail_reason">Basis for assessment</string>
     <string name="detail_collapse">Collapse brief</string>

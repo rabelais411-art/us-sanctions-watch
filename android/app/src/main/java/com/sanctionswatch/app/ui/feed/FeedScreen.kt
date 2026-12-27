@@ -38,6 +38,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -46,6 +47,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.contentColorFor
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -74,6 +76,8 @@ import com.sanctionswatch.app.data.local.ArticleEntity
 import com.sanctionswatch.app.data.repository.SanctionsRepository
 import com.sanctionswatch.app.ui.agencyName
 import com.sanctionswatch.app.ui.formatDate
+import com.sanctionswatch.app.ui.legislativeStageName
+import com.sanctionswatch.app.ui.trackColor
 import com.sanctionswatch.app.ui.trackName
 import kotlinx.coroutines.flow.collect
 
@@ -146,9 +150,8 @@ internal fun ArticleBrowser(
                 item(key = "controls") {
                     Column(Modifier.fillMaxWidth()) {
                         SearchField(query, model::search, bookmarkedOnly)
-                        if (!bookmarkedOnly) {
-                            FeedFilters(agency, track, model::selectAgency, model::toggleTrack)
-                        }
+                        if (!bookmarkedOnly) AgencyFilters(agency, model::selectAgency)
+                        TrackFilters(track, model::toggleTrack)
                     }
                 }
                 if (error != null) {
@@ -234,12 +237,7 @@ private fun SearchField(query: String, onQuery: (String) -> Unit, bookmarkedOnly
 }
 
 @Composable
-private fun FeedFilters(
-    agency: String?,
-    track: String?,
-    onAgency: (String?) -> Unit,
-    onTrack: (String) -> Unit,
-) {
+private fun AgencyFilters(agency: String?, onAgency: (String?) -> Unit) {
     Row(
         Modifier.fillMaxWidth().padding(top = 6.dp).horizontalScroll(rememberScrollState())
             .padding(horizontal = 16.dp),
@@ -258,16 +256,28 @@ private fun FeedFilters(
             )
         }
     }
+}
+
+@Composable
+private fun TrackFilters(track: String?, onTrack: (String) -> Unit) {
     Row(
         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         TRACKS.forEach { code ->
             val selected = code == track
+            val accent = trackColor(code)
+            val onAccent = contentColorFor(accent)
             FilterChip(
                 selected = selected,
                 onClick = { onTrack(code) },
                 label = { Text(trackName(code)) },
+                colors = FilterChipDefaults.filterChipColors(
+                    labelColor = accent,
+                    selectedContainerColor = accent,
+                    selectedLabelColor = onAccent,
+                    selectedLeadingIconColor = onAccent,
+                ),
                 leadingIcon = if (selected) {
                     { Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(18.dp)) }
                 } else null,
@@ -320,8 +330,26 @@ private fun ArticleCard(article: ArticleEntity, onOpen: () -> Unit, onBookmark: 
                     overflow = TextOverflow.Ellipsis,
                 )
             }
+            val focus = article.chinaFocusZh.trim()
+            if (focus.isNotEmpty()) {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = MaterialTheme.shapes.small,
+                    color = colors.errorContainer,
+                    contentColor = colors.onErrorContainer,
+                ) {
+                    Text(
+                        text = stringResource(R.string.feed_china_focus, focus),
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
             val preview = article.aiSummaryZh.ifBlank { article.contentExcerpt }.trim()
-            if (preview.isNotEmpty()) {
+            if (preview.isNotEmpty() && preview != focus) {
                 Text(
                     text = preview,
                     style = MaterialTheme.typography.bodyMedium,
@@ -353,29 +381,50 @@ private fun ArticleCard(article: ArticleEntity, onOpen: () -> Unit, onBookmark: 
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun ArticleBadges(article: ArticleEntity) {
+fun ArticleBadges(article: ArticleEntity, inDetail: Boolean = false) {
     val colors = MaterialTheme.colorScheme
+    val stage = LocalContext.current.legislativeStageName(
+        article.agencyGroup, article.legislativeStage, article.legislativeStageLabel,
+    )
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        BadgeText(agencyName(article.agencyGroup), colors.primaryContainer, colors.onPrimaryContainer)
-        article.matchTracks.forEach { code ->
-            if (code == "CHINA_SANCTIONS") {
-                BadgeText(trackName(code), colors.errorContainer, colors.onErrorContainer)
-            } else {
-                BadgeText(trackName(code), colors.tertiaryContainer, colors.onTertiaryContainer)
+        if (article.isChinaRelated) {
+            BadgeText(stringResource(R.string.badge_china), colors.error, colors.onError)
+        }
+        if (stage != null) {
+            val label = when {
+                !article.isStageUpdate -> R.string.badge_stage
+                inDetail -> R.string.detail_stage_update
+                else -> R.string.feed_stage_update
             }
+            BadgeText(
+                text = stringResource(label, stage),
+                background = if (article.isStageUpdate) colors.tertiary else colors.primary,
+                foreground = if (article.isStageUpdate) colors.onTertiary else colors.onPrimary,
+                pill = true,
+            )
+        }
+        BadgeText(agencyName(article.agencyGroup), colors.secondaryContainer, colors.onSecondaryContainer)
+        for (code in article.matchTracks.distinct()) {
+            if (code == "CHINA_SANCTIONS" && article.isChinaRelated) continue
+            val accent = trackColor(code)
+            BadgeText(trackName(code), accent.copy(alpha = 0.10f), accent)
         }
     }
 }
 
 @Composable
-private fun BadgeText(text: String, background: Color, foreground: Color) {
-    Surface(shape = RoundedCornerShape(7.dp), color = background, contentColor = foreground) {
+private fun BadgeText(text: String, background: Color, foreground: Color, pill: Boolean = false) {
+    Surface(
+        shape = if (pill) CircleShape else RoundedCornerShape(7.dp),
+        color = background,
+        contentColor = foreground,
+    ) {
         Text(
             text = text,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+            modifier = Modifier.padding(horizontal = if (pill) 12.dp else 8.dp, vertical = 4.dp),
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.SemiBold,
         )

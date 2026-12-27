@@ -1,4 +1,4 @@
-"""Shared Stage 1 values. All feed timestamps are UTC with second precision."""
+"""Shared feed values. All timestamps are UTC with second precision."""
 
 from __future__ import annotations
 
@@ -35,10 +35,18 @@ _SOURCES = {
     "bis_news": ("bis_news", "COMMERCE", "bis"),
     "federal_register": ("federal_register", None, "fr"),
     "govinfo_bills": ("congress", "CONGRESS", "govinfo"),
+    "govinfo_plaw": ("congress", "CONGRESS", "govinfo-plaw"),
     "congress_api": ("congress", "CONGRESS", "congress"),
 }
 SOURCE_CONFIG = {source: row[0] for source, row in _SOURCES.items()}
-TRACKS = ("CHINA_SANCTIONS", "GLOBAL_SANCTIONS_GUIDANCE")
+TRACKS = ("CHINA_SANCTIONS", "GLOBAL_SANCTIONS_CONTROL", "GLOBAL_SANCTIONS_GUIDANCE")
+LEGISLATIVE_STAGES = {
+    "COMMITTEE_REPORTED": "委员会审议报告",
+    "PASSED_HOUSE": "众议院通过",
+    "PASSED_SENATE": "参议院通过",
+    "ENROLLED": "两院通过·呈送总统",
+    "SIGNED_INTO_LAW": "总统签署生效",
+}
 
 _TRACKING_PARAMS = {"fbclid", "gclid", "msclkid", "mc_cid", "mc_eid", "_ga"}
 
@@ -120,6 +128,11 @@ class Article:
     native_id: str | None = field(default=None, repr=False)
     ai_title_zh: str = ""
     ai_translation_zh: str = ""
+    is_china_related: bool = False
+    china_focus_zh: str = ""
+    legislative_stage: str = ""
+    legislative_stage_label: str = ""
+    is_stage_update: bool = False
     id: str = field(init=False)
     agency_label: str = field(init=False)
     article_path: str = field(init=False)
@@ -134,6 +147,14 @@ class Article:
             raise ValueError(f"Invalid agency_group for {self.source}")
         self.agency_group = group
         self.agency_label = AGENCY_LABELS[group]
+        if self.legislative_stage != "" and (
+            group != "CONGRESS" or not isinstance(self.legislative_stage, str)
+            or self.legislative_stage not in LEGISLATIVE_STAGES
+        ):
+            raise ValueError(f"Invalid legislative_stage for {self.source}")
+        self.legislative_stage_label = LEGISLATIVE_STAGES.get(self.legislative_stage, "")
+        if self.legislative_stage and self.bill_ids:
+            self.native_id = f"{self.bill_ids[0]}:{self.legislative_stage}"
         self.title = " ".join(self.title.split())
         if not self.title:
             raise ValueError("Empty title")
@@ -145,6 +166,17 @@ class Article:
         self.id = f"{prefix}-{stamp}-{_fingerprint(key or self.url)[:10]}"
         self.article_path = f"articles/{self.id}.json"
         self.web_archive_path = f"web/{self.id}.html"
+
+    @property
+    def bill_ids(self) -> tuple[str, ...]:
+        """Use an explicit bill ↔ public-law reference only for the signing milestone."""
+        if self.agency_group != "CONGRESS":
+            return ()
+        bill = self.source_metadata.get("bill_id") or (self.native_id or "").partition(":")[0]
+        identifiers = [bill]
+        if self.legislative_stage == "SIGNED_INTO_LAW":
+            identifiers.extend(self.source_metadata.get(k) for k in ("origin_bill_id", "public_law_id"))
+        return tuple(dict.fromkeys(key for key in identifiers if key))
 
     @property
     def title_hash(self) -> str:
@@ -169,15 +201,31 @@ class Article:
 
 
 def unique_articles(articles: Iterable[Article]) -> Iterator[Article]:
-    """Apply all three SPEC identities in input order within a collection run."""
+    """Congress.gov reuses the same page as a bill advances through Congress."""
     seen_ids, seen_urls, seen_titles = set(), set(), set()
+    seen_stages: dict[tuple[str, str], Article] = {}
     for item in articles:
-        key = (item.published_at[:10], item.agency_group, item.title_hash)
-        if item.id in seen_ids or item.url in seen_urls or key in seen_titles:
+        stage = item.legislative_stage
+        key = (item.published_at[:10], item.agency_group, item.title_hash, stage)
+        milestones = [(bill, stage) for bill in item.bill_ids] if stage else []
+        previous = next((seen_stages[k] for k in milestones if k in seen_stages), None)
+        if previous is not None:
+            # The first copy may be the law text without a bill citation. Retain
+            # an explicit cross-reference from the API when both arrive together.
+            if stage == "SIGNED_INTO_LAW" and len(item.bill_ids) == 2:
+                alias = "origin_bill_id" if previous.source == "govinfo_plaw" else "public_law_id"
+                for bill, _ in milestones:
+                    if bill not in previous.bill_ids:
+                        previous.source_metadata.setdefault(alias, bill)
+                        seen_stages[bill, stage] = previous
+            continue
+        if item.id in seen_ids or (item.url, stage) in seen_urls or key in seen_titles:
             continue
         seen_ids.add(item.id)
-        seen_urls.add(item.url)
+        seen_urls.add((item.url, stage))
         seen_titles.add(key)
+        for milestone in milestones:
+            seen_stages[milestone] = item
         yield item
 
 

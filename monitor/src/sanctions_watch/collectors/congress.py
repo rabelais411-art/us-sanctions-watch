@@ -1,4 +1,4 @@
-"""GovInfo publishes versioned bill texts. Congress.gov adds legislative updates."""
+"""Collect legislative milestones from GovInfo bills, public laws and Congress.gov."""
 
 from __future__ import annotations
 
@@ -15,12 +15,35 @@ PACKAGE = re.compile(
     r"\bBILLS-(?P<congress>\d+)(?P<kind>[a-z]+)(?P<number>\d+)(?P<version>[a-z][a-z0-9-]*)\b",
     re.IGNORECASE,
 )
+LAW_PACKAGE = re.compile(r"\bPLAW-(?P<congress>\d+)publ(?P<number>\d+)\b", re.IGNORECASE)
+LAW_BILL = re.compile(r"\[\s*(H\.\s*R\.|S\.|[HS]\.\s*J\.\s*Res\.)\s*(\d+)\s*\]", re.IGNORECASE)
+LAW_NUMBER = re.compile(r"\bbecame (?:a )?public law(?: no\.?)?[:\s]+(\d+)[-–](\d+)\b", re.IGNORECASE)
 BILL_TYPES = {
     "hr": "house-bill", "s": "senate-bill",
     "hjres": "house-joint-resolution", "sjres": "senate-joint-resolution",
     "hconres": "house-concurrent-resolution", "sconres": "senate-concurrent-resolution",
     "hres": "house-resolution", "sres": "senate-resolution",
 }
+VERSION_STAGES = {
+    **dict.fromkeys(("rh", "rs", "rch", "rcs", "rcp"), "COMMITTEE_REPORTED"),
+    **dict.fromkeys(("eh", "cph", "eah", "rfs", "ath"), "PASSED_HOUSE"),
+    **dict.fromkeys(("es", "cps", "eas", "rfh", "ats"), "PASSED_SENATE"),
+    "enr": "ENROLLED",
+}
+INTRODUCED_VERSIONS = {"ih", "is", "hih", "pcs", "pap"}
+ACTION_STAGES = (
+    ("SIGNED_INTO_LAW", r"\b(?:became (?:a )?public law|signed by (?:the )?president)\b"),
+    ("ENROLLED", r"\b(?:presented to (?:the )?president|cleared for (?:the )?white house)\b"),
+    ("PASSED_SENATE", r"\b(?:passed|agreed to in) (?:the )?senate\b"),
+    ("PASSED_HOUSE", r"\b(?:passed|agreed to in) (?:the )?house\b"),
+    ("COMMITTEE_REPORTED", r"\breported\b"),
+)
+
+
+def action_stage(text: str) -> str:
+    line = " ".join(text.split())
+    return next((stage for stage, pattern in ACTION_STAGES
+                 if re.search(r"(?<!\bnot )" + pattern, line, re.I)), "")
 
 
 def _ordinal(number: int) -> str:
@@ -29,15 +52,16 @@ def _ordinal(number: int) -> str:
 
 
 class CongressCollector(BaseCollector):
-    sources = ("govinfo_bills", "congress_api")
+    sources = ("govinfo_bills", "govinfo_plaw", "congress_api")
 
     def collect_source(self, source: str) -> Iterator[Article]:
         config = self.source_config(source)
-        if source == "govinfo_bills":
-            feed = self.get(config["govinfo_rss_url"])
+        if source in ("govinfo_bills", "govinfo_plaw"):
+            key = "govinfo_plaw_rss_url" if source == "govinfo_plaw" else "govinfo_rss_url"
+            feed = self.get(config[key])
             for row in rss_items(feed.content):
                 try:
-                    bill = self._govinfo(row)
+                    bill = self._govinfo(row, source)
                     if bill:
                         yield bill
                 except Exception as exc:
@@ -55,16 +79,33 @@ class CongressCollector(BaseCollector):
                 except Exception as exc:
                     self.warn(source, exc)
 
-    def _govinfo(self, row: dict[str, str]) -> Article | None:
+    def _govinfo(self, row: dict[str, str], source: str = "govinfo_bills") -> Article | None:
         date = row.get("pubDate") or row.get("date")
         title = row.get("title", "")  # rss_items already decoded HTML entities and whitespace.
         if not title or not self.in_window(date):
             return None
-        package = PACKAGE.search(unquote(" ".join(
-            row.get(k, "") for k in ("packageId", "link", "guid", "description")
+        config = self.source_config(source)
+        is_law = source == "govinfo_plaw"
+        package = (LAW_PACKAGE if is_law else PACKAGE).search(unquote(" ".join(
+            row.get(k, "") for k in ("packageId", "link", "guid", "description", "title")
         )))
         if not package:
             return None
+        congress = int(package["congress"])
+        if congress < config["min_congress"]:
+            return None
+        number = package["number"]
+        if is_law:
+            kind, version, stage = "plaw", "publ", "SIGNED_INTO_LAW"
+        else:
+            kind = package["kind"].lower()
+            version = package["version"].lower()
+            stage = VERSION_STAGES.get(version, "")
+            if kind not in BILL_TYPES:
+                return None
+            if not stage and not (config["include_introduced_stage"] and version in INTRODUCED_VERSIONS):
+                return None
+        bill_id = f"{congress}-{kind}-{number}"
         pkg = package[0]
         root = f"{GOVINFO}/{pkg}"
         url = f"{root}/html/{pkg}.htm"
@@ -74,22 +115,27 @@ class CongressCollector(BaseCollector):
             blocks = page.select("pre") or [page.select_one("main, body") or page]
             content = "\n\n".join(filter(None, map(clean_text, blocks))) or content
         except Exception as exc:
-            self.warn("govinfo_bills", exc)
+            self.warn(source, exc)
 
-        congress = int(package["congress"])
-        kind = package["kind"].lower()
-        number = package["number"]
+        metadata = {
+            "packageId": pkg, "congress": congress, "bill_id": bill_id,
+            "bill_type": kind, "bill_number": number, "version": version,
+        }
+        if is_law:
+            # Only a bracketed bill citation in the enacting header identifies the
+            # originating bill. References in the operative text can be unrelated.
+            header = re.split(r"\bbe it enacted\b", content[:2000], maxsplit=1, flags=re.IGNORECASE)[0]
+            origin = LAW_BILL.search(header)
+            if origin:
+                bill_type = re.sub(r"[\s.]", "", origin[1]).lower()
+                metadata["origin_bill_id"] = f"{congress}-{bill_type}-{origin[2]}"
         return self.article(
-            "govinfo_bills", title, url, date, content_text=content, native_id=pkg,
-            raw_category=package["version"],
+            source, title, url, date, content_text=content, native_id=f"{bill_id}:{stage}",
+            legislative_stage=stage, raw_category=version, source_metadata=metadata,
             attachments=[
                 {"label": "PDF", "url": f"{root}/pdf/{pkg}.pdf"},
                 {"label": "XML", "url": f"{root}/xml/{pkg}.xml"},
             ],
-            source_metadata={
-                "packageId": pkg, "congress": congress, "bill_id": f"{congress}-{kind}-{number}",
-                "bill_type": kind, "bill_number": number, "version": package["version"],
-            },
         )
 
     def _api(self, url: str, **params) -> dict:
@@ -117,8 +163,16 @@ class CongressCollector(BaseCollector):
         kind = row["type"].lower().replace(".", "")
         congress = int(row["congress"])
         number = str(row["number"])
-        if not title or kind not in BILL_TYPES or not number.isdigit():
+        config = self.source_config("congress_api")
+        if not title or kind not in BILL_TYPES or not number.isdigit() or congress < config["min_congress"]:
             return None
+        action_text = clean_text(action.get("text") or "")
+        action_line = " ".join(action_text.split())
+        stage = action_stage(action_line)
+        if not stage:
+            introduced = re.search(r"\b(?:introduced|referred to)\b", action_line, re.I)
+            if not config["include_introduced_stage"] or not introduced:
+                return None
         web = f"https://www.congress.gov/bill/{_ordinal(congress)}-congress/{BILL_TYPES[kind]}/{number}"
         bill_id = f"{congress}-{kind}-{number}"
         try:
@@ -126,14 +180,16 @@ class CongressCollector(BaseCollector):
         except Exception as exc:
             self.warn("congress_api", exc)
             summary = ""
-        content = "\n\n".join(filter(None, (summary, clean_text(action.get("text") or ""))))
+        content = "\n\n".join(filter(None, (summary, action_text)))
+        metadata = {
+            "bill_id": bill_id, "congress": congress, "bill_type": kind,
+            "bill_number": number, "latest_action": action, "update_date": date,
+        }
+        law = LAW_NUMBER.search(action_line)
+        if law and int(law[1]) == congress:
+            metadata["public_law_id"] = f"{congress}-plaw-{law[2]}"
         return self.article(
-            "congress_api", title, web, date, content_text=content, native_id=bill_id,
-            raw_category=row["type"],
+            "congress_api", title, web, date, content_text=content, native_id=f"{bill_id}:{stage}",
+            legislative_stage=stage, raw_category=row["type"], source_metadata=metadata,
             attachments=[{"label": "Bill text", "url": web + "/text"}],
-            source_metadata={
-                "bill_id": bill_id, "congress": congress, "bill_type": kind,
-                "bill_number": number, "latest_action": action,
-                "update_date": date,
-            },
         )

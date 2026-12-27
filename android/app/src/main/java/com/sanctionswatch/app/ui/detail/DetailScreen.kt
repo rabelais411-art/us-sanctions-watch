@@ -8,6 +8,7 @@ import android.net.Uri
 import android.os.Build
 import android.widget.Toast
 import androidx.browser.customtabs.CustomTabsIntent
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -189,7 +190,7 @@ private fun ArticleReader(
     ) {
         item(key = "intro") {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                ArticleBadges(article)
+                ArticleBadges(article, inDetail = true)
                 SelectionContainer {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
@@ -213,6 +214,9 @@ private fun ArticleReader(
                     style = MaterialTheme.typography.bodySmall,
                 )
                 OfficialLink(article.url)
+                if (article.isChinaRelated && article.chinaFocusZh.isNotBlank()) {
+                    ChinaFocusCard(article.chinaFocusZh.trim())
+                }
                 GuidanceCard(article)
                 if (translation.isNotBlank()) {
                     FlowRow(
@@ -363,6 +367,33 @@ private fun readingText(text: String, keywords: Set<String>): List<AnnotatedStri
             }
         }
         result
+    }
+}
+
+@Composable
+private fun ChinaFocusCard(focus: String) {
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = colors.errorContainer,
+        contentColor = colors.onErrorContainer,
+        border = BorderStroke(2.dp, colors.error),
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                stringResource(R.string.detail_china_focus),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = colors.error,
+            )
+            SelectionContainer {
+                Text(focus, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+            }
+        }
     }
 }
 

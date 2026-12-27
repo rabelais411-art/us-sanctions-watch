@@ -24,6 +24,7 @@ def _release(number=1):
             {"label": "unsafe", "url": "javascript:alert(1)"},
         ],
         source_metadata={"document_number": str(number)},
+        is_china_related=True,
         match_tracks=["CHINA_SANCTIONS", "GLOBAL_SANCTIONS_GUIDANCE"],
         matched_rules=["china:China", "sanctions:sanctions"],
         ai_summary_zh="导读 <img src=x onerror=alert(1)>", ai_reason_zh="研判 & 依据",
@@ -51,7 +52,7 @@ def test_publish_contract_safe_html_and_native_id_retry(tmp_path):
     for html in (index, page):
         assert not html.select("script, svg, img, b")
         assert html.select_one("meta[name=viewport]") and article.title in html.get_text()
-        assert "全局提示" in html.get_text() and "涉华制裁" in html.get_text()
+        assert "合规提示·分析" in html.get_text() and "涉华焦点" in html.get_text()
     assert page.select_one(".body").get_text() == article.content_text
     assert article.ai_summary_zh in page.get_text() and article.ai_reason_zh in page.get_text()
     links = [anchor["href"] for anchor in page.select("a[href]")]
@@ -73,11 +74,12 @@ def test_bilingual_pages_preserve_paragraphs_and_escape_both_languages(tmp_path)
     page = BeautifulSoup((tmp_path / article.web_archive_path).read_text("utf-8"), "html.parser")
     for html in (index, page):
         assert not html.select("script, svg, img")
-    assert index.select_one("li a").get_text() == article.ai_title_zh
+    heading = f"🔴【涉华】 {article.ai_title_zh}"
+    assert index.select_one("li a").get_text() == heading
     assert index.select_one("li a + small[lang=en]").get_text() == article.title
     assert article.ai_translation_zh not in index.get_text()
-    assert page.title.get_text().startswith(article.ai_title_zh)
-    assert page.h1.get_text() == article.ai_title_zh
+    assert page.title.get_text().startswith(heading)
+    assert page.h1.get_text() == heading
     assert page.select_one("h1 + [lang=en]").get_text() == article.title
     headings = [h.get_text() for h in page.select("h2")]
     assert headings.index("中文导读") < headings.index("中文译文") < headings.index("官方原文")
@@ -104,10 +106,12 @@ def test_legacy_index_merge_and_article_retry_without_translation_fields(tmp_pat
     merged = builder.publish([newer], now=NOW + timedelta(minutes=30))
     assert [item["id"] for item in merged["items"]] == [newer.id, legacy.id]
     page = BeautifulSoup((tmp_path / legacy.web_archive_path).read_text("utf-8"), "html.parser")
-    assert page.select_one("h1[lang=en]").get_text() == legacy.title
+    assert page.select_one("h1[lang=en]").get_text() == f"🔴【涉华】 {legacy.title}"
     assert not page.select(".translation, .original") and "中文译文" not in page.get_text()
     listing = BeautifulSoup((tmp_path / "index.html").read_text("utf-8"), "html.parser")
-    assert [a.get_text() for a in listing.select("li a")] == [newer.ai_title_zh, legacy.title]
+    assert [a.get_text() for a in listing.select("li a")] == [
+        f"🔴【涉华】 {newer.ai_title_zh}", f"🔴【涉华】 {legacy.title}",
+    ]
     assert len(listing.select("li small")) == 1
     assert json.loads((tmp_path / legacy.article_path).read_text("utf-8")) == archive
 
@@ -189,7 +193,7 @@ def test_state_cold_start_schema_and_stable_noop(tmp_path):
     path = directory / "state.json"
     assert json.loads(path.read_text("utf-8")) == {
         "schema_version": 1, "updated_at": "2026-12-27T11:30:00Z",
-        "seen_ids": {}, "seen_urls": {},
+        "seen_ids": {}, "seen_urls": {}, "bill_stages": {},
     }
     store.record(article, now=NOW)
     store.save(now=NOW)
@@ -202,7 +206,7 @@ def test_state_cold_start_schema_and_stable_noop(tmp_path):
             "url": article.url, "title_hash": digest, "first_seen_at": "2026-12-27T11:30:00Z",
             "notified": False, "pushed_channels": [],
         }},
-        "seen_urls": {article.url: article.id},
+        "seen_urls": {article.url: article.id}, "bill_stages": {},
     }
     snapshot = path.read_bytes(), path.stat().st_mtime_ns
     later = NOW + timedelta(hours=12)
@@ -278,7 +282,7 @@ def test_state_atomic_failure_preserves_receipts_and_allows_retry(tmp_path, monk
     assert StateStore(tmp_path).seen_ids[key]["pushed_channels"] == ["email", "feishu"]
 
 
-@pytest.mark.parametrize("damage", ["truncated", "version", "dangling_url", "channels"])
+@pytest.mark.parametrize("damage", ["truncated", "version", "dangling_url", "channels", "bill_stages"])
 def test_state_damaged_history_is_preserved(tmp_path, damage):
     store = StateStore(tmp_path)
     item = _release()
@@ -291,8 +295,32 @@ def test_state_damaged_history_is_preserved(tmp_path, damage):
         state["seen_urls"][item.url] = _release(2).id
     elif damage == "channels":
         state["seen_ids"][item.id]["pushed_channels"] = "email"
+    elif damage == "bill_stages":
+        state["bill_stages"] = {"119-hr-5": ["UNKNOWN"]}
     payload = b"{" if damage == "truncated" else json.dumps(state).encode("utf-8")
     store.path.write_bytes(payload)
     with pytest.raises(ValueError):
         StateStore(tmp_path)
     assert store.path.read_bytes() == payload
+
+
+def test_legacy_state_load_then_write_bill_history_without_losing_receipts(tmp_path):
+    store = StateStore(tmp_path)
+    old = _release()
+    store.mark_pushed(store.record(old, now=NOW), "email")
+    store.save(now=NOW)
+    data = json.loads(store.path.read_text("utf-8"))
+    data.pop("bill_stages")
+    write_json_atomic(store.path, data)
+    store = StateStore(tmp_path)
+    assert store.bill_stages == {} and store.is_seen(old)
+    first = Article("govinfo_bills", "Export controls", "https://example.gov/s", NOW,
+                    source_metadata={"bill_id": "119-s-42"}, legislative_stage="PASSED_SENATE")
+    store.record(first, now=NOW)
+    store.save(now=NOW)
+    other = replace(first, source="congress_api", url="https://example.gov/new", title="New title",
+                    published_at=NOW + timedelta(days=1))
+    store = StateStore(tmp_path)
+    assert store.find_id(other) == first.id
+    assert store.seen_ids[old.id]["pushed_channels"] == ["email"]
+    assert store.bill_stages == {"119-s-42": ["PASSED_SENATE"]}

@@ -51,9 +51,11 @@ def validate_rules(doc: dict) -> None:
     for key in ("max_notify_per_run", "max_content_chars", "email_attachment_threshold_bytes"):
         _limit(doc, f"general.{key}")
     for path in ("general.include_trade_remedies", "general.include_non_china_general_license",
+                 "sources.congress.include_introduced_stage",
                  "llm_review.enabled_when_api_key_present", "llm_review.fail_open_on_high_confidence"):
         _require(doc, path, bool)
     for path in (
+        "fincen_domestic_routine_patterns",
         "trade_remedy_patterns", "china_signals.high_precision", "china_signals.standard",
         "sanctions_restriction_signals.strong", "sanctions_restriction_signals.supporting",
         "guidance_alert_signals.title_or_category",
@@ -70,16 +72,19 @@ def validate_rules(doc: dict) -> None:
         _require(doc, f"sources.{name}.enabled", bool)
         _limit(doc, f"sources.{name}.max_items_per_run")
     _require(doc, "sources.ofac_recent.auto_guidance_categories", list)
-    for path in ("sources.congress.govinfo_rss_url", "sources.dod_rss.rss_url"):
+    for path in ("sources.congress.govinfo_rss_url", "sources.congress.govinfo_plaw_rss_url",
+                 "sources.dod_rss.rss_url"):
         url = urlsplit(_require(doc, path, str))
         if url.scheme not in ("http", "https") or not url.hostname or url.username is not None:
             raise ValueError(f"Invalid URL in {path}")
     _limit(doc, "sources.congress.bill_scan_chars")
+    _limit(doc, "sources.congress.min_congress")
     agencies = _require(doc, "sources.federal_register.agencies", list)
     if not agencies or set(agencies).difference(FR_AGENCIES):
         raise ValueError("Invalid sources.federal_register.agencies")
     _limit(doc, "llm_review.timeout_seconds")
     _limit(doc, "llm_review.max_input_chars")
+    _limit(doc, "llm_review.max_china_excerpt_chars")
     if set(_require(doc, "llm_review.allow_llm_drop_for_sources", list)).difference(SOURCE_CONFIG):
         raise ValueError("Invalid llm_review.allow_llm_drop_for_sources")
 

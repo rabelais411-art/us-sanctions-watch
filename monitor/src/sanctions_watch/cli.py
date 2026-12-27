@@ -11,6 +11,7 @@ from pathlib import Path
 from .config import load_config
 from .models import SOURCE_CONFIG
 from .notifiers import NotificationOutcome, build_notifiers
+from .notifiers.base import TRACK_LABELS, article_labels
 from .pipeline import run_pipeline, select_sources
 
 
@@ -102,10 +103,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             _deliveries(result.outcomes)
         if args.output_preview:
             for article in result.hits:
-                labels = ["涉华制裁" if t == "CHINA_SANCTIONS" else "全局提示"
-                          for t in article.match_tracks]
+                labels = [TRACK_LABELS[t] for t in article.match_tracks]
                 print(f"  {article.published_at[:10]}　{article.agency_label}　"
-                      f"[{' / '.join(labels)}] {_preview(article.title)}")
+                      f"[{' / '.join(labels)}] {article_labels(article).prefix} {_preview(article.title)}")
         # Transient delivery errors must not prevent CI from committing successful receipts.
         return 0
     except Exception as exc:

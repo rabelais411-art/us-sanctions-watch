@@ -1,6 +1,6 @@
 # SPEC.md：美国制裁动态监测系统与安卓客户端技术契约
 
-版本：v1.0（2026-12-27冻结）
+版本：v2.0（2026-12-27升级冻结，向下兼容`schema_version=1`）
 适用范围：`软件开发/美国制裁监测/`全栈工程（Python云端监测引擎 + GitHub Actions发布 + 原生Android客户端`SanctionsWatch`）
 
 ---
@@ -83,14 +83,24 @@
 - `dod_rss` -> `agency_group = "DOD"`
 - `bis_news` -> `agency_group = "COMMERCE"`
 - `federal_register` -> 按主机构slug动态映射：`foreign-assets-control-office`->`OFAC`、`financial-crimes-enforcement-network`->`FINCEN`、`defense-department`->`DOD`、`industry-and-security-bureau`/`commerce-department`->`COMMERCE`
-- `govinfo_bills`、`congress_api` -> `agency_group = "CONGRESS"`
+- `govinfo_bills`、`govinfo_plaw`、`congress_api` -> `agency_group = "CONGRESS"`
 
-### 2.3 `match_tracks` 固定枚举（两类触发轨）
-- `CHINA_SANCTIONS`：涉华制裁法规、出口管制措施或对中国主体实施制裁/限制
-- `GLOBAL_SANCTIONS_GUIDANCE`：制裁相关的Alert、Guidance、Advisory、Analysis、FAQ或合规通告（即使与中国无关）
+### 2.3 `match_tracks` 固定枚举（三类触发轨）
+- `CHINA_SANCTIONS`：涉及中国或中国主体（含大陆/港澳/涉军企业等）的制裁、出口管制或限制措施（同时置`is_china_related = true`）
+- `GLOBAL_SANCTIONS_CONTROL`：全球制裁措施与出口管制动态（含非涉华OFAC行动、BIS出口管制/实体清单/执法、FinCEN 311条与制裁规避执法、DoD 1260H/军工供应链禁令、国会实质里程碑制裁/出口管制法案）
+- `GLOBAL_SANCTIONS_GUIDANCE`：制裁与出口管制相关的Alert、Guidance、Advisory、Analysis、FAQ或合规通告（即使与中国无关）
 
-### 2.4 规范化文章ID规则
+### 2.3.1 国会立法环节固定枚举（`legislative_stage` / `legislative_stage_label`）
+全渠道跳过“提案引入”（`ih`/`is`等初稿），仅追踪以下5大实质里程碑（非国会条目均为空字符串`""`）：
+- `COMMITTEE_REPORTED` -> `委员会审议报告`（GPO版本码`rh`/`rs`/`rch`/`rcs`/`rcp`或Congress API委员会报告动作）
+- `PASSED_HOUSE` -> `众议院通过`（GPO版本码`eh`/`cph`/`eah`/`rfs`/`ath`或Congress API众议院通过动作）
+- `PASSED_SENATE` -> `参议院通过`（GPO版本码`es`/`cps`/`eas`/`rfh`/`ats`或Congress API参议院通过动作）
+- `ENROLLED` -> `两院通过·呈送总统`（GPO版本码`enr`或Congress API呈送总统动作）
+- `SIGNED_INTO_LAW` -> `总统签署生效`（GovInfo `plaw.xml`且`congress >= 119`，或Congress API `Became Public Law`动作）
+
+### 2.4 规范化文章ID规则与国会分阶段去重
 `id = f"{source_prefix}-{YYYYMMDD}-{sha1(canonical_url_or_native_id)[:10]}"`，仅含小写字母、数字和连字符（安全用于文件名与URL路径）。
+- 国会条目将`native_id`设为`f"{bill_id}:{legislative_stage}"`（例如`119-s-6088:PASSED_SENATE`），确保同一法案推进到下一实质里程碑时生成新`id`并触发复推（同时将`is_stage_update`置为`true`），而在同一里程碑内跨GovInfo与Congress API仍保持严格去重。
 
 ### 2.5 `feed/index.json` 契约（schema_version = 1）
 ```json
@@ -112,8 +122,13 @@
       "url": "https://ofac.treasury.gov/recent-actions/20261218/",
       "article_path": "articles/ofac-20261218-a1b2c3d4e5.json",
       "web_archive_path": "web/ofac-20261218-a1b2c3d4e5.html",
-      "match_tracks": ["CHINA_SANCTIONS"],
+      "match_tracks": ["CHINA_SANCTIONS", "GLOBAL_SANCTIONS_CONTROL"],
       "matched_rules": ["china:PRC", "sanctions:SDN"],
+      "is_china_related": true,
+      "china_focus_zh": "涉及上海与香港2家实体，因涉伊朗采购网络被列入OFAC SDN清单。",
+      "legislative_stage": "",
+      "legislative_stage_label": "",
+      "is_stage_update": false,
       "raw_category": "Sanctions List Updates",
       "ai_title_zh": "",
       "ai_summary_zh": "",
@@ -149,10 +164,13 @@
   },
   "seen_urls": {
     "https://ofac.treasury.gov/recent-actions/20261218/": "ofac-20261218-a1b2c3d4e5"
+  },
+  "bill_stages": {
+    "119-s-6088": ["PASSED_SENATE"]
   }
 }
 ```
-幂等红线：同一URL（规范化去尾斜杠与跟踪参数）或同一`id`或同日同机构同标题指纹已记录在`state.json`中时，绝不重复推送；若本次推送部分通道失败，记录已成功通道，下次仅对未成功且处于有效窗口（48小时内）的条目补推，或在全部通道均未开启时仅记`notified: false`。
+幂等红线：同一URL（规范化去尾斜杠与跟踪参数）或同一`id`或同日同机构同标题指纹（国会条目另附`legislative_stage`）已记录在`state.json`中时，绝不重复推送；国会同一`bill_id`首次进入新里程碑时将`is_stage_update`置为`true`并追加进`bill_stages[bill_id]`；若本次推送部分通道失败，记录已成功通道，下次仅对未成功且处于有效窗口（48小时内）的条目补推，或在全部通道均未开启时仅记`notified: false`。
 
 ---
 

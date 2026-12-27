@@ -188,7 +188,7 @@ class BaseCollector(ABC):
         self, source: str, title: str, url: str, published_at: Any, *,
         content_text: str = "", raw_category: str = "", source_metadata: dict | None = None,
         attachments: list[dict[str, str]] | None = None, native_id: str | None = None,
-        agency_group: str | None = None,
+        agency_group: str | None = None, legislative_stage: str = "",
     ) -> Article:
         limit = self.settings.rules["general"]["max_content_chars"]
         truncated = len(content_text) > limit
@@ -203,7 +203,7 @@ class BaseCollector(ABC):
             source, title, url, iso_utc(published_at), agency_group=agency_group,
             content_text=content_text, raw_category=raw_category, source_metadata=source_metadata or {},
             attachments=attachments or [], native_id=native_id, fetched_at=iso_utc(self.now),
-            content_truncated=truncated,
+            content_truncated=truncated, legislative_stage=legislative_stage,
         )
 
     @abstractmethod

@@ -47,24 +47,6 @@
         "dingtalk"
       ]
     },
-    "fincen-press-20261218-0e3070c443": {
-      "url": "https://www.fincen.gov/news/news-releases/treasury-press-release-fincen-analysis-reveals-319-billion-linked-identity-related-suspicious-activity",
-      "title_hash": "1c17cff8834a8fd57894308ef146c95fd6f3f400",
-      "first_seen_at": "2026-12-27T12:05:51Z",
-      "notified": true,
-      "pushed_channels": [
-        "dingtalk"
-      ]
-    },
-    "ofac-20261218-37709621b0": {
-      "url": "https://ofac.treasury.gov/recent-actions/20261218",
-      "title_hash": "8a5ef2c82da301ab0b033e73c599d4abb0d79c48",
-      "first_seen_at": "2026-12-27T12:05:51Z",
-      "notified": true,
-      "pushed_channels": [
-        "dingtalk"
-      ]
-    },
     "fr-20261216-0a32e1a0f2": {
       "url": "https://www.federalregister.gov/documents/2026/12/16/2026-25537/notice-of-removal-of-designated-chinese-military-company",
       "title_hash": "d4f2a2cbc966c94c03c40bc5fa98ac822bc8bba8",
@@ -91,6 +73,208 @@
       "pushed_channels": [
         "dingtalk"
       ]
+    },
+    "fr-20261214-ddb3d8d5b1": {
+      "url": "https://www.federalregister.gov/documents/2026/12/14/2026-25325/agency-information-collection-activities-submission-to-the-office-of-management-and-budget-omb-for",
+      "title_hash": "32029448e96a41d1929e8e6d57135df366b8a7a3",
+      "first_seen_at": "2026-12-27T12:34:53Z",
+      "notified": true,
+      "pushed_channels": [
+        "dingtalk"
+      ]
+    },
+    "fr-20261214-b75205abac": {
+      "url": "https://www.federalregister.gov/documents/2026/12/14/2026-25321/agency-information-collection-activities-submission-to-the-office-of-management-and-budget-omb-for",
+      "title_hash": "9993682939e33243c71d43b2094a5ec04a8c7d65",
+      "first_seen_at": "2026-12-27T12:34:53Z",
+      "notified": true,
+      "pushed_channels": [
+        "dingtalk"
+      ]
+    },
+    "fr-20261214-90d29c25a1": {
+      "url": "https://www.federalregister.gov/documents/2026/12/14/2026-25319/agency-information-collection-activities-submission-to-the-office-of-management-and-budget-omb-for",
+      "title_hash": "10c465ca00674869cebb8dc645e2528f8b067d2c",
+      "first_seen_at": "2026-12-27T12:34:53Z",
+      "notified": true,
+      "pushed_channels": [
+        "dingtalk"
+      ]
+    },
+    "ofac-20261215-457dc8398a": {
+      "url": "https://ofac.treasury.gov/recent-actions/20261215",
+      "title_hash": "9fc88b7d258ba5617fe1c582f89bfef915fbf314",
+      "first_seen_at": "2026-12-27T12:34:53Z",
+      "notified": true,
+      "pushed_channels": [
+        "dingtalk"
+      ]
+    },
+    "fr-20261215-24649c3efe": {
+      "url": "https://www.federalregister.gov/documents/2026/12/15/2026-25491/procedures-to-apply-for-company-specific-onshoring-agreements-to-obtain-tariff-adjustments-for-uas",
+      "title_hash": "17553c21f950b24fc48ef65b317f83de531f8c8b",
+      "first_seen_at": "2026-12-27T12:34:53Z",
+      "notified": true,
+      "pushed_channels": [
+        "dingtalk"
+      ]
+    },
+    "fr-20261215-6eb3b55962": {
+      "url": "https://www.federalregister.gov/documents/2026/12/15/2026-25450/notice-of-ofac-sanctions-actions",
+      "title_hash": "c84c6e757316e695435974f3e1d42e916f4a6384",
+      "first_seen_at": "2026-12-27T12:34:53Z",
+      "notified": true,
+      "pushed_channels": [
+        "dingtalk"
+      ]
+    },
+    "ofac-20261216-44ed95796e": {
+      "url": "https://ofac.treasury.gov/recent-actions/20261216",
+      "title_hash": "57f6f03ee886e8d11541dd50c1665dbe73db95c2",
+      "first_seen_at": "2026-12-27T12:34:53Z",
+      "notified": true,
+      "pushed_channels": [
+        "dingtalk"
+      ]
+    },
+    "fr-20261216-5841ea598f": {
+      "url": "https://www.federalregister.gov/documents/2026/12/16/2026-25552/notice-of-request-for-public-comments-on-section-232-national-security-investigation-of-imports-of",
+      "title_hash": "2da39cd28d96e1295afc29527bcf4b0275c9d13d",
+      "first_seen_at": "2026-12-27T12:34:53Z",
+      "notified": true,
+      "pushed_channels": [
+        "dingtalk"
+      ]
+    },
+    "treasury-20261216-4fe0c80521": {
+      "url": "https://home.treasury.gov/news/press-releases/sb0716",
+      "title_hash": "f2e5e3e0cef9b40da87f6ec38bb40f42d5856e0a",
+      "first_seen_at": "2026-12-27T12:34:53Z",
+      "notified": true,
+      "pushed_channels": [
+        "dingtalk"
+      ]
+    },
+    "ofac-20261217-1065c189bd": {
+      "url": "https://ofac.treasury.gov/recent-actions/20261217",
+      "title_hash": "a7804c486e87d60d510afdb36330723dec1f7310",
+      "first_seen_at": "2026-12-27T12:34:53Z",
+      "notified": true,
+      "pushed_channels": [
+        "dingtalk"
+      ]
+    },
+    "fr-20261217-b7fef2274f": {
+      "url": "https://www.federalregister.gov/documents/2026/12/17/2026-25667/notice-of-ofac-sanctions-action",
+      "title_hash": "18ff05b8bf8315d8603154226fa553ddb094d746",
+      "first_seen_at": "2026-12-27T12:34:53Z",
+      "notified": true,
+      "pushed_channels": [
+        "dingtalk"
+      ]
+    },
+    "fr-20261218-90b0dc621f": {
+      "url": "https://www.federalregister.gov/documents/2026/12/18/2026-25813/notice-of-ofac-sanctions-action",
+      "title_hash": "ed3c6a234eb140f53d70cd6904241f10fe273345",
+      "first_seen_at": "2026-12-27T12:34:53Z",
+      "notified": true,
+      "pushed_channels": [
+        "dingtalk"
+      ]
+    },
+    "treasury-20261218-bae11ce36c": {
+      "url": "https://home.treasury.gov/news/press-releases/sb0718",
+      "title_hash": "beb582946a72229196f19f378c05893ae51ff5b0",
+      "first_seen_at": "2026-12-27T12:34:53Z",
+      "notified": true,
+      "pushed_channels": [
+        "dingtalk"
+      ]
+    },
+    "fr-20261221-73188e8f73": {
+      "url": "https://www.federalregister.gov/documents/2026/12/21/2026-25903/export-administration-regulations-combined-space-reform-csr",
+      "title_hash": "29ac8987e19676bde36c33d744b8b8d41ef28651",
+      "first_seen_at": "2026-12-27T12:34:53Z",
+      "notified": true,
+      "pushed_channels": [
+        "dingtalk"
+      ]
+    },
+    "fr-20261221-0c0616d907": {
+      "url": "https://www.federalregister.gov/documents/2026/12/21/2026-25859/notice-of-ofac-sanctions-action",
+      "title_hash": "b13506715420184719a3e6ffdf897e517283a2f6",
+      "first_seen_at": "2026-12-27T12:34:53Z",
+      "notified": true,
+      "pushed_channels": [
+        "dingtalk"
+      ]
+    },
+    "fincen-press-20261221-2d085355bc": {
+      "url": "https://www.fincen.gov/news/news-releases/treasury-press-release-treasury-takes-final-step-begin-whistleblower-awards",
+      "title_hash": "b18f41a5ee22c231065b79b7902d62fadec476be",
+      "first_seen_at": "2026-12-27T12:34:53Z",
+      "notified": true,
+      "pushed_channels": [
+        "dingtalk"
+      ]
+    },
+    "fr-20261222-22bbe07806": {
+      "url": "https://www.federalregister.gov/documents/2026/12/22/2026-26077/notice-of-ofac-sanctions-action",
+      "title_hash": "5ad60414a8d1f74cc9998f1bf243756b06c9d843",
+      "first_seen_at": "2026-12-27T12:34:53Z",
+      "notified": true,
+      "pushed_channels": [
+        "dingtalk"
+      ]
+    },
+    "fr-20261222-c679e7a9cf": {
+      "url": "https://www.federalregister.gov/documents/2026/12/22/2026-26073/dpas-directive-allocation-order-and-additional-requirements-for-recoverable-critical-minerals-and",
+      "title_hash": "6937ec6af8bbea96bfef066243adf636c082ec45",
+      "first_seen_at": "2026-12-27T12:34:53Z",
+      "notified": true,
+      "pushed_channels": [
+        "dingtalk"
+      ]
+    },
+    "fr-20261223-5d25881a2c": {
+      "url": "https://www.federalregister.gov/documents/2026/12/23/2026-26205/whistleblower-incentives-and-protections",
+      "title_hash": "506b0bcb9ee9c83584504c9054a5a9e9148d1859",
+      "first_seen_at": "2026-12-27T12:34:53Z",
+      "notified": true,
+      "pushed_channels": [
+        "dingtalk"
+      ]
+    },
+    "fr-20261223-ea3e05c33b": {
+      "url": "https://www.federalregister.gov/documents/2026/12/23/2026-26095/certain-steel-nails-from-socialist-republic-of-vietnam-rescission-of-countervailing-duty",
+      "title_hash": "7e7801c2e8e5de9f85be1132b7fd6b11ad4edfec",
+      "first_seen_at": "2026-12-27T12:34:53Z",
+      "notified": true,
+      "pushed_channels": [
+        "dingtalk"
+      ]
+    },
+    "fr-20261223-f015bcb44a": {
+      "url": "https://www.federalregister.gov/documents/2026/12/23/2026-26088/van-type-trailers-and-subassemblies-thereof-from-mexico-final-affirmative-countervailing-duty",
+      "title_hash": "cf4ffff5b6292ade23ef1e58b25e467a036b6878",
+      "first_seen_at": "2026-12-27T12:34:53Z",
+      "notified": true,
+      "pushed_channels": [
+        "dingtalk"
+      ]
+    },
+    "govinfo-20261224-fbcb9d18b5": {
+      "url": "https://www.govinfo.gov/content/pkg/BILLS-119s6088cps/html/BILLS-119s6088cps.htm",
+      "title_hash": "2434ea7b8aefe68ec0a65390cd5dc60e8d476aeb",
+      "first_seen_at": "2026-12-27T12:34:53Z",
+      "notified": true,
+      "pushed_channels": [
+        "dingtalk"
+      ],
+      "legislative_stage": "PASSED_SENATE",
+      "bill_ids": [
+        "119-s-6088"
+      ]
     }
   },
   "seen_urls": {
@@ -99,10 +283,29 @@
     "https://www.govinfo.gov/content/pkg/BILLS-119hr11406ih/html/BILLS-119hr11406ih.htm": "govinfo-20261223-8e94c8f5e8",
     "https://www.fincen.gov/news/news-releases/temporary-limited-exceptive-relief-certain-beneficial-ownership-information-reports-fincen-id-submissions": "fincen-press-20261223-eebcde71ed",
     "https://www.federalregister.gov/documents/2026/12/22/2026-26009/additions-and-revisions-to-the-entity-list": "fr-20261222-c9e723f449",
-    "https://www.fincen.gov/news/news-releases/treasury-press-release-fincen-analysis-reveals-319-billion-linked-identity-related-suspicious-activity": "fincen-press-20261218-0e3070c443",
-    "https://ofac.treasury.gov/recent-actions/20261218": "ofac-20261218-37709621b0",
     "https://www.federalregister.gov/documents/2026/12/16/2026-25537/notice-of-removal-of-designated-chinese-military-company": "fr-20261216-0a32e1a0f2",
     "https://www.federalregister.gov/documents/2026/12/15/2026-25447/implementation-of-certain-controls-on-critical-quantum-and-semiconductor-technologies": "fr-20261215-374e23f8fe",
-    "https://ofac.treasury.gov/recent-actions/20261214": "ofac-20261214-17c2a26602"
+    "https://ofac.treasury.gov/recent-actions/20261214": "ofac-20261214-17c2a26602",
+    "https://www.federalregister.gov/documents/2026/12/14/2026-25325/agency-information-collection-activities-submission-to-the-office-of-management-and-budget-omb-for": "fr-20261214-ddb3d8d5b1",
+    "https://www.federalregister.gov/documents/2026/12/14/2026-25321/agency-information-collection-activities-submission-to-the-office-of-management-and-budget-omb-for": "fr-20261214-b75205abac",
+    "https://www.federalregister.gov/documents/2026/12/14/2026-25319/agency-information-collection-activities-submission-to-the-office-of-management-and-budget-omb-for": "fr-20261214-90d29c25a1",
+    "https://ofac.treasury.gov/recent-actions/20261215": "ofac-20261215-457dc8398a",
+    "https://www.federalregister.gov/documents/2026/12/15/2026-25491/procedures-to-apply-for-company-specific-onshoring-agreements-to-obtain-tariff-adjustments-for-uas": "fr-20261215-24649c3efe",
+    "https://www.federalregister.gov/documents/2026/12/15/2026-25450/notice-of-ofac-sanctions-actions": "fr-20261215-6eb3b55962",
+    "https://ofac.treasury.gov/recent-actions/20261216": "ofac-20261216-44ed95796e",
+    "https://www.federalregister.gov/documents/2026/12/16/2026-25552/notice-of-request-for-public-comments-on-section-232-national-security-investigation-of-imports-of": "fr-20261216-5841ea598f",
+    "https://home.treasury.gov/news/press-releases/sb0716": "treasury-20261216-4fe0c80521",
+    "https://ofac.treasury.gov/recent-actions/20261217": "ofac-20261217-1065c189bd",
+    "https://www.federalregister.gov/documents/2026/12/17/2026-25667/notice-of-ofac-sanctions-action": "fr-20261217-b7fef2274f",
+    "https://www.federalregister.gov/documents/2026/12/18/2026-25813/notice-of-ofac-sanctions-action": "fr-20261218-90b0dc621f",
+    "https://home.treasury.gov/news/press-releases/sb0718": "treasury-20261218-bae11ce36c",
+    "https://www.federalregister.gov/documents/2026/12/21/2026-25903/export-administration-regulations-combined-space-reform-csr": "fr-20261221-73188e8f73",
+    "https://www.federalregister.gov/documents/2026/12/21/2026-25859/notice-of-ofac-sanctions-action": "fr-20261221-0c0616d907",
+    "https://www.fincen.gov/news/news-releases/treasury-press-release-treasury-takes-final-step-begin-whistleblower-awards": "fincen-press-20261221-2d085355bc",
+    "https://www.federalregister.gov/documents/2026/12/22/2026-26077/notice-of-ofac-sanctions-action": "fr-20261222-22bbe07806",
+    "https://www.federalregister.gov/documents/2026/12/22/2026-26073/dpas-directive-allocation-order-and-additional-requirements-for-recoverable-critical-minerals-and": "fr-20261222-c679e7a9cf",
+    "https://www.federalregister.gov/documents/2026/12/23/2026-26205/whistleblower-incentives-and-protections": "fr-20261223-5d25881a2c",
+    "https://www.federalregister.gov/documents/2026/12/23/2026-26095/certain-steel-nails-from-socialist-republic-of-vietnam-rescission-of-countervailing-duty": "fr-20261223-ea3e05c33b",
+    "https://www.federalregister.gov/documents/2026/12/23/2026-26088/van-type-trailers-and-subassemblies-thereof-from-mexico-final-affirmative-countervailing-duty": "fr-20261223-f015bcb44a"
   }
 }

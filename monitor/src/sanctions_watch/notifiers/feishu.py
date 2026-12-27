@@ -8,7 +8,7 @@ import json
 import time
 
 from ..models import Article
-from .base import WebhookNotifier, tracks
+from .base import WebhookNotifier, article_labels, tracks
 
 
 def _plain(content: str) -> dict:
@@ -29,15 +29,21 @@ class FeishuNotifier(WebhookNotifier):
                 "header": {"template": "turquoise", "title": _plain("美制裁动态 · 推送测试")},
                 "elements": [{"tag": "div", "text": _plain("飞书通知已连通。")}],
             }
+        labels = article_labels(article)
         zh = " ".join(article.ai_title_zh.split())
-        title = _preview(f"{tracks(article)} | {zh or article.title}", 240)
+        title = _preview(f"{labels.prefix} {zh or article.title}", 240)
         rules = _preview("、".join(article.matched_rules), min(800, preview_limit))
-        info = f"{article.agency_label} · {article.published_at}\n命中规则　{rules}"
+        info = f"{article.agency_label} · {article.published_at} · {tracks(article)}"
+        if labels.stage:
+            info += f" · {labels.stage}"
+        if rules:
+            info += f"\n命中规则　{rules}"
         blocks = []
         if zh:
             blocks.append("原标题：" + _preview(article.title, min(500, preview_limit)))
         blocks.append(info)
-        sections = (("中文导读", _preview(article.ai_summary_zh, preview_limit)),
+        sections = (("涉华专项标注", _preview(labels.focus, preview_limit)),
+                    ("中文导读", _preview(article.ai_summary_zh, preview_limit)),
                     ("中文译文节选", _preview(article.ai_translation_zh, preview_limit)),
                     ("英文原文摘录", article.content_excerpt))
         excerpts = [f"{label}\n{text}" for label, text in sections if text.strip()]
@@ -49,7 +55,7 @@ class FeishuNotifier(WebhookNotifier):
         ]
         return {
             "header": {
-                "template": "red" if "CHINA_SANCTIONS" in article.match_tracks else "turquoise",
+                "template": "red" if labels.focus else "turquoise",
                 "title": _plain(title),
             },
             "elements": [

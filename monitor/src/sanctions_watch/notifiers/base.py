@@ -13,9 +13,36 @@ import httpx
 from ..models import Article
 
 TRACK_LABELS = {
-    "CHINA_SANCTIONS": "涉华制裁",
-    "GLOBAL_SANCTIONS_GUIDANCE": "全局提示",
+    "CHINA_SANCTIONS": "涉华焦点",
+    "GLOBAL_SANCTIONS_CONTROL": "全球制裁·管制",
+    "GLOBAL_SANCTIONS_GUIDANCE": "合规提示·分析",
 }
+
+
+@dataclass(frozen=True)
+class ArticleLabels:
+    prefix: str
+    stage: str
+    focus: str
+
+
+def article_labels(article: Article | Mapping) -> ArticleLabels:
+    """Use the same badges for notifications, full articles and legacy index rows."""
+    item = vars(article) if isinstance(article, Article) else article
+    matched = item["match_tracks"]
+    stage = ""
+    if label := item.get("legislative_stage_label"):
+        status = "立法推进" if item.get("is_stage_update") else "立法环节"
+        stage = f"【{status}：{label}】"
+    focus = ""
+    if item.get("is_china_related") or "CHINA_SANCTIONS" in matched:
+        prefix = "🔴【涉华】"
+        focus = (item.get("china_focus_zh") or "").strip() or "涉华主体和具体措施请核对官方原文。"
+    elif "GLOBAL_SANCTIONS_CONTROL" in matched:
+        prefix = "🌐【全球制裁·管制】"
+    else:
+        prefix = "📌【合规提示】"
+    return ArticleLabels(prefix + stage, stage, focus)
 
 
 def tracks(article: Article) -> str:

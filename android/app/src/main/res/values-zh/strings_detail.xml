@@ -6,6 +6,8 @@
     <string name="detail_unbookmark">取消收藏</string>
     <string name="detail_share">分享官方原文链接</string>
     <string name="detail_official">打开官方原文链接</string>
+    <string name="detail_china_focus">涉华专项标注</string>
+    <string name="detail_stage_update">立法推进 · %1$s</string>
     <string name="detail_guidance">中文要点导读与命中规则</string>
     <string name="detail_reason">研判依据</string>
     <string name="detail_collapse">收起导读</string>

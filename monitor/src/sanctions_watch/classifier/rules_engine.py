@@ -1,11 +1,11 @@
-"""分源双轨初筛。证据保留命中处的英文大小写和标点。"""
+"""按来源筛选管制行动与合规提示，并独立标出全文中的涉华证据。"""
 
 from __future__ import annotations
 
 import re
 
 from ..config import Settings, load_config
-from ..models import SOURCE_CONFIG, Article, RuleResult
+from ..models import LEGISLATIVE_STAGES, SOURCE_CONFIG, Article, RuleResult
 
 
 def _compile(patterns: list[str]) -> list[re.Pattern[str]]:
@@ -21,41 +21,128 @@ def _evidence(kind: str, terms: list[str]) -> list[str]:
     return [f"{kind}:{term}" for term in terms]
 
 
-# 仅用于判定商务部贸易救济例外，不向其他来源额外注入关键词。
+class _ChinaSignals:
+    def __init__(self, rules: dict):
+        self.negative = _compile([
+            r"(?<!\w)" + r"[^\S\n]+".join(map(re.escape, phrase.split())) + r"(?!\w)"
+            for phrase in rules["negative_china_phrases"]
+        ])
+        self.precise = _compile(rules["china_signals"]["high_precision"])
+        self.standard = _compile(rules["china_signals"]["standard"])
+
+    def mask(self, text: str) -> str:
+        # 等长替换，既保留同篇其他涉华信号，又可按命中位置回取未改写的证据。
+        for pattern in self.negative:
+            text = pattern.sub(lambda m: " " * len(m[0]), text)
+        return text
+
+
+def extract_china_excerpts(article: Article, settings: Settings) -> str:
+    """在全文中定位有效涉华段落。限长时优先保留靠近文末的主体。"""
+    remaining = settings.rules["llm_review"]["max_china_excerpt_chars"]
+    if not article.content_text or remaining <= 0:
+        return ""
+    signals = _ChinaSignals(settings.rules)
+    # 空行分段，段内保留公司名、地址之间的换行。检索时兼容 PDF 中跨行的 Hong Kong 等词。
+    body = re.sub(r"\s+", lambda m: "\n" * min(2, m[0].count("\n")) or " ", article.content_text)
+    text = signals.mask(body.replace("\n", " "))
+    spans = sorted(m.span() for pattern in signals.precise + signals.standard
+                   for m in pattern.finditer(text))
+    excerpts: list[str] = []
+    stop = len(body)
+    for start, end in reversed(spans):
+        if end > stop or end - start > remaining:
+            continue
+        # 一个自然段也可能是一整份电子清单。围绕命中取片段，给其他段落留出空间。
+        width = min(500, remaining)
+        left = max(0, start - max(0, width - (end - start)) // 2)
+        before = body.rfind("\n\n", max(0, end - width), start)
+        paragraph_start = before + 2 if before >= 0 else 0
+        right = min(stop, max(left, paragraph_start) + width)
+        after = body.find("\n\n", end, right)
+        if after >= 0:
+            right = after
+        left = max(paragraph_start, right - width)
+        excerpt = body[left:right].strip()
+        if excerpt and excerpt not in excerpts:
+            excerpts.append(excerpt)
+            remaining -= len(excerpt) + 1
+            if remaining <= 0:
+                break
+        stop = left
+    return "\n".join(reversed(excerpts))
+
+
+# 仅用于判定商务部贸易救济例外，不向其他来源额外注入关键词（避免 ITA 保护令例行单数 sanction 误放行）。
 _TRADE_EXCEPTION = re.compile(
     r"\b(?:export controls?|export administration regulations|export enforcement|"
     r"entity list|unverified list|denied persons list|temporary denial order|"
     r"military end[ -]user|foreign direct product rule|fdpr|icts|connected vehicles?|"
-    r"national security)\b",
+    r"national security|ofac|sdn|sanctions|outbound investment)\b",
+    re.IGNORECASE,
+)
+
+# 机关特有的缩写及执法表述。EAR 限大写，避免把普通名词 ear 当成管制信号。
+_EAR = re.compile(r"\bEAR\b")
+_OFAC_GL = re.compile(r"\bGLs?\b")
+_FINCEN_ACTION = re.compile(
+    r"\b(?:evasion|evad(?:e[ds]?|ing)|circumvent(?:s|ed|ing|ion)?|311 actions?)\b|§\s*311\b",
+    re.IGNORECASE,
+)
+# 仅补充官方标题中单独使用的简称和倒装用语。
+_FINCEN_SHORT_ROUTINE = re.compile(
+    r"\b(?:BOI|FBAR.{0,100}(?:deadline|extension)|(?:deadline|extension).{0,100}FBAR|"
+    r"real[ -]estate.{0,100}(?:GTOs?|geographic targeting orders?)|"
+    r"GTOs?.{0,100}real[ -]estate|marijuana businesses|BSA.{0,80}marijuana)\b",
+    re.IGNORECASE,
+)
+_DOD_ACTION = re.compile(
+    r"\b(?:military(?:-industrial)? compan(?:y|ies)|military-industrial complex|"
+    r"procurement (?:prohibitions?|bans?|restrictions?)|"
+    r"(?:ban|prohibition|restriction)s? on (?:\w+ ){0,3}procurement|"
+    r"prohibit(?:s|ed|ing)? (?:\w+ ){0,3}procurement)\b",
     re.IGNORECASE,
 )
 
 
-def _is_bis_only(article: Article) -> bool:
-    """Commerce 父机构可以同时列出 BIS 或 ITA，避免误伤 BIS 本身的复审。"""
+# 排除联邦公报纯文书表单备案通知（Paperwork Reduction Act / OMB 表单续期，非实质制裁或规则变更）。
+_FR_PAPERWORK = re.compile(
+    r"\b(?:agency information collection activit(?:y|ies)|"
+    r"proposed information collection\s*;\s*comment request|"
+    r"submission to the office of management and budget \(omb\))\b",
+    re.IGNORECASE,
+)
+
+
+def _is_ita(article: Article) -> bool:
+    agencies = article.source_metadata.get("agencies") or []
+    slugs = {agency.get("slug") if isinstance(agency, dict) else agency for agency in agencies}
+    return "international-trade-administration" in slugs and "industry-and-security-bureau" not in slugs
+
+
+def _is_bis(article: Article) -> bool:
+    """FR 有时将 Commerce 父机构列在 BIS 之前。"""
+    if article.source == "bis_news":
+        return True
+    if article.source != "federal_register" or article.agency_group != "COMMERCE":
+        return False
+    if article.source_metadata.get("primary_slug") == "industry-and-security-bureau":
+        return True
     agencies = article.source_metadata.get("agencies") or []
     slugs = {agency.get("slug") if isinstance(agency, dict) else agency for agency in agencies}
     return "industry-and-security-bureau" in slugs and "international-trade-administration" not in slugs
 
 
 class RulesEngine:
-    """规则没有数值权重。强限制或机构固有语境确立高置信命中。
-
-    只有辅助限制词时进入灰区，BIS 新闻和 FinCEN 执法中的高精度涉华
-    信号可加强这类命中。双轨只要有一轨达到高置信就保留高置信状态。
-    """
+    """强信号和机构固有语境确定全球轨道。仅涉华且只有辅助限制词时可进入复核。"""
 
     def __init__(self, settings: Settings | None = None):
         rules = (settings or load_config()).rules
         self.general = rules["general"]
         self.sources = rules["sources"]
-        self.negative = _compile([
-            r"(?<!\w)" + r"[^\S\n]+".join(map(re.escape, phrase.split())) + r"(?!\w)"
-            for phrase in rules["negative_china_phrases"]
-        ])
+        self.china = _ChinaSignals(rules)
         self.trade = _compile(rules["trade_remedy_patterns"])
-        self.precise = _compile(rules["china_signals"]["high_precision"])
-        self.standard = _compile(rules["china_signals"]["standard"])
+        self.domestic = _compile(rules["fincen_domestic_routine_patterns"])
         self.strong = _compile(rules["sanctions_restriction_signals"]["strong"])
         self.supporting = _compile(rules["sanctions_restriction_signals"]["supporting"])
         guidance = rules["guidance_alert_signals"]
@@ -81,74 +168,96 @@ class RulesEngine:
         result = self._evaluate(article)
         article.match_tracks = result.match_tracks.copy()
         article.matched_rules = result.matched_rules.copy()
+        article.is_china_related = "CHINA_SANCTIONS" in result.match_tracks
+        if not article.is_china_related:
+            article.china_focus_zh = ""
         return result
 
     def _evaluate(self, article: Article) -> RuleResult:
         source = article.source
         config = self.sources[SOURCE_CONFIG[source]]
-        if not config["enabled"]:
+        congress = article.agency_group == "CONGRESS"
+        if not config["enabled"] or (congress and article.legislative_stage not in LEGISLATIVE_STAGES):
             return RuleResult([], [], False, False)
 
         headline, text = self._fields(article)
+        if source == "federal_register" and _FR_PAPERWORK.search(headline):
+            return RuleResult([], [], False, False)
+
+        ofac = source == "ofac_recent" or (
+            source == "federal_register" and article.agency_group == "OFAC"
+        )
+        bis = _is_bis(article)
+        fincen = article.agency_group == "FINCEN"
+        strong = _hits(self.strong, text)
+        if _EAR.search(text):
+            strong.append("EAR")
+        if fincen and (match := _FINCEN_ACTION.search(text)):
+            strong.append(match[0])
+        if article.agency_group == "DOD" and (match := _DOD_ACTION.search(text)):
+            strong.append(match[0])
+        if congress and not strong:
+            return RuleResult([], [], False, False)
+
         trade: list[str] = []
         exception = None
-        if source == "federal_register" and article.agency_group == "COMMERCE" and not _is_bis_only(article):
+        if source == "federal_register" and article.agency_group == "COMMERCE" and not bis:
             trade = _hits(self.trade, text)
             if trade:
                 exception = _TRADE_EXCEPTION.search(text)
                 if not exception and not self.general["include_trade_remedies"]:
                     return RuleResult([], [], False, False)
 
-        # 局部屏蔽负向短语，保留同一篇稿件其他位置的有效涉华线索。
-        china_text = text
-        for pattern in self.negative:
-            china_text = pattern.sub(" ", china_text)
-        precise = _hits(self.precise, china_text)
-        china = precise + _hits(self.standard, china_text)
-        ofac = source == "ofac_recent" or (
-            source == "federal_register" and article.agency_group == "OFAC"
-        )
-        tracks: list[str] = []
-        evidence: list[str] = []
-        high = False
-        if china:
-            strong = _hits(self.strong, text)
-            supporting = _hits(self.supporting, text)
-            if strong or ofac or supporting or trade:
-                tracks.append("CHINA_SANCTIONS")
-                evidence.extend(_evidence("china", china))
-                evidence.extend(_evidence("sanctions", strong))
-                evidence.extend(_evidence("supporting", supporting))
-                evidence.extend(_evidence("trade_remedy", trade))
-                if exception:
-                    evidence.append(f"trade_exception:{exception[0]}")
-                if ofac and not strong:
-                    evidence.append("agency:OFAC")
-                high = bool(strong or ofac or trade or (
-                    precise and source in {"bis_news", "fincen_enforcement"}
-                ))
+        # 先用法案前段确定是否属制裁议题。进入监测范围后，涉华名单须查到文末。
+        china_text = article.title + "\n" + " ".join(article.content_text.split()) if congress else text
+        china_text = self.china.mask(china_text)
+        precise = _hits(self.china.precise, china_text)
+        china = precise + _hits(self.china.standard, china_text)
+        if fincen and not (strong or china):
+            notice = " ".join(text.split())
+            if _hits(self.domestic, notice) or _FINCEN_SHORT_ROUTINE.search(notice):
+                return RuleResult([], [], False, False)
 
-        # 只有提示类词要求出现在标题或栏目，制裁语境允许来自正文。
         markers = _hits(self.guidance, headline)
-        if ofac and not china and not self.general["include_non_china_general_license"]:
-            markers = [m for m in markers if m.casefold() not in {"general license", "general licenses"}]
+        if ofac:
+            if not china and not self.general["include_non_china_general_license"]:
+                markers = [m for m in markers if m.casefold() not in {"general license", "general licenses"}]
+            elif match := _OFAC_GL.search(headline):
+                markers.append(match[0])
 
         category = article.source_metadata.get("category") or article.raw_category
         auto = source == "ofac_recent" and category in config["auto_guidance_categories"]
         advisory = source == "fincen_advisories"
-        if auto or advisory or markers:
-            context = _hits(self.context, text)
-            if ofac or context:
-                tracks.append("GLOBAL_SANCTIONS_GUIDANCE")
-                high = True
-                if auto:
-                    evidence.append(f"category:{category}")
-                if advisory:
-                    evidence.append("source:fincen_advisories")
-                evidence.extend(_evidence("guidance", markers))
-                if not ofac:
-                    evidence.extend(_evidence("context", context))
-                elif not auto:
-                    evidence.append("agency:OFAC")
+        context = _hits(self.context, text) if advisory or markers else []
+        control = bool(ofac or bis or strong)
+        guidance = bool(auto or (markers and (control or fincen or context))
+                        or (advisory and (context or strong or china)))
+        supporting = _hits(self.supporting, text) if china else []
+        if not (control or guidance or (china and (supporting or trade))):
+            return RuleResult([], [], False, False)
 
+        tracks = []
+        evidence = _evidence("china", china)
+        if china:
+            tracks.append("CHINA_SANCTIONS")
+        if control:
+            tracks.append("GLOBAL_SANCTIONS_CONTROL")
+        evidence.extend(_evidence("sanctions", strong))
+        evidence.extend(_evidence("supporting", supporting))
+        evidence.extend(_evidence("trade_remedy", trade))
+        if exception:
+            evidence.append(f"trade_exception:{exception[0]}")
+        if ofac or bis:
+            evidence.append("agency:OFAC" if ofac else "agency:BIS")
+        if guidance:
+            tracks.append("GLOBAL_SANCTIONS_GUIDANCE")
+            if auto:
+                evidence.append(f"category:{category}")
+            if advisory:
+                evidence.append("source:fincen_advisories")
+            evidence.extend(_evidence("guidance", markers))
+            if not ofac:
+                evidence.extend(_evidence("context", context))
+
+        high = bool(control or guidance or trade or (precise and source == "fincen_enforcement"))
         return RuleResult(tracks, list(dict.fromkeys(evidence)), high, bool(tracks) and not high)

@@ -41,6 +41,11 @@ data class FeedIndexItemDto(
     @SerialName("content_excerpt") val contentExcerpt: String = "",
     @SerialName("content_length") val contentLength: Int = 0,
     @SerialName("content_truncated") val contentTruncated: Boolean = false,
+    @SerialName("is_china_related") val isChinaRelated: Boolean = false,
+    @SerialName("china_focus_zh") val chinaFocusZh: String = "",
+    @SerialName("legislative_stage") val legislativeStage: String = "",
+    @SerialName("legislative_stage_label") val legislativeStageLabel: String = "",
+    @SerialName("is_stage_update") val isStageUpdate: Boolean = false,
 )
 
 // Article fields are flat on the wire. No wrapper object surrounds the index fields.
@@ -69,6 +74,11 @@ data class ArticleDetailDto(
     @SerialName("ai_translation_zh") val aiTranslationZh: String = "",
     val attachments: List<AttachmentDto> = emptyList(),
     @SerialName("source_metadata") val sourceMetadata: JsonObject = JsonObject(emptyMap()),
+    @SerialName("is_china_related") val isChinaRelated: Boolean = false,
+    @SerialName("china_focus_zh") val chinaFocusZh: String = "",
+    @SerialName("legislative_stage") val legislativeStage: String = "",
+    @SerialName("legislative_stage_label") val legislativeStageLabel: String = "",
+    @SerialName("is_stage_update") val isStageUpdate: Boolean = false,
 )
 
 @Serializable

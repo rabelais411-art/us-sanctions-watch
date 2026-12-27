@@ -5,10 +5,10 @@ import java.util.Locale
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 val AGENCIES = listOf("CONGRESS", "OFAC", "FINCEN", "DOD", "COMMERCE")
-val TRACKS = listOf("CHINA_SANCTIONS", "GLOBAL_SANCTIONS_GUIDANCE")
+val TRACKS = listOf("CHINA_SANCTIONS", "GLOBAL_SANCTIONS_CONTROL", "GLOBAL_SANCTIONS_GUIDANCE")
 
-fun matchesTrack(tracks: List<String>, filter: String?): Boolean =
-    filter == null || filter in tracks
+fun matchesTrack(tracks: List<String>, filter: String?, isChinaRelated: Boolean = false): Boolean =
+    filter == null || filter in tracks || (filter == "CHINA_SANCTIONS" && isChinaRelated)
 
 private val spaces = Regex("\\s+")
 private val trackingKeys = setOf("fbclid", "gclid", "msclkid", "mc_cid", "mc_eid")
@@ -36,17 +36,19 @@ fun notificationCandidates(
 ): List<FeedIndexItemDto> {
     if (!notificationsEnabled) return emptyList()
     val ids = HashSet<String>()
-    val urls = HashSet<String>()
-    val titles = HashSet<String>()
+    val urls = HashSet<Pair<String, String>>()
+    val titles = HashSet<Pair<String, String>>()
     fun remember(item: FeedIndexItemDto): Boolean {
+        // Congress can reuse a bill URL and title across milestones. IDs remain globally unique.
+        val stage = if (item.agencyGroup == "CONGRESS") item.legislativeStage else ""
         val newId = ids.add(item.id)
-        val newUrl = urls.add(canonicalUrl(item.url))
-        val newTitle = titles.add(item.titleKey())
+        val newUrl = urls.add(canonicalUrl(item.url) to stage)
+        val newTitle = titles.add(item.titleKey() to stage)
         return newId && newUrl && newTitle
     }
     previous.forEach { remember(it) }
     return incoming.filter { item ->
         item.agencyGroup !in mutedAgencies &&
-            TRACKS.any { matchesTrack(item.matchTracks, it) } && remember(item)
+            TRACKS.any { matchesTrack(item.matchTracks, it, item.isChinaRelated) } && remember(item)
     }
 }

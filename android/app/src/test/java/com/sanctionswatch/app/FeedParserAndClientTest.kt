@@ -91,6 +91,11 @@ class FeedParserAndClientTest {
         assertEquals("web/$id.html", item.webArchivePath)
         assertEquals(listOf("china:PRC", "sanctions:SDN"), item.matchedRules)
         assertEquals(listOf("CHINA_SANCTIONS", "GLOBAL_SANCTIONS_GUIDANCE"), item.matchTracks)
+        assertFalse(item.isChinaRelated)
+        assertEquals("", item.chinaFocusZh)
+        assertEquals("", item.legislativeStage)
+        assertEquals("", item.legislativeStageLabel)
+        assertFalse(item.isStageUpdate)
         assertFalse(item.contentTruncated)
         val first = server.takeRequest()
         assertEquals("/watch/index.json", first.path)
@@ -101,11 +106,52 @@ class FeedParserAndClientTest {
         assertEquals(item.title, body.title)
         assertEquals("", body.aiTitleZh)
         assertEquals("", body.aiTranslationZh)
+        assertFalse(body.isChinaRelated)
+        assertEquals("", body.chinaFocusZh)
+        assertEquals("", body.legislativeStage)
+        assertEquals("", body.legislativeStageLabel)
+        assertFalse(body.isStageUpdate)
         assertEquals(item.publishedAt, body.publishedAt)
         assertEquals(item.contentLength, body.contentText.length)
         assertEquals("China\n\nOFAC", body.contentText)
         assertEquals("119", body.sourceMetadata.getValue("congress").jsonPrimitive.content)
         assertEquals(AttachmentDto("PDF", "https://example.org/notice.pdf"), body.attachments.single())
+    }
+
+    @Test
+    fun schemaOneIndexAndFlatDetailDecodeV2ChinaAndLegislativeFields() {
+        val bill = """
+            "id": "bill-20261227-0123456789",
+            "source": "govinfo_bills",
+            "agency_group": "CONGRESS",
+            "title": "Export Control Act",
+            "published_at": "2026-12-27T00:00:00Z",
+            "fetched_at": "2026-12-27T12:00:00Z",
+            "url": "https://example.org/hr1",
+            "article_path": "articles/bill-20261227-0123456789.json",
+            "match_tracks": ["CHINA_SANCTIONS", "GLOBAL_SANCTIONS_CONTROL"],
+            "is_china_related": true,
+            "china_focus_zh": "限制向上海某企业出口芯片。",
+            "legislative_stage": "PASSED_HOUSE",
+            "legislative_stage_label": "众议院通过",
+            "is_stage_update": true
+        """.trimIndent()
+        val feed = FeedJson.decodeFromString<FeedIndexDto>(index.replace(fields, bill))
+        val item = feed.items.single()
+        val detail = FeedJson.decodeFromString<ArticleDetailDto>("""{$bill, "content_text": "Export controls"}""")
+        assertEquals(1, feed.schemaVersion)
+        assertEquals(listOf("CHINA_SANCTIONS", "GLOBAL_SANCTIONS_CONTROL"), item.matchTracks)
+        assertTrue(item.isChinaRelated)
+        assertEquals("限制向上海某企业出口芯片。", item.chinaFocusZh)
+        assertEquals("PASSED_HOUSE", item.legislativeStage)
+        assertEquals("众议院通过", item.legislativeStageLabel)
+        assertTrue(item.isStageUpdate)
+        assertEquals(item.matchTracks, detail.matchTracks)
+        assertTrue(detail.isChinaRelated)
+        assertEquals(item.chinaFocusZh, detail.chinaFocusZh)
+        assertEquals(item.legislativeStage, detail.legislativeStage)
+        assertEquals(item.legislativeStageLabel, detail.legislativeStageLabel)
+        assertTrue(detail.isStageUpdate)
     }
 
     @Test

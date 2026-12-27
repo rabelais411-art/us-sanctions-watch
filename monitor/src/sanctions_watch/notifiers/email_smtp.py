@@ -11,7 +11,7 @@ from email.utils import formatdate, make_msgid
 from html import escape
 
 from ..models import Article
-from .base import Notifier, TRACK_LABELS, tracks, web_url
+from .base import Notifier, TRACK_LABELS, article_labels, web_url
 
 
 def _prose(text: str) -> str:
@@ -24,12 +24,15 @@ def _headline(article: Article) -> str:
 
 
 def _bodies(article: Article, text: str, attached: bool) -> tuple[str, str]:
+    display = article_labels(article)
     labels = [TRACK_LABELS[track] for track in article.match_tracks]
+    if display.stage:
+        labels.append(display.stage)
     badges = " ".join(
         f'<span style="background:#e4f3f7;color:#115b73;padding:4px 8px;border-radius:4px">'
         f'{escape(label)}</span>' for label in labels
     )
-    title = _headline(article)
+    title = f"{display.prefix} {_headline(article)}"
     plain = [title]
     html = [
         '<div lang="zh-CN" style="max-width:680px;margin:auto;padding:20px;line-height:1.7;'
@@ -39,12 +42,16 @@ def _bodies(article: Article, text: str, attached: bool) -> tuple[str, str]:
     if article.ai_title_zh.strip():
         plain.append(f"原标题：{article.title}")
         html.append(f'<p style="color:#536c7b">原标题：<span lang="en">{escape(article.title)}</span></p>')
-    plain.append(f"{article.agency_label} · {tracks(article)} · {article.published_at}")
+    plain.append(" · ".join([article.agency_label, *labels, article.published_at]))
     html.extend([
         f'<span style="background:#073956;color:white;padding:4px 8px;border-radius:4px">'
         f'{escape(article.agency_label)}</span> {badges}',
         f'<p style="color:#536c7b">发布时间　{escape(article.published_at)}</p>',
     ])
+    if display.focus:
+        plain.append(f"涉华专项标注\n{display.focus}")
+        html.append('<div style="background:#fff1ef;color:#962c21;border-left:4px solid #b02a20;'
+                    f'padding:12px"><strong>涉华专项标注</strong><br>{_prose(display.focus)}</div>')
     for label, value in (("中文导读", article.ai_summary_zh), ("研判理由", article.ai_reason_zh)):
         if value:
             plain.append(f"{label}\n{value}")
@@ -115,7 +122,7 @@ class EmailSMTPNotifier(Notifier):
             plain = "邮件通知已连通。"
             html = f"<h2>美制裁动态</h2><p>{plain}</p>"
         else:
-            message["Subject"] = f"【{tracks(article)}】{article.agency_label} | {_headline(article)}"
+            message["Subject"] = f"{article_labels(article).prefix} {article.agency_label} | {_headline(article)}"
             text = article.content_text
             raw = text.encode("utf-8")
             if len(raw) > self.threshold:
