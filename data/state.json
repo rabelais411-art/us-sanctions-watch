@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-27T12:41:23Z",
+  "updated_at": "2026-12-27T12:45:36Z",
   "seen_ids": {
     "fr-20261216-0a32e1a0f2": {
       "url": "https://www.federalregister.gov/documents/2026/12/16/2026-25537/notice-of-removal-of-designated-chinese-military-company",
@@ -163,6 +163,82 @@
       "pushed_channels": [
         "dingtalk"
       ]
+    },
+    "fr-20261221-73188e8f73": {
+      "url": "https://www.federalregister.gov/documents/2026/12/21/2026-25903/export-administration-regulations-combined-space-reform-csr",
+      "title_hash": "29ac8987e19676bde36c33d744b8b8d41ef28651",
+      "first_seen_at": "2026-12-27T12:45:36Z",
+      "notified": true,
+      "pushed_channels": [
+        "dingtalk"
+      ]
+    },
+    "fr-20261221-0c0616d907": {
+      "url": "https://www.federalregister.gov/documents/2026/12/21/2026-25859/notice-of-ofac-sanctions-action",
+      "title_hash": "b13506715420184719a3e6ffdf897e517283a2f6",
+      "first_seen_at": "2026-12-27T12:45:36Z",
+      "notified": true,
+      "pushed_channels": [
+        "dingtalk"
+      ]
+    },
+    "fincen-press-20261221-2d085355bc": {
+      "url": "https://www.fincen.gov/news/news-releases/treasury-press-release-treasury-takes-final-step-begin-whistleblower-awards",
+      "title_hash": "b18f41a5ee22c231065b79b7902d62fadec476be",
+      "first_seen_at": "2026-12-27T12:45:36Z",
+      "notified": true,
+      "pushed_channels": [
+        "dingtalk"
+      ]
+    },
+    "fr-20261222-22bbe07806": {
+      "url": "https://www.federalregister.gov/documents/2026/12/22/2026-26077/notice-of-ofac-sanctions-action",
+      "title_hash": "5ad60414a8d1f74cc9998f1bf243756b06c9d843",
+      "first_seen_at": "2026-12-27T12:45:36Z",
+      "notified": true,
+      "pushed_channels": [
+        "dingtalk"
+      ]
+    },
+    "fr-20261222-c679e7a9cf": {
+      "url": "https://www.federalregister.gov/documents/2026/12/22/2026-26073/dpas-directive-allocation-order-and-additional-requirements-for-recoverable-critical-minerals-and",
+      "title_hash": "6937ec6af8bbea96bfef066243adf636c082ec45",
+      "first_seen_at": "2026-12-27T12:45:36Z",
+      "notified": true,
+      "pushed_channels": [
+        "dingtalk"
+      ]
+    },
+    "fr-20261222-c9e723f449": {
+      "url": "https://www.federalregister.gov/documents/2026/12/22/2026-26009/additions-and-revisions-to-the-entity-list",
+      "title_hash": "8d26238399915fe00648167643ceaa411d44bd59",
+      "first_seen_at": "2026-12-27T12:45:36Z",
+      "notified": true,
+      "pushed_channels": [
+        "dingtalk"
+      ]
+    },
+    "fr-20261223-5d25881a2c": {
+      "url": "https://www.federalregister.gov/documents/2026/12/23/2026-26205/whistleblower-incentives-and-protections",
+      "title_hash": "506b0bcb9ee9c83584504c9054a5a9e9148d1859",
+      "first_seen_at": "2026-12-27T12:45:36Z",
+      "notified": true,
+      "pushed_channels": [
+        "dingtalk"
+      ]
+    },
+    "govinfo-20261224-fbcb9d18b5": {
+      "url": "https://www.govinfo.gov/content/pkg/BILLS-119s6088cps/html/BILLS-119s6088cps.htm",
+      "title_hash": "2434ea7b8aefe68ec0a65390cd5dc60e8d476aeb",
+      "first_seen_at": "2026-12-27T12:45:36Z",
+      "notified": true,
+      "pushed_channels": [
+        "dingtalk"
+      ],
+      "legislative_stage": "PASSED_SENATE",
+      "bill_ids": [
+        "119-s-6088"
+      ]
     }
   },
   "seen_urls": {
@@ -183,7 +259,19 @@
     "https://www.federalregister.gov/documents/2026/12/18/2026-25813/notice-of-ofac-sanctions-action": "fr-20261218-90b0dc621f",
     "https://home.treasury.gov/news/press-releases/sb0718": "treasury-20261218-bae11ce36c",
     "https://ofac.treasury.gov/recent-actions/20261218": "ofac-20261218-37709621b0",
-    "https://www.fincen.gov/news/news-releases/treasury-press-release-fincen-analysis-reveals-319-billion-linked-identity-related-suspicious-activity": "fincen-press-20261218-0e3070c443"
+    "https://www.fincen.gov/news/news-releases/treasury-press-release-fincen-analysis-reveals-319-billion-linked-identity-related-suspicious-activity": "fincen-press-20261218-0e3070c443",
+    "https://www.federalregister.gov/documents/2026/12/21/2026-25903/export-administration-regulations-combined-space-reform-csr": "fr-20261221-73188e8f73",
+    "https://www.federalregister.gov/documents/2026/12/21/2026-25859/notice-of-ofac-sanctions-action": "fr-20261221-0c0616d907",
+    "https://www.fincen.gov/news/news-releases/treasury-press-release-treasury-takes-final-step-begin-whistleblower-awards": "fincen-press-20261221-2d085355bc",
+    "https://www.federalregister.gov/documents/2026/12/22/2026-26077/notice-of-ofac-sanctions-action": "fr-20261222-22bbe07806",
+    "https://www.federalregister.gov/documents/2026/12/22/2026-26073/dpas-directive-allocation-order-and-additional-requirements-for-recoverable-critical-minerals-and": "fr-20261222-c679e7a9cf",
+    "https://www.federalregister.gov/documents/2026/12/22/2026-26009/additions-and-revisions-to-the-entity-list": "fr-20261222-c9e723f449",
+    "https://www.federalregister.gov/documents/2026/12/23/2026-26205/whistleblower-incentives-and-protections": "fr-20261223-5d25881a2c",
+    "https://www.govinfo.gov/content/pkg/BILLS-119s6088cps/html/BILLS-119s6088cps.htm": "govinfo-20261224-fbcb9d18b5"
   },
-  "bill_stages": {}
+  "bill_stages": {
+    "119-s-6088": [
+      "PASSED_SENATE"
+    ]
+  }
 }
