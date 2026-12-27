@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-27T11:47:26Z",
+  "generated_at": "2026-12-27T12:02:26Z",
   "feed_title": "US Sanctions & Legislation Watch",
   "base_web_url": "https://rabelais411-art.github.io/us-sanctions-watch/",
   "total_count": 14,
@@ -69,7 +69,7 @@
       "published_at": "2026-12-24T07:18:07Z",
       "agency_group": "CONGRESS",
       "raw_category": "ih",
-      "fetched_at": "2026-12-27T11:47:26Z",
+      "fetched_at": "2026-12-27T12:02:26Z",
       "content_truncated": false,
       "match_tracks": [
         "CHINA_SANCTIONS"
@@ -81,8 +81,9 @@
         "supporting:prohibit",
         "supporting:Civil Penalty"
       ],
-      "ai_summary_zh": "美国众议院第119届国会第11572号法案《No China in Index Funds Act》，由Sherman于2026年12月17日提出并提交金融服务委员会，禁止指数基金投资中国公司，设180天撤资安全港，违规者最高可处25万美元或交易金额两倍的民事罚款，并授权SEC制定规则。",
-      "ai_reason_zh": "该法案直接针对中国公司，禁止指数基金投资中国公司，并规定民事罚款与撤资安全港，属于涉华限制性立法，符合 CHINA_SANCTIONS 轨道；文中未涉及全球制裁合规指引内容。",
+      "ai_summary_zh": "美国众议院第119届国会第2会期提出的H.R. 11572号法案，题为《指数基金禁止投资中国公司法案》，由众议员Sherman于2026年12月17日提出并提交金融服务委员会。法案禁止指数基金投资“中国公司”，并对法案生效日已持有的相关投资给予180天撤资安全港。违反者面临最高25万美元或违规交易金额两倍的民事罚款，以较高者为准。法案授权美国证券交易委员会制定实施规则，并对“中国公司”“对冲基金”“指数基金”“投资公司”作出定义。",
+      "ai_reason_zh": "该法案直接针对中国公司，禁止指数基金投资中国公司，并设定180天撤资安全港、民事罚款及SEC规则制定权，属于涉华制裁与限制性立法，符合CHINA_SANCTIONS轨道。",
+      "ai_title_zh": "H.R. 11572（第119届国会）《指数基金禁止投资中国公司法案》",
       "id": "govinfo-20261224-bd9c05c903",
       "agency_label": "美国国会",
       "article_path": "articles/govinfo-20261224-bd9c05c903.json",
