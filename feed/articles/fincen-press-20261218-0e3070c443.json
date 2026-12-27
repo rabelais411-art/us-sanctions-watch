@@ -13,7 +13,7 @@
       "url": "https://www.fincen.gov/sites/default/files/100/FTA-Fraud-Dominates-Threat-Landscape.pdf"
     }
   ],
-  "fetched_at": "2026-12-27T11:14:57Z",
+  "fetched_at": "2026-12-27T12:05:51Z",
   "content_truncated": false,
   "match_tracks": [
     "GLOBAL_SANCTIONS_GUIDANCE"
@@ -28,7 +28,9 @@
     "context:Bank Secrecy Act"
   ],
   "ai_summary_zh": "",
-  "ai_reason_zh": "未取得有效复核结果，按高置信度规则放行。",
+  "ai_reason_zh": "保留受保护来源的高置信度规则命中。",
+  "ai_title_zh": "",
+  "ai_translation_zh": "",
   "id": "fincen-press-20261218-0e3070c443",
   "agency_label": "财政部 FinCEN",
   "article_path": "articles/fincen-press-20261218-0e3070c443.json",

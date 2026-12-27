@@ -21,7 +21,7 @@
       "url": "https://ofac.treasury.gov/system/files/100/russia_gl131m.pdf"
     }
   ],
-  "fetched_at": "2026-12-27T11:14:57Z",
+  "fetched_at": "2026-12-27T12:05:51Z",
   "content_truncated": false,
   "match_tracks": [
     "CHINA_SANCTIONS",
@@ -41,7 +41,9 @@
     "agency:OFAC"
   ],
   "ai_summary_zh": "",
-  "ai_reason_zh": "未取得有效复核结果，按高置信度规则放行。",
+  "ai_reason_zh": "保留受保护来源的高置信度规则命中。",
+  "ai_title_zh": "",
+  "ai_translation_zh": "",
   "id": "ofac-20261218-37709621b0",
   "agency_label": "财政部 OFAC",
   "article_path": "articles/ofac-20261218-37709621b0.json",

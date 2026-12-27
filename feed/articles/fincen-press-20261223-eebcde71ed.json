@@ -13,7 +13,7 @@
       "url": "https://www.fincen.gov/sites/default/files/100/BOI-ORDER-FIN-2026-R003.pdf"
     }
   ],
-  "fetched_at": "2026-12-27T11:14:57Z",
+  "fetched_at": "2026-12-27T12:05:51Z",
   "content_truncated": false,
   "match_tracks": [
     "GLOBAL_SANCTIONS_GUIDANCE"
@@ -23,8 +23,10 @@
     "context:FinCEN",
     "context:Bank Secrecy Act"
   ],
-  "ai_summary_zh": "",
-  "ai_reason_zh": "未取得有效复核结果，按高置信度规则放行。",
+  "ai_summary_zh": "FinCEN 于 2026 年 12 月 23 日发布第 FIN-2026-R003 号命令，针对服务中断导致申报人难以履行报告义务的情况，依据 31 U.S.C. § 5318(a)(7) 和 31 C.F.R. § 1010.970 给予临时、有限的例外救济。该命令修订了 FinCEN 于 2026 年 11 月 24 日发布的临时有限例外救济。根据命令，原本应在 2026 年 11 月 18 日至 2027 年 1 月 14 日期间提交受益所有权信息报告或更新 FinCEN ID 的报告公司和个人，在该期间内免除提交义务，但须最迟于 2027 年 1 月 15 日补交。FinCEN 可自行决定修改或延长该命令。命令同时明确，其不修订此前针对截至 2026 年 11 月 18 日使用 SDTM 提交《银行保密法》项下报告的金融机构所提供的例外救济。",
+  "ai_reason_zh": "该文件为 FinCEN 依据 31 U.S.C. § 5318(a)(7) 和 31 C.F.R. § 1010.970 发布的临时有限例外救济命令，涉及《银行保密法》及《公司透明度法》项下受益所有权信息报告与 FinCEN ID 更新义务的延期履行，属于全球制裁与反洗钱合规指引类材料，与候选轨道 GLOBAL_SANCTIONS_GUIDANCE 匹配；文中未涉及涉华制裁或对中国主体的限制，故不匹配 CHINA_SANCTIONS。",
+  "ai_title_zh": "FinCEN 第 FIN-2026-R003 号命令：对特定受益所有权信息报告及 FinCEN ID 提交给予临时有限例外救济",
+  "ai_translation_zh": "对特定受益所有权信息报告及 FinCEN ID 提交的临时、有限例外救济\n即时发布\n2026年12月23日\n\n命令\nFIN-2026-R003\n发布：2026年12月23日\n主题：对特定受益所有权信息报告及 FinCEN ID 提交的临时、有限例外救济\n\n依据 31 U.S.C. § 5318(a)(7) 和 31 C.F.R. § 1010.970，FinCEN 针对一项妨碍申报人遵守报告义务的服务中断，给予临时、有限的例外救济。本命令修订 FinCEN 于 2026 年 11 月 24 日发布的临时、有限例外救济。1\n\nFinCEN 对依据 31 C.F.R. § 1010.380 须提交受益所有权信息报告的特定报告公司以及须更新 FinCEN 标识符（FinCEN ID）的个人，给予临时、有限的例外救济。若无本命令，须在 2026 年 11 月 18 日至 2027 年 1 月 14 日期间提交报告或更新的报告公司和个人，在该期间内免除提交报告或更新的义务，但须最迟于 2027 年 1 月 15 日提交原本应在该期间提交的报告或更新。\n\nFinCEN 可自行决定修改或延长本命令。\n*****\n\n1 FinCEN，《对特定〈银行保密法〉及〈公司透明度法〉提交的临时、有限例外救济》（2026年11月24日），https://www.fincen.gov/sites/default/files/100/ORDER-FIN-2026-R002.pdf。为免疑义，本命令不修订 FinCEN 就截至 2026 年 11 月 18 日使用 SDTM 提交《银行保密法》及其在《联邦法规汇编》第 31 编第 X 章实施条例项下所要求报告的金融机构所提供的例外救济。\n\n有关本命令的问题，请通过 www.fincen.gov/contact 提交询问，联系 FinCEN 监管支持处。有关申报的技术问题，请通过 https://bsaefiling.fincen.gov/help-ticket 提交支持请求表，联系 FinCEN 的 BSA 电子申报帮助台。",
   "id": "fincen-press-20261223-eebcde71ed",
   "agency_label": "财政部 FinCEN",
   "article_path": "articles/fincen-press-20261223-eebcde71ed.json",
