@@ -307,5 +307,10 @@
     "https://www.federalregister.gov/documents/2026/12/23/2026-26205/whistleblower-incentives-and-protections": "fr-20261223-5d25881a2c",
     "https://www.federalregister.gov/documents/2026/12/23/2026-26095/certain-steel-nails-from-socialist-republic-of-vietnam-rescission-of-countervailing-duty": "fr-20261223-ea3e05c33b",
     "https://www.federalregister.gov/documents/2026/12/23/2026-26088/van-type-trailers-and-subassemblies-thereof-from-mexico-final-affirmative-countervailing-duty": "fr-20261223-f015bcb44a"
+  },
+  "bill_stages": {
+    "119-s-6088": [
+      "PASSED_SENATE"
+    ]
   }
 }
