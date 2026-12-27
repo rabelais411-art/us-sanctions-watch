@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import base64
 import hmac
+import json
 import re
 import time
 from urllib.parse import parse_qsl, quote, urlencode, urlsplit
@@ -12,9 +13,80 @@ from ..models import Article
 from .base import WebhookNotifier, tracks
 
 
-def _markdown(value: str) -> str:
-    text = " ".join(value.split())
-    return re.sub(r"([\\*_{}\[\]()<>#!|`])", r"\\\1", text)
+_LIMIT = 16_000
+_TRANSLATION_LABEL = "**中文译文**\n\n"
+_NOTICE = "译文较长，点击下方查看云端全文阅读完整中英对照。"
+
+
+def _markdown(value: str, *, multiline: bool = False) -> str:
+    text = value.replace("\r\n", "\n").replace("\r", "\n") if multiline else " ".join(value.split())
+    text = re.sub(r"([\\*_{}\[\]()<>#!|~`])", r"\\\1", text)
+    # Neutralize list and heading markers at the start of individual lines.
+    text = re.sub(r"(?m)^([ \t]*)([+=-])", r"\1\\\2", text)
+    return re.sub(r"(?m)^([ \t]*[0-9]+)\.(?=\s)", r"\1\\.", text)
+
+
+def _size(value: dict | str) -> int:
+    # Include the envelope, title and JSON escapes in the webhook byte budget.
+    return len(json.dumps(value, ensure_ascii=False).encode("utf-8"))
+
+
+def _shorten(text: str, excess: int, suffix: str, minimum: int = 0) -> str:
+    # Search the escaped text by character, never cutting a UTF-8 sequence.
+    budget = _size(text) - excess
+    low, high = min(minimum, len(text)), min(len(text), _LIMIT)
+    while low < high:
+        mid = (low + high + 1) // 2
+        if _size(text[:mid] + suffix) <= budget:
+            low = mid
+        else:
+            high = mid - 1
+    return text if low == len(text) else text[:low].rstrip("\\ \n") + suffix
+
+
+def _message(article: Article, links: list[tuple[str, str]]) -> dict:
+    zh = " ".join(article.ai_title_zh.split())
+    headline = zh or article.title
+    title = f"{tracks(article)} | {headline}"[:240]
+    parts = {"title": "### " + _markdown(headline)}
+    if zh:
+        parts["original"] = "原标题：" + _markdown(article.title)
+    parts["meta"] = f"**{article.agency_label}** · {article.published_at} · {tracks(article)}"
+    if article.ai_summary_zh.strip():
+        parts["guide"] = "**中文导读**\n\n" + _markdown(article.ai_summary_zh)
+    translation = _markdown(article.ai_translation_zh, multiline=True)
+    if translation.strip():
+        parts["translation"] = _TRANSLATION_LABEL + translation
+    if article.content_excerpt:
+        parts["excerpt"] = "**英文原文摘录**\n\n" + _markdown(article.content_excerpt, multiline=True)
+    for index, (label, url) in enumerate(links):
+        link = quote(url, safe=":/?&=%+#@!$'*,;")
+        parts[f"link{index}"] = f"[{label}]({link})"
+
+    def payload() -> dict:
+        return {"msgtype": "markdown", "markdown": {"title": title, "text": "\n\n".join(parts.values())}}
+
+    result = payload()
+    excess = _size(result) - _LIMIT
+    if excess <= 0:
+        return result
+    suffix = "…\n\n" + _NOTICE
+    if "translation" in parts and _size(translation) > _size(suffix):
+        parts["translation"] = _TRANSLATION_LABEL + _shorten(translation, excess, suffix)
+        result = payload()
+        if _size(result) <= _LIMIT:
+            return result
+
+    # If the other blocks alone overflow, trim the longest first. Keep a
+    # readable prefix of each, leaving the English excerpt and links intact.
+    keys = [key for key in ("guide", "original", "title") if key in parts]
+    for key in sorted(keys, key=lambda k: _size(parts[k]), reverse=True):
+        excess = _size(result) - _LIMIT
+        parts[key] = _shorten(parts[key], excess, "…", minimum=240)
+        result = payload()
+        if _size(result) <= _LIMIT:
+            return result
+    raise ValueError("DingTalk links exceed message budget")
 
 
 class DingTalkNotifier(WebhookNotifier):
@@ -37,20 +109,7 @@ class DingTalkNotifier(WebhookNotifier):
         if article is None:
             title = "美制裁动态 · 推送测试"
             text = f"### {title}\n\n钉钉通知已连通。"
+            payload = {"msgtype": "markdown", "markdown": {"title": title, "text": text}}
         else:
-            title = f"{tracks(article)} | {article.title[:240]}"
-            parts = [
-                f"### {_markdown(title)}",
-                f"**{article.agency_label}** · {article.published_at}",
-            ]
-            if article.ai_summary_zh:
-                parts.append("**中文导读**　" + _markdown(article.ai_summary_zh[:1200]))
-            if article.content_excerpt:
-                parts.append("**原文摘录**　" + _markdown(article.content_excerpt))
-            for label, url in self.links(article):
-                link = quote(url, safe=":/?&=%+#@!$'*,;")
-                parts.append(f"[{label}]({link})")
-            text = "\n\n".join(parts)
-        self._post(self._signed_url(), {
-            "msgtype": "markdown", "markdown": {"title": title, "text": text},
-        })
+            payload = _message(article, self.links(article))
+        self._post(self._signed_url(), payload)

@@ -40,6 +40,7 @@ import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -148,6 +149,13 @@ fun DetailScreen(
     }
 }
 
+private enum class ReadingMode(val label: Int) {
+    TRANSLATION(R.string.detail_translation),
+    ORIGINAL(R.string.detail_body),
+    BILINGUAL(R.string.detail_bilingual),
+}
+
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ArticleReader(
     article: ArticleEntity,
@@ -158,7 +166,21 @@ private fun ArticleReader(
     retry: () -> Unit,
 ) {
     val context = LocalContext.current
-    val text = article.contentText.orEmpty()
+    val original = article.contentText.orEmpty()
+    val translation = article.aiTranslationZh
+    var selected by rememberSaveable(article.id) { mutableStateOf(ReadingMode.TRANSLATION) }
+    val mode = if (translation.isBlank()) ReadingMode.ORIGINAL else selected
+    val text = when (mode) {
+        ReadingMode.ORIGINAL -> original
+        ReadingMode.TRANSLATION -> translation
+        ReadingMode.BILINGUAL -> {
+            val zhLabel = stringResource(R.string.detail_translation)
+            val enLabel = stringResource(R.string.detail_body)
+            remember(translation, original, zhLabel, enLabel) {
+                bilingualText(translation, original, zhLabel, enLabel)
+            }
+        }
+    }
     val blocks = readingText(text, keywords)
     val attachments = remember(article) { article.attachments }
     LazyColumn(
@@ -169,11 +191,20 @@ private fun ArticleReader(
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 ArticleBadges(article)
                 SelectionContainer {
-                    Text(
-                        article.title,
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold,
-                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(
+                            article.aiTitleZh.ifBlank { article.title },
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        if (article.aiTitleZh.isNotBlank()) {
+                            Text(
+                                article.title,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
                 }
                 Text(
                     listOf(formatPublication(article.publishedAt), article.rawCategory)
@@ -183,6 +214,20 @@ private fun ArticleReader(
                 )
                 OfficialLink(article.url)
                 GuidanceCard(article)
+                if (translation.isNotBlank()) {
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        for (option in ReadingMode.entries) {
+                            FilterChip(
+                                selected = mode == option,
+                                onClick = { selected = option },
+                                label = { Text(stringResource(option.label)) },
+                            )
+                        }
+                    }
+                }
                 HorizontalDivider()
             }
         }
@@ -192,12 +237,12 @@ private fun ArticleReader(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    stringResource(R.string.detail_body),
+                    stringResource(mode.label),
                     modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.titleMedium,
                 )
                 IconButton(
-                    onClick = { context.copyText(article.title, text) },
+                    onClick = { context.copyText(article.aiTitleZh.ifBlank { article.title }, text) },
                     enabled = text.isNotBlank(),
                 ) {
                     Icon(Icons.Default.ContentCopy, stringResource(R.string.detail_copy))
@@ -209,6 +254,16 @@ private fun ArticleReader(
                 IconButton(onClick = { setFontSize(fontSize + 1) }, enabled = fontSize < 22) {
                     Icon(Icons.Default.Add, stringResource(R.string.detail_larger))
                 }
+            }
+        }
+        if (mode != ReadingMode.ORIGINAL) {
+            item(key = "translation-note") {
+                Text(
+                    stringResource(R.string.detail_translation_note),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(bottom = 12.dp),
+                    style = MaterialTheme.typography.bodySmall,
+                )
             }
         }
         if (article.contentTruncated) {
@@ -228,7 +283,7 @@ private fun ArticleReader(
             text.isBlank() -> item(key = "empty") {
                 Text(stringResource(R.string.detail_empty))
             }
-            else -> itemsIndexed(blocks, key = { i, _ -> "text-$i" }) { _, block ->
+            else -> itemsIndexed(blocks, key = { i, _ -> "text-$mode-$i" }) { _, block ->
                 SelectionContainer {
                     Text(
                         text = block,

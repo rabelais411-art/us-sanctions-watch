@@ -31,6 +31,7 @@ data class ArticleEntity(
     val matchTracks: List<String>,
     val matchedRules: List<String> = emptyList(),
     val rawCategory: String = "",
+    @ColumnInfo(defaultValue = "''") val aiTitleZh: String = "",
     val aiSummaryZh: String = "",
     val aiReasonZh: String = "",
     val contentExcerpt: String = "",
@@ -40,6 +41,7 @@ data class ArticleEntity(
     @ColumnInfo(defaultValue = "0") val isRead: Boolean = false,
     @ColumnInfo(defaultValue = "0") val isBookmarked: Boolean = false,
     val contentText: String? = null,
+    @ColumnInfo(defaultValue = "''") val aiTranslationZh: String = "",
     @ColumnInfo(defaultValue = "'[]'") val attachmentsJson: String = "[]",
 ) {
     @get:Ignore

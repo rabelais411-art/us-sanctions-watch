@@ -6,8 +6,8 @@
     <string name="feed_unread">未读</string>
     <string name="feed_refresh">刷新动态</string>
     <string name="feed_syncing">正在更新动态…</string>
-    <string name="feed_search">搜索标题、导读和已缓存原文</string>
-    <string name="feed_search_saved">搜索收藏的文章</string>
+    <string name="feed_search">搜索标题、导读和已缓存的中英文正文</string>
+    <string name="feed_search_saved">用中文或英文搜索收藏的文章</string>
     <string name="feed_clear_query">清空搜索</string>
     <string name="feed_all">全部</string>
     <string name="feed_remove">取消收藏</string>

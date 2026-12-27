@@ -71,10 +71,12 @@ object NotificationHelper {
             if (sorted.size > 1) {
                 val title = context.getString(R.string.notification_count, sorted.size)
                 val inbox = NotificationCompat.InboxStyle().setBigContentTitle(title)
-                sorted.take(6).forEach { inbox.addLine(label(context, it) + " · " + it.title) }
+                sorted.take(6).forEach { item ->
+                    inbox.addLine(label(context, item) + " · " + item.aiTitleZh.ifBlank { item.title })
+                }
                 val summary = builder(context, sorted.first())
                     .setContentTitle(title)
-                    .setContentText(label(context, sorted.first()))
+                    .setContentText(sorted.first().aiTitleZh.ifBlank { label(context, sorted.first()) })
                     .setGroup(group)
                     .setGroupSummary(true)
                     .setNumber(sorted.size)
@@ -83,10 +85,12 @@ object NotificationHelper {
                 manager.notify(group, SUMMARY_ID, summary)
             }
             for (item in sorted) {
+                val source = label(context, item)
                 val notice = builder(context, item)
-                    .setContentTitle(label(context, item))
+                    .setContentTitle(item.aiTitleZh.ifBlank { source })
                     .setContentText(item.title)
                     .setStyle(NotificationCompat.BigTextStyle().bigText(item.title))
+                if (item.aiTitleZh.isNotBlank()) notice.setSubText(source)
                 if (sorted.size > 1) {
                     notice.setGroup(group).setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_SUMMARY)
                 }

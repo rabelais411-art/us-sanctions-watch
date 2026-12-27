@@ -59,6 +59,59 @@ def test_publish_contract_safe_html_and_native_id_retry(tmp_path):
     assert article.attachments[1]["url"] not in links
 
 
+def test_bilingual_pages_preserve_paragraphs_and_escape_both_languages(tmp_path):
+    builder = FeedBuilder(tmp_path)
+    article = _release()
+    article.ai_title_zh = '涉华制裁 </title><script>alert("标题")</script> & OFAC'
+    article.ai_translation_zh = "第一段 & 第 1 条。\n\n第二段。\n</div><img src=x onerror=alert(1)>"
+    builder.publish([article], now=NOW)
+    item, = json.loads((tmp_path / "index.json").read_text("utf-8"))["items"]
+    assert item["ai_title_zh"] == article.ai_title_zh and "ai_translation_zh" not in item
+    assert builder.load_article(article.id).to_dict() == article.to_dict()
+
+    index = BeautifulSoup((tmp_path / "index.html").read_text("utf-8"), "html.parser")
+    page = BeautifulSoup((tmp_path / article.web_archive_path).read_text("utf-8"), "html.parser")
+    for html in (index, page):
+        assert not html.select("script, svg, img")
+    assert index.select_one("li a").get_text() == article.ai_title_zh
+    assert index.select_one("li a + small[lang=en]").get_text() == article.title
+    assert article.ai_translation_zh not in index.get_text()
+    assert page.title.get_text().startswith(article.ai_title_zh)
+    assert page.h1.get_text() == article.ai_title_zh
+    assert page.select_one("h1 + [lang=en]").get_text() == article.title
+    headings = [h.get_text() for h in page.select("h2")]
+    assert headings.index("中文导读") < headings.index("中文译文") < headings.index("官方原文")
+    assert page.select_one(".translation").get_text() == article.ai_translation_zh
+    assert page.select_one(".body").get_text() == article.content_text
+
+
+def test_legacy_index_merge_and_article_retry_without_translation_fields(tmp_path):
+    builder = FeedBuilder(tmp_path)
+    legacy = _release(2)
+    index = builder.publish([legacy], now=NOW)
+    del index["items"][0]["ai_title_zh"]
+    write_json_atomic(tmp_path / "index.json", index)
+    archive = legacy.to_dict()
+    del archive["ai_title_zh"], archive["ai_translation_zh"]
+    write_json_atomic(tmp_path / legacy.article_path, archive)
+
+    restored = builder.load_article(legacy.id)
+    assert restored.ai_title_zh == restored.ai_translation_zh == ""
+    assert restored.to_dict() == legacy.to_dict()
+    assert builder.publish([], now=NOW + timedelta(minutes=15)) == index
+    newer = _release(1)
+    newer.ai_title_zh = "新公告"
+    merged = builder.publish([newer], now=NOW + timedelta(minutes=30))
+    assert [item["id"] for item in merged["items"]] == [newer.id, legacy.id]
+    page = BeautifulSoup((tmp_path / legacy.web_archive_path).read_text("utf-8"), "html.parser")
+    assert page.select_one("h1[lang=en]").get_text() == legacy.title
+    assert not page.select(".translation, .original") and "中文译文" not in page.get_text()
+    listing = BeautifulSoup((tmp_path / "index.html").read_text("utf-8"), "html.parser")
+    assert [a.get_text() for a in listing.select("li a")] == [newer.ai_title_zh, legacy.title]
+    assert len(listing.select("li small")) == 1
+    assert json.loads((tmp_path / legacy.article_path).read_text("utf-8")) == archive
+
+
 def test_incremental_history_limit_and_stable_empty_runs(tmp_path):
     builder = FeedBuilder(tmp_path)
     oldest = _release(500)

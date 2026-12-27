@@ -9,8 +9,15 @@ from sanctions_watch.models import Article
 
 A = "CHINA_SANCTIONS"
 B = "GLOBAL_SANCTIONS_GUIDANCE"
-KEEP = {"decision": "keep", "match_tracks": [A], "reason_zh": "涉华出口管制。", "summary_zh": "新增限制。"}
-DROP = {"decision": "drop", "match_tracks": [], "reason_zh": "仅背景提及。", "summary_zh": ""}
+KEEP = {
+    "decision": "keep", "match_tracks": [A], "title_zh": "对华出口管制指引",
+    "reason_zh": "涉华出口管制。", "summary_zh": "新增限制。",
+    "translation_zh": "第一条　出口管制措施。\n\n本规定自2026年12月26日起施行。",
+}
+DROP = {
+    "decision": "drop", "match_tracks": [], "title_zh": "", "reason_zh": "仅背景提及。",
+    "summary_zh": "", "translation_zh": "",
+}
 
 
 @pytest.fixture
@@ -46,17 +53,42 @@ def test_review_success_headers_body_cap_and_article_fields(config):
     request, = calls
     assert request.method == "POST" and str(request.url) == "https://llm.test/v1/chat/completions"
     assert request.headers["authorization"] == "Bearer stub-review"
-    assert request.extensions["timeout"]["read"] == 25
+    assert request.extensions["timeout"]["read"] == config.rules["llm_review"]["timeout_seconds"]
     body = json.loads(request.content)
     assert body["model"] == "mock"
     assert body["response_format"] == {"type": "json_object"}
+    assert all(key in body["messages"][0]["content"] for key in KEEP)
     material = json.loads(body["messages"][1]["content"])
     assert material["content"] == entry.content_text[:8000]
     assert material["match_tracks"] == [A, B] and material["matched_rules"] == rules.matched_rules
     assert decision == KEEP and entry.match_tracks == [A]
+    assert entry.ai_title_zh == KEEP["title_zh"] and entry.ai_translation_zh == KEEP["translation_zh"]
     assert entry.ai_summary_zh == KEEP["summary_zh"] and entry.ai_reason_zh == KEEP["reason_zh"]
     assert entry.matched_rules == rules.matched_rules
     assert "stub-review" not in request.content.decode()
+
+
+@pytest.mark.parametrize("fence,language", [("```", "json"), ("```", ""), ("~~~", "JSON")])
+def test_complete_markdown_fence_preserves_translation(config, fence, language):
+    entry = article()
+    content = f"  {fence}{language}\r\n{json.dumps(KEEP)}\r\n{fence}\n"
+    with httpx.Client(transport=httpx.MockTransport(lambda r: response(content))) as client:
+        decision = LLMReviewer(config, client=client).review(entry)
+    assert decision == KEEP
+    assert entry.ai_translation_zh == KEEP["translation_zh"]
+
+
+@pytest.mark.parametrize("summary", ["新增限制。", None])
+def test_legacy_response_optional_fields(config, summary):
+    entry = article()
+    legacy = {"decision": "keep", "match_tracks": [A], "reason_zh": KEEP["reason_zh"]}
+    if summary is not None:
+        legacy["summary_zh"] = summary
+    with httpx.Client(transport=httpx.MockTransport(lambda r: response(legacy))) as client:
+        decision = LLMReviewer(config, client=client).review(entry)
+    assert decision == dict(KEEP, title_zh="", summary_zh=summary or "", translation_zh="")
+    assert entry.ai_title_zh == entry.ai_translation_zh == ""
+    assert entry.ai_summary_zh == (summary or "")
 
 
 @pytest.mark.parametrize("source", ["treasury_press", "govinfo_bills", "congress_api", "dod_rss", "federal_register"])
@@ -79,9 +111,10 @@ def test_high_confidence_protected_from_veto(config, source):
 
 
 @pytest.mark.parametrize("failure", [
-    "timeout", "http", "transport", "invalid-json", "missing-content", "bad-envelope",
+    "timeout", "http", "transport", "invalid-json", "missing-content", "null-content", "bad-envelope",
     "not-object", "missing-field", "unknown-field", "unknown-track", "wrong-type",
-    "unknown-decision", "contradiction", "extra-track", "duplicate-key", "markdown",
+    "unknown-decision", "contradiction", "extra-track", "duplicate-key", "broken-fence",
+    "commentary", "empty-reason", "invalid-title", "invalid-summary", "invalid-translation", "surrogate",
 ])
 def test_provider_failure_cannot_drop_high_confidence(config, failure):
     def handle(request):
@@ -93,6 +126,8 @@ def test_provider_failure_cannot_drop_high_confidence(config, failure):
             return httpx.Response(429)
         if failure == "missing-content":
             return httpx.Response(200, json={"choices": []})
+        if failure == "null-content":
+            return httpx.Response(200, json={"choices": [{"message": {"content": None}}]})
         if failure == "bad-envelope":
             return httpx.Response(200, text="not json")
         return response({
@@ -105,15 +140,23 @@ def test_provider_failure_cannot_drop_high_confidence(config, failure):
             "contradiction": dict(DROP, match_tracks=[A]),
             "extra-track": dict(KEEP, match_tracks=[B]),
             "duplicate-key": '{"decision":"keep",' + json.dumps(DROP)[1:],
-            "markdown": "~~~json\n" + json.dumps(DROP) + "\n~~~",
+            "broken-fence": "~~~json\n" + json.dumps(DROP) + "\n```",
+            "commentary": "说明\n```json\n" + json.dumps(DROP) + "\n```",
+            "empty-reason": dict(KEEP, reason_zh=" \t\n"),
+            "invalid-title": dict(DROP, title_zh=None),
+            "invalid-summary": dict(DROP, summary_zh=42),
+            "invalid-translation": dict(DROP, translation_zh=["错误类型"]),
+            "surrogate": json.dumps(dict(DROP, translation_zh="\ud800")),
         }[failure])
 
     entry = article()
+    entry.ai_title_zh, entry.ai_translation_zh = "旧标题", "旧译文"
     with httpx.Client(transport=httpx.MockTransport(handle)) as client:
         decision = LLMReviewer(config, client=client).review(entry)
     assert set(decision) == set(KEEP)
     assert decision["decision"] == "keep" and decision["match_tracks"] == [A]
     assert entry.match_tracks == [A] and not entry.ai_summary_zh
+    assert entry.ai_title_zh == entry.ai_translation_zh == ""
     assert "stub-review" not in entry.ai_reason_zh
 
 

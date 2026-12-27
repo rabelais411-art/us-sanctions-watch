@@ -9,28 +9,32 @@ import kotlinx.coroutines.flow.Flow
 private const val INDEX_COLUMNS =
     "id, source, agencyGroup, agencyLabel, title, publishedAt, fetchedAt, url, " +
         "articlePath, webArchivePath, matchTracks, matchedRules, rawCategory, " +
-        "aiSummaryZh, aiReasonZh, contentExcerpt, contentLength, contentTruncated"
+        "aiTitleZh, aiSummaryZh, aiReasonZh, contentExcerpt, contentLength, contentTruncated"
+
+// Search both bodies in SQLite without loading either into the list cursor.
+internal const val ARTICLE_LIST_SQL = """
+    SELECT $INDEX_COLUMNS, updatedAt, isRead, isBookmarked,
+           NULL AS contentText, '' AS aiTranslationZh, '[]' AS attachmentsJson
+    FROM articles
+    WHERE (:agency IS NULL OR agencyGroup = :agency)
+      AND (:track IS NULL OR instr(matchTracks, '"' || :track || '"') > 0)
+      AND (:bookmarkedOnly = 0 OR isBookmarked = 1)
+      AND (:query = ''
+           OR instr(lower(title), lower(:query)) > 0
+           OR instr(lower(aiTitleZh), lower(:query)) > 0
+           OR instr(lower(agencyLabel), lower(:query)) > 0
+           OR instr(lower(aiSummaryZh), lower(:query)) > 0
+           OR instr(lower(aiReasonZh), lower(:query)) > 0
+           OR instr(lower(matchedRules), lower(:query)) > 0
+           OR instr(lower(contentExcerpt), lower(:query)) > 0
+           OR instr(lower(contentText), lower(:query)) > 0
+           OR instr(lower(aiTranslationZh), lower(:query)) > 0)
+    ORDER BY publishedAt DESC, fetchedAt DESC, id DESC
+"""
 
 @Dao
 interface ArticleDao {
-    // Search the body in SQLite but keep large bodies out of list cursors.
-    @Query(
-        """SELECT $INDEX_COLUMNS, updatedAt, isRead, isBookmarked,
-                  NULL AS contentText, '[]' AS attachmentsJson
-           FROM articles
-           WHERE (:agency IS NULL OR agencyGroup = :agency)
-             AND (:track IS NULL OR instr(matchTracks, '"' || :track || '"') > 0)
-             AND (:bookmarkedOnly = 0 OR isBookmarked = 1)
-             AND (:query = ''
-                  OR instr(lower(title), lower(:query)) > 0
-                  OR instr(lower(agencyLabel), lower(:query)) > 0
-                  OR instr(lower(aiSummaryZh), lower(:query)) > 0
-                  OR instr(lower(aiReasonZh), lower(:query)) > 0
-                  OR instr(lower(matchedRules), lower(:query)) > 0
-                  OR instr(lower(contentExcerpt), lower(:query)) > 0
-                  OR instr(lower(contentText), lower(:query)) > 0)
-           ORDER BY publishedAt DESC, fetchedAt DESC, id DESC"""
-    )
+    @Query(ARTICLE_LIST_SQL)
     fun observeArticles(
         agency: String?,
         track: String?,
@@ -57,11 +61,24 @@ interface ArticleDao {
     suspend fun toggleBookmark(id: String)
 
     @Query(
-        """UPDATE articles SET contentText = :text, attachmentsJson = :attachments,
-               contentTruncated = :truncated, updatedAt = :now
-           WHERE id = :id AND contentText IS NULL"""
+        """UPDATE articles SET
+               aiTitleZh = CASE WHEN aiTitleZh = '' THEN :titleZh ELSE aiTitleZh END,
+               aiTranslationZh = CASE WHEN aiTranslationZh = '' THEN :translation ELSE aiTranslationZh END,
+               contentText = COALESCE(contentText, :text),
+               attachmentsJson = CASE WHEN contentText IS NULL THEN :attachments ELSE attachmentsJson END,
+               contentTruncated = CASE WHEN contentText IS NULL THEN :truncated ELSE contentTruncated END,
+               updatedAt = :now
+           WHERE id = :id AND (contentText IS NULL OR (contentText = :text AND aiTranslationZh = ''))"""
     )
-    suspend fun cacheDetail(id: String, text: String, attachments: String, truncated: Boolean, now: Long)
+    suspend fun cacheDetail(
+        id: String,
+        text: String,
+        titleZh: String,
+        translation: String,
+        attachments: String,
+        truncated: Boolean,
+        now: Long,
+    )
 
     @Query(
         """SELECT id FROM (

@@ -1,5 +1,24 @@
 package com.sanctionswatch.app.ui.detail
 
+// Keep the original line endings with each paragraph, including blank lines.
+private val paragraphBoundary = Regex("""(?<=\n)(?=[^\r\n])""")
+
+internal fun bilingualText(translation: String, original: String, zhLabel: String, enLabel: String): String {
+    if (original.isBlank()) return translation
+    val zh = translation.split(paragraphBoundary)
+    val en = original.split(paragraphBoundary)
+    // Long bills may only be partially translated. Never zip away unmatched text.
+    if (zh.size != en.size) return "$zhLabel\n$translation\n\n$enLabel\n$original"
+    return buildString {
+        for (i in zh.indices) {
+            if (i > 0) append('\n')
+            append(zh[i])
+            if (!zh[i].endsWith('\n')) append('\n')
+            append(en[i])
+        }
+    }
+}
+
 /** Literal UTF-16 ranges, leftmost first. At the same offset the longest term wins. */
 internal fun highlightRanges(text: String, keywords: Set<String>): List<IntRange> {
     if (text.isEmpty() || keywords.isEmpty()) return emptyList()

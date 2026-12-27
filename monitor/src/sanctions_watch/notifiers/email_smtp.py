@@ -18,21 +18,33 @@ def _prose(text: str) -> str:
     return escape(text).replace("\n", "<br>\n")
 
 
+def _headline(article: Article) -> str:
+    # Keep model-generated line breaks out of the Subject header.
+    return " ".join(article.ai_title_zh.split()) or article.title
+
+
 def _bodies(article: Article, text: str, attached: bool) -> tuple[str, str]:
     labels = [TRACK_LABELS[track] for track in article.match_tracks]
     badges = " ".join(
         f'<span style="background:#e4f3f7;color:#115b73;padding:4px 8px;border-radius:4px">'
         f'{escape(label)}</span>' for label in labels
     )
-    plain = [article.title, f"{article.agency_label} · {tracks(article)} · {article.published_at}"]
+    title = _headline(article)
+    plain = [title]
     html = [
         '<div lang="zh-CN" style="max-width:680px;margin:auto;padding:20px;line-height:1.7;'
         'color:#14334a;font:16px/1.7 Arial,sans-serif;overflow-wrap:anywhere">',
+        f'<h2 style="line-height:1.35">{escape(title)}</h2>',
+    ]
+    if article.ai_title_zh.strip():
+        plain.append(f"原标题：{article.title}")
+        html.append(f'<p style="color:#536c7b">原标题：<span lang="en">{escape(article.title)}</span></p>')
+    plain.append(f"{article.agency_label} · {tracks(article)} · {article.published_at}")
+    html.extend([
         f'<span style="background:#073956;color:white;padding:4px 8px;border-radius:4px">'
         f'{escape(article.agency_label)}</span> {badges}',
-        f'<h2 style="line-height:1.35">{escape(article.title)}</h2>',
         f'<p style="color:#536c7b">发布时间　{escape(article.published_at)}</p>',
-    ]
+    ])
     for label, value in (("中文导读", article.ai_summary_zh), ("研判理由", article.ai_reason_zh)):
         if value:
             plain.append(f"{label}\n{value}")
@@ -43,6 +55,10 @@ def _bodies(article: Article, text: str, attached: bool) -> tuple[str, str]:
         f'<p><a style="display:inline-block;color:#fff;background:#00658a;text-decoration:none;'
         f'padding:12px 24px;border-radius:6px" href="{escape(article.url)}">打开官方原文</a></p>'
     )
+    if article.ai_translation_zh.strip():
+        plain.append(f"中文译文\n{article.ai_translation_zh}")
+        html.append(f'<h3>中文译文</h3><div style="white-space:pre-wrap">'
+                    f'{escape(article.ai_translation_zh)}</div>')
     notices = []
     if attached:
         notices.append("下方为前段摘录，完整采集文本见随信 UTF-8 文本附件。")
@@ -99,7 +115,7 @@ class EmailSMTPNotifier(Notifier):
             plain = "邮件通知已连通。"
             html = f"<h2>美制裁动态</h2><p>{plain}</p>"
         else:
-            message["Subject"] = f"【{tracks(article)}】{article.agency_label} | {article.title}"
+            message["Subject"] = f"【{tracks(article)}】{article.agency_label} | {_headline(article)}"
             text = article.content_text
             raw = text.encode("utf-8")
             if len(raw) > self.threshold:

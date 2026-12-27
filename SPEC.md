@@ -115,6 +115,7 @@
       "match_tracks": ["CHINA_SANCTIONS"],
       "matched_rules": ["china:PRC", "sanctions:SDN"],
       "raw_category": "Sanctions List Updates",
+      "ai_title_zh": "",
       "ai_summary_zh": "",
       "ai_reason_zh": "",
       "content_excerpt": "前400字符官方原文摘录...",
@@ -127,6 +128,7 @@
 
 ### 2.6 `feed/articles/<id>.json` 契约
 在`items[]`单条全部字段基础上，追加：
+- `ai_translation_zh`（string，默认`""`）：可选LLM生成的忠实中文译文（中短篇公告完整译出，超长法案译出前段核心条款；不写入`index.json`以保持索引轻量）
 - `content_text`（string）：完整清洗后的英文官方原文（保留自然段换行，严禁删改原意；若原法案超200,000字符可截断至200,000字符并置`content_truncated = true`且在文末附官方全文直链提示）
 - `attachments`（array of `{"label": string, "url": string}`）：如FinCEN PDF原文或法案XML/PDF直链
 - `source_metadata`（object）：如`document_number`、`bill_id`、`congress`、`fr_type`、`agencies`

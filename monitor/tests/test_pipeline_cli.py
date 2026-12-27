@@ -6,6 +6,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import Mock
 
+import httpx
 import pytest
 import yaml
 
@@ -133,20 +134,45 @@ def test_feed_failure_never_advances_state_or_sends(run, tmp_path, monkeypatch):
 
 
 def test_llm_veto_and_guide_are_applied_before_archive(run, tmp_path, monkeypatch):
-    def review(self, article, rules):
-        if article.source == "govinfo_bills":
-            return {"decision": "drop"}
-        article.ai_summary_zh = "列入清单。"
-        article.ai_reason_zh = "明确涉及中国主体。"
-        return {"decision": "keep"}
+    settings = load_config(environ={"LLM_API_BASE": "https://llm.test/v1", "LLM_MODEL": "mock",
+                                    "LLM_API_KEY": "stub-review"})
+    calls = []
 
-    monkeypatch.setattr(pipeline.LLMReviewer, "review", review)
+    def respond(request):
+        material = json.loads(json.loads(request.content)["messages"][1]["content"])
+        calls.append(material["source"])
+        if material["source"] == "govinfo_bills":
+            decision = {"decision": "drop", "match_tracks": [], "reason_zh": "仅背景提及。"}
+        else:
+            decision = {
+                "decision": "keep", "match_tracks": material["match_tracks"], "title_zh": "涉华制裁指引",
+                "summary_zh": "列入清单。", "reason_zh": "明确涉及中国主体。",
+                "translation_zh": "第一段。\n\n公告全文。",
+            }
+        return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps(decision)}}]})
+
     keep, drop = entry(), entry(2, source="govinfo_bills")
-    result = run([keep, drop], no_notify=True)
+    with httpx.Client(transport=httpx.MockTransport(respond)) as client, monkeypatch.context() as patch:
+        reviewer = pipeline.LLMReviewer(settings, client=client)
+        patch.setattr(pipeline, "LLMReviewer", lambda *a, **kw: reviewer)
+        result = run([keep, drop], no_notify=True)
+    assert sorted(calls) == ["govinfo_bills", "ofac_recent"]
     assert result.candidates == 2 and result.hits == [keep]
     assert not (tmp_path / "feed" / drop.article_path).exists()
     archived = FeedBuilder(tmp_path / "feed").load_article(keep.id)
-    assert archived.ai_summary_zh == keep.ai_summary_zh and archived.ai_reason_zh == keep.ai_reason_zh
+    assert archived.ai_summary_zh == "列入清单。" and archived.ai_reason_zh == "明确涉及中国主体。"
+    assert archived.ai_title_zh == "涉华制裁指引" and archived.ai_translation_zh == "第一段。\n\n公告全文。"
+    item, = json.loads((tmp_path / "feed/index.json").read_text("utf-8"))["items"]
+    assert item["ai_title_zh"] == keep.ai_title_zh and "ai_translation_zh" not in item
+
+    # Deferred delivery must use the bilingual archive even after the item leaves the source.
+    monkeypatch.setattr(pipeline.LLMReviewer, "review", lambda *a: pytest.fail("repeat review"))
+    bots = [notifier(name) for name in ("dingtalk", "feishu", "email")]
+    again = run([], hours=1, notifiers=bots)
+    assert again.attempted == 1 and not again.hits
+    for bot in bots:
+        bot.send.assert_called_once()
+        assert bot.send.call_args.args[0].to_dict() == keep.to_dict()
 
 
 def test_cli_offline_rss_to_feed_and_redacted_preview(tmp_path, monkeypatch, capsys):

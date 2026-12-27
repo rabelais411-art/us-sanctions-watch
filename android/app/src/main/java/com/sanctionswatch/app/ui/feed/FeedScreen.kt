@@ -304,13 +304,22 @@ private fun ArticleCard(article: ArticleEntity, onOpen: () -> Unit, onBookmark: 
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(
-                text = article.title,
+                text = article.aiTitleZh.ifBlank { article.title },
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = if (article.isRead) FontWeight.Medium else FontWeight.Bold,
                 color = if (article.isRead) colors.onSurfaceVariant else colors.onSurface,
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
             )
+            if (article.aiTitleZh.isNotBlank()) {
+                Text(
+                    text = article.title,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurfaceVariant,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
             val preview = article.aiSummaryZh.ifBlank { article.contentExcerpt }.trim()
             if (preview.isNotEmpty()) {
                 Text(

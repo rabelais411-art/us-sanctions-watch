@@ -215,10 +215,10 @@ sources:
     bill_scan_chars: 18000
     max_items_per_run: 40
 
-# Layer 2：可选LLM二次语义研判与中文要点导读
+# Layer 2：可选LLM二次语义研判、中文标题与正文忠实中译
 llm_review:
   enabled_when_api_key_present: true
-  timeout_seconds: 25
+  timeout_seconds: 60
   max_input_chars: 8000
   # 高置信度规则命中时：即使LLM超时/报错也必须放行推送（Fail-Open）
   fail_open_on_high_confidence: true

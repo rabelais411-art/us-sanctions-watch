@@ -118,6 +118,8 @@ class Article:
     ai_summary_zh: str = ""
     ai_reason_zh: str = ""
     native_id: str | None = field(default=None, repr=False)
+    ai_title_zh: str = ""
+    ai_translation_zh: str = ""
     id: str = field(init=False)
     agency_label: str = field(init=False)
     article_path: str = field(init=False)
@@ -163,7 +165,7 @@ class Article:
 
     def to_index_item(self) -> dict[str, Any]:
         return {k: v for k, v in self.to_dict().items()
-                if k not in {"source_metadata", "attachments", "content_text"}}
+                if k not in {"source_metadata", "attachments", "content_text", "ai_translation_zh"}}
 
 
 def unique_articles(articles: Iterable[Article]) -> Iterator[Article]:

@@ -1,5 +1,6 @@
 package com.sanctionswatch.app
 
+import com.sanctionswatch.app.data.remote.ArticleDetailDto
 import com.sanctionswatch.app.data.remote.AttachmentDto
 import com.sanctionswatch.app.data.remote.FeedApiClient
 import com.sanctionswatch.app.data.remote.FeedIndexDto
@@ -84,6 +85,7 @@ class FeedParserAndClientTest {
         val item = feed.items.single()
         assertEquals(id, item.id)
         assertEquals("财政部 OFAC", item.agencyLabel)
+        assertEquals("", item.aiTitleZh)
         assertEquals("", item.aiSummaryZh)
         assertEquals("命中限制措施", item.aiReasonZh)
         assertEquals("web/$id.html", item.webArchivePath)
@@ -97,11 +99,44 @@ class FeedParserAndClientTest {
         val body = client.fetchArticle(item.id, item.articlePath)
         assertEquals("/watch/articles/$id.json", server.takeRequest().path)
         assertEquals(item.title, body.title)
+        assertEquals("", body.aiTitleZh)
+        assertEquals("", body.aiTranslationZh)
         assertEquals(item.publishedAt, body.publishedAt)
         assertEquals(item.contentLength, body.contentText.length)
         assertEquals("China\n\nOFAC", body.contentText)
         assertEquals("119", body.sourceMetadata.getValue("congress").jsonPrimitive.content)
         assertEquals(AttachmentDto("PDF", "https://example.org/notice.pdf"), body.attachments.single())
+    }
+
+    @Test
+    fun chineseTitleAndTranslationSurviveWithoutChangingTheOriginal() = runTest {
+        val titled = """$fields, "ai_title_zh": "制裁名单更新" """
+        val translated = """$titled, "ai_translation_zh": "中国\n\n外国资产控制办公室" """
+        server.enqueue(MockResponse().setBody(index.replace(fields, titled)))
+        server.enqueue(MockResponse().setBody(article.replace(fields, translated)))
+        val client = FeedApiClient(server.url("/watch/").toString())
+        val item = client.fetchIndex().items.single()
+        val detail = client.fetchArticle(item.id, item.articlePath)
+        assertEquals("制裁名单更新", item.aiTitleZh)
+        assertEquals(item.aiTitleZh, detail.aiTitleZh)
+        assertEquals("中国\n\n外国资产控制办公室", detail.aiTranslationZh)
+        assertEquals("Sanctions List Updates", item.title)
+        assertEquals(item.title, detail.title)
+        assertEquals("China\n\nOFAC", detail.contentText)
+    }
+
+    @Test
+    fun eitherChineseFieldMayBeAbsentIndependently() {
+        val titleOnly = FeedJson.decodeFromString<ArticleDetailDto>(
+            article.replace(fields, """$fields, "ai_title_zh": "名单更新" """)
+        )
+        val translationOnly = FeedJson.decodeFromString<ArticleDetailDto>(
+            article.replace(fields, """$fields, "ai_translation_zh": "译文" """)
+        )
+        assertEquals("名单更新", titleOnly.aiTitleZh)
+        assertEquals("", titleOnly.aiTranslationZh)
+        assertEquals("", translationOnly.aiTitleZh)
+        assertEquals("译文", translationOnly.aiTranslationZh)
     }
 
     @Test

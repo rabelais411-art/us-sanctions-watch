@@ -7,6 +7,7 @@ import com.sanctionswatch.app.data.remote.FeedIndexItemDto
 import com.sanctionswatch.app.data.remote.isArticleId
 import com.sanctionswatch.app.data.remote.normalizeBaseUrl
 import com.sanctionswatch.app.data.remote.normalizeMirrorPrefix
+import com.sanctionswatch.app.ui.detail.bilingualText
 import com.sanctionswatch.app.ui.detail.highlightRanges
 import com.sanctionswatch.app.ui.detail.readingBlocks
 import org.junit.Assert.assertEquals
@@ -40,6 +41,20 @@ class FilterAndHighlightTest {
         assertEquals(listOf(0..2, 3..4), highlightRanges("ababa", setOf("aba", "ba")))
         assertTrue(highlightRanges("OFAC", emptySet()).isEmpty())
         assertTrue(highlightRanges("", setOf("OFAC")).isEmpty())
+    }
+
+    @Test
+    fun bilingualReadingKeepsBothLanguagesAndAllUntranslatedParagraphs() {
+        val original = "OFAC\r\nExports"
+        val paired = bilingualText("财政部\n出口", original, "中文", "English")
+        assertEquals("财政部\nOFAC\r\n\n出口\nExports", paired)
+        val hits = highlightRanges(paired, setOf("出口", "ofac"))
+        assertEquals(listOf("OFAC", "出口"), hits.map { paired.substring(it) })
+
+        val longOriginal = original + "\r\n" + "📎".repeat(5_000) + "\nFinal clause."
+        val partial = bilingualText("节译", longOriginal, "中文", "English")
+        assertEquals("中文\n节译\n\nEnglish\n$longOriginal", partial)
+        assertEquals(partial, readingBlocks(partial).joinToString("") { partial.substring(it) })
     }
 
     @Test
@@ -79,6 +94,18 @@ class FilterAndHighlightTest {
         )
         assertEquals(listOf(news, muted), notificationCandidates(listOf(old), incoming, true, emptySet()))
         assertTrue(notificationCandidates(emptyList(), incoming, false, emptySet()).isEmpty())
+    }
+
+    @Test
+    fun aNewChineseTitleDoesNotChangeTheOriginalNotificationIdentity() {
+        val old = item("old")
+        val revised = old.copy(aiTitleZh = "名单更新")
+        val duplicate = item("duplicate").copy(title = old.title, aiTitleZh = "另一译名")
+        val fresh = item("fresh").copy(aiTitleZh = revised.aiTitleZh)
+        assertEquals(
+            listOf(fresh),
+            notificationCandidates(listOf(old), listOf(revised, duplicate, fresh), true, emptySet())
+        )
     }
 
     @Test

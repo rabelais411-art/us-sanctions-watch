@@ -11,11 +11,14 @@
     <string name="detail_collapse">Collapse brief</string>
     <string name="detail_expand">Expand brief</string>
     <string name="detail_no_guidance">No brief or matching rules are available for this article.</string>
-    <string name="detail_body">Source text</string>
+    <string name="detail_translation">Chinese</string>
+    <string name="detail_body">English</string>
+    <string name="detail_bilingual">Bilingual</string>
+    <string name="detail_translation_note">Long documents may be translated in part. Refer to the English original for the full wording.</string>
     <string name="detail_smaller">Decrease text size</string>
     <string name="detail_larger">Increase text size</string>
     <string name="detail_size">%1$d sp</string>
-    <string name="detail_copy">Copy all downloaded text</string>
+    <string name="detail_copy">Copy all text in this view</string>
     <string name="detail_copied">Text copied</string>
     <string name="detail_copy_error">Unable to copy the text. Touch and hold a passage to select it.</string>
     <string name="detail_truncated">The feed contains only part of this document. Open the official source to read the full text.</string>

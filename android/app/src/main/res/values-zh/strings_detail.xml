@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="detail_title">原文详情</string>
+    <string name="detail_title">文章详情</string>
     <string name="detail_back">返回</string>
     <string name="detail_bookmark">收藏</string>
     <string name="detail_unbookmark">取消收藏</string>
@@ -11,13 +11,16 @@
     <string name="detail_collapse">收起导读</string>
     <string name="detail_expand">展开导读</string>
     <string name="detail_no_guidance">本篇暂无中文导读与命中规则。</string>
+    <string name="detail_translation">中文译文</string>
     <string name="detail_body">英文原文</string>
+    <string name="detail_bilingual">中英对照</string>
+    <string name="detail_translation_note">长篇文件可能仅有部分译文，具体措辞请以英文原文为准。</string>
     <string name="detail_smaller">缩小字号</string>
     <string name="detail_larger">放大字号</string>
     <string name="detail_size">%1$d sp</string>
-    <string name="detail_copy">复制已下载的全部原文</string>
-    <string name="detail_copied">原文已复制</string>
-    <string name="detail_copy_error">复制失败，可长按原文选取片段。</string>
+    <string name="detail_copy">复制当前视图的全部正文</string>
+    <string name="detail_copied">正文已复制</string>
+    <string name="detail_copy_error">复制失败，可长按正文选取片段。</string>
     <string name="detail_truncated">订阅源仅收录了部分原文。请打开官方原文链接阅读全文。</string>
     <string name="detail_empty">订阅源未提供正文，请打开官方原文链接阅读。</string>
     <string name="detail_excerpt">索引摘录</string>

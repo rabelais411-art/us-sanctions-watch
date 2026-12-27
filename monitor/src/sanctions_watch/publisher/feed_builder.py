@@ -83,7 +83,9 @@ font-size:14px;margin:2px 6px 2px 0;font-weight:600}
 .button{display:block;text-align:center;color:white;background:#075985;border-radius:8px;
 font-weight:700;text-decoration:none;padding:12px;margin:20px 0}
 aside{background:#eff7fc;border-left:4px solid #147c96;padding:5px 16px;margin:20px 0}
-aside p,.body{white-space:pre-wrap}
+aside p,.body,.translation{white-space:pre-wrap}
+.translation{font-size:18px;line-height:1.85}
+.original{color:#476577;margin:0 0 16px;line-height:1.5}
 .body{font:18px/1.8 Georgia,serif;color:#162f43}
 ul{padding:0;list-style:none}li{margin:12px 0}li a{display:block;font-size:19px;font-weight:650;
 line-height:1.5;text-decoration:none;margin-top:8px}li a:hover{text-decoration:underline}
@@ -110,11 +112,20 @@ def _meta(item: dict) -> str:
 
 
 def _article_html(item: dict) -> str:
+    title_zh = (item.get("ai_title_zh") or "").strip()
+    original = escape(item["title"])
+    if title_zh:
+        heading = f'<h1>{escape(title_zh)}</h1><p class="original" lang="en">{original}</p>'
+    else:
+        heading = f'<h1 lang="en">{original}</h1>'
     guide = "".join(
         f"<h2>{label}</h2><p>{escape(item[key])}</p>"
         for key, label in (("ai_summary_zh", "中文导读"), ("ai_reason_zh", "研判依据"))
         if item[key]
     )
+    translation = item.get("ai_translation_zh") or ""
+    translated = (f'<h2>中文译文</h2><div class="translation">{escape(translation)}</div>'
+                  if translation.strip() else "")
     files = ""
     for attachment in item["attachments"]:
         url = attachment["url"]
@@ -126,18 +137,27 @@ def _article_html(item: dict) -> str:
     link = f'<a class="button" href="{escape(item["url"])}">打开官方原文 ↗</a>'
     notice = "<p>此处收录节选，全文请查看官方原文。</p>" if item["content_truncated"] else ""
     body = escape(item["content_text"]) or "未获取到正文，请查看官方原文或附件。"
-    return _page(item["title"], f"""<p><a href="../index.html">← 最新动态</a></p>
-<article>{_meta(item)}<h1 lang="en">{escape(item["title"])}</h1>{link}
+    return _page(title_zh or item["title"], f"""<p><a href="../index.html">← 最新动态</a></p>
+<article>{_meta(item)}{heading}{link}
 {'<aside>' + guide + '</aside>' if guide else ''}
+{translated}
 <h2>官方原文</h2>{notice}<div class="body" lang="en">{body}</div>
 {'<h2>官方附件</h2>' + files if files else ''}{link}</article>""", "../index.html")
 
 
+def _index_row(item: dict) -> str:
+    title_zh = (item.get("ai_title_zh") or "").strip()
+    url = item["web_archive_path"]
+    original = escape(item["title"])
+    if title_zh:
+        link = f'<a href="{url}">{escape(title_zh)}</a><small lang="en">{original}</small>'
+    else:
+        link = f'<a href="{url}" lang="en">{original}</a>'
+    return f'<li>{_meta(item)}{link}</li>\n'
+
+
 def _index_html(index: dict) -> str:
-    rows = "".join(
-        f'<li>{_meta(item)}<a href="{item["web_archive_path"]}" lang="en">{escape(item["title"])}</a></li>\n'
-        for item in index["items"]
-    )
+    rows = "".join(_index_row(item) for item in index["items"])
     update = parse_date(index["generated_at"]).strftime("%Y-%m-%d %H:%M UTC")
     return _page("最新动态", f"""<h1>最新动态</h1>
 <small>更新于 {update} · 收录 {index["total_count"]} 条</small>
@@ -157,6 +177,9 @@ class FeedBuilder:
         _check_paths(data)
         if data["id"] != article_id:
             raise ValueError("Archive ID mismatch")
+        # Older schema-1 archives predate bilingual review.
+        data.setdefault("ai_title_zh", "")
+        data.setdefault("ai_translation_zh", "")
         article = Article(**{f.name: data[f.name] for f in fields(Article) if f.init and f.name != "native_id"})
         # Native IDs are hashed, never serialized. Use the archived identity for retries.
         article.id = article_id

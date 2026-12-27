@@ -83,12 +83,26 @@ def test_safe_ids_and_article_schema():
     assert set(index) == {
         "id", "source", "agency_group", "agency_label", "title", "published_at", "fetched_at",
         "url", "article_path", "web_archive_path", "match_tracks", "matched_rules", "raw_category",
-        "ai_summary_zh", "ai_reason_zh", "content_excerpt", "content_length", "content_truncated",
+        "ai_title_zh", "ai_summary_zh", "ai_reason_zh", "content_excerpt", "content_length",
+        "content_truncated",
     }
     assert index["content_excerpt"] == "X" * 400 and index["content_length"] == 401
     full = json.loads(json.dumps(entry.to_dict()))
-    assert set(full) - set(index) == {"content_text", "attachments", "source_metadata"}
+    assert set(full) - set(index) == {"content_text", "attachments", "source_metadata", "ai_translation_zh"}
+    assert index["ai_title_zh"] == full["ai_title_zh"] == full["ai_translation_zh"] == ""
     assert full["content_text"] == entry.content_text
+
+
+def test_chinese_title_in_index_translation_in_archive_only():
+    article = Article("govinfo_bills", "H.R. 123", "https://example.gov/bill", "2026-12-26",
+                      "Section 1.\n\nSection 2.", ai_title_zh="H.R. 123 法案",
+                      ai_translation_zh="第一条。\n\n第二条。")
+    full = json.loads(json.dumps(article.to_dict()))
+    item = article.to_index_item()
+    assert item["title"] == full["title"] == "H.R. 123"
+    assert item["ai_title_zh"] == full["ai_title_zh"] == article.ai_title_zh
+    assert full["ai_translation_zh"] == article.ai_translation_zh
+    assert "ai_translation_zh" not in item and "content_text" not in item
 
 
 def test_all_deduplication_keys_and_group_day_scope():

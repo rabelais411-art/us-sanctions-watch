@@ -14,6 +14,7 @@ import com.sanctionswatch.app.data.remote.FeedIndexItemDto
 import com.sanctionswatch.app.data.remote.FeedJson
 import com.sanctionswatch.app.worker.SyncScheduler
 import java.io.IOException
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
@@ -45,6 +46,9 @@ class SanctionsRepository(
     private val dao = db.articles()
     private val syncMutex = Mutex()
     private val detailLocks = Array(32) { Mutex() }
+    // A v1 cache and a feed without translations both have an empty translation.
+    // Probe once per cached revision in this process, even for title-less translations.
+    private val checkedDetails = ConcurrentHashMap<String, Long>()
     private val state = MutableStateFlow(SyncState())
     val syncState = state.asStateFlow()
 
@@ -102,24 +106,45 @@ class SanctionsRepository(
     }
 
     suspend fun openArticle(id: String) = withContext(Dispatchers.IO) {
-        ensureCached(id)
-        dao.markRead(id)
+        ensureCached(id, markRead = true)
     }
 
-    private suspend fun ensureCached(id: String) {
+    private suspend fun ensureCached(id: String, markRead: Boolean = false) {
         // Bounded lock striping coalesces a notification tap and a prefetch for the same ID.
         val lock = detailLocks[(id.hashCode() and Int.MAX_VALUE) % detailLocks.size]
         lock.withLock {
             val row = dao.article(id) ?: throw IOException("Unknown article")
-            if (row.contentText != null) return
-            val detail = preferences.settings.first().api().fetchArticle(id, row.articlePath)
-            if (row.contentLength > 0 && detail.contentText.isBlank()) {
-                throw IOException("Incomplete article")
+            val cached = row.contentText != null
+            if (cached) {
+                if (!markRead) return
+                dao.markRead(id)
+                if (row.aiTranslationZh.isNotBlank() || checkedDetails[id] == row.updatedAt) return
             }
+            val detail = try {
+                preferences.settings.first().api().fetchArticle(id, row.articlePath)
+            } catch (e: IOException) {
+                if (cached) return // An optional translation refresh must not block offline reading.
+                throw e
+            }
+            val addsTitle = row.aiTitleZh.isBlank() && detail.aiTitleZh.isNotBlank()
+            val hasTranslation = detail.aiTranslationZh.isNotBlank()
+            if (cached && (row.contentText != detail.contentText || (!addsTitle && !hasTranslation))) {
+                checkedDetails[id] = row.updatedAt
+                return
+            }
+            if (row.contentLength > 0 && detail.contentText.isBlank()) throw IOException("Incomplete article")
+            val now = System.currentTimeMillis()
             dao.cacheDetail(
-                id, detail.contentText, FeedJson.encodeToString(detail.attachments),
-                detail.contentTruncated, System.currentTimeMillis()
+                id = id,
+                text = detail.contentText,
+                titleZh = detail.aiTitleZh.ifBlank { "" },
+                translation = detail.aiTranslationZh.ifBlank { "" },
+                attachments = FeedJson.encodeToString(detail.attachments),
+                truncated = detail.contentTruncated,
+                now = now,
             )
+            if (hasTranslation) checkedDetails.remove(id) else checkedDetails[id] = now
+            if (markRead && !cached) dao.markRead(id)
         }
     }
 

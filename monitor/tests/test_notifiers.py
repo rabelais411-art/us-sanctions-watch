@@ -8,6 +8,7 @@ from unittest.mock import MagicMock
 
 import httpx
 import pytest
+from bs4 import BeautifulSoup
 
 from sanctions_watch.config import load_config
 from sanctions_watch.models import Article
@@ -74,6 +75,36 @@ def test_ssl_mail_recipients_labels_original_and_escaping(entry):
         assert value in html
     assert "<script>" not in html and "javascript:" not in html
     assert MAIL["SMTP_PASS"] not in html
+    assert "原标题：" not in html and "中文译文" not in html
+
+
+@pytest.mark.parametrize("long_release", [False, True])
+def test_bilingual_email_preserves_text_order_and_escapes_html(entry, long_release):
+    factory, server = smtp_stub()
+    entry.ai_title_zh = "涉华制裁 <公告>\r\n第 1 号"
+    entry.ai_translation_zh = "第一条　甲 & 乙。\n\n第二条　</div><script>bad()</script>"
+    if long_release:
+        entry.content_text += "x" * 60_000
+    assert EmailSMTPNotifier(environ=MAIL, smtp_factory=factory).send(entry).sent == 1
+    message = parse_message(server)
+    title = "涉华制裁 <公告> 第 1 号"
+    assert title in str(message["Subject"]) and entry.title not in str(message["Subject"])
+    plain = message.get_body(("plain",)).get_content()
+    html = BeautifulSoup(message.get_body(("html",)).get_content(), "html.parser")
+    assert not html.select("script") and html.h2.get_text() == title
+    assert html.find("a", string="打开官方原文")["href"] == entry.url
+    for body in (plain, html.get_text()):
+        body = body.replace("\r\n", "\n")
+        order = [title, "原标题：" + entry.title, "中文导读", entry.ai_summary_zh, "研判理由",
+                 entry.ai_reason_zh, "打开官方原文", "中文译文", entry.ai_translation_zh,
+                 "英文原文", entry.content_excerpt]
+        positions = [body.index(value) for value in order]
+        assert positions == sorted(positions)
+    if long_release:
+        part, = message.iter_attachments()
+        assert part.get_payload(decode=True) == entry.content_text.encode("utf-8")
+    else:
+        assert not list(message.iter_attachments())
 
 
 @pytest.mark.parametrize("extra", ["", "a"])
@@ -127,6 +158,129 @@ def webhook_env(channel, signed=True):
     if signed:
         values[prefix + "SECRET"] = "sample"
     return values
+
+
+def webhook_request(channel, entry):
+    requests = []
+
+    def handle(request):
+        requests.append(request)
+        return httpx.Response(200, json={"code": 0, "errcode": 0})
+
+    with httpx.Client(transport=httpx.MockTransport(handle)) as client:
+        bot = channel(environ=webhook_env(channel), client=client)
+        assert bot.send(entry) == NotificationOutcome(channel.channel, sent=1)
+    request, = requests
+    return request.content
+
+
+def test_feishu_bilingual_preview_keeps_both_buttons_and_english(entry):
+    entry.ai_title_zh = "涉华制裁公告"
+    entry.ai_translation_zh = "第一段。\n\n第二段。\n" + "译文📜" * 8000 + "译文结束"
+    raw = webhook_request(FeishuNotifier, entry)
+    assert len(raw) <= 20_000
+    card = json.loads(raw)["card"]
+    assert card["header"]["title"]["content"].endswith(entry.ai_title_zh)
+    blocks = [part["text"] for part in card["elements"] if part["tag"] == "div"]
+    assert all(block["tag"] == "plain_text" for block in blocks)
+    text = "\n".join(block["content"] for block in blocks)
+    order = ["原标题：" + entry.title, entry.ai_summary_zh, "中文译文节选",
+             "第一段。\n\n第二段。", "英文原文摘录", entry.content_excerpt]
+    assert [text.index(value) for value in order] == sorted(text.index(value) for value in order)
+    assert "译文结束" not in text and "…" in text
+    assert [b["url"] for b in card["elements"][-1]["actions"]] == [
+        entry.url, BASE + entry.web_archive_path,
+    ]
+
+
+def test_feishu_reduces_previews_for_long_urls_and_four_byte_characters(entry):
+    entry.url += "&key=" + "a" * 4000
+    entry.ai_title_zh = "📜" * 300
+    entry.title = "📜" * 500
+    entry.matched_rules = ["📜" * 900]
+    entry.ai_summary_zh = "导读" + "📜" * 1200
+    entry.ai_translation_zh = "第一段。" + "📜" * 5000
+    entry.content_text = "📜" * 400
+    raw = webhook_request(FeishuNotifier, entry)
+    assert len(raw) <= 20_000
+    card = json.loads(raw)["card"]
+    blocks = [part["text"]["content"] for part in card["elements"] if part["tag"] == "div"]
+    assert any("第一段。" in text and len(text) < 1200 for text in blocks)
+    assert "英文原文摘录\n" + entry.content_excerpt in blocks
+    assert [button["url"] for button in card["elements"][-1]["actions"]] == [
+        entry.url, BASE + entry.web_archive_path,
+    ]
+
+
+@pytest.mark.parametrize("channel", [DingTalkNotifier, FeishuNotifier])
+def test_webhook_without_chinese_fields_falls_back_to_original(channel, entry):
+    entry.ai_summary_zh = ""
+    payload = json.loads(webhook_request(channel, entry))
+    text = json.dumps(payload, ensure_ascii=False)
+    assert entry.title in text and "Final paragraph" in text
+    assert all(label not in text for label in ("原标题：", "中文导读", "中文译文"))
+
+
+def test_dingtalk_bilingual_layout_and_multiline_escaping(entry):
+    entry.ai_title_zh = "涉华制裁 H.R. 42"
+    entry.ai_translation_zh = "第一条：*受限* & <实体>。\r\n\r\n# 第二条\n1. [链接](https://bad.test)"
+    message = json.loads(webhook_request(DingTalkNotifier, entry))["markdown"]
+    assert message["title"] == f"涉华制裁 | {entry.ai_title_zh}"
+    body = message["text"]
+    assert body.startswith(f"### {entry.ai_title_zh}\n\n")
+    order = [r"原标题：PRC sanctions \<alert\>", entry.agency_label, entry.published_at,
+             "**中文导读**", entry.ai_summary_zh, "**中文译文**",
+             "第一条：\\*受限\\* & \\<实体\\>。\n\n\\# 第二条\n1\\. \\[链接\\]\\(https://bad.test\\)",
+             "**英文原文摘录**", "First line\nFinal paragraph", f"]({entry.url})",
+             f"]({BASE}{entry.web_archive_path})"]
+    positions = [body.index(value) for value in order]
+    assert positions == sorted(positions) and "译文较长" not in body
+
+
+@pytest.mark.parametrize("unit", ["条款📜", '*"\\[款]\n'])
+def test_dingtalk_budget_includes_json_escapes_and_complete_links(entry, unit):
+    entry.ai_title_zh = "涉华制裁公告" * 60
+    entry.ai_summary_zh = "导读。" * 200
+    entry.ai_translation_zh = "首段。\n\n第二段。" + unit * 8000 + "末段。"
+    entry.content_text = "First paragraph\n\n" + "B" * 500
+    raw = webhook_request(DingTalkNotifier, entry)
+    assert len(raw) <= 16_000
+    message = json.loads(raw)["markdown"]
+    assert message["title"] == ("涉华制裁 | " + entry.ai_title_zh)[:240]
+    body = message["text"]
+    assert entry.ai_title_zh in body and entry.ai_summary_zh in body
+    assert "首段。\n\n第二段。" in body and "末段。" not in body and "�" not in body
+    assert "译文较长，点击下方查看云端全文阅读完整中英对照。" in body
+    assert entry.content_excerpt in body
+    assert f"]({entry.url})" in body and f"]({BASE}{entry.web_archive_path})" in body
+
+
+def test_dingtalk_exact_json_budget_and_one_byte_over(entry):
+    entry.ai_translation_zh = "译文"
+    sample = json.loads(webhook_request(DingTalkNotifier, entry))
+    room = 16_000 - len(json.dumps(sample, ensure_ascii=False).encode("utf-8"))
+    entry.ai_translation_zh += "a" * room
+    full = json.loads(webhook_request(DingTalkNotifier, entry))
+    assert len(json.dumps(full, ensure_ascii=False).encode("utf-8")) == 16_000
+    assert entry.ai_translation_zh in full["markdown"]["text"]
+    assert "译文较长" not in full["markdown"]["text"]
+    entry.ai_translation_zh += "b"
+    shortened = webhook_request(DingTalkNotifier, entry)
+    assert len(shortened) <= 16_000 and "译文较长" in json.loads(shortened)["markdown"]["text"]
+
+
+def test_dingtalk_oversized_fields_preserve_headings_excerpt_and_links(entry):
+    entry.ai_title_zh = "超长标题" * 5000
+    entry.title = "Original title " * 3000
+    entry.ai_summary_zh = "涉华导读" * 5000
+    entry.ai_translation_zh = "第一段。" * 8000
+    entry.content_text = "z" * 401
+    raw = webhook_request(DingTalkNotifier, entry)
+    assert len(raw) <= 16_000
+    body = json.loads(raw)["markdown"]["text"]
+    for value in ("### 超长标题", "原标题：Original title", "**中文导读**", "涉华导读",
+                  "**中文译文**", "译文较长", entry.content_excerpt, entry.url, BASE + entry.web_archive_path):
+        assert value in body
 
 
 @pytest.mark.parametrize("china", [True, False])
