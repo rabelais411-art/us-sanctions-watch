@@ -1,0 +1,195 @@
+"""Shared Stage 1 values. All feed timestamps are UTC with second precision."""
+
+from __future__ import annotations
+
+import hashlib
+import re
+from dataclasses import asdict, dataclass, field
+from datetime import date, datetime, timezone
+from email.utils import parsedate_to_datetime
+from typing import Any, Iterable, Iterator
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+
+AGENCY_LABELS = {
+    "CONGRESS": "美国国会",
+    "OFAC": "财政部 OFAC",
+    "FINCEN": "财政部 FinCEN",
+    "DOD": "美国国防部",
+    "COMMERCE": "商务部 / BIS",
+}
+FR_AGENCIES = {
+    "foreign-assets-control-office": "OFAC",
+    "financial-crimes-enforcement-network": "FINCEN",
+    "defense-department": "DOD",
+    "industry-and-security-bureau": "COMMERCE",
+    "commerce-department": "COMMERCE",
+}
+# source -> (rules.yaml key, agency, stable filename prefix)
+_SOURCES = {
+    "ofac_recent": ("ofac_recent", "OFAC", "ofac"),
+    "treasury_press": ("treasury_press", "OFAC", "treasury"),
+    "fincen_advisories": ("fincen", "FINCEN", "fincen-advisories"),
+    "fincen_press": ("fincen", "FINCEN", "fincen-press"),
+    "fincen_enforcement": ("fincen", "FINCEN", "fincen-enforcement"),
+    "dod_rss": ("dod_rss", "DOD", "dod"),
+    "bis_news": ("bis_news", "COMMERCE", "bis"),
+    "federal_register": ("federal_register", None, "fr"),
+    "govinfo_bills": ("congress", "CONGRESS", "govinfo"),
+    "congress_api": ("congress", "CONGRESS", "congress"),
+}
+SOURCE_CONFIG = {source: row[0] for source, row in _SOURCES.items()}
+TRACKS = ("CHINA_SANCTIONS", "GLOBAL_SANCTIONS_GUIDANCE")
+
+_TRACKING_PARAMS = {"fbclid", "gclid", "msclkid", "mc_cid", "mc_eid", "_ga"}
+
+
+def canonical_url(url: str) -> str:
+    """Normalize comparison keys without dropping document selectors such as ?id=."""
+    parts = urlsplit(url.strip())
+    if parts.scheme not in {"http", "https"} or not parts.hostname or parts.username is not None:
+        raise ValueError("Expected an absolute HTTP(S) URL without credentials")
+    host = parts.hostname
+    if ":" in host:
+        host = f"[{host}]"
+    if parts.port is not None and parts.port != {"http": 80, "https": 443}[parts.scheme]:
+        host += f":{parts.port}"
+    query = sorted(
+        (key, value)
+        for key, value in parse_qsl(parts.query, keep_blank_values=True)
+        if key.lower() not in _TRACKING_PARAMS and not key.lower().startswith("utm_")
+    )
+    return urlunsplit((parts.scheme, host, parts.path.rstrip("/"), urlencode(query), ""))
+
+
+def parse_date(value: datetime | date | str | int | float) -> datetime:
+    """Interpret unzoned official calendar dates as midnight UTC."""
+    if isinstance(value, datetime):
+        dt = value
+    elif isinstance(value, date):
+        dt = datetime.combine(value, datetime.min.time())
+    else:
+        raw = " ".join(str(value).split())
+        if re.fullmatch(r"\d{10}(?:\.\d+)?|\d{13}", raw):
+            seconds = float(raw) / (1000 if len(raw.split(".")[0]) == 13 else 1)
+            return datetime.fromtimestamp(seconds, timezone.utc)
+        try:
+            dt = datetime.fromisoformat(raw[:-1] + "+00:00" if raw.endswith("Z") else raw)
+        except ValueError:
+            for fmt in ("%Y%m%d", "%m/%d/%Y", "%B %d, %Y", "%b %d, %Y", "%d %B %Y",
+                        "%Y-%m-%d", "%m-%d-%Y", "%b. %d, %Y", "%m/%d/%y"):
+                try:
+                    dt = datetime.strptime(raw, fmt)
+                    break
+                except ValueError:
+                    continue
+            else:
+                try:
+                    dt = parsedate_to_datetime(raw)
+                except (ValueError, TypeError, OverflowError, IndexError) as exc:
+                    raise ValueError(f"Invalid publication date {raw!r}") from exc
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt.astimezone(timezone.utc)
+
+
+def iso_utc(value: datetime | date | str | int | float) -> str:
+    return parse_date(value).isoformat(timespec="seconds").replace("+00:00", "Z")
+
+
+def _fingerprint(text: str) -> str:
+    return hashlib.sha1(text.encode("utf-8"), usedforsecurity=False).hexdigest()
+
+
+@dataclass
+class Article:
+    source: str
+    title: str
+    url: str
+    published_at: str
+    content_text: str = ""
+    agency_group: str | None = None
+    raw_category: str = ""
+    source_metadata: dict[str, Any] = field(default_factory=dict)
+    attachments: list[dict[str, str]] = field(default_factory=list)
+    fetched_at: str = field(default_factory=lambda: iso_utc(datetime.now(timezone.utc)))
+    content_truncated: bool = False
+    match_tracks: list[str] = field(default_factory=list)
+    matched_rules: list[str] = field(default_factory=list)
+    ai_summary_zh: str = ""
+    ai_reason_zh: str = ""
+    native_id: str | None = field(default=None, repr=False)
+    id: str = field(init=False)
+    agency_label: str = field(init=False)
+    article_path: str = field(init=False)
+    web_archive_path: str = field(init=False)
+
+    def __post_init__(self) -> None:
+        if self.source not in _SOURCES:
+            raise ValueError(f"Unknown source {self.source!r}")
+        _, fixed, prefix = _SOURCES[self.source]
+        group = self.agency_group or fixed
+        if (fixed and group != fixed) or (not fixed and group not in FR_AGENCIES.values()):
+            raise ValueError(f"Invalid agency_group for {self.source}")
+        self.agency_group = group
+        self.agency_label = AGENCY_LABELS[group]
+        self.title = " ".join(self.title.split())
+        if not self.title:
+            raise ValueError("Empty title")
+        self.url = canonical_url(self.url)
+        self.published_at = iso_utc(self.published_at)
+        self.fetched_at = iso_utc(self.fetched_at)
+        key = str(self.native_id).strip() if self.native_id is not None else ""
+        stamp = self.published_at[:10].replace("-", "")
+        self.id = f"{prefix}-{stamp}-{_fingerprint(key or self.url)[:10]}"
+        self.article_path = f"articles/{self.id}.json"
+        self.web_archive_path = f"web/{self.id}.html"
+
+    @property
+    def title_hash(self) -> str:
+        return _fingerprint(self.title.casefold())
+
+    @property
+    def content_excerpt(self) -> str:
+        return self.content_text[:400]
+
+    @property
+    def content_length(self) -> int:
+        return len(self.content_text)
+
+    def to_dict(self) -> dict[str, Any]:
+        data = asdict(self)
+        del data["native_id"]
+        return dict(data, content_excerpt=self.content_excerpt, content_length=self.content_length)
+
+    def to_index_item(self) -> dict[str, Any]:
+        return {k: v for k, v in self.to_dict().items()
+                if k not in {"source_metadata", "attachments", "content_text"}}
+
+
+def unique_articles(articles: Iterable[Article]) -> Iterator[Article]:
+    """Apply all three SPEC identities in input order within a collection run."""
+    seen_ids, seen_urls, seen_titles = set(), set(), set()
+    for item in articles:
+        key = (item.published_at[:10], item.agency_group, item.title_hash)
+        if item.id in seen_ids or item.url in seen_urls or key in seen_titles:
+            continue
+        seen_ids.add(item.id)
+        seen_urls.add(item.url)
+        seen_titles.add(key)
+        yield item
+
+
+def deduplicate(articles: Iterable[Article]) -> list[Article]:
+    return list(unique_articles(articles))
+
+
+@dataclass
+class RuleResult:
+    match_tracks: list[str]
+    matched_rules: list[str]
+    high_confidence: bool
+    gray_zone: bool
+
+    @property
+    def matched(self) -> bool:
+        return bool(self.match_tracks)

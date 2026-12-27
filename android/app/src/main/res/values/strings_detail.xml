@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="detail_title">Article</string>
+    <string name="detail_back">Back</string>
+    <string name="detail_bookmark">Save article</string>
+    <string name="detail_unbookmark">Remove bookmark</string>
+    <string name="detail_share">Share official link</string>
+    <string name="detail_official">Open official source</string>
+    <string name="detail_guidance">Chinese brief and matching rules</string>
+    <string name="detail_reason">Basis for assessment</string>
+    <string name="detail_collapse">Collapse brief</string>
+    <string name="detail_expand">Expand brief</string>
+    <string name="detail_no_guidance">No brief or matching rules are available for this article.</string>
+    <string name="detail_body">Source text</string>
+    <string name="detail_smaller">Decrease text size</string>
+    <string name="detail_larger">Increase text size</string>
+    <string name="detail_size">%1$d sp</string>
+    <string name="detail_copy">Copy all downloaded text</string>
+    <string name="detail_copied">Text copied</string>
+    <string name="detail_copy_error">Unable to copy the text. Touch and hold a passage to select it.</string>
+    <string name="detail_truncated">The feed contains only part of this document. Open the official source to read the full text.</string>
+    <string name="detail_empty">The feed has no body text for this article. Open the official source to read it.</string>
+    <string name="detail_excerpt">Excerpt from the index</string>
+    <string name="detail_attachments">Attachments</string>
+    <string name="detail_attachment">Attachment %1$d</string>
+    <string name="detail_open_file">Open attachment</string>
+    <string name="detail_error">Unable to load the article. Check your connection and try again.</string>
+    <string name="detail_retry">Retry</string>
+    <string name="detail_save_error">Unable to save this change. Please try again.</string>
+    <string name="detail_link_error">The link is invalid or no browser is available.</string>
+    <string name="detail_share_error">No app is available to share this link.</string>
+</resources>

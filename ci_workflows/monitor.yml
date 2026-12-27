@@ -1,0 +1,99 @@
+name: Monitor US sanctions
+
+"on":
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+    inputs:
+      since_days:
+        description: 回溯天数（0 仅采集当天）
+        type: number
+        default: 3
+      no_notify:
+        description: 本轮只归档，不发送通知
+        type: boolean
+        default: false
+
+# Keep state changes and Pages deployments in the same order.
+concurrency:
+  group: sanctions-watch-monitor
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: read
+    outputs:
+      publish: ${{ steps.commit.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Read the latest receipts after any preceding run has completed.
+          ref: ${{ github.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install ./monitor
+      - uses: actions/configure-pages@v5
+        id: pages
+      - name: Collect, archive and notify
+        shell: bash
+        env:
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          SMTP_TO: ${{ secrets.SMTP_TO }}
+          FEISHU_WEBHOOK_URL: ${{ secrets.FEISHU_WEBHOOK_URL }}
+          FEISHU_WEBHOOK_SECRET: ${{ secrets.FEISHU_WEBHOOK_SECRET }}
+          DINGTALK_WEBHOOK_URL: ${{ secrets.DINGTALK_WEBHOOK_URL }}
+          DINGTALK_WEBHOOK_SECRET: ${{ secrets.DINGTALK_WEBHOOK_SECRET }}
+          CONGRESS_API_KEY: ${{ secrets.CONGRESS_API_KEY }}
+          LLM_API_BASE: ${{ secrets.LLM_API_BASE }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_MODEL: ${{ secrets.LLM_MODEL }}
+          FEED_BASE_WEB_URL: ${{ steps.pages.outputs.base_url || format('https://{0}.github.io/{1}/', github.repository_owner, github.event.repository.name) }}
+          SINCE_DAYS: ${{ github.event.inputs.since_days }}
+          NO_NOTIFY: ${{ github.event.inputs.no_notify }}
+        run: |
+          export FEED_BASE_WEB_URL="${FEED_BASE_WEB_URL%/}/"
+          args=()
+          if [[ -n "$SINCE_DAYS" ]]; then args+=(--since-days "$SINCE_DAYS"); fi
+          if [[ "$NO_NOTIFY" == true ]]; then args+=(--no-notify); fi
+          sanctions-watch --config config/rules.yaml --state-dir data --feed-dir feed "${args[@]}"
+      - name: Commit changed receipts and archives
+        id: commit
+        shell: bash
+        run: |
+          for directory in data feed; do
+            if [[ -d "$directory" ]]; then git add -A -- "$directory/"; fi
+          done
+          # A manual dispatch can restore Pages after a failed deployment.
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]] || ! git diff --cached --quiet -- feed/; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+          if git diff --cached --quiet -- data/ feed/; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update sanctions feed and delivery state"
+          git push origin "HEAD:$GITHUB_REF"
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.commit.outputs.publish == 'true'
+        with:
+          path: feed/
+
+  deploy:
+    needs: monitor
+    if: needs.monitor.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment

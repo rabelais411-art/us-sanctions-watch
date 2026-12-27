@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">美制裁动态</string>
+    <string name="tab_feed">动态</string>
+    <string name="tab_saved">收藏</string>
+    <string name="tab_settings">设置</string>
+    <string name="congress">美国国会</string>
+    <string name="ofac">财政部 OFAC</string>
+    <string name="fincen">财政部 FinCEN</string>
+    <string name="dod">美国国防部</string>
+    <string name="commerce">商务部 / BIS</string>
+    <string name="short_congress">国会</string>
+    <string name="short_ofac">OFAC</string>
+    <string name="short_fincen">FinCEN</string>
+    <string name="short_dod">国防部</string>
+    <string name="short_commerce">商务部</string>
+    <string name="track_china">涉华制裁</string>
+    <string name="track_global">全局提示</string>
+    <string name="agency_other">其他机构</string>
+    <string name="track_other">其他动态</string>
+    <string name="sync_failed">请检查网络和订阅地址。已缓存文章仍可离线阅读。</string>
+    <string name="channel_name">制裁动态提醒</string>
+    <string name="channel_description">推送未静音机构的新增制裁动态和合规提示</string>
+    <string name="notification_count">新增 %1$d 条动态</string>
+    <string name="notification_prompt">接收新动态提醒</string>
+    <string name="notification_note">允许通知后，点按提醒即可阅读原文。你可以在设置里将个别机构静音。</string>
+    <string name="notification_later">暂不开启</string>
+    <string name="notification_allow">允许通知</string>
+    <string name="notification_denied">系统通知尚未开启，可在应用通知设置中授权。</string>
+</resources>

@@ -1,0 +1,231 @@
+# 美国制裁动态监测：双通道分源筛选规则配置
+# 修改本文件无需改动代码即可调整筛选词典与策略
+
+general:
+  # 首次空库初始化时默认回溯天数（防老数据刷屏）
+  default_lookback_days: 3
+  # 单次定时运行最多对外推送条数（防极端批量更新轰炸微信/邮箱，全部命中项仍会写入Feed归档）
+  max_notify_per_run: 15
+  # 商务部Federal Register是否包含ITA普通反倾销/反补贴税例行复审（用户已确认默认排除）
+  include_trade_remedies: false
+  # OFAC常规General License（未涉华且不含Alert/Guidance/FAQ字样时）是否纳入全局提示轨
+  include_non_china_general_license: true
+  # 正文最大存储字符数（超长国会法案或联邦公报保留前段并标记截断）
+  max_content_chars: 200000
+  # 邮件正文超此字节数时自动转为附带完整.txt原文附件
+  email_attachment_threshold_bytes: 60000
+
+# 负向排除词（命中这些短语时不计作"China"涉华信号）
+negative_china_phrases:
+  - "china clay"
+  - "fine china"
+  - "bone china"
+  - "indochina"
+  - "cochinchina"
+
+# 商务部ITA普通贸易救济识别特征（当 include_trade_remedies=false 且无出口管制/国家安全信号时过滤）
+trade_remedy_patterns:
+  - "\\bantidumping\\b"
+  - "\\bcountervailing duty\\b"
+  - "\\badministrative review\\b"
+  - "\\bsunset review\\b"
+  - "\\bless-than-fair-value\\b"
+  - "\\bcircumvention inquiry\\b"
+  - "\\bscope ruling\\b"
+  - "\\bduty order\\b"
+
+# 通道A：涉华实体与地域信号（大小写不敏感正则）
+china_signals:
+  high_precision:
+    - "\\bpeople'?s republic of china\\b"
+    - "\\bprc\\b"
+    - "\\bprc-based\\b"
+    - "\\bchina-based\\b"
+    - "\\bchinese military compan(?:y|ies)\\b"
+    - "\\bsection 1260h\\b"
+    - "\\b1260h\\b"
+    - "\\bns-cmic\\b"
+    - "\\bcmic\\b"
+    - "\\buflpa\\b"
+    - "\\buyghur forced labor prevention act\\b"
+    - "\\bhong kong autonomy act\\b"
+    - "\\be\\.o\\.\\s*13936\\b"
+    - "\\bexecutive order 13936\\b"
+    - "\\be\\.o\\.\\s*13959\\b"
+    - "\\be\\.o\\.\\s*14032\\b"
+    - "\\be\\.o\\.\\s*14105\\b"
+    - "\\bchinese communist party\\b"
+    - "\\bpeople'?s liberation army\\b"
+  standard:
+    - "\\bchina\\b"
+    - "\\bchinese\\b"
+    - "\\bhong kong\\b"
+    - "\\bmacau\\b"
+    - "\\bmacao\\b"
+    - "\\bxinjiang\\b"
+    - "\\buyghur\\b"
+    - "\\buighur\\b"
+    - "\\bxuar\\b"
+    - "\\btibet\\b"
+    - "\\bbeijing\\b"
+    - "\\bshanghai\\b"
+    - "\\bshenzhen\\b"
+    - "\\bguangzhou\\b"
+    - "\\bhuawei\\b"
+    - "\\bsmic\\b"
+    - "\\bymtc\\b"
+    - "\\bdji\\b"
+    - "\\bhikvision\\b"
+    - "\\bcosco\\b"
+    - "\\bcatl\\b"
+    - "\\bbyte\\s?dance\\b"
+    - "\\btiktok\\b"
+
+# 通道A：制裁、出口管制与限制措施信号
+sanctions_restriction_signals:
+  strong:
+    - "\\bsanction(?:s|ed|ing)?\\b"
+    - "\\bofac\\b"
+    - "\\bspecially designated national(?:s)?\\b"
+    - "\\bsdn list\\b"
+    - "\\bentity list\\b"
+    - "\\bunverified list\\b"
+    - "\\bmilitary end[ -]user\\b"
+    - "\\bdenied persons list\\b"
+    - "\\bexport administration regulations\\b"
+    - "\\bexport control(?:s)?\\b"
+    - "\\btemporary denial order\\b"
+    - "\\bsection 311\\b"
+    - "\\bprimary money laundering concern\\b"
+    - "\\bspecial measure(?:s)?\\b"
+    - "\\boutbound investment\\b"
+    - "\\bicts\\b"
+    - "\\bconnected vehicle(?:s)?\\b"
+    - "\\bchinese military compan(?:y|ies)\\b"
+    - "\\b1260h\\b"
+    - "\\bns-cmic\\b"
+    - "\\buflpa\\b"
+    - "\\bblocked property\\b"
+    - "\\basset freeze\\b"
+    - "\\bsecondary sanction(?:s)?\\b"
+    - "\\bsanctions evasion\\b"
+    - "\\bexport enforcement\\b"
+    - "\\badvisory opinion\\b"
+  supporting:
+    - "\\bdesignat(?:e|ed|es|ing|ion|ions)\\b"
+    - "\\bprohibit(?:s|ed|ing|ion|ions)?\\b"
+    - "\\brestrict(?:s|ed|ing|ion|ions)?\\b"
+    - "\\benforcement action(?:s)?\\b"
+    - "\\bcivil penalty\\b"
+    - "\\badministrative penalty\\b"
+    - "\\bsettlement agreement\\b"
+    - "\\bblacklist(?:ed)?\\b"
+    - "\\bvisa restriction(?:s)?\\b"
+    - "\\bsemiconductor(?:s)?\\b"
+    - "\\badvanced computing\\b"
+    - "\\bsupercomput(?:er|ing)\\b"
+    - "\\bforeign direct product rule\\b"
+    - "\\bfdpr\\b"
+    - "\\bcustoms withhold release\\b"
+    - "\\bforced labor\\b"
+    - "\\bnational defense authorization act\\b"
+    - "\\bndaa\\b"
+    - "\\bprocurement prohibition\\b"
+    - "\\bforeign adversary\\b"
+    - "\\bcountry of concern\\b"
+
+# 通道B：全局制裁合规提示、指引与分析信号（无论是否涉华）
+guidance_alert_signals:
+  title_or_category:
+    - "\\balert(?:s)?\\b"
+    - "\\badvisory\\b"
+    - "\\badvisories\\b"
+    - "\\bguidance\\b"
+    - "\\banalysis\\b"
+    - "\\bfinancial trend analysis\\b"
+    - "\\bfaq(?:s)?\\b"
+    - "\\bfrequently asked questions\\b"
+    - "\\bcompliance note\\b"
+    - "\\btri-seal\\b"
+    - "\\bquint-seal\\b"
+    - "\\bjoint alert\\b"
+    - "\\bjoint advisory\\b"
+    - "\\bbulletin\\b"
+    - "\\bfact sheet\\b"
+    - "\\btypolog(?:y|ies)\\b"
+    - "\\bred flag(?:s)?\\b"
+    - "\\bbest practices\\b"
+    - "\\benforcement guidelines\\b"
+    - "\\badvisory opinion\\b"
+    - "\\bsanctions compliance\\b"
+    - "\\bexceptive relief\\b"
+    - "\\bgeneral license(?:s)?\\b"
+  sanctions_context_for_general_agencies:
+    - "\\bsanction(?:s|ed|ing)?\\b"
+    - "\\bofac\\b"
+    - "\\bfincen\\b"
+    - "\\bexport control(?:s)?\\b"
+    - "\\bexport administration regulations\\b"
+    - "\\bentity list\\b"
+    - "\\bevasion\\b"
+    - "\\baml\\b"
+    - "\\banti-money laundering\\b"
+    - "\\bterrorist financing\\b"
+    - "\\bproliferation\\b"
+    - "\\bbank secrecy act\\b"
+    - "\\bsection 311\\b"
+    - "\\bprocurement\\b"
+    - "\\bforeign adversary\\b"
+
+# 分源行为微调
+sources:
+  ofac_recent:
+    enabled: true
+    # OFAC本身即制裁机关：regulations-and-guidance栏目一律命中通道B；正文涉华即命中通道A
+    auto_guidance_categories:
+      - "regulations-and-guidance"
+    max_items_per_run: 40
+  treasury_press:
+    enabled: true
+    max_items_per_run: 30
+  fincen:
+    enabled: true
+    # FinCEN advisories/alerts栏目所有条目默认属合规提示/分析类，校验上下文后推送
+    max_items_per_run: 35
+  dod_rss:
+    enabled: true
+    rss_url: "https://www.defense.gov/DesktopModules/ArticleCS/RSS.ashx?ContentType=9&Site=945&max=25"
+    max_items_per_run: 25
+  bis_news:
+    enabled: true
+    max_items_per_run: 30
+  federal_register:
+    enabled: true
+    agencies:
+      - "industry-and-security-bureau"
+      - "foreign-assets-control-office"
+      - "financial-crimes-enforcement-network"
+      - "defense-department"
+      - "commerce-department"
+    max_items_per_run: 50
+  congress:
+    enabled: true
+    govinfo_rss_url: "https://www.govinfo.gov/rss/bills.xml"
+    # 法案文本仅扫描标题+前N字符以防在无关长文背景段落误报
+    bill_scan_chars: 18000
+    max_items_per_run: 40
+
+# Layer 2：可选LLM二次语义研判与中文要点导读
+llm_review:
+  enabled_when_api_key_present: true
+  timeout_seconds: 25
+  max_input_chars: 8000
+  # 高置信度规则命中时：即使LLM超时/报错也必须放行推送（Fail-Open）
+  fail_open_on_high_confidence: true
+  # 仅对需要复核的来源或灰区启用LLM过滤否决；高置信度OFAC/BIS/FinCEN提示始终生成导读但不轻易误杀
+  allow_llm_drop_for_sources:
+    - "govinfo_bills"
+    - "congress_api"
+    - "dod_rss"
+    - "treasury_press"
+    - "federal_register"

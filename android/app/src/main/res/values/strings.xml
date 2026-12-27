@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SanctionsWatch</string>
+    <string name="tab_feed">Updates</string>
+    <string name="tab_saved">Bookmarks</string>
+    <string name="tab_settings">Settings</string>
+    <string name="congress">US Congress</string>
+    <string name="ofac">Treasury · OFAC</string>
+    <string name="fincen">Treasury · FinCEN</string>
+    <string name="dod">Department of Defense</string>
+    <string name="commerce">Commerce / BIS</string>
+    <string name="short_congress">Congress</string>
+    <string name="short_ofac">OFAC</string>
+    <string name="short_fincen">FinCEN</string>
+    <string name="short_dod">Defense</string>
+    <string name="short_commerce">Commerce</string>
+    <string name="track_china">China sanctions</string>
+    <string name="track_global">Global guidance</string>
+    <string name="agency_other">Other agency</string>
+    <string name="track_other">Other update</string>
+    <string name="sync_failed">Check the network and feed address. Saved articles are still available.</string>
+    <string name="channel_name">Sanctions updates</string>
+    <string name="channel_description">New articles from agencies you follow</string>
+    <string name="notification_count">%1$d new updates</string>
+    <string name="notification_prompt">Get updates as they arrive</string>
+    <string name="notification_note">Allow notifications to open new articles from the notification shade. You can mute individual agencies in Settings.</string>
+    <string name="notification_later">Not now</string>
+    <string name="notification_allow">Allow notifications</string>
+    <string name="notification_denied">Notifications are off. You can enable them in system settings.</string>
+</resources>

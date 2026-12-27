@@ -1,0 +1,137 @@
+"""QQ Mail via SMTP over TLS, with a byte-exact UTF-8 attachment for long releases."""
+
+from __future__ import annotations
+
+import os
+import smtplib
+import ssl
+from collections.abc import Callable, Mapping
+from email.message import EmailMessage
+from email.utils import formatdate, make_msgid
+from html import escape
+
+from ..models import Article
+from .base import Notifier, TRACK_LABELS, tracks, web_url
+
+
+def _prose(text: str) -> str:
+    return escape(text).replace("\n", "<br>\n")
+
+
+def _bodies(article: Article, text: str, attached: bool) -> tuple[str, str]:
+    labels = [TRACK_LABELS[track] for track in article.match_tracks]
+    badges = " ".join(
+        f'<span style="background:#e4f3f7;color:#115b73;padding:4px 8px;border-radius:4px">'
+        f'{escape(label)}</span>' for label in labels
+    )
+    plain = [article.title, f"{article.agency_label} · {tracks(article)} · {article.published_at}"]
+    html = [
+        '<div lang="zh-CN" style="max-width:680px;margin:auto;padding:20px;line-height:1.7;'
+        'color:#14334a;font:16px/1.7 Arial,sans-serif;overflow-wrap:anywhere">',
+        f'<span style="background:#073956;color:white;padding:4px 8px;border-radius:4px">'
+        f'{escape(article.agency_label)}</span> {badges}',
+        f'<h2 style="line-height:1.35">{escape(article.title)}</h2>',
+        f'<p style="color:#536c7b">发布时间　{escape(article.published_at)}</p>',
+    ]
+    for label, value in (("中文导读", article.ai_summary_zh), ("研判理由", article.ai_reason_zh)):
+        if value:
+            plain.append(f"{label}\n{value}")
+            html.append(f'<div style="background:#f1f7fa;padding:12px"><b>{label}</b><br>'
+                        f'{_prose(value)}</div>')
+    plain.append("打开官方原文\n" + article.url)
+    html.append(
+        f'<p><a style="display:inline-block;color:#fff;background:#00658a;text-decoration:none;'
+        f'padding:12px 24px;border-radius:6px" href="{escape(article.url)}">打开官方原文</a></p>'
+    )
+    notices = []
+    if attached:
+        notices.append("下方为前段摘录，完整采集文本见随信 UTF-8 文本附件。")
+    if article.content_truncated:
+        notices.append("采集文本已达长度上限，请点击官方原文查看全文。")
+    if notices:
+        plain.extend(notices)
+        html.append(f'<p style="color:#934819">{"".join(notices)}</p>')
+    heading = "英文原文摘录" if attached else "英文原文"
+    body = text or "请点击官方原文阅读。"
+    plain.append(f"{heading}\n{body}")
+    html.append(f'<h3>{heading}</h3><div lang="en" style="white-space:pre-wrap">{escape(body)}</div>')
+    files = [(f["label"] or "附件", f["url"]) for f in article.attachments if web_url(f["url"])]
+    if files:
+        plain.append("官方附件")
+        html.append("<h3>官方附件</h3><ul>")
+        for label, url in files:
+            plain.append(f"{label}\n{url}")
+            html.append(f'<li><a href="{escape(url)}">{escape(label)}</a></li>')
+        html.append("</ul>")
+    html.append("</div>")
+    return "\n\n".join(plain), "".join(html)
+
+
+class EmailSMTPNotifier(Notifier):
+    channel = "email"
+
+    def __init__(
+        self, *, environ: Mapping[str, str] | None = None,
+        email_attachment_threshold_bytes: int = 60_000,
+        smtp_factory: Callable | None = None,
+    ):
+        env = os.environ if environ is None else environ
+        self.host = env.get("SMTP_HOST", "").strip() or "smtp.qq.com"
+        self.port = env.get("SMTP_PORT", "").strip() or "465"
+        self.user = env.get("SMTP_USER", "").strip()
+        self.password = env.get("SMTP_PASS", "").strip()
+        self.recipients = list(dict.fromkeys(
+            x.strip() for x in env.get("SMTP_TO", "").split(",") if x.strip()
+        )) or [self.user]
+        self.enabled = bool(self.user and self.password)
+        self.threshold = email_attachment_threshold_bytes
+        self.smtp_factory = smtp_factory or smtplib.SMTP_SSL
+
+    def _message(self, article: Article | None) -> EmailMessage:
+        message = EmailMessage()
+        message["From"] = self.user
+        message["To"] = ", ".join(self.recipients)
+        message["Date"] = formatdate()
+        message["Message-ID"] = make_msgid()
+        attachment = None
+        if article is None:
+            message["Subject"] = "美制裁动态 · 邮件推送测试"
+            plain = "邮件通知已连通。"
+            html = f"<h2>美制裁动态</h2><p>{plain}</p>"
+        else:
+            message["Subject"] = f"【{tracks(article)}】{article.agency_label} | {article.title}"
+            text = article.content_text
+            raw = text.encode("utf-8")
+            if len(raw) > self.threshold:
+                attachment = raw
+                text = raw[:min(self.threshold, 4800)].decode("utf-8", "ignore") or text[:1]
+            plain, html = _bodies(article, text, attachment is not None)
+        message.set_content(plain, charset="utf-8")
+        message.add_alternative(html, subtype="html", charset="utf-8")
+        if attachment is not None:
+            message.add_attachment(
+                attachment, maintype="text", subtype="plain",
+                params={"charset": "utf-8"}, filename=f"{article.id}.txt",
+            )
+        return message
+
+    def _deliver(self, article: Article | None) -> str | None:
+        message = self._message(article)
+        accepted = False
+        try:
+            with self.smtp_factory(
+                self.host, int(self.port), timeout=20, context=ssl.create_default_context()
+            ) as server:
+                server.login(self.user, self.password)
+                refused = server.send_message(message)
+                accepted = True
+        except OSError:
+            if not accepted:
+                raise
+            # An SMTP QUIT error does not undo acceptance of DATA.
+            return "服务器已接收邮件，关闭连接时出现异常。"
+        if refused:
+            # smtplib raises SMTPRecipientsRefused when everyone was refused.
+            # Once DATA is accepted, don't resend to the successful recipients.
+            return "部分收件人被拒收，请核对收件地址。"
+        return None

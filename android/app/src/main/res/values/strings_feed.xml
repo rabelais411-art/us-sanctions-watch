@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feed_title">Updates</string>
+    <string name="feed_bookmarks">Bookmarks</string>
+    <string name="feed_unread_count">%1$d unread</string>
+    <string name="feed_unread">Unread</string>
+    <string name="feed_refresh">Refresh</string>
+    <string name="feed_syncing">Updating the feed…</string>
+    <string name="feed_search">Search titles, summaries and text</string>
+    <string name="feed_search_saved">Search bookmarks</string>
+    <string name="feed_clear_query">Clear search</string>
+    <string name="feed_all">All</string>
+    <string name="feed_remove">Remove bookmark</string>
+    <string name="feed_save">Add bookmark</string>
+    <string name="feed_sync_error">Could not refresh</string>
+    <string name="feed_retry">Retry</string>
+    <string name="feed_no_matches">No articles match your search or filters.</string>
+    <string name="feed_no_bookmarks">Tap the bookmark icon on an article to save it here.</string>
+    <string name="feed_no_items">No updates yet.</string>
+    <string name="feed_clear_filters">Clear search and filters</string>
+</resources>

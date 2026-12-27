@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Settings</string>
+    <string name="settings_feed">Feed source</string>
+    <string name="settings_base">Feed base URL</string>
+    <string name="settings_mirror">Mirror prefix (optional)</string>
+    <string name="settings_mirror_hint">A mirror sees the full feed URL. Use a trusted HTTPS prefix or leave it blank. The connection test uses the values above without saving them.</string>
+    <string name="settings_defaults">Use default</string>
+    <string name="settings_discard">Discard edits</string>
+    <string name="settings_test">Test connection</string>
+    <string name="settings_save">Save</string>
+    <string name="settings_saved">Feed address saved.</string>
+    <string name="settings_invalid">Check the feed and mirror URLs. Use HTTPS and leave credentials out of the address.</string>
+    <string name="settings_test_failed">Could not read the feed. Check the address, network and index format.</string>
+    <string name="settings_test_result">Connected · Article count %1$d</string>
+    <string name="settings_write_failed">Could not save changes. Please try again.</string>
+    <string name="settings_sync">Background sync</string>
+    <string name="settings_intervals">Sync interval</string>
+    <string name="settings_minutes">%1$d min</string>
+    <string name="settings_last_sync">Last successful sync · %1$s</string>
+    <string name="settings_unsaved">Save or discard your address changes before syncing.</string>
+    <string name="settings_sync_failed">Sync failed. Check the feed connection and try again.</string>
+    <string name="settings_sync_now">Sync now</string>
+    <string name="settings_syncing">Syncing…</string>
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_push">Notify me of new articles</string>
+    <string name="settings_mute_hint">Turn on a switch below to mute an agency. Its articles will still appear in the feed.</string>
+    <string name="settings_highlights">Reader highlights</string>
+    <string name="settings_highlights_hint">Matching ignores case. Tap a keyword to remove it.</string>
+    <string name="settings_keyword">Add a keyword</string>
+    <string name="settings_add">Add keyword</string>
+    <string name="settings_duplicate">That keyword is already on the list.</string>
+    <string name="settings_remove">Remove %1$s</string>
+    <string name="settings_system">System settings</string>
+    <string name="settings_system_notifications">App notifications</string>
+    <string name="settings_battery">Battery optimization</string>
+    <string name="settings_unavailable">This device cannot open the settings panel.</string>
+</resources>

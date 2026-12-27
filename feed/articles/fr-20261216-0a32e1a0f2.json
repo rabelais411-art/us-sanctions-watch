@@ -1,0 +1,59 @@
+{
+  "source": "federal_register",
+  "title": "Notice of Removal of Designated Chinese Military Company",
+  "url": "https://www.federalregister.gov/documents/2026/12/16/2026-25537/notice-of-removal-of-designated-chinese-military-company",
+  "published_at": "2026-12-16T00:00:00Z",
+  "content_text": "Document Headings\nDocument headings vary by document type but may contain\nthe following:\nthe agency or agencies that issued and signed a document\nthe number of the CFR title and the number of each part\nthe document amends, proposes to amend, or is directly\nrelated to\nthe agency docket number / agency internal file number\nthe RIN which identifies each regulatory action listed in\nthe Unified Agenda of Federal Regulatory and Deregulatory\nActions\nSee the\nDocument Drafting Handbook\nfor more details.\nDepartment of Defense\nOffice of the Secretary\n[Docket ID: DOD-2026-OS-2642]\n( printed page 83008)\nAGENCY:\nOffice of the Under Secretary of Defense (Acquisition and Sustainment), Department of Defense.\nACTION:\nNotice of removal of a Company from the Section 1260H List of Chinese military companies operating in the United States.\nSUMMARY:\nThe Deputy Secretary of Defense has decided to delist the entity listed in the\nSUPPLEMENTARY INFORMATION\nsection of this notice from the list of Chinese military companies operating in the United States, without prejudice to relisting the company on additional or supplementary grounds.\nFOR FURTHER INFORMATION CONTACT:\nMs. Kathryn Collins, (703) 697-2908.\nSUPPLEMENTARY INFORMATION:\nSection 1260H of the William M. (Mac) Thornberry National Defense Authorization Act for Fiscal Year 2021 (Pub. L. 116-283, as amended (codified at 10 U.S.C. 113, note)) (Section 1260H) provides that the Secretary of Defense is to identify and publish a list of “Chinese military companies” annually until December 31, 2030, and to make additions or deletions to the list not less frequently than annually. Section 1260H(b)(2) requires the Secretary of Defense to publish the unclassified portion of the list in the\nFederal Register\n.\nThe Deputy Secretary of Defense has decided to delist the following entity from the list of “Chinese military companies” in accordance with section 1260H, without prejudice to relisting the entity on additional or supplementary grounds:\nNovogene Co., Ltd. (Novogene)\nThe Deputy Secretary of Defense has determined that Novogene should be removed from the most recent Section 1260H List that was announced in theFederal Register\non June 10, 2026, in compliance with the August 18, 2026, decision issued by the United States Court of Appeals for the District of Columbia in\nHesai Technology Co., Ltd.\nv.\nDepartment of Defense.\nThe entity delisted from the list of “Chinese military companies” is also identified in Mandarin and can be found in this notice's docket on\nhttps://www.regulations.gov.\nSearch by the docket ID, DOD-2026-OS-2642. The Mandarin version of the delisting notice is available for public viewing at the Supporting & Related Material tab.\nAny correspondence related to the 1260H List must be emailed to\nosd.pentagon.ousd-a-s.list.1260h-list@mail.mil.\nDated: December 11, 2026.\nAaron T. Siegel,\nAlternate OSD Federal Register Liaison Officer, Department of Defense.\n[FR Doc. 2026-25537 Filed 12-15-26; 8:45 am]\nBILLING CODE 6001-FR-P",
+  "agency_group": "DOD",
+  "raw_category": "Notice",
+  "source_metadata": {
+    "document_number": "2026-25537",
+    "fr_type": "Notice",
+    "agencies": [
+      {
+        "raw_name": "DEPARTMENT OF DEFENSE",
+        "name": "Defense Department",
+        "id": 103,
+        "url": "https://www.federalregister.gov/agencies/defense-department",
+        "json_url": "https://www.federalregister.gov/api/v1/agencies/103",
+        "parent_id": null,
+        "slug": "defense-department"
+      },
+      {
+        "raw_name": "Office of the Secretary"
+      }
+    ],
+    "primary_slug": "defense-department",
+    "abstract": "The Deputy Secretary of Defense has decided to delist the entity listed in the SUPPLEMENTARY INFORMATION section of this notice from the list of Chinese military companies operating in the United States, without prejudice to relisting the company on additional or supplementary grounds.",
+    "body_html_url": "https://www.federalregister.gov/documents/full_text/html/2026/12/16/2026-25537.html"
+  },
+  "attachments": [
+    {
+      "label": "PDF",
+      "url": "https://www.govinfo.gov/content/pkg/FR-2026-12-16/pdf/2026-25537.pdf"
+    }
+  ],
+  "fetched_at": "2026-12-27T11:14:57Z",
+  "content_truncated": false,
+  "match_tracks": [
+    "CHINA_SANCTIONS"
+  ],
+  "matched_rules": [
+    "china:Chinese Military Company",
+    "china:Section 1260H",
+    "china:1260H",
+    "china:Chinese",
+    "sanctions:Chinese Military Company",
+    "sanctions:1260H",
+    "supporting:Designated",
+    "supporting:National Defense Authorization Act"
+  ],
+  "ai_summary_zh": "",
+  "ai_reason_zh": "未取得有效复核结果，按高置信度规则放行。",
+  "id": "fr-20261216-0a32e1a0f2",
+  "agency_label": "美国国防部",
+  "article_path": "articles/fr-20261216-0a32e1a0f2.json",
+  "web_archive_path": "web/fr-20261216-0a32e1a0f2.html",
+  "content_excerpt": "Document Headings\nDocument headings vary by document type but may contain\nthe following:\nthe agency or agencies that issued and signed a document\nthe number of the CFR title and the number of each part\nthe document amends, proposes to amend, or is directly\nrelated to\nthe agency docket number / agency internal file number\nthe RIN which identifies each regulatory action listed in\nthe Unified Agenda ",
+  "content_length": 3007
+}

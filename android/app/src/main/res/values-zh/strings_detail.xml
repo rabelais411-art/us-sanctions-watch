@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="detail_title">原文详情</string>
+    <string name="detail_back">返回</string>
+    <string name="detail_bookmark">收藏</string>
+    <string name="detail_unbookmark">取消收藏</string>
+    <string name="detail_share">分享官方原文链接</string>
+    <string name="detail_official">打开官方原文链接</string>
+    <string name="detail_guidance">中文要点导读与命中规则</string>
+    <string name="detail_reason">研判依据</string>
+    <string name="detail_collapse">收起导读</string>
+    <string name="detail_expand">展开导读</string>
+    <string name="detail_no_guidance">本篇暂无中文导读与命中规则。</string>
+    <string name="detail_body">英文原文</string>
+    <string name="detail_smaller">缩小字号</string>
+    <string name="detail_larger">放大字号</string>
+    <string name="detail_size">%1$d sp</string>
+    <string name="detail_copy">复制已下载的全部原文</string>
+    <string name="detail_copied">原文已复制</string>
+    <string name="detail_copy_error">复制失败，可长按原文选取片段。</string>
+    <string name="detail_truncated">订阅源仅收录了部分原文。请打开官方原文链接阅读全文。</string>
+    <string name="detail_empty">订阅源未提供正文，请打开官方原文链接阅读。</string>
+    <string name="detail_excerpt">索引摘录</string>
+    <string name="detail_attachments">原文附件</string>
+    <string name="detail_attachment">附件 %1$d</string>
+    <string name="detail_open_file">打开附件</string>
+    <string name="detail_error">暂时无法加载原文，请检查网络后重试。</string>
+    <string name="detail_retry">重试</string>
+    <string name="detail_save_error">保存失败，请重试。</string>
+    <string name="detail_link_error">链接无效或未找到可用的浏览器。</string>
+    <string name="detail_share_error">未找到可用于分享链接的应用。</string>
+</resources>

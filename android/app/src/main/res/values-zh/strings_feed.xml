@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feed_title">制裁动态</string>
+    <string name="feed_bookmarks">我的收藏</string>
+    <string name="feed_unread_count">%1$d 条未读</string>
+    <string name="feed_unread">未读</string>
+    <string name="feed_refresh">刷新动态</string>
+    <string name="feed_syncing">正在更新动态…</string>
+    <string name="feed_search">搜索标题、导读和已缓存原文</string>
+    <string name="feed_search_saved">搜索收藏的文章</string>
+    <string name="feed_clear_query">清空搜索</string>
+    <string name="feed_all">全部</string>
+    <string name="feed_remove">取消收藏</string>
+    <string name="feed_save">加入收藏</string>
+    <string name="feed_sync_error">动态刷新失败</string>
+    <string name="feed_retry">重试</string>
+    <string name="feed_no_matches">没有符合当前搜索或筛选条件的文章。</string>
+    <string name="feed_no_bookmarks">点击文章上的书签图标，即可在这里查看收藏。</string>
+    <string name="feed_no_items">暂无制裁动态</string>
+    <string name="feed_clear_filters">清除搜索与筛选</string>
+</resources>

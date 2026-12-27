@@ -1,0 +1,52 @@
+package com.sanctionswatch.app.data
+
+import com.sanctionswatch.app.data.remote.FeedIndexItemDto
+import java.util.Locale
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+
+val AGENCIES = listOf("CONGRESS", "OFAC", "FINCEN", "DOD", "COMMERCE")
+val TRACKS = listOf("CHINA_SANCTIONS", "GLOBAL_SANCTIONS_GUIDANCE")
+
+fun matchesTrack(tracks: List<String>, filter: String?): Boolean =
+    filter == null || filter in tracks
+
+private val spaces = Regex("\\s+")
+private val trackingKeys = setOf("fbclid", "gclid", "msclkid", "mc_cid", "mc_eid")
+
+private fun canonicalUrl(value: String): String {
+    val url = value.toHttpUrlOrNull() ?: return value.trimEnd('/')
+    val builder = url.newBuilder().fragment(null).encodedPath(url.encodedPath.trimEnd('/').ifEmpty { "/" })
+    url.queryParameterNames.forEach { key ->
+        if (key.startsWith("utm_", ignoreCase = true) || key.lowercase(Locale.ROOT) in trackingKeys) {
+            builder.removeAllQueryParameters(key)
+        }
+    }
+    return builder.build().toString()
+}
+
+private fun FeedIndexItemDto.titleKey(): String =
+    publishedAt.take(10) + "|" + agencyGroup + "|" + title.trim().lowercase(Locale.ROOT).replace(spaces, " ")
+
+/** Include each identity once, even when several collectors report it in a single batch. */
+fun notificationCandidates(
+    previous: Collection<FeedIndexItemDto>,
+    incoming: List<FeedIndexItemDto>,
+    notificationsEnabled: Boolean,
+    mutedAgencies: Set<String>,
+): List<FeedIndexItemDto> {
+    if (!notificationsEnabled) return emptyList()
+    val ids = HashSet<String>()
+    val urls = HashSet<String>()
+    val titles = HashSet<String>()
+    fun remember(item: FeedIndexItemDto): Boolean {
+        val newId = ids.add(item.id)
+        val newUrl = urls.add(canonicalUrl(item.url))
+        val newTitle = titles.add(item.titleKey())
+        return newId && newUrl && newTitle
+    }
+    previous.forEach { remember(it) }
+    return incoming.filter { item ->
+        item.agencyGroup !in mutedAgencies &&
+            TRACKS.any { matchesTrack(item.matchTracks, it) } && remember(item)
+    }
+}

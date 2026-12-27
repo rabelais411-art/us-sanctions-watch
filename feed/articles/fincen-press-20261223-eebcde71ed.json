@@ -1,0 +1,34 @@
+{
+  "source": "fincen_press",
+  "title": "Temporary, Limited Exceptive Relief for Certain Beneficial Ownership Information Reports and FinCEN ID Submissions",
+  "url": "https://www.fincen.gov/news/news-releases/temporary-limited-exceptive-relief-certain-beneficial-ownership-information-reports-fincen-id-submissions",
+  "published_at": "2026-12-23T12:00:00Z",
+  "content_text": "Temporary, Limited Exceptive Relief for Certain Beneficial Ownership Information Reports and FinCEN ID Submissions\nImmediate Release\nDecember 23, 2026\n\nORDER \nFIN-2026-R003 \nIssued:  December 23, 2026 \nSubject:  Temporary, limited exceptive relief for certain Beneficial Ownership Information \nReports and FinCEN ID submissions \nPursuant to 31 U.S.C. § 5318(a)(7) and 31 C.F.R. § 1010.970, FinCEN is granting \ntemporary, limited exceptive relief in response to a service disruption that is hindering filers’ \nability to adhere to reporting obligations.  This order amends the temporary, limited exceptive \nrelief FinCEN issued on November 24, 2026.1   \nFinCEN is granting temporary, limited exceptive relief to certain reporting companies \nrequired to file a Beneficial Ownership Information Report and individuals required to update a \nFinCEN Identifier (FinCEN ID) under 31 C.F.R. § 1010.380.  Reporting companies and \nindividuals that would, in absence of this order, be required to submit reports or updates from \nNovember 18, 2026 through January 14, 2027, are relieved of the requirements to submit reports \nor updates during that period and must instead submit reports or updates that would have \notherwise been filed during that period by no later than January 15, 2027.  \nFinCEN may modify or extend this order at its discretion. \n***** \n \n1 FinCEN, Temporary, Limited Exceptive Relief for Certain Bank Secrecy Act and Corporate Transparency Act \nSubmissions (Nov. 24, 2026), https://www.fincen.gov/sites/default/files/100/ORDER-FIN-2026-R002.pdf.  For \navoidance of doubt, this order does not amend the exceptive relief FinCEN provided with regards to financial \ninstitutions that, as of November 18, 2026, used SDTM to submit reports required under the Bank Secrecy Act and \nits implementing regulations in chapter X of Title 31 of the Code of Federal Regulations.\n\nFor questions concerning this order, please contact FinCEN’s Regulatory Support Section \nby submitting an inquiry at www.fincen.gov/contact.  For technical questions related to filing, \nplease contact FinCEN’s BSA E-Filing Help Desk by submitting a Support Request Form at \nhttps://bsaefiling.fincen.gov/help-ticket.",
+  "agency_group": "FINCEN",
+  "raw_category": "",
+  "source_metadata": {},
+  "attachments": [
+    {
+      "label": "Temporary, Limited Exceptive Relief for Certain Beneficial Ownership Information Reports and FinCEN ID Submissions",
+      "url": "https://www.fincen.gov/sites/default/files/100/BOI-ORDER-FIN-2026-R003.pdf"
+    }
+  ],
+  "fetched_at": "2026-12-27T11:14:57Z",
+  "content_truncated": false,
+  "match_tracks": [
+    "GLOBAL_SANCTIONS_GUIDANCE"
+  ],
+  "matched_rules": [
+    "guidance:Exceptive Relief",
+    "context:FinCEN",
+    "context:Bank Secrecy Act"
+  ],
+  "ai_summary_zh": "",
+  "ai_reason_zh": "未取得有效复核结果，按高置信度规则放行。",
+  "id": "fincen-press-20261223-eebcde71ed",
+  "agency_label": "财政部 FinCEN",
+  "article_path": "articles/fincen-press-20261223-eebcde71ed.json",
+  "web_archive_path": "web/fincen-press-20261223-eebcde71ed.html",
+  "content_excerpt": "Temporary, Limited Exceptive Relief for Certain Beneficial Ownership Information Reports and FinCEN ID Submissions\nImmediate Release\nDecember 23, 2026\n\nORDER \nFIN-2026-R003 \nIssued:  December 23, 2026 \nSubject:  Temporary, limited exceptive relief for certain Beneficial Ownership Information \nReports and FinCEN ID submissions \nPursuant to 31 U.S.C. § 5318(a)(7) and 31 C.F.R. § 1010.970, FinCEN is ",
+  "content_length": 2193
+}

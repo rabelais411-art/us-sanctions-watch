@@ -1,0 +1,108 @@
+package com.sanctionswatch.app
+
+import com.sanctionswatch.app.data.matchesTrack
+import com.sanctionswatch.app.data.notificationCandidates
+import com.sanctionswatch.app.data.remote.DEFAULT_FEED_BASE_URL
+import com.sanctionswatch.app.data.remote.FeedIndexItemDto
+import com.sanctionswatch.app.data.remote.isArticleId
+import com.sanctionswatch.app.data.remote.normalizeBaseUrl
+import com.sanctionswatch.app.data.remote.normalizeMirrorPrefix
+import com.sanctionswatch.app.ui.detail.highlightRanges
+import com.sanctionswatch.app.ui.detail.readingBlocks
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class FilterAndHighlightTest {
+    private val china = "CHINA_SANCTIONS"
+    private val global = "GLOBAL_SANCTIONS_GUIDANCE"
+
+    @Test
+    fun aDualTrackItemAppearsUnderBothExactFilters() {
+        assertTrue(matchesTrack(listOf(china, global), china))
+        assertTrue(matchesTrack(listOf(china, global), global))
+        assertTrue(matchesTrack(listOf(china), null))
+        assertFalse(matchesTrack(listOf(china), global))
+        assertFalse(matchesTrack(listOf(global), "GUIDANCE"))
+        assertFalse(matchesTrack(emptyList(), china))
+    }
+
+    @Test
+    fun highlightsLiteralTermsWithCorrectUtf16OffsetsAndNoOverlaps() {
+        val text = "📎 PRC and ENTITY LIST [BIS] C++ prc"
+        val terms = setOf(" PRC ", "Entity", "entity list", "[BIS]", "c++", "")
+        val spans = highlightRanges(text, terms)
+        assertEquals(listOf("PRC", "ENTITY LIST", "[BIS]", "C++", "prc"), spans.map { text.substring(it) })
+        assertEquals(3..5, spans.first())
+        assertTrue(spans.zipWithNext().all { (a, b) -> a.last < b.first })
+        assertEquals(listOf(0..2, 3..4), highlightRanges("ababa", setOf("aba", "ba")))
+        assertTrue(highlightRanges("OFAC", emptySet()).isEmpty())
+        assertTrue(highlightRanges("", setOf("OFAC")).isEmpty())
+    }
+
+    @Test
+    fun longArticleBlocksDoNotDropTextOrBreakSurrogatePairs() {
+        val text = "A".repeat(3999) + "📎" + "China\r\nOFAC\n".repeat(15000)
+        val blocks = readingBlocks(text)
+        assertEquals(text, blocks.joinToString("") { text.substring(it) })
+        assertTrue(blocks.all { !text[it.last].isHighSurrogate() && it.last - it.first < 4000 })
+        assertTrue(readingBlocks("").isEmpty())
+    }
+
+    @Test
+    fun baseAndMirrorAreNormalizedWithoutChangingTheRepositoryName() {
+        assertEquals(DEFAULT_FEED_BASE_URL, normalizeBaseUrl(" "))
+        assertEquals("https://example.org/feed/", normalizeBaseUrl(" example.org/feed/// "))
+        assertEquals("https://example.org/", normalizeBaseUrl("https://example.org/index.json"))
+        assertEquals("https://example.org/myindex.json/", normalizeBaseUrl("https://example.org/myindex.json"))
+        assertEquals("", normalizeMirrorPrefix(" "))
+        assertEquals("https://proxy.example.org/p/", normalizeMirrorPrefix("https://proxy.example.org/p"))
+        assertThrows(IllegalArgumentException::class.java) { normalizeBaseUrl("file:///private") }
+        assertThrows(IllegalArgumentException::class.java) { normalizeBaseUrl("https://user@example.org/") }
+        assertThrows(IllegalArgumentException::class.java) { normalizeMirrorPrefix("https://host/?q=1") }
+        assertTrue(isArticleId("ofac-20261218-a1b2c3d4e5"))
+        assertFalse(isArticleId("../article"))
+    }
+
+    @Test
+    fun muteAndGlobalSwitchControlOnlyNewRecognizedMatches() {
+        val old = item("old")
+        val news = item("new")
+        val muted = item("bill").copy(agencyGroup = "CONGRESS", matchTracks = listOf(china))
+        val unknown = item("unknown").copy(matchTracks = listOf("OTHER"))
+        val incoming = listOf(old, news, muted, unknown, news)
+        assertEquals(
+            listOf(news),
+            notificationCandidates(listOf(old), incoming, true, setOf("CONGRESS"))
+        )
+        assertEquals(listOf(news, muted), notificationCandidates(listOf(old), incoming, true, emptySet()))
+        assertTrue(notificationCandidates(emptyList(), incoming, false, emptySet()).isEmpty())
+    }
+
+    @Test
+    fun deduplicatesUrlAndSameDayAgencyTitleWithoutLosingNewDates() {
+        val old = item("first").copy(title = "Entity List")
+        val sameUrl = item("second").copy(url = old.url + "/?utm_source=abc#top")
+        val sameTitle = item("third").copy(title = "  ENTITY  list ")
+        val otherDay = item("fourth").copy(title = old.title, publishedAt = "2026-12-19T00:00:00Z")
+        val otherAgency = item("fifth").copy(title = old.title, agencyGroup = "FINCEN")
+        assertEquals(
+            listOf(otherDay, otherAgency),
+            notificationCandidates(listOf(old), listOf(sameUrl, sameTitle, otherDay, otherAgency), true, emptySet())
+        )
+    }
+
+    private fun item(id: String) = FeedIndexItemDto(
+        id = id,
+        source = "ofac_recent",
+        agencyGroup = "OFAC",
+        title = "Sanctions list $id",
+        publishedAt = "2026-12-18T00:00:00Z",
+        fetchedAt = "2026-12-27T12:00:00Z",
+        url = "https://example.org/$id",
+        articlePath = "articles/$id.json",
+        matchTracks = listOf(global),
+    )
+}

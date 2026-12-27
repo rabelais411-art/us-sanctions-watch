@@ -1,0 +1,42 @@
+{
+  "source": "ofac_recent",
+  "title": "Issuance of Amended Russia-related General Licenses and Frequently Asked Questions; Publication of OFAC/OFSI Joint Blog Post",
+  "url": "https://ofac.treasury.gov/recent-actions/20261214",
+  "published_at": "2026-12-14T00:00:00Z",
+  "content_text": "Issuance of Amended Russia-related General Licenses and Frequently Asked Questions; Publication of OFAC/OFSI Joint Blog Post\nRelease Date\n12/14/2026\nRecent Actions Body\nThe United States Department of the Treasury's Office of Foreign Assets Control (OFAC) published a featured story describing its continued partnership with the United Kingdom's Office of Financial Sanctions Implementation (OFSI).\nAdditionally, OFAC is issuing Russia-related General License 55G, \"Authorizing Certain Services Related to Sakhalin-2;\" and Russia-related General License 115E, \"Authorizing Certain Transactions Related to Civil Nuclear Energy.\"\nLastly, OFAC is issuing amended Frequently Asked Questions 967, 978, 999, 1011, 1117, 1182, 1203, and 1216.",
+  "agency_group": "OFAC",
+  "raw_category": "General Licenses",
+  "source_metadata": {
+    "id": "issuance-amended-russia-related-general-licenses-frequently-asked-questions-publication-ofac-ofsi-joint-blog-post",
+    "category": "general-licenses",
+    "category_label": "General Licenses"
+  },
+  "attachments": [
+    {
+      "label": "Russia-related General License 55G",
+      "url": "https://ofac.treasury.gov/system/files/2026-12/russia_gl55g.pdf"
+    },
+    {
+      "label": "Russia-related General License 115E",
+      "url": "https://ofac.treasury.gov/system/files/2026-12/russia_gl115e.pdf"
+    }
+  ],
+  "fetched_at": "2026-12-27T11:14:57Z",
+  "content_truncated": false,
+  "match_tracks": [
+    "GLOBAL_SANCTIONS_GUIDANCE"
+  ],
+  "matched_rules": [
+    "guidance:Frequently Asked Questions",
+    "guidance:General Licenses",
+    "agency:OFAC"
+  ],
+  "ai_summary_zh": "",
+  "ai_reason_zh": "未取得有效复核结果，按高置信度规则放行。",
+  "id": "ofac-20261214-17c2a26602",
+  "agency_label": "财政部 OFAC",
+  "article_path": "articles/ofac-20261214-17c2a26602.json",
+  "web_archive_path": "web/ofac-20261214-17c2a26602.html",
+  "content_excerpt": "Issuance of Amended Russia-related General Licenses and Frequently Asked Questions; Publication of OFAC/OFSI Joint Blog Post\nRelease Date\n12/14/2026\nRecent Actions Body\nThe United States Department of the Treasury's Office of Foreign Assets Control (OFAC) published a featured story describing its continued partnership with the United Kingdom's Office of Financial Sanctions Implementation (OFSI).\nA",
+  "content_length": 735
+}

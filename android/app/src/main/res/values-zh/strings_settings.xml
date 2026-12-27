@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">设置</string>
+    <string name="settings_feed">动态来源</string>
+    <string name="settings_base">Feed 根地址</string>
+    <string name="settings_mirror">镜像前缀（可选）</string>
+    <string name="settings_mirror_hint">镜像前缀会拼在完整 Feed 网址之前，镜像服务可见该网址。请使用可信的 HTTPS 镜像，或留空直连。测试连接会使用当前输入，不会保存。</string>
+    <string name="settings_defaults">填入默认地址</string>
+    <string name="settings_discard">撤销修改</string>
+    <string name="settings_test">测试连接</string>
+    <string name="settings_save">保存地址</string>
+    <string name="settings_saved">已保存动态来源。</string>
+    <string name="settings_invalid">请检查 Feed 和镜像地址。请输入 HTTPS 地址，不要在网址中填写凭据。</string>
+    <string name="settings_test_failed">读取动态失败，请检查地址、网络和索引格式。</string>
+    <string name="settings_test_result">连接成功，返回 %1$d 条动态。</string>
+    <string name="settings_write_failed">保存失败，请重试。</string>
+    <string name="settings_sync">后台同步</string>
+    <string name="settings_intervals">同步周期</string>
+    <string name="settings_minutes">%1$d 分钟</string>
+    <string name="settings_last_sync">上次同步成功于 %1$s</string>
+    <string name="settings_unsaved">立即同步前，请先保存或撤销地址修改。</string>
+    <string name="settings_sync_failed">同步失败，请测试连接后重试。</string>
+    <string name="settings_sync_now">立即同步</string>
+    <string name="settings_syncing">正在同步…</string>
+    <string name="settings_notifications">通知</string>
+    <string name="settings_push">新动态通知</string>
+    <string name="settings_mute_hint">打开下方开关即可将对应机构静音。静音后仍会同步该机构的动态。</string>
+    <string name="settings_highlights">原文高亮</string>
+    <string name="settings_highlights_hint">原文匹配不区分大小写，点按关键词即可移除。</string>
+    <string name="settings_keyword">添加高亮关键词</string>
+    <string name="settings_add">添加关键词</string>
+    <string name="settings_duplicate">已添加过这个关键词。</string>
+    <string name="settings_remove">移除 %1$s</string>
+    <string name="settings_system">系统设置</string>
+    <string name="settings_system_notifications">应用通知设置</string>
+    <string name="settings_battery">电池优化设置</string>
+    <string name="settings_unavailable">此设备无法打开相应的系统设置。</string>
+</resources>

@@ -1,0 +1,355 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-27T11:14:57Z",
+  "feed_title": "US Sanctions & Legislation Watch",
+  "base_web_url": "https://rabelais411-art.github.io/us-sanctions-watch/",
+  "total_count": 11,
+  "items": [
+    {
+      "source": "govinfo_bills",
+      "title": "S. 6088 (CPS) - Export Controls Modernization Act of 2026",
+      "url": "https://www.govinfo.gov/content/pkg/BILLS-119s6088cps/html/BILLS-119s6088cps.htm",
+      "published_at": "2026-12-24T07:15:04Z",
+      "agency_group": "CONGRESS",
+      "raw_category": "cps",
+      "fetched_at": "2026-12-27T11:14:57Z",
+      "content_truncated": false,
+      "match_tracks": [
+        "CHINA_SANCTIONS"
+      ],
+      "matched_rules": [
+        "china:People's Republic of China",
+        "china:Chinese military company",
+        "china:section 1260H",
+        "china:1260H",
+        "china:China",
+        "china:Chinese",
+        "china:Hong Kong",
+        "china:Macau",
+        "sanctions:Export Administration Regulations",
+        "sanctions:Export Controls",
+        "sanctions:Chinese military company",
+        "sanctions:1260H",
+        "supporting:prohibited",
+        "supporting:restricted",
+        "supporting:SEMICONDUCTOR",
+        "supporting:National Defense Authorization Act",
+        "supporting:country of concern"
+      ],
+      "ai_summary_zh": "",
+      "ai_reason_zh": "未取得有效复核结果，按高置信度规则放行。",
+      "id": "govinfo-20261224-0bfa6ea8ec",
+      "agency_label": "美国国会",
+      "article_path": "articles/govinfo-20261224-0bfa6ea8ec.json",
+      "web_archive_path": "web/govinfo-20261224-0bfa6ea8ec.html",
+      "content_excerpt": "[Congressional Bills 119th Congress]\n[From the U.S. Government Publishing Office]\n[S. 6088 Considered and Passed Senate (CPS)]\n<DOC>\n119th CONGRESS\n2d Session\nS. 6088\nTo require the Under Secretary of Commerce for Industry and Security to\nrequire a license for the export, reexport, or in-country transfer of\ncertain integrated circuits, and for other purposes.\n______________________________________",
+      "content_length": 95741
+    },
+    {
+      "source": "govinfo_bills",
+      "title": "H.R. 11406 (IH) - International Artificial Intelligence Safety Act of 2026",
+      "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11406ih/html/BILLS-119hr11406ih.htm",
+      "published_at": "2026-12-23T12:01:04Z",
+      "agency_group": "CONGRESS",
+      "raw_category": "ih",
+      "fetched_at": "2026-12-27T11:14:57Z",
+      "content_truncated": false,
+      "match_tracks": [
+        "CHINA_SANCTIONS"
+      ],
+      "matched_rules": [
+        "china:People's Republic of China",
+        "china:China",
+        "sanctions:Export Administration Regulations",
+        "sanctions:Export Control",
+        "supporting:designated"
+      ],
+      "ai_summary_zh": "",
+      "ai_reason_zh": "未取得有效复核结果，按高置信度规则放行。",
+      "id": "govinfo-20261223-8e94c8f5e8",
+      "agency_label": "美国国会",
+      "article_path": "articles/govinfo-20261223-8e94c8f5e8.json",
+      "web_archive_path": "web/govinfo-20261223-8e94c8f5e8.html",
+      "content_excerpt": "[Congressional Bills 119th Congress]\n[From the U.S. Government Publishing Office]\n[H.R. 11406 Introduced in House (IH)]\n<DOC>\n119th CONGRESS\n2d Session\nH. R. 11406\nTo advance artificial intelligence safety and mitigate catastrophic\nrisk through development of common standards for artificial\nintelligence model testing, evaluation, and verification, establish\nartificial intelligence diplomacy with t",
+      "content_length": 8141
+    },
+    {
+      "source": "fincen_press",
+      "title": "Temporary, Limited Exceptive Relief for Certain Beneficial Ownership Information Reports and FinCEN ID Submissions",
+      "url": "https://www.fincen.gov/news/news-releases/temporary-limited-exceptive-relief-certain-beneficial-ownership-information-reports-fincen-id-submissions",
+      "published_at": "2026-12-23T12:00:00Z",
+      "agency_group": "FINCEN",
+      "raw_category": "",
+      "fetched_at": "2026-12-27T11:14:57Z",
+      "content_truncated": false,
+      "match_tracks": [
+        "GLOBAL_SANCTIONS_GUIDANCE"
+      ],
+      "matched_rules": [
+        "guidance:Exceptive Relief",
+        "context:FinCEN",
+        "context:Bank Secrecy Act"
+      ],
+      "ai_summary_zh": "",
+      "ai_reason_zh": "未取得有效复核结果，按高置信度规则放行。",
+      "id": "fincen-press-20261223-eebcde71ed",
+      "agency_label": "财政部 FinCEN",
+      "article_path": "articles/fincen-press-20261223-eebcde71ed.json",
+      "web_archive_path": "web/fincen-press-20261223-eebcde71ed.html",
+      "content_excerpt": "Temporary, Limited Exceptive Relief for Certain Beneficial Ownership Information Reports and FinCEN ID Submissions\nImmediate Release\nDecember 23, 2026\n\nORDER \nFIN-2026-R003 \nIssued:  December 23, 2026 \nSubject:  Temporary, limited exceptive relief for certain Beneficial Ownership Information \nReports and FinCEN ID submissions \nPursuant to 31 U.S.C. § 5318(a)(7) and 31 C.F.R. § 1010.970, FinCEN is ",
+      "content_length": 2193
+    },
+    {
+      "source": "federal_register",
+      "title": "Additions and Revisions to the Entity List",
+      "url": "https://www.federalregister.gov/documents/2026/12/22/2026-26009/additions-and-revisions-to-the-entity-list",
+      "published_at": "2026-12-22T00:00:00Z",
+      "agency_group": "COMMERCE",
+      "raw_category": "Rule",
+      "fetched_at": "2026-12-27T11:14:57Z",
+      "content_truncated": false,
+      "match_tracks": [
+        "CHINA_SANCTIONS"
+      ],
+      "matched_rules": [
+        "china:People's Republic of China",
+        "china:China",
+        "china:Hong Kong",
+        "sanctions:Entity List",
+        "sanctions:Export Administration Regulations",
+        "sanctions:Export Control",
+        "sanctions:Export Enforcement",
+        "supporting:designation",
+        "supporting:prohibited",
+        "supporting:restricting",
+        "supporting:semiconductors",
+        "supporting:advanced computing",
+        "supporting:Supercomputer",
+        "supporting:National Defense Authorization Act"
+      ],
+      "ai_summary_zh": "",
+      "ai_reason_zh": "未取得有效复核结果，按高置信度规则放行。",
+      "id": "fr-20261222-c9e723f449",
+      "agency_label": "商务部 / BIS",
+      "article_path": "articles/fr-20261222-c9e723f449.json",
+      "web_archive_path": "web/fr-20261222-c9e723f449.html",
+      "content_excerpt": "Document Headings\nDocument headings vary by document type but may contain\nthe following:\nthe agency or agencies that issued and signed a document\nthe number of the CFR title and the number of each part\nthe document amends, proposes to amend, or is directly\nrelated to\nthe agency docket number / agency internal file number\nthe RIN which identifies each regulatory action listed in\nthe Unified Agenda ",
+      "content_length": 44563
+    },
+    {
+      "source": "federal_register",
+      "title": "Export Administration Regulations: Combined Space Reform (CSR)",
+      "url": "https://www.federalregister.gov/documents/2026/12/21/2026-25903/export-administration-regulations-combined-space-reform-csr",
+      "published_at": "2026-12-21T00:00:00Z",
+      "agency_group": "COMMERCE",
+      "raw_category": "Rule",
+      "fetched_at": "2026-12-27T11:14:57Z",
+      "content_truncated": true,
+      "match_tracks": [
+        "CHINA_SANCTIONS"
+      ],
+      "matched_rules": [
+        "china:China",
+        "sanctions:Sanctions",
+        "sanctions:Entity List",
+        "sanctions:Export Administration Regulations",
+        "sanctions:export controls",
+        "supporting:designation",
+        "supporting:prohibits",
+        "supporting:Restrictions",
+        "supporting:National Defense Authorization Act"
+      ],
+      "ai_summary_zh": "",
+      "ai_reason_zh": "未取得有效复核结果，按高置信度规则放行。",
+      "id": "fr-20261221-73188e8f73",
+      "agency_label": "商务部 / BIS",
+      "article_path": "articles/fr-20261221-73188e8f73.json",
+      "web_archive_path": "web/fr-20261221-73188e8f73.html",
+      "content_excerpt": "Document Headings\nDocument headings vary by document type but may contain\nthe following:\nthe agency or agencies that issued and signed a document\nthe number of the CFR title and the number of each part\nthe document amends, proposes to amend, or is directly\nrelated to\nthe agency docket number / agency internal file number\nthe RIN which identifies each regulatory action listed in\nthe Unified Agenda ",
+      "content_length": 200000
+    },
+    {
+      "source": "treasury_press",
+      "title": "FinCEN Analysis Reveals $319 Billion Linked to Identity-Related Suspicious Activity",
+      "url": "https://home.treasury.gov/news/press-releases/sb0718",
+      "published_at": "2026-12-18T19:00:00Z",
+      "agency_group": "OFAC",
+      "raw_category": "Press Releases",
+      "fetched_at": "2026-12-27T11:14:57Z",
+      "content_truncated": false,
+      "match_tracks": [
+        "GLOBAL_SANCTIONS_GUIDANCE"
+      ],
+      "matched_rules": [
+        "guidance:Analysis",
+        "context:FinCEN"
+      ],
+      "ai_summary_zh": "",
+      "ai_reason_zh": "未取得有效复核结果，按高置信度规则放行。",
+      "id": "treasury-20261218-bae11ce36c",
+      "agency_label": "财政部 OFAC",
+      "article_path": "articles/treasury-20261218-bae11ce36c.json",
+      "web_archive_path": "web/treasury-20261218-bae11ce36c.html",
+      "content_excerpt": "Twitter\nFacebook",
+      "content_length": 16
+    },
+    {
+      "source": "fincen_press",
+      "title": "Treasury Press Release: FinCEN Analysis Reveals $319 Billion Linked to Identity-Related Suspicious Activity",
+      "url": "https://www.fincen.gov/news/news-releases/treasury-press-release-fincen-analysis-reveals-319-billion-linked-identity-related-suspicious-activity",
+      "published_at": "2026-12-18T12:00:00Z",
+      "agency_group": "FINCEN",
+      "raw_category": "",
+      "fetched_at": "2026-12-27T11:14:57Z",
+      "content_truncated": false,
+      "match_tracks": [
+        "GLOBAL_SANCTIONS_GUIDANCE"
+      ],
+      "matched_rules": [
+        "guidance:Analysis",
+        "context:sanctions",
+        "context:OFAC",
+        "context:FinCEN",
+        "context:AML",
+        "context:anti-money laundering",
+        "context:Bank Secrecy Act"
+      ],
+      "ai_summary_zh": "",
+      "ai_reason_zh": "未取得有效复核结果，按高置信度规则放行。",
+      "id": "fincen-press-20261218-0e3070c443",
+      "agency_label": "财政部 FinCEN",
+      "article_path": "articles/fincen-press-20261218-0e3070c443.json",
+      "web_archive_path": "web/fincen-press-20261218-0e3070c443.html",
+      "content_excerpt": "Today, the U.S. Department of the Treasury’s Financial Crimes Enforcement Network (FinCEN) issued a Financial Trend Analysis identifying $319 billion linked to identity-related suspicious activity in 2025. The analysis examines how criminals exploit identity validation, verification, and authentication processes to gain unauthorized access to financial accounts, products, and services.\nResources\nT",
+      "content_length": 74462
+    },
+    {
+      "source": "ofac_recent",
+      "title": "Counter Terrorism, Cuba, Iran-related, and Transnational Criminal Organization Designations, Updates, and Removals; Issuance of Iran-related and Amended Russia-related General Licenses and Frequently Asked Questions",
+      "url": "https://ofac.treasury.gov/recent-actions/20261218",
+      "published_at": "2026-12-18T00:00:00Z",
+      "agency_group": "OFAC",
+      "raw_category": "Sanctions List Updates",
+      "fetched_at": "2026-12-27T11:14:57Z",
+      "content_truncated": false,
+      "match_tracks": [
+        "CHINA_SANCTIONS",
+        "GLOBAL_SANCTIONS_GUIDANCE"
+      ],
+      "matched_rules": [
+        "china:China",
+        "china:SHANGHAI",
+        "sanctions:Sanctions",
+        "sanctions:OFAC",
+        "sanctions:Specially Designated Nationals",
+        "sanctions:SDN List",
+        "sanctions:Secondary Sanctions",
+        "supporting:Designations",
+        "guidance:Frequently Asked Questions",
+        "guidance:General Licenses",
+        "agency:OFAC"
+      ],
+      "ai_summary_zh": "",
+      "ai_reason_zh": "未取得有效复核结果，按高置信度规则放行。",
+      "id": "ofac-20261218-37709621b0",
+      "agency_label": "财政部 OFAC",
+      "article_path": "articles/ofac-20261218-37709621b0.json",
+      "web_archive_path": "web/ofac-20261218-37709621b0.html",
+      "content_excerpt": "Counter Terrorism, Cuba, Iran-related, and Transnational Criminal Organization Designations, Updates, and Removals; Issuance of Iran-related and Amended Russia-related General Licenses and Frequently Asked Questions\nRelease Date\n12/18/2026\nPress Release Link\nOperation Economic Outcast Continues with Sanctions Targeting Iran's Trade of Petroleum Products and Petrochemical Products\nFurther Sanctions",
+      "content_length": 19342
+    },
+    {
+      "source": "federal_register",
+      "title": "Notice of Removal of Designated Chinese Military Company",
+      "url": "https://www.federalregister.gov/documents/2026/12/16/2026-25537/notice-of-removal-of-designated-chinese-military-company",
+      "published_at": "2026-12-16T00:00:00Z",
+      "agency_group": "DOD",
+      "raw_category": "Notice",
+      "fetched_at": "2026-12-27T11:14:57Z",
+      "content_truncated": false,
+      "match_tracks": [
+        "CHINA_SANCTIONS"
+      ],
+      "matched_rules": [
+        "china:Chinese Military Company",
+        "china:Section 1260H",
+        "china:1260H",
+        "china:Chinese",
+        "sanctions:Chinese Military Company",
+        "sanctions:1260H",
+        "supporting:Designated",
+        "supporting:National Defense Authorization Act"
+      ],
+      "ai_summary_zh": "",
+      "ai_reason_zh": "未取得有效复核结果，按高置信度规则放行。",
+      "id": "fr-20261216-0a32e1a0f2",
+      "agency_label": "美国国防部",
+      "article_path": "articles/fr-20261216-0a32e1a0f2.json",
+      "web_archive_path": "web/fr-20261216-0a32e1a0f2.html",
+      "content_excerpt": "Document Headings\nDocument headings vary by document type but may contain\nthe following:\nthe agency or agencies that issued and signed a document\nthe number of the CFR title and the number of each part\nthe document amends, proposes to amend, or is directly\nrelated to\nthe agency docket number / agency internal file number\nthe RIN which identifies each regulatory action listed in\nthe Unified Agenda ",
+      "content_length": 3007
+    },
+    {
+      "source": "federal_register",
+      "title": "Implementation of Certain Controls on Critical Quantum and Semiconductor Technologies",
+      "url": "https://www.federalregister.gov/documents/2026/12/15/2026-25447/implementation-of-certain-controls-on-critical-quantum-and-semiconductor-technologies",
+      "published_at": "2026-12-15T00:00:00Z",
+      "agency_group": "COMMERCE",
+      "raw_category": "Rule",
+      "fetched_at": "2026-12-27T11:14:57Z",
+      "content_truncated": false,
+      "match_tracks": [
+        "CHINA_SANCTIONS"
+      ],
+      "matched_rules": [
+        "china:Macau",
+        "sanctions:Entity List",
+        "sanctions:Unverified List",
+        "sanctions:Military End-User",
+        "sanctions:Denied Persons List",
+        "sanctions:Export Administration Regulations",
+        "sanctions:Export Control",
+        "supporting:designation",
+        "supporting:prohibition",
+        "supporting:Restrictions",
+        "supporting:Semiconductor",
+        "supporting:advanced computing",
+        "supporting:National Defense Authorization Act"
+      ],
+      "ai_summary_zh": "",
+      "ai_reason_zh": "未取得有效复核结果，按高置信度规则放行。",
+      "id": "fr-20261215-374e23f8fe",
+      "agency_label": "商务部 / BIS",
+      "article_path": "articles/fr-20261215-374e23f8fe.json",
+      "web_archive_path": "web/fr-20261215-374e23f8fe.html",
+      "content_excerpt": "Document Headings\nDocument headings vary by document type but may contain\nthe following:\nthe agency or agencies that issued and signed a document\nthe number of the CFR title and the number of each part\nthe document amends, proposes to amend, or is directly\nrelated to\nthe agency docket number / agency internal file number\nthe RIN which identifies each regulatory action listed in\nthe Unified Agenda ",
+      "content_length": 82729
+    },
+    {
+      "source": "ofac_recent",
+      "title": "Issuance of Amended Russia-related General Licenses and Frequently Asked Questions; Publication of OFAC/OFSI Joint Blog Post",
+      "url": "https://ofac.treasury.gov/recent-actions/20261214",
+      "published_at": "2026-12-14T00:00:00Z",
+      "agency_group": "OFAC",
+      "raw_category": "General Licenses",
+      "fetched_at": "2026-12-27T11:14:57Z",
+      "content_truncated": false,
+      "match_tracks": [
+        "GLOBAL_SANCTIONS_GUIDANCE"
+      ],
+      "matched_rules": [
+        "guidance:Frequently Asked Questions",
+        "guidance:General Licenses",
+        "agency:OFAC"
+      ],
+      "ai_summary_zh": "",
+      "ai_reason_zh": "未取得有效复核结果，按高置信度规则放行。",
+      "id": "ofac-20261214-17c2a26602",
+      "agency_label": "财政部 OFAC",
+      "article_path": "articles/ofac-20261214-17c2a26602.json",
+      "web_archive_path": "web/ofac-20261214-17c2a26602.html",
+      "content_excerpt": "Issuance of Amended Russia-related General Licenses and Frequently Asked Questions; Publication of OFAC/OFSI Joint Blog Post\nRelease Date\n12/14/2026\nRecent Actions Body\nThe United States Department of the Treasury's Office of Foreign Assets Control (OFAC) published a featured story describing its continued partnership with the United Kingdom's Office of Financial Sanctions Implementation (OFSI).\nA",
+      "content_length": 735
+    }
+  ]
+}

@@ -1,0 +1,305 @@
+"""Offline integration checks for collection, publication, receipts and CLI entry points."""
+
+import json
+import runpy
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from unittest.mock import Mock
+
+import pytest
+import yaml
+
+from sanctions_watch import cli, pipeline
+from sanctions_watch.collectors import collect_all
+from sanctions_watch.config import DEFAULT_RULES_PATH, load_config
+from sanctions_watch.models import Article
+from sanctions_watch.notifiers import NotificationOutcome
+from sanctions_watch.publisher import FeedBuilder, StateStore
+
+
+ROOT = Path(__file__).resolve().parents[2]
+NOW = datetime(2026, 12, 27, 12, tzinfo=timezone.utc)
+
+
+@pytest.fixture(autouse=True)
+def clean_environment(monkeypatch):
+    for key in ("SMTP_USER", "SMTP_PASS", "FEISHU_WEBHOOK_URL", "DINGTALK_WEBHOOK_URL",
+                "FEED_BASE_WEB_URL", "FEISHU_WEBHOOK_SECRET", "DINGTALK_WEBHOOK_SECRET"):
+        monkeypatch.delenv(key, raising=False)
+    monkeypatch.setattr("smtplib.SMTP_SSL", lambda *a, **kw: pytest.fail("Live SMTP"))
+
+
+def entry(number=1, title=None, source="ofac_recent"):
+    return Article(source, title or f"PRC sanctions guidance {number}", f"https://example.gov/{number}",
+                   NOW - timedelta(minutes=number), "First paragraph.\n\nFull release.",
+                   native_id=f"native-{number}", fetched_at=NOW)
+
+
+@pytest.fixture
+def run(tmp_path, monkeypatch):
+    settings = load_config(environ={})
+
+    def execute(rows, *, hours=0, **options):
+        monkeypatch.setattr(pipeline, "collect_all", lambda *a, **kw: rows)
+        return pipeline.run_pipeline(
+            settings, state_dir=tmp_path / "data", feed_dir=tmp_path / "feed",
+            now=NOW + timedelta(hours=hours), **options,
+        )
+    return execute
+
+
+def notifier(name, *, success=True):
+    bot = Mock(channel=name, enabled=True)
+    bot.send.return_value = bot.send_test.return_value = NotificationOutcome(
+        name, sent=int(success), failed=int(not success)
+    )
+    return bot
+
+
+def test_screen_deduplicate_archive_and_cap_counts_articles(run, tmp_path):
+    email, chat = notifier("email"), notifier("feishu")
+    other = entry(3, "School budget", "govinfo_bills")
+    old = entry(2)
+    new = entry(1)
+    disabled = notifier("dingtalk")
+    disabled.enabled = False
+    result = run([old, other, new, entry(4, title=new.title)], max_notify_per_run=1,
+                 notifiers=[email, chat, disabled])
+    assert (result.collected, result.duplicates, result.candidates) == (4, 1, 2)
+    assert result.hits == [new, old] and result.attempted == result.deferred == 1
+    index = json.loads((tmp_path / "feed/index.json").read_text("utf-8"))
+    assert [i["id"] for i in index["items"]] == [new.id, old.id]
+    assert index["items"][0]["match_tracks"] == ["CHINA_SANCTIONS", "GLOBAL_SANCTIONS_GUIDANCE"]
+    assert (tmp_path / "feed" / old.web_archive_path).exists()
+    store = StateStore(tmp_path / "data")
+    assert store.seen_ids[new.id]["pushed_channels"] == ["email", "feishu"]
+    assert not store.seen_ids[old.id]["notified"] and not store.is_seen(other)
+    for bot in (email, chat):
+        bot.send.assert_called_once_with(new)
+    disabled.send.assert_not_called()
+
+    # The deferred article can leave RSS before the next run. The cap still applies.
+    again = run([new], hours=1, notifiers=[email, chat], max_notify_per_run=1)
+    assert again.duplicates == 1 and not again.hits and again.attempted == 1
+    assert email.send.call_args.args[0].to_dict() == old.to_dict()
+    assert chat.send.call_args.args[0].id == old.id
+    assert not run([new, old], hours=2, notifiers=[email, chat]).outcomes
+
+
+def test_retry_only_failed_channels_even_after_collector_drops_item(run, tmp_path, monkeypatch):
+    article = entry()
+    email, chat, ding = notifier("email"), notifier("feishu", success=False), notifier("dingtalk")
+    ding.send.side_effect = OSError("do not print")
+    result = run([article], notifiers=[ding, email, chat])
+    assert [o.failed for o in result.outcomes] == [1, 0, 1]
+    assert "do not print" not in repr(result.outcomes)
+    assert StateStore(tmp_path / "data").seen_ids[article.id]["pushed_channels"] == ["email"]
+    monkeypatch.setattr(pipeline.LLMReviewer, "review", lambda *a: pytest.fail("repeat review"))
+    chat.send.return_value = NotificationOutcome("feishu", sent=1)
+    result = run([], hours=1, sources=["dod_rss"], notifiers=[ding, email, chat])
+    assert not result.outcomes
+    result = run([entry(4, article.title)], hours=2, notifiers=[email, chat, ding])
+    assert result.duplicates == 1 and not result.hits and result.attempted == 1
+    assert chat.send.call_args.args[0].id == article.id
+    email.send.assert_called_once()
+    result = run([], hours=48, notifiers=[email, chat, ding])
+    assert not result.outcomes and ding.send.call_count == 2
+    assert StateStore(tmp_path / "data").seen_ids[article.id]["pushed_channels"] == ["email", "feishu"]
+
+
+def test_dry_run_no_notify_and_no_configured_channel(run, tmp_path):
+    article, bot = entry(), notifier("email")
+    result = run([article], dry_run=True, notifiers=[bot])
+    assert result.hits == [article] and not result.outcomes and not list(tmp_path.iterdir())
+    run([article], no_notify=True, notifiers=[bot])
+    bot.send.assert_not_called()
+    assert FeedBuilder(tmp_path / "feed").load_article(article.id).id == article.id
+    assert not StateStore(tmp_path / "data").seen_ids[article.id]["notified"]
+    run([entry(2)])
+    assert len(StateStore(tmp_path / "data").seen_ids) == 2
+    snapshot = {p: p.read_bytes() for p in tmp_path.rglob("*") if p.is_file()}
+    run([article], hours=1, max_notify_per_run=0, notifiers=[bot])
+    bot.send.assert_not_called()
+    assert snapshot == {p: p.read_bytes() for p in tmp_path.rglob("*") if p.is_file()}
+
+
+def test_feed_failure_never_advances_state_or_sends(run, tmp_path, monkeypatch):
+    bot = notifier("feishu")
+    monkeypatch.setattr(FeedBuilder, "publish", Mock(side_effect=OSError("disk full")))
+    with pytest.raises(OSError):
+        run([entry()], notifiers=[bot])
+    bot.send.assert_not_called()
+    assert not list(tmp_path.iterdir())
+
+
+def test_llm_veto_and_guide_are_applied_before_archive(run, tmp_path, monkeypatch):
+    def review(self, article, rules):
+        if article.source == "govinfo_bills":
+            return {"decision": "drop"}
+        article.ai_summary_zh = "列入清单。"
+        article.ai_reason_zh = "明确涉及中国主体。"
+        return {"decision": "keep"}
+
+    monkeypatch.setattr(pipeline.LLMReviewer, "review", review)
+    keep, drop = entry(), entry(2, source="govinfo_bills")
+    result = run([keep, drop], no_notify=True)
+    assert result.candidates == 2 and result.hits == [keep]
+    assert not (tmp_path / "feed" / drop.article_path).exists()
+    archived = FeedBuilder(tmp_path / "feed").load_article(keep.id)
+    assert archived.ai_summary_zh == keep.ai_summary_zh and archived.ai_reason_zh == keep.ai_reason_zh
+
+
+def test_cli_offline_rss_to_feed_and_redacted_preview(tmp_path, monkeypatch, capsys):
+    token = "redacted-" + "x" * 20
+    monkeypatch.setenv("CONGRESS_API_KEY", token)
+    calls = []
+
+    def offline_collect(settings, **kw):
+        assert kw["sources"] == {"dod_rss"} and kw["since_days"] == 0
+        kw["now"] = NOW
+
+        def fetch(url):
+            calls.append(url)
+            if url == settings.rules["sources"]["dod_rss"]["rss_url"]:
+                return (f"<rss><channel><item><title>China&amp;nbsp;sanctions {token}</title>"
+                        "<pubDate>2026-12-27</pubDate><link>https://www.war.gov/news</link>"
+                        "<description>RSS body</description></item></channel></rss>")
+            return "<article>Full official text.</article>"
+
+        return collect_all(settings, **kw, fetch=fetch)
+
+    monkeypatch.setattr(pipeline, "collect_all", offline_collect)
+    args = ["--config", str(DEFAULT_RULES_PATH), "--sources", "dod_rss", "--since-days", "0",
+            "--max-notify-per-run", "1", "--base-web-url", "https://pages.test/watch",
+            "--state-dir", str(tmp_path / "data"), "--feed-dir", str(tmp_path / "feed"),
+            "--output-preview"]
+    assert cli.main(args + ["--dry-run"]) == 0 and not list(tmp_path.iterdir())
+    assert cli.main(args + ["--no-notify"]) == 0
+    captured = capsys.readouterr()
+    assert token not in captured.out + captured.err
+    assert "China sanctions ***" in captured.out and "新增命中 1 条" in captured.out
+    assert "仅归档" in captured.out and "试运行" in captured.out
+    assert len(calls) == 4
+    index = json.loads((tmp_path / "feed/index.json").read_text("utf-8"))
+    assert index["base_web_url"] == "https://pages.test/watch/"
+    assert index["items"][0]["content_excerpt"] == "Full official text."
+    assert (tmp_path / "data/state.json").is_file()
+
+
+def test_cli_test_only_group_expansion_and_failure_redaction(monkeypatch, capsys):
+    assert pipeline.select_sources(["fincen", "congress"]) == {
+        "fincen_advisories", "fincen_press", "fincen_enforcement", "govinfo_bills", "congress_api",
+    }
+    monkeypatch.setattr(cli, "run_pipeline", Mock(side_effect=AssertionError("must not run")))
+    assert cli.main(["--test-notify"]) == 0
+    ok, error = notifier("email"), notifier("feishu", success=False)
+    error.send_test.return_value.errors.append("sensitive-provider-detail")
+    monkeypatch.setattr(cli, "build_notifiers", lambda *a, **kw: [ok, error])
+    assert cli.main(["--test-notify"]) == 1
+    for bot in (ok, error):
+        bot.send_test.assert_called_once()
+        bot.send.assert_not_called()
+    monkeypatch.setattr(cli, "run_pipeline", Mock(side_effect=ValueError("sensitive-configuration")))
+    assert cli.main([]) == 1
+    out = capsys.readouterr()
+    assert "失败 1" in out.out and "sensitive" not in out.out + out.err
+
+
+@pytest.mark.parametrize("args", [
+    ["--sources", "unknown"], ["--sources", "ofac_recent,"], ["--since-days", "-1"],
+    ["--max-notify-per-run", "-2"], ["--dry-run", "--test-notify"], ["--no-notify", "--test-notify"],
+])
+def test_invalid_options_fail_before_io(args):
+    with pytest.raises(SystemExit) as exc:
+        cli.main(args)
+    assert exc.value.code == 2
+
+
+@pytest.fixture
+def sync():
+    return runpy.run_path(str(ROOT / "scripts/workspace_sync.py"))
+
+
+def test_source_mirror_exclusions_and_workflow_mapping(tmp_path, sync):
+    source, target = tmp_path / "source", tmp_path / "repo"
+    kept = ["android/app/src/main/java/app/data/Models.kt", "config/rules.yaml",
+            "ci_workflows/monitor.yml", "monitor/src/watch.py"]
+    ignored = ["monitor/.venv/test", ".gradle/state", "android/app/build/out.apk",
+               "data/state.json", "feed/index.html", "monitor/__pycache__/test.pyc", "monitor/data/state.json",
+               "monitor/.pytest_cache/result", "android/local.properties", ".env", ".git/config"]
+    for rel in kept + ignored:
+        path = source / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("fixture", encoding="utf-8")
+    (target / "data").mkdir(parents=True)
+    state = target / "data/state.json"
+    state.write_text("previous", encoding="utf-8")
+    assert sync["mirror"](source, target) == len(kept) + 1
+    assert sync["mirror"](source, target) == 0
+    assert state.read_text("utf-8") == "previous"
+    assert {p.relative_to(target).as_posix() for p in target.rglob("*") if p.is_file()} == (
+        set(kept) | {".github/workflows/monitor.yml", "data/state.json"}
+    )
+    for invalid in (source, source / "child", source.parent, tmp_path / "非ASCII"):
+        with pytest.raises(ValueError):
+            sync["mirror"](source, invalid)
+
+
+def test_static_scan_reports_paths_and_line_numbers_only(sync, tmp_path):
+    value = "a" * 16
+    rows = [
+        "SMTP_PASS" + " = " + repr(value),
+        "token = " + repr("sk-" + value),
+        "url = " + repr("https://open.feishu.cn/" + "open-apis/bot/v2/hook/" + value),
+        "url = " + repr("https://oapi.dingtalk.com/" + "robot/send?access_token=" + value),
+        "CONGRESS_API_KEY" + ": " + value,
+        "FEISHU_WEBHOOK_SECRET" + " = " + repr(value),
+        "server.login(user, " + repr(value) + ")",
+        "os.getenv('SMTP_PASS', " + repr(value) + ")",
+        "SMTP_PASS: " + "$" + "{{ secrets.SMTP_PASS }}",
+        "key = os.getenv('LLM_API_KEY')",
+    ]
+    (tmp_path / "source.py").write_text("\n".join(rows), encoding="utf-8")
+    assert sync["scan_secrets"](tmp_path) == [(Path("source.py"), i) for i in range(1, 9)]
+
+
+def test_mirror_build_commands_only_run_in_target(sync, tmp_path, monkeypatch):
+    source, target = tmp_path / "source", tmp_path / "target"
+    source.mkdir()
+    monkeypatch.setitem(sync["main"].__globals__, "ROOT", source)
+    runner = Mock()
+    monkeypatch.setattr("subprocess.run", runner)
+    monkeypatch.setattr("shutil.which", lambda _: "gradle")
+    args = ["--target", str(target)]
+    assert sync["main"](args + ["--mirror-only"]) == 0
+    runner.assert_not_called()
+    assert sync["main"](args + ["--run-python-tests", "--build-android"]) == 0
+    python, android = runner.call_args_list
+    assert python.kwargs["cwd"] == target / "monitor"
+    assert python.kwargs["env"]["PYTHONDONTWRITEBYTECODE"] == "1"
+    assert python.args[0][1:] == ["-B", "-m", "pytest", "-p", "no:cacheprovider"]
+    assert android.kwargs["cwd"] == target / "android"
+    assert android.args[0][1:] == [":app:testDebugUnitTest", ":app:assembleDebug"]
+
+
+def test_ci_triggers_notifier_env_and_artifacts():
+    folder = ROOT / "ci_workflows"
+    monitor = yaml.safe_load((folder / "monitor.yml").read_text("utf-8"))
+    assert monitor["on"]["schedule"] == [{"cron": "*/30 * * * *"}]
+    assert set(monitor["on"]["workflow_dispatch"]["inputs"]) == {"since_days", "no_notify"}
+    steps = monitor["jobs"]["monitor"]["steps"]
+    env = next(s["env"] for s in steps if "sanctions-watch --config" in s.get("run", ""))
+    for name in ("SMTP_USER", "SMTP_PASS", "SMTP_HOST", "SMTP_PORT", "SMTP_TO", "FEISHU_WEBHOOK_URL",
+                 "FEISHU_WEBHOOK_SECRET", "DINGTALK_WEBHOOK_URL", "DINGTALK_WEBHOOK_SECRET",
+                 "LLM_API_KEY", "LLM_API_BASE", "LLM_MODEL", "CONGRESS_API_KEY"):
+        assert env[name] == "$" + "{{ secrets." + name + " }}"
+    assert "base_url" in env["FEED_BASE_WEB_URL"]
+    actions = {s.get("uses") for job in monitor["jobs"].values() for s in job["steps"]}
+    assert {"actions/configure-pages@v5", "actions/upload-pages-artifact@v3", "actions/deploy-pages@v4"} <= actions
+    android = yaml.safe_load((folder / "android-build.yml").read_text("utf-8"))
+    assert android["on"]["push"]["paths"] == ["android/**"] and "workflow_dispatch" in android["on"]
+    steps = android["jobs"]["build"]["steps"]
+    assert any(s.get("with", {}).get("java-version") == "17" for s in steps)
+    assert any(s.get("with", {}).get("gradle-version") == "8.11.1" for s in steps)
+    assert any(":app:testDebugUnitTest :app:assembleDebug" in s.get("run", "") for s in steps)
+    assert any(s.get("with", {}).get("path", "").endswith("*.apk") for s in steps)

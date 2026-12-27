@@ -1,0 +1,190 @@
+# SPEC.md：美国制裁动态监测系统与安卓客户端技术契约
+
+版本：v1.0（2026-12-27冻结）
+适用范围：`软件开发/美国制裁监测/`全栈工程（Python云端监测引擎 + GitHub Actions发布 + 原生Android客户端`SanctionsWatch`）
+
+---
+
+## 1. 系统分层与目录边界
+
+源码正本全部存放于同步盘项目目录（严禁出现`.git/`、`.gradle/`、`.venv/`、`.github/`、`build/`、`local.properties`、运行态缓存或任何密钥文件）：
+
+```text
+美国制裁监测/
+├── AGENTS.md
+├── CLAUDE.md
+├── PROJECT_BASELINE.md
+├── DECISIONS.md
+├── SPEC.md
+├── config/
+│   └── rules.yaml                # 分源双轨筛选规则与LLM配置
+├── monitor/                      # Python 3.10+ 云端监测/筛选/推送/发布引擎
+│   ├── pyproject.toml
+│   ├── requirements.txt
+│   ├── src/sanctions_watch/
+│   │   ├── __init__.py
+│   │   ├── models.py
+│   │   ├── config.py
+│   │   ├── collectors/
+│   │   │   ├── __init__.py
+│   │   │   ├── base.py
+│   │   │   ├── ofac.py           # OFAC index.json + Treasury Press Releases
+│   │   │   ├── fincen.py         # FinCEN Advisories/Press/Enforcement (+ PDF文本)
+│   │   │   ├── dod.py            # DoD/war.gov RSS (+ TLS降级提取)
+│   │   │   ├── bis_commerce.py   # BIS __NEXT_DATA__ + 详情页
+│   │   │   ├── federal_register.py # FR API (BIS/OFAC/FinCEN/DoD/Commerce)
+│   │   │   └── congress.py       # GovInfo Bills RSS+HTM + 可选Congress.gov v3 API
+│   │   ├── classifier/
+│   │   │   ├── __init__.py
+│   │   │   ├── rules_engine.py
+│   │   │   └── llm_reviewer.py
+│   │   ├── notifiers/
+│   │   │   ├── __init__.py
+│   │   │   ├── base.py
+│   │   │   ├── email_smtp.py     # QQ邮箱SSL SMTP (触发微信QQ邮箱提醒)
+│   │   │   ├── feishu.py         # 飞书自定义群机器人卡片
+│   │   │   └── dingtalk.py       # 钉钉自定义群机器人Markdown
+│   │   ├── publisher/
+│   │   │   ├── __init__.py
+│   │   │   ├── state_store.py    # data/state.json 去重状态库
+│   │   │   └── feed_builder.py   # feed/index.json + articles/*.json + web/*.html
+│   │   ├── pipeline.py
+│   │   └── cli.py
+│   └── tests/                    # 全量离线Fixture单测
+├── ci_workflows/                 # 同步盘非点目录模板，镜像时映射至 .github/workflows/
+│   ├── monitor.yml
+│   └── android-build.yml
+├── scripts/
+│   └── workspace_sync.py         # 同步盘->非同步ASCII构建与Git工作区镜像脚本
+└── android/                      # Kotlin + Jetpack Compose 原生安卓客户端
+    ├── settings.gradle.kts
+    ├── build.gradle.kts
+    ├── gradle.properties
+    ├── gradle/libs.versions.toml
+    └── app/
+        ├── build.gradle.kts
+        └── src/main/... & src/test/...
+```
+
+---
+
+## 2. 核心固定枚举与数据契约（Python与Android严格一致）
+
+### 2.1 `agency_group` 固定枚举（5大机构）
+- `CONGRESS`：美国国会（显示名：`美国国会`）
+- `OFAC`：美国财政部OFAC及财政部制裁通稿（显示名：`财政部 OFAC`）
+- `FINCEN`：美国财政部FinCEN（显示名：`财政部 FinCEN`）
+- `DOD`：美国国防部（显示名：`美国国防部`）
+- `COMMERCE`：美国商务部及BIS（显示名：`商务部 / BIS`）
+
+### 2.2 `source` 细分采集器标识
+- `ofac_recent`、`treasury_press` -> `agency_group = "OFAC"`
+- `fincen_advisories`、`fincen_press`、`fincen_enforcement` -> `agency_group = "FINCEN"`
+- `dod_rss` -> `agency_group = "DOD"`
+- `bis_news` -> `agency_group = "COMMERCE"`
+- `federal_register` -> 按主机构slug动态映射：`foreign-assets-control-office`->`OFAC`、`financial-crimes-enforcement-network`->`FINCEN`、`defense-department`->`DOD`、`industry-and-security-bureau`/`commerce-department`->`COMMERCE`
+- `govinfo_bills`、`congress_api` -> `agency_group = "CONGRESS"`
+
+### 2.3 `match_tracks` 固定枚举（两类触发轨）
+- `CHINA_SANCTIONS`：涉华制裁法规、出口管制措施或对中国主体实施制裁/限制
+- `GLOBAL_SANCTIONS_GUIDANCE`：制裁相关的Alert、Guidance、Advisory、Analysis、FAQ或合规通告（即使与中国无关）
+
+### 2.4 规范化文章ID规则
+`id = f"{source_prefix}-{YYYYMMDD}-{sha1(canonical_url_or_native_id)[:10]}"`，仅含小写字母、数字和连字符（安全用于文件名与URL路径）。
+
+### 2.5 `feed/index.json` 契约（schema_version = 1）
+```json
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-27T12:00:00Z",
+  "feed_title": "US Sanctions & Legislation Watch",
+  "base_web_url": "https://<owner>.github.io/<repo>/",
+  "total_count": 1,
+  "items": [
+    {
+      "id": "ofac-20261218-a1b2c3d4e5",
+      "source": "ofac_recent",
+      "agency_group": "OFAC",
+      "agency_label": "财政部 OFAC",
+      "title": "Sanctions List Updates...",
+      "published_at": "2026-12-18T00:00:00Z",
+      "fetched_at": "2026-12-27T12:00:00Z",
+      "url": "https://ofac.treasury.gov/recent-actions/20261218/",
+      "article_path": "articles/ofac-20261218-a1b2c3d4e5.json",
+      "web_archive_path": "web/ofac-20261218-a1b2c3d4e5.html",
+      "match_tracks": ["CHINA_SANCTIONS"],
+      "matched_rules": ["china:PRC", "sanctions:SDN"],
+      "raw_category": "Sanctions List Updates",
+      "ai_summary_zh": "",
+      "ai_reason_zh": "",
+      "content_excerpt": "前400字符官方原文摘录...",
+      "content_length": 4820,
+      "content_truncated": false
+    }
+  ]
+}
+```
+
+### 2.6 `feed/articles/<id>.json` 契约
+在`items[]`单条全部字段基础上，追加：
+- `content_text`（string）：完整清洗后的英文官方原文（保留自然段换行，严禁删改原意；若原法案超200,000字符可截断至200,000字符并置`content_truncated = true`且在文末附官方全文直链提示）
+- `attachments`（array of `{"label": string, "url": string}`）：如FinCEN PDF原文或法案XML/PDF直链
+- `source_metadata`（object）：如`document_number`、`bill_id`、`congress`、`fr_type`、`agencies`
+
+### 2.7 去重状态文件 `data/state.json` 契约
+```json
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-27T12:00:00Z",
+  "seen_ids": {
+    "ofac-20261218-a1b2c3d4e5": {
+      "url": "https://ofac.treasury.gov/recent-actions/20261218/",
+      "title_hash": "sha1...",
+      "first_seen_at": "2026-12-27T12:00:00Z",
+      "notified": true,
+      "pushed_channels": ["email", "feishu"]
+    }
+  },
+  "seen_urls": {
+    "https://ofac.treasury.gov/recent-actions/20261218/": "ofac-20261218-a1b2c3d4e5"
+  }
+}
+```
+幂等红线：同一URL（规范化去尾斜杠与跟踪参数）或同一`id`或同日同机构同标题指纹已记录在`state.json`中时，绝不重复推送；若本次推送部分通道失败，记录已成功通道，下次仅对未成功且处于有效窗口（48小时内）的条目补推，或在全部通道均未开启时仅记`notified: false`。
+
+---
+
+## 3. 环境变量与密钥契约（GitHub Secrets / 本地运行）
+
+所有敏感信息仅通过环境变量传入，禁止硬编码或写入同步盘文件：
+
+| 环境变量 | 用途 | 必填 |
+|---|---|---|
+| `SMTP_HOST` / `SMTP_PORT` | SMTP服务器（默认`smtp.qq.com` / `465`） | 邮件通道开启时 |
+| `SMTP_USER` / `SMTP_PASS` | QQ邮箱账号与16位SMTP授权码 | 邮件通道开启时 |
+| `SMTP_TO` | 收件邮箱（支持逗号分隔多地址；默认同`SMTP_USER`） | 可选 |
+| `FEISHU_WEBHOOK_URL` | 飞书自定义群机器人Webhook | 飞书通道开启时 |
+| `FEISHU_WEBHOOK_SECRET` | 飞书机器人加签密钥 | 可选 |
+| `DINGTALK_WEBHOOK_URL` | 钉钉自定义群机器人Webhook | 钉钉通道开启时 |
+| `DINGTALK_WEBHOOK_SECRET` | 钉钉机器人加签密钥（`SEC...`） | 可选 |
+| `CONGRESS_API_KEY` | `api.data.gov` 免费Congress.gov v3 API Key | 可选（不填用GovInfo RSS） |
+| `LLM_API_BASE` | OpenAI兼容接口Base URL（如DeepSeek/OpenAI/Gemini兼容地址） | 可选 |
+| `LLM_API_KEY` | 大模型API Key | 可选 |
+| `LLM_MODEL` | 模型名（如`deepseek-chat`） | 可选 |
+| `FEED_BASE_WEB_URL` | GitHub Pages根地址（用于生成卡片中的云端全文阅读链接） | 可选 |
+
+---
+
+## 4. 原生安卓客户端规格（`android/`）
+
+- **包名**：`com.sanctionswatch.app`
+- **应用名**：`SanctionsWatch`（中文展示名：`美制裁动态`）
+- **SDK目标**：`minSdk = 26`，`compileSdk = 35`，`targetSdk = 35`，Java/Kotlin JVM Target `17`
+- **架构**：单Activity Jetpack Compose + Material 3 + Room + DataStore + OkHttp + Kotlinx Serialization + WorkManager + Chrome Custom Tabs
+- **核心界面（4大功能视图）**：
+  1. **动态流（FeedScreen）**：顶部关键词搜索 + 5大机构横向FilterChip（全部/国会/OFAC/FinCEN/国防部/商务部）+ 命中轨Toggle（涉华制裁/全局提示）+ 下拉刷新 + 未读角标 + 摘要与标签卡片；
+  2. **原文详情（DetailScreen）**：标题/机构/发布时间/命中规则标签 + 可折叠「中文导读与研判依据」卡片 + 完整离线英文原文（可调字号`14sp~22sp`、支持长按选中复制与本地自定义词高亮）+ 顶部与底部「打开官方原文」按钮（Chrome Custom Tabs）+ 收藏/分享原文链接；
+  3. **收藏夹（BookmarksScreen）**：已收藏文章离线列表与快速检索；
+  4. **设置页（SettingsScreen）**：云端Feed地址（默认指向公开GitHub Pages，支持自定义镜像前缀）、定时同步间隔（15/30/60分钟）、通知总开关与分机构静音开关、本地自定义高亮关键词增删、测试连接与立即同步按钮、打开系统电池优化/通知设置快捷入口。
+- **离线与缓存策略**：拉取`feed/index.json`后自动存入Room数据库；点开文章时若本地尚无完整`content_text`，按`article_path`拉取单篇JSON并持久化进Room，之后永久离线可读；同步时可后台预拉取最新20篇未读原文确保点开通知秒开。
+- **通知分组**：`SyncWorker`发现新命中文章时，按机构与命中轨发出高优先级Android通知（Android 13+按需申请`POST_NOTIFICATIONS`权限），点击通知经DeepLink直接打开对应`DetailScreen`。

@@ -1,0 +1,30 @@
+{
+  "source": "treasury_press",
+  "title": "FinCEN Analysis Reveals $319 Billion Linked to Identity-Related Suspicious Activity",
+  "url": "https://home.treasury.gov/news/press-releases/sb0718",
+  "published_at": "2026-12-18T19:00:00Z",
+  "content_text": "Twitter\nFacebook",
+  "agency_group": "OFAC",
+  "raw_category": "Press Releases",
+  "source_metadata": {
+    "category_label": "Press Releases"
+  },
+  "attachments": [],
+  "fetched_at": "2026-12-27T11:14:57Z",
+  "content_truncated": false,
+  "match_tracks": [
+    "GLOBAL_SANCTIONS_GUIDANCE"
+  ],
+  "matched_rules": [
+    "guidance:Analysis",
+    "context:FinCEN"
+  ],
+  "ai_summary_zh": "",
+  "ai_reason_zh": "未取得有效复核结果，按高置信度规则放行。",
+  "id": "treasury-20261218-bae11ce36c",
+  "agency_label": "财政部 OFAC",
+  "article_path": "articles/treasury-20261218-bae11ce36c.json",
+  "web_archive_path": "web/treasury-20261218-bae11ce36c.html",
+  "content_excerpt": "Twitter\nFacebook",
+  "content_length": 16
+}
