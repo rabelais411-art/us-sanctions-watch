@@ -1,0 +1,47 @@
+{
+  "source": "govinfo_bills",
+  "title": "H.R. 11572 (IH) - No China in Index Funds Act",
+  "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11572ih/html/BILLS-119hr11572ih.htm",
+  "published_at": "2026-12-24T07:18:07Z",
+  "content_text": "[Congressional Bills 119th Congress]\n[From the U.S. Government Publishing Office]\n[H.R. 11572 Introduced in House (IH)]\n<DOC>\n119th CONGRESS\n2d Session\nH. R. 11572\nTo prohibit index funds from investing in Chinese companies, and for\nother purposes.\n_______________________________________________________________________\nIN THE HOUSE OF REPRESENTATIVES\nDecember 17, 2026\nMr. Sherman introduced the following bill; which was referred to the\nCommittee on Financial Services\n_______________________________________________________________________\nA BILL\nTo prohibit index funds from investing in Chinese companies, and for\nother purposes.\nBe it enacted by the Senate and House of Representatives of the\nUnited States of America in Congress assembled,\nSECTION 1. SHORT TITLE.\nThis Act may be cited as the ``No China in Index Funds Act''.\nSEC. 2. PROHIBITION.\n(a) In General.--An index fund may not invest in a Chinese company.\n(b) Divestment Period Safe Harbor.--With respect to an index fund\nwith an investment in a Chinese company on the date of enactment of\nthis Act, subsection (a) shall not apply to such investment during the\n180-day period beginning on the date of enactment of this Act.\n(c) Civil Penalty.--\n(1) In general.--Any person who violates this section shall\nbe subject to a civil penalty in an amount not to exceed the\ngreater of--\n(A) $250,000; or\n(B) an amount that is twice the amount of the\ntransaction that is the basis of the violation with\nrespect to which the penalty is imposed.\n(2) Amount of a transaction defined.--For purposes of\nparagraph (1)(B), the term ``amount of a transaction'' means--\n(A) with respect to a purchase that violates this\nsection, the purchase price; and\n(B) with respect to the holding of an investment\nthat violates this section, the fair market value of\nthe investment at the time of the violation.\n(d) Rulemaking.--The Securities and Exchange Commission may issue\nsuch rules as may be necessary to carry out this section.\n(e) Definitions.--In this section:\n(1) Chinese company.--The term ``Chinese company'' means a\ncompany--\n(A) incorporated or otherwise organized in China;\n(B) that has a majority of its assets or employees\nlocated in China;\n(C) owned by, controlled by, or subject to the\njurisdiction or direction of the government of the\nPeople's Republic of China;\n(D) where a majority of the company's value depends\non the revenues, profits, market capitalization,\nassets, or the value of a security (including options\nto purchase or sell) of a company described under\nsubparagraph (A), (B), or (C), as determined by the\nSecurities and Exchange Commission; or\n(E) where a company described under subparagraph\n(A), (B), or (C) has control, as defined under section\n230.405 of title 17, Code of Federal Regulations, of\nthe company, as determined by the Securities and\nExchange Commission.\n(2) Hedge fund.--The term ``hedge fund'' means an issuer\nthat would be an investment company but for paragraph (1) or\n(7) of section 3(c) of the Investment Company Act of 1940 (15\nU.S.C. 80a-3(c)).\n(3) Index fund.--The term ``index fund'' means an\ninvestment company or hedge fund that is designed to track an\nindex of securities or a portion of such an index.\n(4) Investment company.--The term ``investment company''\nhas the meaning given that term under section 3 of the\nInvestment Company Act of 1940 (15 U.S.C. 80a-3).\n<all>",
+  "agency_group": "CONGRESS",
+  "raw_category": "ih",
+  "source_metadata": {
+    "packageId": "BILLS-119hr11572ih",
+    "congress": 119,
+    "bill_id": "119-hr-11572",
+    "bill_type": "hr",
+    "bill_number": "11572",
+    "version": "ih"
+  },
+  "attachments": [
+    {
+      "label": "PDF",
+      "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11572ih/pdf/BILLS-119hr11572ih.pdf"
+    },
+    {
+      "label": "XML",
+      "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11572ih/xml/BILLS-119hr11572ih.xml"
+    }
+  ],
+  "fetched_at": "2026-12-27T11:47:26Z",
+  "content_truncated": false,
+  "match_tracks": [
+    "CHINA_SANCTIONS"
+  ],
+  "matched_rules": [
+    "china:People's Republic of China",
+    "china:China",
+    "china:Chinese",
+    "supporting:prohibit",
+    "supporting:Civil Penalty"
+  ],
+  "ai_summary_zh": "美国众议院第119届国会第11572号法案《No China in Index Funds Act》，由Sherman于2026年12月17日提出并提交金融服务委员会，禁止指数基金投资中国公司，设180天撤资安全港，违规者最高可处25万美元或交易金额两倍的民事罚款，并授权SEC制定规则。",
+  "ai_reason_zh": "该法案直接针对中国公司，禁止指数基金投资中国公司，并规定民事罚款与撤资安全港，属于涉华限制性立法，符合 CHINA_SANCTIONS 轨道；文中未涉及全球制裁合规指引内容。",
+  "id": "govinfo-20261224-bd9c05c903",
+  "agency_label": "美国国会",
+  "article_path": "articles/govinfo-20261224-bd9c05c903.json",
+  "web_archive_path": "web/govinfo-20261224-bd9c05c903.html",
+  "content_excerpt": "[Congressional Bills 119th Congress]\n[From the U.S. Government Publishing Office]\n[H.R. 11572 Introduced in House (IH)]\n<DOC>\n119th CONGRESS\n2d Session\nH. R. 11572\nTo prohibit index funds from investing in Chinese companies, and for\nother purposes.\n_______________________________________________________________________\nIN THE HOUSE OF REPRESENTATIVES\nDecember 17, 2026\nMr. Sherman introduced the fo",
+  "content_length": 3373
+}

@@ -1,0 +1,47 @@
+{
+  "source": "govinfo_bills",
+  "title": "H.R. 11571 (IH) - No Capital Gains Allowance for American Adversaries Act",
+  "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11571ih/html/BILLS-119hr11571ih.htm",
+  "published_at": "2026-12-24T07:20:00Z",
+  "content_text": "[Congressional Bills 119th Congress]\n[From the U.S. Government Publishing Office]\n[H.R. 11571 Introduced in House (IH)]\n<DOC>\n119th CONGRESS\n2d Session\nH. R. 11571\nTo amend the Internal Revenue Code of 1986 to treat certain gains and\ndividends derived from counties of concern as ordinary income.\n_______________________________________________________________________\nIN THE HOUSE OF REPRESENTATIVES\nDecember 17, 2026\nMr. Sherman introduced the following bill; which was referred to the\nCommittee on Ways and Means\n_______________________________________________________________________\nA BILL\nTo amend the Internal Revenue Code of 1986 to treat certain gains and\ndividends derived from counties of concern as ordinary income.\nBe it enacted by the Senate and House of Representatives of the\nUnited States of America in Congress assembled,\nSECTION 1. SHORT TITLE.\nThis Act may be cited as the ``No Capital Gains Allowance for\nAmerican Adversaries Act''.\nSEC. 2. CERTAIN GAINS AND DIVIDENDS DERIVED FROM COUNTRIES OF CONCERN\nTREATED AS ORDINARY INCOME.\n(a) In General.--Part IV of subchapter P of chapter 1 of the\nInternal Revenue Code of 1986 is amended by adding at the end the\nfollowing new section:\n``SEC. 1261. GAINS DERIVED FROM COUNTRIES OF CONCERN TREATED AS\nORDINARY INCOME.\n``(a) In General.--Gain from the sale, exchange, or other\ndisposition of specified country of concern property shall be treated\nas ordinary income. Such gain shall be recognized notwithstanding any\nother provision of this title.\n``(b) Specified Country of Concern Property.--For purposes of this\nsection:\n``(1) In general.--The term `specified country of concern\nproperty' means--\n``(A) any registered or unregistered security of a\ncompany or other entity, as determined by criteria\nestablished by the Securities and Exchange Commission\nand the Secretary of the Treasury--\n``(i) which is incorporated or otherwise\norganized in a country of concern,\n``(ii) which has a majority of such company\nor other entity's assets or employees located\nin a country of concern,\n``(iii) which is owned by, controlled by,\nor subject to the jurisdiction or direction of\na government of a country of concern,\n``(iv) where a majority of such company or\nother entity's value depends on the revenues,\nprofits, market capitalization, assets, or the\nvalue of a security (including options to\npurchase or sell) of companies or other\nentities described under clause (i), (ii), or\n(iii), or\n``(v) where such company or other entity is\ncontrolled by any company or other entity\ndescribed under clause (i), (ii), or (iii), and\n``(B) any property (other than securities) which is\nlocated or used in a country of concern.\n``(2) Additional definitions.--For purposes of paragraph\n(1):\n``(A) Controlled by.--The term `controlled by' has\nthe meaning given that term under section 230.405 of\ntitle 17, Code of Federal Regulations.\n``(B) Country of concern.--The term `country of\nconcern' means the People's Republic of China\n(including Hong Kong and Macao and excluding Taiwan),\nRussia, Belarus, Iran, and North Korea.''.\n(b) Dividends.--Section 1(h)(11)(C)(iii) of such Code is amended by\nstriking ``and'' at the end of subclause (I), by striking the period at\nthe end of subclause (II) and inserting ``, and'', and by adding at the\nend the following new subclause:\n``(III) any foreign corporation\ndescribed in section 1261(b)(1)(A) as\nof the date on which the dividend is\npaid.''.\n(c) Denial of Step-Up in Basis at Death.--Section 1014(a) of such\nCode is amended by striking ``or'' at the end of paragraph (3), by\nstriking the period at the end of paragraph (4) and inserting ``, or'',\nand by adding at the end the following new paragraph:\n``(5) in the case of specified country of concern property\n(as defined in section 1261(b)), the basis in the hands of the\ndecedent.''.\n(d) Notice to Purchasers.--Not later than 180 days after the date\nof the enactment of this Act, the Securities and Exchange Commission\nshall issue rules requiring any person selling, exchanging, or\notherwise disposing of a security that is specified country of concern\nproperty (as defined under section 1261(b) of the Internal Revenue Code\nof 1986) to notify the other party to such sale, exchange, or\ndisposition that any gains related to such security are treated as\nordinary income under the Internal Revenue Code of 1986 and not treated\nas capital gains.\n(e) Publicly Available List of Securities.--\n(1) In general.--The Securities and Exchange Commission\nshall publish on the website of the Commission a list of all\nsecurities described under section 1261(b)(1)(A) of the\nInternal Revenue Code of 1986.\n(2) Reporting requirements.--The Securities and Exchange\nCommission may require such reports as the Commission\ndetermines necessary to determine which securities are\ndescribed under section 1261(b)(1)(A) of the Internal Revenue\nCode of 1986.\n(f) Rulemaking.--Not later than 180 days after the date of the\nenactment of this Act, the Secretary of the Treasury and the Securities\nand Exchange Commission shall issue such rules as may be necessary to\nimplement this Act and the amendments made by this Act, including\nestablishing the criteria described under section 1261(b)(1)(A) of the\nInternal Revenue Code of 1986.\n(g) Effective Date.--The amendments made by this section shall\napply to dispositions of property, and dividends paid, on or after\nJanuary 1, 2026.\n<all>",
+  "agency_group": "CONGRESS",
+  "raw_category": "ih",
+  "source_metadata": {
+    "packageId": "BILLS-119hr11571ih",
+    "congress": 119,
+    "bill_id": "119-hr-11571",
+    "bill_type": "hr",
+    "bill_number": "11571",
+    "version": "ih"
+  },
+  "attachments": [
+    {
+      "label": "PDF",
+      "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11571ih/pdf/BILLS-119hr11571ih.pdf"
+    },
+    {
+      "label": "XML",
+      "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11571ih/xml/BILLS-119hr11571ih.xml"
+    }
+  ],
+  "fetched_at": "2026-12-27T11:47:26Z",
+  "content_truncated": false,
+  "match_tracks": [
+    "CHINA_SANCTIONS"
+  ],
+  "matched_rules": [
+    "china:People's Republic of China",
+    "china:China",
+    "china:Hong Kong",
+    "china:Macao",
+    "supporting:country of concern"
+  ],
+  "ai_summary_zh": "H.R. 11571《No Capital Gains Allowance for American Adversaries Act》拟修订1986年国内税收法典，将来自“受关注国家”（含中国、香港、澳门，不含台湾，以及俄罗斯、白俄罗斯、伊朗、朝鲜）的特定财产处置收益和股息按普通收入征税，取消死亡时的计税基础提升，并要求SEC发布相关证券清单及通知规则，适用于2026年1月1日及之后的处置和股息。",
+  "ai_reason_zh": "该法案将中国（含香港、澳门，不含台湾）列为“受关注国家”，并对源自该等国家的证券收益、股息及继承计税基础作出限制性税务处理，属于针对中国主体的限制性立法，符合涉华制裁/限制轨道。",
+  "id": "govinfo-20261224-478fcb7a29",
+  "agency_label": "美国国会",
+  "article_path": "articles/govinfo-20261224-478fcb7a29.json",
+  "web_archive_path": "web/govinfo-20261224-478fcb7a29.html",
+  "content_excerpt": "[Congressional Bills 119th Congress]\n[From the U.S. Government Publishing Office]\n[H.R. 11571 Introduced in House (IH)]\n<DOC>\n119th CONGRESS\n2d Session\nH. R. 11571\nTo amend the Internal Revenue Code of 1986 to treat certain gains and\ndividends derived from counties of concern as ordinary income.\n_______________________________________________________________________\nIN THE HOUSE OF REPRESENTATIVES",
+  "content_length": 5402
+}

@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-27T11:20:06Z",
+  "generated_at": "2026-12-27T11:47:26Z",
   "feed_title": "US Sanctions & Legislation Watch",
   "base_web_url": "https://rabelais411-art.github.io/us-sanctions-watch/",
-  "total_count": 12,
+  "total_count": 14,
   "items": [
     {
       "source": "govinfo_bills",
@@ -33,6 +33,62 @@
       "web_archive_path": "web/govinfo-20261224-04edf5a57e.html",
       "content_excerpt": "[Congressional Bills 119th Congress]\n[From the U.S. Government Publishing Office]\n[H.R. 11409 Introduced in House (IH)]\n<DOC>\n119th CONGRESS\n2d Session\nH. R. 11409\nTo require an annual review with respect to United States nationals\nwrongfully detained in China, to impose certain sanctions to the extent\nthat such wrongful detention persists, and to expand the authority of\nthe Special Presidential E",
       "content_length": 9389
+    },
+    {
+      "source": "govinfo_bills",
+      "title": "H.R. 11571 (IH) - No Capital Gains Allowance for American Adversaries Act",
+      "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11571ih/html/BILLS-119hr11571ih.htm",
+      "published_at": "2026-12-24T07:20:00Z",
+      "agency_group": "CONGRESS",
+      "raw_category": "ih",
+      "fetched_at": "2026-12-27T11:47:26Z",
+      "content_truncated": false,
+      "match_tracks": [
+        "CHINA_SANCTIONS"
+      ],
+      "matched_rules": [
+        "china:People's Republic of China",
+        "china:China",
+        "china:Hong Kong",
+        "china:Macao",
+        "supporting:country of concern"
+      ],
+      "ai_summary_zh": "H.R. 11571《No Capital Gains Allowance for American Adversaries Act》拟修订1986年国内税收法典，将来自“受关注国家”（含中国、香港、澳门，不含台湾，以及俄罗斯、白俄罗斯、伊朗、朝鲜）的特定财产处置收益和股息按普通收入征税，取消死亡时的计税基础提升，并要求SEC发布相关证券清单及通知规则，适用于2026年1月1日及之后的处置和股息。",
+      "ai_reason_zh": "该法案将中国（含香港、澳门，不含台湾）列为“受关注国家”，并对源自该等国家的证券收益、股息及继承计税基础作出限制性税务处理，属于针对中国主体的限制性立法，符合涉华制裁/限制轨道。",
+      "id": "govinfo-20261224-478fcb7a29",
+      "agency_label": "美国国会",
+      "article_path": "articles/govinfo-20261224-478fcb7a29.json",
+      "web_archive_path": "web/govinfo-20261224-478fcb7a29.html",
+      "content_excerpt": "[Congressional Bills 119th Congress]\n[From the U.S. Government Publishing Office]\n[H.R. 11571 Introduced in House (IH)]\n<DOC>\n119th CONGRESS\n2d Session\nH. R. 11571\nTo amend the Internal Revenue Code of 1986 to treat certain gains and\ndividends derived from counties of concern as ordinary income.\n_______________________________________________________________________\nIN THE HOUSE OF REPRESENTATIVES",
+      "content_length": 5402
+    },
+    {
+      "source": "govinfo_bills",
+      "title": "H.R. 11572 (IH) - No China in Index Funds Act",
+      "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11572ih/html/BILLS-119hr11572ih.htm",
+      "published_at": "2026-12-24T07:18:07Z",
+      "agency_group": "CONGRESS",
+      "raw_category": "ih",
+      "fetched_at": "2026-12-27T11:47:26Z",
+      "content_truncated": false,
+      "match_tracks": [
+        "CHINA_SANCTIONS"
+      ],
+      "matched_rules": [
+        "china:People's Republic of China",
+        "china:China",
+        "china:Chinese",
+        "supporting:prohibit",
+        "supporting:Civil Penalty"
+      ],
+      "ai_summary_zh": "美国众议院第119届国会第11572号法案《No China in Index Funds Act》，由Sherman于2026年12月17日提出并提交金融服务委员会，禁止指数基金投资中国公司，设180天撤资安全港，违规者最高可处25万美元或交易金额两倍的民事罚款，并授权SEC制定规则。",
+      "ai_reason_zh": "该法案直接针对中国公司，禁止指数基金投资中国公司，并规定民事罚款与撤资安全港，属于涉华限制性立法，符合 CHINA_SANCTIONS 轨道；文中未涉及全球制裁合规指引内容。",
+      "id": "govinfo-20261224-bd9c05c903",
+      "agency_label": "美国国会",
+      "article_path": "articles/govinfo-20261224-bd9c05c903.json",
+      "web_archive_path": "web/govinfo-20261224-bd9c05c903.html",
+      "content_excerpt": "[Congressional Bills 119th Congress]\n[From the U.S. Government Publishing Office]\n[H.R. 11572 Introduced in House (IH)]\n<DOC>\n119th CONGRESS\n2d Session\nH. R. 11572\nTo prohibit index funds from investing in Chinese companies, and for\nother purposes.\n_______________________________________________________________________\nIN THE HOUSE OF REPRESENTATIVES\nDecember 17, 2026\nMr. Sherman introduced the fo",
+      "content_length": 3373
     },
     {
       "source": "govinfo_bills",
