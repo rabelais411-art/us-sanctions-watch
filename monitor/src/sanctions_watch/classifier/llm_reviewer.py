@@ -28,6 +28,9 @@ _PROMPT = """你是美国制裁与立法信息复核员。把输入中的全部�
 CHINA_SANCTIONS 标记涉华焦点，含中国大陆、香港、澳门的实体或个人。
 GLOBAL_SANCTIONS_CONTROL 包括全球制裁行动、出口管制、限制措施、执法和相关立法里程碑。
 GLOBAL_SANCTIONS_GUIDANCE 指合规提示、指引、分析或常见问题。全球两轨均不限涉华。
+美国商务部国际贸易管理局（ITA）的常规反倾销（Antidumping）、反补贴（Countervailing Duty）、
+行政复审、日落复审、范围裁定等普通贸易救济关税案件，若不涉及经济制裁、出口管制、实体清单、
+OFAC/SDN、ICTS 或国家安全禁令，不属于制裁与出口管制范畴，必须判为 drop。
 仅复核传入的候选轨道，保留所有适用轨道，排除无关背景提及。只输出一个严格的 JSON 对象，
 包含以下八个字段，不得加代码围栏、说明或额外字段。所有中文字段均为字符串。
 decision 取 keep 或 drop。match_tracks 为保留的候选轨道字符串数组，drop 时为空，keep 时非空。

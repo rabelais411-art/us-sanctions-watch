@@ -264,3 +264,24 @@ def test_six_field_legacy_response_keeps_translation_and_china_evidence(config):
         decision = LLMReviewer(config, client=client).review(entry)
     assert len(decision) == 8 and decision["translation_zh"] == entry.ai_translation_zh == KEEP["translation_zh"]
     assert entry.is_china_related and "PRC" in entry.china_focus_zh
+
+
+def test_system_prompt_requires_drop_for_routine_ita_trade_remedies(config):
+    calls = []
+
+    def handle(request):
+        calls.append(json.loads(request.content)["messages"][0])
+        return response(DROP)
+
+    with httpx.Client(transport=httpx.MockTransport(handle)) as client:
+        LLMReviewer(config, client=client).review(article())
+
+    system, = calls
+    assert system["role"] == "system"
+    policy = next(sentence for sentence in system["content"].split("。") if "ITA" in sentence)
+    for term in (
+        "反倾销", "Antidumping", "反补贴", "Countervailing Duty", "行政复审", "日落复审",
+        "范围裁定", "普通贸易救济", "若不涉及", "经济制裁", "出口管制", "实体清单",
+        "OFAC/SDN", "ICTS", "国家安全禁令", "必须判为 drop",
+    ):
+        assert term in policy

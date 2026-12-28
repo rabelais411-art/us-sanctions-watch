@@ -73,12 +73,23 @@ def extract_china_excerpts(article: Article, settings: Settings) -> str:
     return "\n".join(reversed(excerpts))
 
 
-# 仅用于判定商务部贸易救济例外，不向其他来源额外注入关键词（避免 ITA 保护令例行单数 sanction 误放行）。
+# 只遮罩保护令处分的固定搭配，避免按距离误伤同句中的经济制裁。正文空白已折叠，换行分隔字段。
+_APO = r"(?:apo|administrative protective orders?(?: \(apo\))?)"
+_APO_SANCTION = re.compile(
+    rf"\b{_APO} (?:violations? )?"
+    r"(?:(?:is a violation |is |are )?subject to |(?:may )?results? in )?sanctions?\b"
+    r"|\bsanctions? (?:under |for (?:violations? of |violating |failure to comply with )?)?"
+    rf"(?:(?:an|the) )?{_APO}\b",
+    re.IGNORECASE,
+)
+
+# 仅用于判定商务部贸易救济例外。马来西亚企业名中的 Sdn. Bhd. 不代表 SDN 名单。
 _TRADE_EXCEPTION = re.compile(
     r"\b(?:export controls?|export administration regulations|export enforcement|"
     r"entity list|unverified list|denied persons list|temporary denial order|"
     r"military end[ -]user|foreign direct product rule|fdpr|icts|connected vehicles?|"
-    r"national security|ofac|sdn|sanctions|outbound investment)\b",
+    r"national security|ofac|sdn\s+list|specially designated nationals?|"
+    r"sanctions|outbound investment)\b",
     re.IGNORECASE,
 )
 
@@ -189,7 +200,8 @@ class RulesEngine:
         )
         bis = _is_bis(article)
         fincen = article.agency_group == "FINCEN"
-        strong = _hits(self.strong, text)
+        signal_text = _APO_SANCTION.sub(lambda m: " " * len(m[0]), text)
+        strong = _hits(self.strong, signal_text)
         if _EAR.search(text):
             strong.append("EAR")
         if fincen and (match := _FINCEN_ACTION.search(text)):
@@ -204,7 +216,7 @@ class RulesEngine:
         if source == "federal_register" and article.agency_group == "COMMERCE" and not bis:
             trade = _hits(self.trade, text)
             if trade:
-                exception = _TRADE_EXCEPTION.search(text)
+                exception = _TRADE_EXCEPTION.search(signal_text)
                 if not exception and not self.general["include_trade_remedies"]:
                     return RuleResult([], [], False, False)
 
@@ -228,7 +240,7 @@ class RulesEngine:
         category = article.source_metadata.get("category") or article.raw_category
         auto = source == "ofac_recent" and category in config["auto_guidance_categories"]
         advisory = source == "fincen_advisories"
-        context = _hits(self.context, text) if advisory or markers else []
+        context = _hits(self.context, signal_text) if advisory or markers else []
         control = bool(ofac or bis or strong)
         guidance = bool(auto or (markers and (control or fincen or context))
                         or (advisory and (context or strong or china)))

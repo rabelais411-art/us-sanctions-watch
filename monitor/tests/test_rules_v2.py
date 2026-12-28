@@ -178,3 +178,75 @@ def test_excludes_ita_countervailing_duty_even_with_apo_sanction_boilerplate():
     )
     assert not engine.classify(item).matched
 
+
+def test_ita_solar_review_2026_26341_keeps_original_text(engine):
+    body = (
+        "Jinko Solar Technology Sdn. Bhd, LONGi Malaysia Sdn. Bhd, ACME SDN. BHD.\n"
+        "Failure to comply with the regulations and terms of an APO is a violation "
+        "subject to sanction."
+    )
+    item = Article(
+        source="federal_register",
+        agency_group="COMMERCE",
+        title="Crystalline Silicon Photovoltaic Cells ... Final Results of Antidumping Duty Administrative Review",
+        url="https://www.federalregister.gov/d/2026-26341",
+        published_at="2026-12-28",
+        content_text=body,
+        source_metadata={"agencies": ["commerce-department", "international-trade-administration"]},
+    )
+    assert not engine.classify(item).matched
+    assert item.content_text == body
+
+
+@pytest.mark.parametrize("measure", [
+    "Anti-Dumping", "Countervailing Duties", "Changed Circumstances Review", "New Shipper Review",
+])
+@pytest.mark.parametrize("clause", [
+    "Violations of an administrative protective order (APO) are subject to sanctions.",
+    "APO sanctions apply.",
+])
+def test_ita_review_variants_exclude_apo_penalties(engine, measure, clause):
+    # 无贸易救济过滤时，China 和 restrictions 会进入灰区，不能仅靠遮罩通过。
+    item = entry("federal_register", measure, f"Restrictions on imports from China. ACME Sdn Bhd. {clause}",
+                 agency_group="COMMERCE", source_metadata={"agencies": ["international-trade-administration"]})
+    assert not engine.classify(item).matched
+
+
+@pytest.mark.parametrize("clause", [
+    "Failure to comply with the terms of an APO is a violation subject to sanction.",
+    "Violations of an administrative protective order are subject to sanctions.",
+    "Sanctions for violations of an APO.",
+    "APO violations may result in sanctions.",
+])
+def test_apo_alone_supplies_neither_control_nor_guidance_context(engine, clause):
+    # 不含贸易救济词，单独验证强信号和合规提示语境。
+    item = entry("federal_register", "Guidance", clause, agency_group="COMMERCE")
+    assert not engine.classify(item).matched
+
+
+@pytest.mark.parametrize("signal", [
+    "SDN List", "Specially Designated National", "Specially Designated Nationals", "OFAC", "Sanctions",
+])
+def test_ita_review_keeps_independent_sanctions_evidence(engine, signal):
+    body = f"ACME Sdn. Bhd. APO sanctions apply separately from the {signal} provisions."
+    item = entry("federal_register", "Antidumping Review", body, agency_group="COMMERCE",
+                 source_metadata={"agencies": ["international-trade-administration"]})
+    result = engine.classify(item)
+    assert result.match_tracks == [CONTROL]
+    assert f"trade_exception:{signal}" in result.matched_rules
+    assert f"sanctions:{signal}" in result.matched_rules
+    assert "sanctions:sanctions" not in result.matched_rules
+    assert item.content_text == body
+
+
+def test_non_apo_singular_sanction_remains_a_strong_signal(engine):
+    item = entry("treasury_press", "New measures", "An economic sanction applies to the bank.")
+    assert "sanctions:sanction" in engine.classify(item).matched_rules
+
+
+def test_ofac_keeps_malaysian_company_name(engine):
+    item = entry("ofac_recent", "List updates", "Jinko Solar Technology Sdn. Bhd.")
+    result = engine.classify(item)
+    assert result.match_tracks == [CONTROL]
+    assert "agency:OFAC" in result.matched_rules
+

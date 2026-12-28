@@ -38,8 +38,12 @@ negative_china_phrases:
 # 商务部ITA普通贸易救济识别特征（当 include_trade_remedies=false 且无出口管制/国家安全信号时过滤）
 trade_remedy_patterns:
   - "\\bantidumping\\b"
+  - "\\banti-dumping\\b"
   - "\\bcountervailing duty\\b"
+  - "\\bcountervailing duties\\b"
   - "\\badministrative review\\b"
+  - "\\bchanged circumstances review\\b"
+  - "\\bnew shipper review\\b"
   - "\\bsunset review\\b"
   - "\\bless-than-fair-value\\b"
   - "\\bcircumvention inquiry\\b"
