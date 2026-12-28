@@ -35,4 +35,15 @@
     <string name="settings_system_notifications">App notifications</string>
     <string name="settings_battery">Battery optimization</string>
     <string name="settings_unavailable">This device cannot open the settings panel.</string>
+    <string name="settings_china_only">Notify only for China-related updates</string>
+    <string name="settings_track_hint">Turn on a switch to mute a track. An article can still trigger a notification through another unmuted track.</string>
+    <string name="settings_backup">Bookmark and highlight backup</string>
+    <string name="settings_backup_hint">Export bookmarks, cached articles and highlight keywords to a JSON file. Import merges them with your existing data.</string>
+    <string name="settings_export">Export backup</string>
+    <string name="settings_import">Import backup</string>
+    <string name="settings_exported">Backup saved.</string>
+    <string name="settings_imported">Articles restored: %1$d. New keywords: %2$d.</string>
+    <string name="settings_import_failed">Import failed. Check file access and the backup format, then try again.</string>
+    <string name="settings_export_failed">Export failed. Check the destination and available storage, then try again.</string>
+    <string name="settings_picker_failed">Unable to open the file picker.</string>
 </resources>

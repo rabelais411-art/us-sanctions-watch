@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.sanctionswatch.app.SanctionsApplication
+import com.sanctionswatch.app.data.notificationCandidates
 import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
@@ -16,9 +17,10 @@ class SyncWorker(context: Context, parameters: WorkerParameters) : CoroutineWork
             SyncScheduler.prefetch(app)
             if (newItems.isNotEmpty()) {
                 val settings = app.settings.settings.first()
-                if (settings.notificationsEnabled) {
-                    NotificationHelper.post(app, newItems.filterNot { it.agencyGroup in settings.mutedAgencies })
-                }
+                val notices = notificationCandidates(
+                    emptyList(), newItems, settings.notificationsEnabled, settings.mutedAgencies, settings.mutedTracks,
+                )
+                if (notices.isNotEmpty()) NotificationHelper.post(app, notices)
             }
             Result.success()
         } catch (e: CancellationException) {

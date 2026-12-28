@@ -12,7 +12,7 @@ from .config import load_config
 from .models import SOURCE_CONFIG
 from .notifiers import NotificationOutcome, build_notifiers
 from .notifiers.base import TRACK_LABELS, article_labels
-from .pipeline import run_pipeline, select_sources
+from .pipeline import repair_feed, run_pipeline, select_sources
 
 
 def _nonnegative(value: str) -> int:
@@ -44,6 +44,7 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--since-days", type=_nonnegative, help="回溯天数，0 表示仅今天（UTC）")
     parser.add_argument("--max-notify-per-run", type=_nonnegative, help="本轮最多推送的文章数")
     parser.add_argument("--dry-run", action="store_true", help="仅采集和筛选，不写入、不通知")
+    parser.add_argument("--repair-feed", action="store_true", help="清洗归档、恢复立法阶段并补译，不发送通知")
     parser.add_argument("--no-notify", action="store_true", help="正常归档，本轮不发送通知")
     parser.add_argument("--test-notify", action="store_true", help="只向已配置的通道发连通性测试消息")
     parser.add_argument("--output-preview", action="store_true", help="在控制台列出新增命中的标题和轨道")
@@ -75,13 +76,20 @@ def _deliveries(outcomes: list[NotificationOutcome]) -> int:
 def main(argv: Sequence[str] | None = None) -> int:
     parser = _parser()
     args = parser.parse_args(argv)
-    if args.test_notify and (args.no_notify or args.dry_run):
+    if args.test_notify and (args.no_notify or args.dry_run or args.repair_feed):
         parser.error("连通性测试需要发送消息，不能和禁止发送的选项同时使用")
     try:
         path = args.config
         if path is None and Path("config/rules.yaml").is_file():
             path = Path("config/rules.yaml")
         settings = load_config(path)
+        if args.repair_feed:
+            repair = repair_feed(settings, state_dir=args.state_dir, feed_dir=args.feed_dir,
+                                 base_web_url=args.base_web_url, dry_run=args.dry_run)
+            mode = "试运行，未写入或联网" if args.dry_run else "归档修复完成"
+            print(f"{mode}　清洗移除 {repair.removed} 条，正文修复 {repair.repaired} 条，"
+                  f"LLM 补译 {repair.translated} 条")
+            return 0
         if args.test_notify:
             channels = build_notifiers(settings, base_web_url=args.base_web_url)
             outcomes = [n.send_test() for n in channels if n.enabled]

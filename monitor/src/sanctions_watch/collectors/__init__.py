@@ -1,12 +1,13 @@
 """Standalone collectors and one in-memory pass over all enabled inputs."""
 
 from collections.abc import Iterable
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
 import httpx
 
 from ..config import Settings, load_config
-from ..models import Article, deduplicate
+from ..models import Article, SOURCE_CONFIG, deduplicate
 from .base import BaseCollector, Fetch
 from .bis_commerce import BISCommerceCollector
 from .congress import CongressCollector
@@ -23,14 +24,29 @@ def collect_all(
     settings: Settings | None = None, *, since_days: int | None = None,
     sources: Iterable[str] | None = None, now: datetime | None = None,
     fetch: Fetch | None = None, client: httpx.Client | None = None,
+    errors_out: dict[str, str] | None = None,
 ) -> list[Article]:
     settings = settings or load_config()
     now = now or datetime.now(timezone.utc)
-    selected = None if sources is None else set(sources)
-    items = []
-    for collector in COLLECTORS:
+    selected = {s for s in (SOURCE_CONFIG if sources is None else sources)
+                if s in SOURCE_CONFIG and settings.rules["sources"][SOURCE_CONFIG[s]]["enabled"]}
+    targets = [cls for cls in COLLECTORS if selected.intersection(cls.sources)]
+
+    def run(collector):
+        errors = {}
         instance = collector(settings, client=client, fetch=fetch, now=now)
-        items.extend(instance.collect(since_days, sources=selected))
+        return instance.collect(since_days, sources=selected, errors_out=errors), errors
+
+    if client is None and fetch is None and len(selected) > 1 and targets:
+        with ThreadPoolExecutor(max_workers=len(targets)) as pool:
+            batches = list(pool.map(run, targets))
+    else:
+        batches = map(run, targets)
+    items = []
+    for entries, errors in batches:
+        items.extend(entries)
+        if errors_out is not None:
+            errors_out.update(errors)
     return deduplicate(items)
 
 

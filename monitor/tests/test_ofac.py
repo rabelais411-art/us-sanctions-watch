@@ -87,3 +87,16 @@ def test_isolate_bad_feed_and_keep_detail_fallback(failed):
     assert len(articles) == 1
     assert articles[0].source == ("treasury_press" if failed == INDEX_URL else "ofac_recent")
     assert articles[0].content_text == ""
+
+
+@pytest.mark.parametrize("field", [True, False])
+def test_treasury_share_blocks_longest_and_article_fallback(field):
+    real = '<p>Actual release.</p><a href="/a.pdf">List</a>'
+    if field:
+        real = ('<div class="field--name-body">Short</div>'
+                f'<div class="field--name-body">{real}</div>')
+    html = ('<main><div class="field--name-body">Share Twitter Facebook LinkedIn</div>'
+            f'<article>{real}</article></main>')
+    text, files = OFACCollector(fetch=lambda _: html)._detail("treasury_press", PRESS_URL)
+    assert text == "Actual release.\nList"
+    assert files == [{"label": "List", "url": "https://home.treasury.gov/a.pdf"}]

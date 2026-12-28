@@ -17,6 +17,7 @@ def build_notifiers(
     return [
         EmailSMTPNotifier(
             environ=environ,
+            base_web_url=base_web_url,
             email_attachment_threshold_bytes=settings.rules["general"]["email_attachment_threshold_bytes"],
         ),
         FeishuNotifier(environ=environ, base_web_url=base_web_url),

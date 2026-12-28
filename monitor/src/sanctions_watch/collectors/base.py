@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import inspect
 import logging
+import re
 from abc import ABC, abstractmethod
 from collections.abc import Callable, Iterable, Iterator
 from contextlib import nullcontext
@@ -24,6 +25,19 @@ logger = logging.getLogger(__name__)
 Fetch = Callable[..., httpx.Response | str | bytes | dict | list]
 
 
+def default_client() -> httpx.Client:
+    return httpx.Client(timeout=25.0, headers={
+        "User-Agent": "Mozilla/5.0 (compatible; SanctionsWatch/2.0; public notices reader)",
+        "Accept": "text/html,application/xhtml+xml,application/json,application/xml;q=0.9,*/*;q=0.8",
+    })
+
+
+def empty_or_social(text: str) -> bool:
+    return not text.strip() or (len(text) <= 200 and re.fullmatch(
+        r"(?:twitter|facebook|linkedin|share|email|print|\bx\b|[\s,|:/·-])+", text, re.I
+    ) is not None)
+
+
 def soup(html: str | bytes) -> BeautifulSoup:
     return BeautifulSoup(html, "html.parser")
 
@@ -35,7 +49,10 @@ def clean_text(value: Tag | bytes | str) -> str:
     else:
         root = value if isinstance(value, Tag) else soup(value)
         for noise in root.select("script, style, noscript, template, nav, footer, form, svg, [hidden], "
-                                 "[role=navigation], .breadcrumb, .breadcrumbs, .share-buttons"):
+                                 "[role=navigation], .breadcrumb, .breadcrumbs, .share-buttons, "
+                                 ".dropdown-menu, .tooltip, [role=tooltip], .fr-tooltip, "
+                                 "#document-headings-tooltip, .printed-page-details, "
+                                 ".unprinted-element-details, .social-share, .addtoany_share_save_container"):
             noise.decompose()
         for block in root.find_all(("p", "br", "div", "section", "article", "li", "tr", "blockquote",
                                     "pre", "h1", "h2", "h3", "h4", "h5", "h6", "dt", "dd")):
@@ -93,6 +110,10 @@ def rss_items(xml: bytes) -> Iterator[dict[str, str]]:
         }
         if "title" in fields:
             fields["title"] = clean_title(fields["title"])
+        for node in item:
+            if node.tag.rsplit("}", 1)[-1] == "enclosure" and node.get("url"):
+                fields["enclosure"] = node.get("url")
+                fields["enclosure_type"] = node.get("type", "")
         yield fields
 
 
@@ -212,6 +233,7 @@ class BaseCollector(ABC):
 
     def collect(
         self, since_days: int | None = None, *, sources: Iterable[str] | None = None,
+        errors_out: dict[str, str] | None = None,
     ) -> list[Article]:
         """Use inclusive UTC calendar dates, as many upstream feeds only provide a date."""
         if since_days is None:
@@ -226,7 +248,7 @@ class BaseCollector(ABC):
             return []
         articles = []
         original = self.client
-        transport = (httpx.Client(timeout=25.0) if original is None and self.fetch is None
+        transport = (default_client() if original is None and self.fetch is None
                      else nullcontext(original))
         try:
             with transport as self.client:
@@ -236,6 +258,8 @@ class BaseCollector(ABC):
                         recent = (a for a in self.collect_source(source) if self.in_window(a.published_at))
                         articles.extend(islice(unique_articles(recent), limit))
                     except Exception as exc:
+                        if errors_out is not None:
+                            errors_out[source] = type(exc).__name__
                         self.warn(source, exc)
         finally:
             self.client = original

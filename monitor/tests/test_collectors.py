@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+from threading import Barrier, get_ident
 from urllib.parse import parse_qs, urlsplit
 
 import httpx
@@ -8,6 +9,7 @@ from sanctions_watch.collectors import FinCENCollector, OFACCollector, collect_a
 from sanctions_watch.collectors.base import clean_text, soup
 from sanctions_watch.collectors.ofac import INDEX_URL
 from sanctions_watch.config import load_config
+from sanctions_watch.models import Article
 
 NOW = datetime(2026, 12, 27, 12, tzinfo=timezone.utc)
 
@@ -118,3 +120,47 @@ def test_duplicate_does_not_consume_an_item_slot():
         settings, now=NOW, fetch=lambda url: rows if url == INDEX_URL else "Detail",
     ).collect(sources=["ofac_recent"])
     assert [item.title for item in items] == ["First", "Second"]
+
+
+def test_default_parallel_order_headers_and_serial_injection(monkeypatch):
+    barrier = Barrier(2, timeout=5)
+    threads = []
+
+    def collect(self, source):
+        threads.append(get_ident())
+        if not self.custom_transport:
+            assert "Mozilla" in self.client.headers["User-Agent"]
+            assert "application/json" in self.client.headers["Accept"]
+            barrier.wait()
+        yield Article(source, source, "https://example.gov/" + source, NOW)
+
+    for cls in (OFACCollector, FinCENCollector):
+        monkeypatch.setattr(cls, "collect_source", collect)
+    sources = ["ofac_recent", "fincen_press"]
+    assert [i.source for i in collect_all(now=NOW, sources=sources)] == sources
+    assert len(set(threads)) == 2
+    threads.clear()
+    with httpx.Client() as client:
+        for kwargs in ({"fetch": lambda url: ""}, {"client": client}):
+            assert [i.source for i in collect_all(now=NOW, sources=sources, **kwargs)] == sources
+        assert not client.is_closed
+    assert threads == [get_ident()] * 4
+
+
+def test_source_errors_no_private_details_or_overwriting_success():
+    def fail(url):
+        raise httpx.ReadTimeout("secret details")
+
+    errors = {}
+    assert not collect_all(now=NOW, fetch=fail, sources=["federal_register", "treasury_press"], errors_out=errors)
+    assert errors == {"federal_register": "ReadTimeout", "treasury_press": "ReadTimeout"}
+    errors.clear()
+    assert not OFACCollector(fetch=fail).collect(sources=["ofac_recent"], errors_out=errors)
+    assert errors == {"ofac_recent": "ReadTimeout"}
+
+
+def test_clean_hidden_page_controls():
+    attrs = ["role=tooltip", "id=document-headings-tooltip"] + [
+        f"class={c}" for c in ("dropdown-menu", "tooltip", "fr-tooltip", "printed-page-details",
+                              "unprinted-element-details", "social-share", "addtoany_share_save_container")]
+    assert clean_text("Official" + "".join(f"<div {a}>Noise</div>" for a in attrs)) == "Official"

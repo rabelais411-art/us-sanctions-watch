@@ -29,6 +29,7 @@ import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.CloudOff
+import androidx.compose.material.icons.filled.DoneAll
 import androidx.compose.material.icons.filled.Inbox
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
@@ -100,8 +101,9 @@ internal fun ArticleBrowser(
     val query by model.query.collectAsStateWithLifecycle()
     val agency by model.agency.collectAsStateWithLifecycle()
     val track by model.track.collectAsStateWithLifecycle()
+    val unreadOnly by model.unreadOnly.collectAsStateWithLifecycle()
     val sync by model.syncState.collectAsStateWithLifecycle()
-    val filtered = query.isNotBlank() || agency != null || track != null
+    val filtered = query.isNotBlank() || agency != null || track != null || unreadOnly
     val unread = remember(articles) { articles.orEmpty().count { !it.isRead } }
     val focusManager = LocalFocusManager.current
     val error = if (bookmarkedOnly) null else sync.error
@@ -133,6 +135,11 @@ internal fun ArticleBrowser(
                 }
             },
             actions = {
+                if (unread > 0) {
+                    IconButton(onClick = model::markAllRead) {
+                        Icon(Icons.Filled.DoneAll, stringResource(R.string.feed_mark_all_read))
+                    }
+                }
                 if (!bookmarkedOnly) {
                     IconButton(onClick = model::refresh, enabled = !sync.running) {
                         Icon(Icons.Filled.Refresh, stringResource(R.string.feed_refresh))
@@ -150,8 +157,8 @@ internal fun ArticleBrowser(
                 item(key = "controls") {
                     Column(Modifier.fillMaxWidth()) {
                         SearchField(query, model::search, bookmarkedOnly)
-                        if (!bookmarkedOnly) AgencyFilters(agency, model::selectAgency)
-                        TrackFilters(track, model::toggleTrack)
+                        AgencyFilters(agency, model::selectAgency)
+                        TrackFilters(track, model::toggleTrack, unreadOnly, model::toggleUnreadOnly)
                     }
                 }
                 if (error != null) {
@@ -259,11 +266,21 @@ private fun AgencyFilters(agency: String?, onAgency: (String?) -> Unit) {
 }
 
 @Composable
-private fun TrackFilters(track: String?, onTrack: (String) -> Unit) {
+private fun TrackFilters(
+    track: String?,
+    onTrack: (String) -> Unit,
+    unreadOnly: Boolean,
+    onUnreadOnly: () -> Unit,
+) {
     Row(
         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
+        FilterChip(
+            selected = unreadOnly,
+            onClick = onUnreadOnly,
+            label = { Text(stringResource(R.string.feed_unread_only)) },
+        )
         TRACKS.forEach { code ->
             val selected = code == track
             val accent = trackColor(code)
@@ -343,7 +360,7 @@ private fun ArticleCard(article: ArticleEntity, onOpen: () -> Unit, onBookmark: 
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.Bold,
-                        maxLines = 1,
+                        maxLines = 3,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }

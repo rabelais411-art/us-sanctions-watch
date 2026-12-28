@@ -54,6 +54,11 @@ def _ordinal(number: int) -> str:
 class CongressCollector(BaseCollector):
     sources = ("govinfo_bills", "govinfo_plaw", "congress_api")
 
+    def govinfo_text(self, url: str) -> str:
+        page = soup(self.get(url).text)
+        blocks = page.select("pre") or [page.select_one("main, body") or page]
+        return "\n\n".join(filter(None, map(clean_text, blocks)))
+
     def collect_source(self, source: str) -> Iterator[Article]:
         config = self.source_config(source)
         if source in ("govinfo_bills", "govinfo_plaw"):
@@ -111,9 +116,7 @@ class CongressCollector(BaseCollector):
         url = f"{root}/html/{pkg}.htm"
         content = clean_text(row.get("description", ""))
         try:
-            page = soup(self.get(url).text)
-            blocks = page.select("pre") or [page.select_one("main, body") or page]
-            content = "\n\n".join(filter(None, map(clean_text, blocks))) or content
+            content = self.govinfo_text(url) or content
         except Exception as exc:
             self.warn(source, exc)
 

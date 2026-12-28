@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 
 import httpx
 
-from sanctions_watch.collectors.federal_register import FederalRegisterCollector
+from sanctions_watch.collectors.federal_register import FederalRegisterCollector, strip_fr_boilerplate
 
 
 NOW = datetime(2026, 12, 27, 12, tzinfo=timezone.utc)
@@ -10,6 +10,7 @@ MAPPING = {
     "industry-and-security-bureau": "COMMERCE",
     "commerce-department": "COMMERCE",
     "foreign-assets-control-office": "OFAC",
+    "investment-security-office": "OFAC",
     "financial-crimes-enforcement-network": "FINCEN",
     "defense-department": "DOD",
 }
@@ -57,8 +58,8 @@ def test_fields_agencies_cutoff_and_full_text():
     assert calls[1].params.get_list("conditions[agencies][]") == ["commerce-department"]
     assert params["conditions[publication_date][gte]"] == "2026-12-24"
     assert params["order"] == "newest" and params["per_page"] == "50"
-    assert {str(url) for url in calls[2:]} == {d["body_html_url"] for d in documents[:5]}
-    assert len(calls) == 7
+    assert {str(url) for url in calls[2:]} == {d["body_html_url"] for d in documents[:len(MAPPING)]}
+    assert len(calls) == len(MAPPING) + 2
     assert len(articles) == len(MAPPING)
     for article in articles:
         meta = article.source_metadata
@@ -128,6 +129,7 @@ def test_reserved_core_page_noaa_screen_and_cross_query_overlap():
     articles = FederalRegisterCollector(fetch=fetch, now=NOW).collect()
     assert pages == [[s for s in MAPPING if s != commerce], [commerce]]
     assert [a.source_metadata["document_number"] for a in articles] == ["bis", "joint", "plain"]
+    assert [a.source_metadata["primary_slug"] for a in articles] == [bis, bis, commerce]
     assert details == [doc["body_html_url"] for doc in [core, joint, plain]]
 
 
@@ -150,3 +152,19 @@ def test_failed_core_query_still_collects_commerce_and_respects_disabled_agencie
     item, = collector.collect()
     assert pages == [["defense-department"], ["commerce-department"]]
     assert item.title == "Notice commerce"
+
+
+def test_headings_tooltip_only_at_start_and_abstract_fallback():
+    noise = "DOCUMENT HEADINGS\nHelp.\nSee the Document Drafting\nHandbook for more details."
+    assert strip_fr_boilerplate("Official " + noise) == "Official " + noise
+    assert strip_fr_boilerplate("Document Headings\nOfficial") == "Document Headings\nOfficial"
+    doc = document("invest", "commerce-department", "investment-security-office")
+    doc["abstract"] = noise + "\nAbstract."
+    for body, expected in [(noise + "\nOfficial.", "Official."), (noise, "Abstract.")]:
+        def fetch(url, params=None):
+            return {"results": [doc]} if params else body
+
+        item, = FederalRegisterCollector(fetch=fetch, now=NOW).collect()
+        assert item.content_text == expected
+        assert item.source_metadata["abstract"] == "Abstract."
+        assert item.source_metadata["primary_slug"] == "investment-security-office"

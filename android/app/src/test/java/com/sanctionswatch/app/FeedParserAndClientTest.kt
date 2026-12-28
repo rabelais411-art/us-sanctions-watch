@@ -5,11 +5,18 @@ import com.sanctionswatch.app.data.remote.AttachmentDto
 import com.sanctionswatch.app.data.remote.FeedApiClient
 import com.sanctionswatch.app.data.remote.FeedIndexDto
 import com.sanctionswatch.app.data.remote.FeedJson
+import com.sanctionswatch.app.data.remote.IndexFetchResult
+import com.sanctionswatch.app.data.repository.BackupArticleDto
+import com.sanctionswatch.app.data.repository.BackupPayloadDto
+import com.sanctionswatch.app.data.repository.backupJson
+import com.sanctionswatch.app.data.repository.restoreOver
+import com.sanctionswatch.app.data.repository.toBackup
 import java.io.IOException
 import java.net.InetAddress
 import java.util.UUID
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
@@ -116,6 +123,77 @@ class FeedParserAndClientTest {
         assertEquals("China\n\nOFAC", body.contentText)
         assertEquals("119", body.sourceMetadata.getValue("congress").jsonPrimitive.content)
         assertEquals(AttachmentDto("PDF", "https://example.org/notice.pdf"), body.attachments.single())
+    }
+
+    @Test
+    fun conditionalIndexSendsBothValidatorsAndSkipsDecodingOn304() = runTest {
+        val client = FeedApiClient(server.url("/watch/").toString())
+        val tag = "W/\"revision-2\""
+        val date = "Sun, 27 Dec 2026 12:00:00 GMT"
+        server.enqueue(MockResponse().setHeader("ETag", tag).setHeader("Last-Modified", date).setBody(index))
+        server.enqueue(MockResponse().setResponseCode(304))
+        val first = client.fetchIndexConditional("", "   ") as IndexFetchResult.Modified
+        assertEquals(FeedJson.decodeFromString<FeedIndexDto>(index), first.feed)
+        assertEquals(tag, first.etag)
+        assertEquals(date, first.lastModified)
+        val initial = server.takeRequest()
+        assertNull(initial.getHeader("If-None-Match"))
+        assertNull(initial.getHeader("If-Modified-Since"))
+        assertEquals(IndexFetchResult.NotModified, client.fetchIndexConditional(first.etag, first.lastModified))
+        val next = server.takeRequest()
+        assertEquals("/watch/index.json", next.path)
+        assertEquals(tag, next.getHeader("If-None-Match"))
+        assertEquals(date, next.getHeader("If-Modified-Since"))
+    }
+
+    @Test
+    fun conditionalIndexValidatesChangedPayloadAndClearsAbsentHeaders() = runTest {
+        val client = FeedApiClient(server.url("/").toString())
+        server.enqueue(MockResponse().setBody(index))
+        server.enqueue(MockResponse().setBody(index.replace("articles/$id.json", "../other.json")))
+        server.enqueue(MockResponse().setResponseCode(503))
+        val result = client.fetchIndexConditional(etag = "\"old\"") as IndexFetchResult.Modified
+        assertEquals(id, result.feed.items.single().id)
+        assertNull(result.etag)
+        assertNull(result.lastModified)
+        assertNull(server.takeRequest().getHeader("If-Modified-Since"))
+        expectIo { client.fetchIndexConditional() }
+        assertEquals("HTTP 503", expectIo { client.fetchIndexConditional() }.message)
+    }
+
+    @Test
+    fun backupRoundTripIncludesUserStateDetailsAndLegislativeFields() {
+        val saved = BackupArticleDto(
+            id = id, source = "govinfo_bills", agencyGroup = "CONGRESS", agencyLabel = "国会",
+            title = "Export Control Act", publishedAt = "2026-12-18", fetchedAt = "2026-12-27",
+            url = "https://example.org/hr1", articlePath = "articles/$id.json", webArchivePath = "web/$id.html",
+            matchTracks = listOf("CHINA_SANCTIONS"), matchedRules = listOf("china:PRC"), rawCategory = "Bill",
+            aiTitleZh = "出口管制法", aiSummaryZh = "导读", aiReasonZh = "依据", contentExcerpt = "China",
+            contentLength = 5, contentTruncated = true, updatedAt = 42L, isRead = true, isBookmarked = true,
+            contentText = "China", aiTranslationZh = "中国",
+            attachmentsJson = """[{"label":"PDF","url":"https://example.org/hr1.pdf"}]""",
+            isChinaRelated = true, chinaFocusZh = "涉华条款", legislativeStage = "PASSED_HOUSE",
+            legislativeStageLabel = "众议院通过", isStageUpdate = true,
+        )
+        val payload = BackupPayloadDto(
+            exportedAt = 123L,
+            highlightKeywords = listOf("OFAC", "出口"),
+            bookmarkedArticles = listOf(saved),
+        )
+        val json = backupJson.encodeToString(payload)
+        assertTrue(json.contains("\"schemaVersion\":1"))
+        val restored = backupJson.decodeFromString<BackupPayloadDto>(json)
+        assertEquals(payload, restored)
+        val row = restored.bookmarkedArticles.single().toEntity()
+        assertEquals(saved, row.toBackup())
+        assertEquals("PDF", row.attachments.single().label)
+        val complete = row.copy(
+            contentText = "China and exports", contentLength = 17, contentTruncated = false,
+            isRead = false, isBookmarked = false,
+        )
+        assertEquals(complete.copy(isBookmarked = true), row.restoreOver(complete))
+        assertEquals(row, row.copy(isBookmarked = false).restoreOver(null))
+        assertEquals(complete.contentText, complete.restoreOver(row).contentText)
     }
 
     @Test

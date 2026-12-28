@@ -9,6 +9,8 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.sanctionswatch.app.data.AGENCIES
+import com.sanctionswatch.app.data.CHINA_SANCTIONS
+import com.sanctionswatch.app.data.TRACKS
 import com.sanctionswatch.app.data.remote.DEFAULT_FEED_BASE_URL
 import com.sanctionswatch.app.data.remote.normalizeBaseUrl
 import com.sanctionswatch.app.data.remote.normalizeMirrorPrefix
@@ -32,6 +34,7 @@ data class UserSettings(
     val mutedAgencies: Set<String> = emptySet(),
     val highlightKeywords: Set<String> = defaultKeywords,
     val readerFontSizeSp: Int = 16,
+    val mutedTracks: Set<String> = emptySet(),
 )
 
 class SettingsRepository(context: Context) {
@@ -44,6 +47,7 @@ class SettingsRepository(context: Context) {
         val notify = booleanPreferencesKey("notificationsEnabled")
         val promptSeen = booleanPreferencesKey("notificationPromptSeen")
         val muted = stringSetPreferencesKey("mutedAgencies")
+        val mutedTracks = stringSetPreferencesKey("mutedTracks")
         val keywords = stringSetPreferencesKey("highlightKeywords")
         val font = intPreferencesKey("readerFontSizeSp")
     }
@@ -58,6 +62,7 @@ class SettingsRepository(context: Context) {
             notificationsEnabled = prefs[Keys.notify] ?: true,
             notificationPromptSeen = prefs[Keys.promptSeen] ?: false,
             mutedAgencies = prefs[Keys.muted].orEmpty(),
+            mutedTracks = prefs[Keys.mutedTracks].orEmpty(),
             highlightKeywords = prefs[Keys.keywords] ?: defaultKeywords,
             readerFontSizeSp = (prefs[Keys.font] ?: 16).coerceIn(14, 22),
         )
@@ -93,19 +98,38 @@ class SettingsRepository(context: Context) {
         }
     }
 
+    suspend fun setTrackMuted(track: String, muted: Boolean) {
+        require(track in TRACKS)
+        store.edit {
+            val current = it[Keys.mutedTracks].orEmpty()
+            it[Keys.mutedTracks] = if (muted) current + track else current - track
+        }
+    }
+
+    suspend fun setChinaOnlyNotifications(enabled: Boolean) {
+        store.edit {
+            it[Keys.mutedTracks] = if (enabled) TRACKS.toSet() - CHINA_SANCTIONS else emptySet()
+        }
+    }
+
     suspend fun setReaderFontSize(value: Int) {
         store.edit { it[Keys.font] = value.coerceIn(14, 22) }
     }
 
     suspend fun addKeyword(keyword: String) {
-        val word = keyword.trim()
-        if (word.isEmpty()) return
-        store.edit {
-            val current = it[Keys.keywords] ?: defaultKeywords
-            if (current.none { existing -> existing.equals(word, ignoreCase = true) }) {
-                it[Keys.keywords] = current + word
-            }
+        mergeKeywords(listOf(keyword))
+    }
+
+    suspend fun mergeKeywords(keywords: List<String>): Int {
+        var added = 0
+        store.edit { prefs ->
+            val current = prefs[Keys.keywords] ?: defaultKeywords
+            val seen = current.toSortedSet(String.CASE_INSENSITIVE_ORDER)
+            val additions = keywords.map { it.trim() }.filter { it.isNotEmpty() && seen.add(it) }
+            added = additions.size
+            if (added > 0) prefs[Keys.keywords] = current + additions
         }
+        return added
     }
 
     suspend fun removeKeyword(keyword: String) {

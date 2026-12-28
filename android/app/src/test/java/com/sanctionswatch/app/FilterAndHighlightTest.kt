@@ -10,7 +10,9 @@ import com.sanctionswatch.app.data.remote.isArticleId
 import com.sanctionswatch.app.data.remote.normalizeBaseUrl
 import com.sanctionswatch.app.data.remote.normalizeMirrorPrefix
 import com.sanctionswatch.app.data.repository.indexChanges
+import com.sanctionswatch.app.ui.detail.SearchMatch
 import com.sanctionswatch.app.ui.detail.bilingualText
+import com.sanctionswatch.app.ui.detail.findMatchesInBlocks
 import com.sanctionswatch.app.ui.detail.highlightRanges
 import com.sanctionswatch.app.ui.detail.readingBlocks
 import org.junit.Assert.assertEquals
@@ -72,6 +74,21 @@ class FilterAndHighlightTest {
     }
 
     @Test
+    fun literalSearchMapsStartsAcrossBlocksAndKeepsUtf16Offsets() {
+        val text = "📎 OFAC\nofac\n[OfAc]"
+        val blocks = listOf(0..4, 5..7, 8..12, 13..18)
+        assertEquals(
+            listOf(SearchMatch(3..6, 0), SearchMatch(8..11, 2), SearchMatch(14..17, 3)),
+            findMatchesInBlocks(text, blocks, "  oFaC "),
+        )
+        assertEquals(listOf(SearchMatch(13..18, 3)), findMatchesInBlocks(text, blocks, "[OFAC]"))
+        assertEquals(listOf(SearchMatch(5..9, 1)), findMatchesInBlocks(text, blocks, "AC\nOF"))
+        assertTrue(findMatchesInBlocks(text, blocks, " ").isEmpty())
+        assertTrue(findMatchesInBlocks(text, blocks, ".*").isEmpty())
+        assertTrue(findMatchesInBlocks(text, emptyList(), "OFAC").isEmpty())
+    }
+
+    @Test
     fun bilingualReadingKeepsBothLanguagesAndAllUntranslatedParagraphs() {
         val original = "OFAC\r\nExports"
         val paired = bilingualText("财政部\n出口", original, "中文", "English")
@@ -122,6 +139,19 @@ class FilterAndHighlightTest {
         )
         assertEquals(listOf(news, muted), notificationCandidates(listOf(old), incoming, true, emptySet()))
         assertTrue(notificationCandidates(emptyList(), incoming, false, emptySet()).isEmpty())
+    }
+
+    @Test
+    fun chinaOnlyKeepsMultiTrackAndFlaggedItemsButMutesBothGlobalTracks() {
+        val dual = item("dual").copy(matchTracks = listOf(china, control))
+        val flagged = item("flagged").copy(matchTracks = listOf(guidance), isChinaRelated = true)
+        val global = item("global").copy(matchTracks = listOf(control, "OTHER"))
+        val incoming = listOf(global, dual, item("guidance"), flagged)
+        val muted = setOf(control, guidance)
+        assertEquals(listOf(dual, flagged), notificationCandidates(emptyList(), incoming, true, emptySet(), muted))
+        assertTrue(notificationCandidates(emptyList(), incoming, true, emptySet(), TRACKS.toSet()).isEmpty())
+        assertTrue(notificationCandidates(emptyList(), incoming, true, setOf("OFAC"), muted).isEmpty())
+        assertEquals(incoming, notificationCandidates(emptyList(), incoming, true, emptySet(), setOf(china)))
     }
 
     @Test

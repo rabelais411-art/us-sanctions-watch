@@ -5,7 +5,8 @@ import java.util.Locale
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 val AGENCIES = listOf("CONGRESS", "OFAC", "FINCEN", "DOD", "COMMERCE")
-val TRACKS = listOf("CHINA_SANCTIONS", "GLOBAL_SANCTIONS_CONTROL", "GLOBAL_SANCTIONS_GUIDANCE")
+const val CHINA_SANCTIONS = "CHINA_SANCTIONS"
+val TRACKS = listOf(CHINA_SANCTIONS, "GLOBAL_SANCTIONS_CONTROL", "GLOBAL_SANCTIONS_GUIDANCE")
 
 fun matchesTrack(tracks: List<String>, filter: String?, isChinaRelated: Boolean = false): Boolean =
     filter == null || filter in tracks || (filter == "CHINA_SANCTIONS" && isChinaRelated)
@@ -28,11 +29,13 @@ private fun FeedIndexItemDto.titleKey(): String =
     publishedAt.take(10) + "|" + agencyGroup + "|" + title.trim().lowercase(Locale.ROOT).replace(spaces, " ")
 
 /** Include each identity once, even when several collectors report it in a single batch. */
+@JvmOverloads
 fun notificationCandidates(
     previous: Collection<FeedIndexItemDto>,
     incoming: List<FeedIndexItemDto>,
     notificationsEnabled: Boolean,
     mutedAgencies: Set<String>,
+    mutedTracks: Set<String> = emptySet(),
 ): List<FeedIndexItemDto> {
     if (!notificationsEnabled) return emptyList()
     val ids = HashSet<String>()
@@ -48,7 +51,9 @@ fun notificationCandidates(
     }
     previous.forEach { remember(it) }
     return incoming.filter { item ->
-        item.agencyGroup !in mutedAgencies &&
-            TRACKS.any { matchesTrack(item.matchTracks, it, item.isChinaRelated) } && remember(item)
+        val effectiveTracks = (item.matchTracks + if (item.isChinaRelated) listOf(CHINA_SANCTIONS) else emptyList())
+            .filter { it in TRACKS }.toSet()
+        item.agencyGroup !in mutedAgencies && effectiveTracks.isNotEmpty() &&
+            effectiveTracks.any { it !in mutedTracks } && remember(item)
     }
 }

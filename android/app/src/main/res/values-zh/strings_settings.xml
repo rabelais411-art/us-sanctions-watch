@@ -35,4 +35,15 @@
     <string name="settings_system_notifications">应用通知设置</string>
     <string name="settings_battery">电池优化设置</string>
     <string name="settings_unavailable">此设备无法打开相应的系统设置。</string>
+    <string name="settings_china_only">仅提醒涉华动态</string>
+    <string name="settings_track_hint">打开开关可静音对应轨道。文章同时命中其他未静音轨道时仍会提醒。</string>
+    <string name="settings_backup">收藏与高亮备份</string>
+    <string name="settings_backup_hint">将收藏、已缓存的文章内容和高亮关键词导出为 JSON 文件。导入时与现有数据合并。</string>
+    <string name="settings_export">导出备份</string>
+    <string name="settings_import">导入备份</string>
+    <string name="settings_exported">备份已保存。</string>
+    <string name="settings_imported">已恢复 %1$d 篇收藏文章，新增 %2$d 个高亮关键词。</string>
+    <string name="settings_import_failed">导入失败，请检查文件读取权限和备份格式后重试。</string>
+    <string name="settings_export_failed">导出失败，请检查保存位置和剩余空间后重试。</string>
+    <string name="settings_picker_failed">无法打开系统文件选择器。</string>
 </resources>

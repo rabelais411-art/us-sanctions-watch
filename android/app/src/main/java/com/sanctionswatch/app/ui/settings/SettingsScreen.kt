@@ -6,6 +6,8 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.Settings as SystemSettings
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -30,6 +32,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Backup
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Highlight
 import androidx.compose.material.icons.outlined.Notifications
@@ -77,11 +80,14 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.sanctionswatch.app.R
 import com.sanctionswatch.app.data.AGENCIES
+import com.sanctionswatch.app.data.CHINA_SANCTIONS
+import com.sanctionswatch.app.data.TRACKS
 import com.sanctionswatch.app.data.prefs.SettingsRepository
 import com.sanctionswatch.app.data.prefs.UserSettings
 import com.sanctionswatch.app.data.remote.DEFAULT_FEED_BASE_URL
 import com.sanctionswatch.app.data.repository.SanctionsRepository
 import com.sanctionswatch.app.ui.agencyName
+import com.sanctionswatch.app.ui.trackName
 import java.text.DateFormat
 import java.util.Date
 import kotlinx.coroutines.flow.collect
@@ -99,6 +105,12 @@ fun SettingsScreen(
     val prefs = vm.preferences.collectAsStateWithLifecycle<UserSettings?>(initialValue = null).value
     val sync by vm.syncState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val createBackup = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null) vm.exportBackup(context.contentResolver, uri)
+    }
+    val openBackup = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) vm.importBackup(context.contentResolver, uri)
+    }
     val notifications = remember(context) { NotificationManagerCompat.from(context) }
     var systemEnabled by remember { mutableStateOf(notifications.areNotificationsEnabled()) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
@@ -162,6 +174,18 @@ fun SettingsScreen(
                     Note(stringResource(R.string.notification_denied), error = true)
                 }
                 HorizontalDivider()
+                Toggle(
+                    stringResource(R.string.settings_china_only),
+                    prefs.mutedTracks == (TRACKS.toSet() - CHINA_SANCTIONS),
+                    vm::chinaOnly,
+                )
+                Note(stringResource(R.string.settings_track_hint))
+                Column {
+                    TRACKS.forEach { code ->
+                        Toggle(trackName(code), code in prefs.mutedTracks) { vm.muteTrack(code, it) }
+                    }
+                }
+                HorizontalDivider()
                 Note(stringResource(R.string.settings_mute_hint))
                 Column {
                     AGENCIES.forEach { code ->
@@ -171,6 +195,34 @@ fun SettingsScreen(
             }
         }
         item { KeywordCard(prefs.highlightKeywords, vm::add, vm::remove) }
+        item {
+            Section(Icons.Outlined.Backup, R.string.settings_backup) {
+                Note(stringResource(R.string.settings_backup_hint))
+                val status = vm.backupStatus
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    OutlinedButton(
+                        onClick = { launchPicker(context) { createBackup.launch("SanctionsWatch.json") } },
+                        enabled = status != BackupStatus.Busy,
+                        modifier = Modifier.weight(1f),
+                    ) { Text(stringResource(R.string.settings_export)) }
+                    OutlinedButton(
+                        onClick = { launchPicker(context) { openBackup.launch(arrayOf("application/json", "text/plain")) } },
+                        enabled = status != BackupStatus.Busy,
+                        modifier = Modifier.weight(1f),
+                    ) { Text(stringResource(R.string.settings_import)) }
+                }
+                when (status) {
+                    BackupStatus.Busy -> LinearProgressIndicator(Modifier.fillMaxWidth())
+                    BackupStatus.Exported -> Note(stringResource(R.string.settings_exported))
+                    is BackupStatus.Imported -> Note(
+                        stringResource(R.string.settings_imported, status.articles, status.keywords)
+                    )
+                    BackupStatus.ExportFailed -> Note(stringResource(R.string.settings_export_failed), error = true)
+                    BackupStatus.ImportFailed -> Note(stringResource(R.string.settings_import_failed), error = true)
+                    null -> Unit
+                }
+            }
+        }
         item {
             Section(Icons.Outlined.Settings, R.string.settings_system) {
                 Column {
@@ -383,6 +435,14 @@ private fun SystemLink(label: Int, onClick: () -> Unit) {
     ) {
         Text(stringResource(label), modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
         Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+    }
+}
+
+private fun launchPicker(context: Context, launch: () -> Unit) {
+    try {
+        launch()
+    } catch (_: ActivityNotFoundException) {
+        Toast.makeText(context, R.string.settings_picker_failed, Toast.LENGTH_SHORT).show()
     }
 }
 

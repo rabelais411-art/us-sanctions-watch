@@ -4,7 +4,7 @@
     <string name="detail_back">Back</string>
     <string name="detail_bookmark">Save article</string>
     <string name="detail_unbookmark">Remove bookmark</string>
-    <string name="detail_share">Share official link</string>
+    <string name="detail_share">Share bilingual brief</string>
     <string name="detail_official">Open official source</string>
     <string name="detail_china_focus">China focus</string>
     <string name="detail_stage_update">Legislative update · %1$s</string>
@@ -34,4 +34,14 @@
     <string name="detail_save_error">Unable to save this change. Please try again.</string>
     <string name="detail_link_error">The link is invalid or no browser is available.</string>
     <string name="detail_share_error">No app is available to share this link.</string>
+    <string name="detail_find">Find in article</string>
+    <string name="detail_find_count">%1$d / %2$d</string>
+    <string name="detail_previous">Previous match</string>
+    <string name="detail_next">Next match</string>
+    <string name="detail_close_find">Close search</string>
+    <string name="detail_mark_read">Mark as read</string>
+    <string name="detail_mark_unread">Mark as unread</string>
+    <string name="detail_share_summary">Chinese brief</string>
+    <string name="detail_share_archive">Bilingual archive</string>
+    <string name="detail_share_source">Official source</string>
 </resources>

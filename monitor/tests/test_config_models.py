@@ -28,6 +28,13 @@ def test_defaults_environment_and_secret_redaction(monkeypatch):
 
 
 @pytest.mark.parametrize("path,value", [
+    ("general.source_failure_alert_threshold", 0),
+    ("llm_review.max_tokens", 255),
+    ("llm_review.max_retries", -1),
+    ("llm_review.retry_backoff_seconds", -0.1),
+    ("llm_review.retry_backoff_seconds", False),
+    ("llm_review.retry_backoff_seconds", float("nan")),
+    ("llm_review.max_concurrency", 0),
     ("general.include_trade_remedies", 1),
     ("general.max_content_chars", -1),
     ("sources.ofac_recent.enabled", "false"),

@@ -5,17 +5,24 @@ from __future__ import annotations
 import logging
 import os
 from collections.abc import Iterable
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import ExitStack
+from copy import deepcopy
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 
 from .classifier import LLMReviewer, RulesEngine
-from .collectors import collect_all
-from .collectors.congress import VERSION_STAGES, action_stage
+from .collectors import (BISCommerceCollector, CongressCollector, DoDCollector,
+                         FederalRegisterCollector, FinCENCollector, OFACCollector, collect_all)
+from .collectors.base import clean_text, default_client, empty_or_social, soup
+from .collectors.congress import LAW_PACKAGE, PACKAGE, VERSION_STAGES, action_stage
+from .collectors.federal_register import primary_agency, strip_fr_boilerplate
 from .config import Settings
-from .models import Article, LEGISLATIVE_STAGES, SOURCE_CONFIG, deduplicate, parse_date
+from .models import (AGENCY_LABELS, FR_AGENCIES, Article, LEGISLATIVE_STAGES, SOURCE_CONFIG,
+                     RuleResult, deduplicate, parse_date)
 from .notifiers import NotificationOutcome, Notifier, build_notifiers
-from .publisher import FeedBuilder, StateStore
+from .publisher import FeedBuilder, SourceHealthStore, StateStore
 
 logger = logging.getLogger(__name__)
 
@@ -43,15 +50,28 @@ def select_sources(sources: Iterable[str] | None) -> set[str]:
 
 def _restore_stage(article: Article) -> bool:
     """Read the v1 collector's original version/action without changing the archived ID."""
+    metadata = article.source_metadata
+    if article.source in ("govinfo_bills", "govinfo_plaw"):
+        law = article.source == "govinfo_plaw"
+        match = (LAW_PACKAGE if law else PACKAGE).search(
+            f"{metadata.get('packageId', '')} {article.url}")
+        if match:
+            kind = "plaw" if law else match["kind"].lower()
+            metadata.setdefault("bill_id", f"{match['congress']}-{kind}-{match['number']}")
+            metadata.setdefault("congress", int(match["congress"]))
+            metadata.setdefault("version", "publ" if law else match["version"].lower())
     if article.legislative_stage:
         return True
-    metadata = article.source_metadata
     if article.source == "govinfo_bills":
         version = metadata.get("version") or article.raw_category
         article.legislative_stage = VERSION_STAGES.get(version.lower(), "")
         known = bool(version)
+    elif article.source == "govinfo_plaw":
+        article.legislative_stage = "SIGNED_INTO_LAW"
+        known = True
     elif article.source == "congress_api":
-        text = (metadata.get("latest_action") or {}).get("text") or ""
+        action = metadata.get("latest_action") or metadata.get("latestAction") or {}
+        text = action if isinstance(action, str) else action.get("text") or ""
         article.legislative_stage = action_stage(text)
         known = bool(text)
     else:
@@ -111,6 +131,24 @@ def _send_pending(
                 store.save(now=now)
 
 
+_STAGE_ORDER = {stage: i for i, stage in enumerate(LEGISLATIVE_STAGES)}
+
+
+def _ordered_key(article: Article) -> tuple[str, int]:
+    return article.published_at, _STAGE_ORDER.get(article.legislative_stage, -1)
+
+
+def _review_batch(settings: Settings, candidates: list[tuple[Article, RuleResult]]) -> list[dict]:
+    if not candidates:
+        return []
+    workers = settings.rules["llm_review"]["max_concurrency"]
+    with LLMReviewer(settings) as reviewer:
+        if len(candidates) > 1 and workers > 1:
+            with ThreadPoolExecutor(max_workers=workers) as pool:
+                return list(pool.map(lambda pair: reviewer.review(*pair), candidates))
+        return [reviewer.review(*pair) for pair in candidates]
+
+
 def run_pipeline(
     settings: Settings, *, state_dir: str | Path = "data", feed_dir: str | Path = "feed",
     base_web_url: str | None = None, sources: Iterable[str] | None = None,
@@ -131,8 +169,17 @@ def run_pipeline(
     store = StateStore(state_dir)
     feed = FeedBuilder(feed_dir, base_web_url)
     engine = RulesEngine(settings)
-    reviewer = LLMReviewer(settings)
-    collected = collect_all(settings, sources=selected, since_days=since_days, now=now)
+    errors = {}
+    collected = collect_all(settings, sources=selected, since_days=since_days, now=now, errors_out=errors)
+    if not dry_run:
+        health = SourceHealthStore(state_dir)
+        checked = selected if settings.congress_api_key else selected - {"congress_api"}
+        health.update(checked, errors)
+        threshold = settings.rules["general"]["source_failure_alert_threshold"]
+        for source in sorted(checked.intersection(errors)):
+            count = health.failures[source]["consecutive_failures"]
+            if count == threshold:
+                logger.warning("采集告警 %s 连续失败 %d 次，最近错误 %s", source, count, errors[source])
     result = RunResult(collected=len(collected))
     distinct = deduplicate(collected)
     result.duplicates = len(collected) - len(distinct)
@@ -140,19 +187,23 @@ def run_pipeline(
         _restore_bill_history(store, feed)
     # RSS is newest first. Apply earlier milestones before later ones even
     # when both are seen for the first time in the same collection window.
-    order = {stage: i for i, stage in enumerate(LEGISLATIVE_STAGES)}
-    for article in sorted(distinct, key=lambda a: (a.published_at, order.get(a.legislative_stage, -1))):
+    candidates = []
+    for article in sorted(distinct, key=_ordered_key):
         if store.is_seen(article):
             result.duplicates += 1
             continue
         rules = engine.classify(article)
         if rules.matched:
-            result.candidates += 1
-            if reviewer.review(article, rules)["decision"] == "keep":
-                # Stage updates must be visible in the archive. Only mutate
-                # this run's in-memory store until publication succeeds.
-                store.record(article, now=now)
-                result.hits.append(article)
+            candidates.append((article, rules))
+    result.candidates = len(candidates)
+    decisions = _review_batch(settings, candidates)
+    for (article, _), decision in zip(candidates, decisions):
+        if decision["decision"] == "keep":
+            if store.is_seen(article):
+                result.duplicates += 1
+                continue
+            store.record(article, now=now)
+            result.hits.append(article)
 
     result.hits.sort(key=lambda a: a.published_at, reverse=True)
     if dry_run:
@@ -167,4 +218,126 @@ def run_pipeline(
         if active:
             _send_pending(result, store, feed, now, selected, active, limit,
                           settings.rules["sources"]["congress"]["min_congress"])
+    return result
+
+
+@dataclass
+class RepairResult:
+    removed: int = 0
+    repaired: int = 0
+    translated: int = 0
+
+
+def _refetch(settings: Settings, article: Article, client) -> tuple[str, list[dict]]:
+    source, url, meta = article.source, article.url, article.source_metadata
+    if source in OFACCollector.sources:
+        return OFACCollector(settings, client=client)._detail(source, url)
+    if source in FinCENCollector.sources:
+        return FinCENCollector(settings, client=client)._read(source, url, article.title, soup(""), url)
+    if source == "bis_news":
+        return BISCommerceCollector(settings, client=client).detail(url)
+    if source == "dod_rss":
+        return DoDCollector(settings, client=client).detail(
+            source, article.title, url, meta.get("description", ""), list(article.attachments))
+    if source == "federal_register":
+        response = FederalRegisterCollector(settings, client=client).get(meta.get("body_html_url") or url)
+        page = soup(response.text)
+        return strip_fr_boilerplate(clean_text(page.select_one("article, main") or page)), []
+    collector = CongressCollector(settings, client=client)
+    if source == "congress_api" and settings.congress_api_key and meta.get("bill_id"):
+        path = "/".join(meta["bill_id"].split("-"))
+        return collector._summary({}, path), []
+    return collector.govinfo_text(url), []
+
+
+def _repair_text(settings: Settings, article: Article, client) -> None:
+    try:
+        text, links = _refetch(settings, article, client)
+        if empty_or_social(text):
+            raise ValueError("No body")
+    except Exception as exc:
+        logger.warning("正文重抓失败 %s %s", article.id, type(exc).__name__)
+        return
+    limit = settings.rules["general"]["max_content_chars"]
+    article.content_text = text[:limit]
+    article.content_truncated = len(text) > limit
+    files = {link["url"]: link for link in article.attachments + links}
+    article.attachments = list(files.values())
+
+
+def repair_feed(
+    settings: Settings, *, state_dir: str | Path = "data", feed_dir: str | Path = "feed",
+    base_web_url: str | None = None, dry_run: bool = False, now: datetime | None = None,
+) -> RepairResult:
+    """Rebuild only the active listing. A preview performs no network or disk writes."""
+    feed = FeedBuilder(feed_dir, base_web_url or "")
+    index = feed.read_index()
+    result = RepairResult()
+    if not index:
+        return result
+    store = StateStore(state_dir)
+    engine = RulesEngine(settings)
+    original = [feed.load_article(row["id"]) for row in index["items"]]
+    eligible = []
+    rules = {}
+    legacy = set()
+    with ExitStack() as stack:
+        client = None
+        for item in original:
+            meta = item.source_metadata
+            if item.agency_group == "CONGRESS":
+                if not item.legislative_stage:
+                    legacy.add(item.id)
+                _restore_stage(item)
+                minimum = settings.rules["sources"]["congress"]["min_congress"]
+                if not item.legislative_stage or int(meta.get("congress", minimum)) < minimum:
+                    continue
+            before = item.content_text
+            if item.source == "federal_register":
+                slugs = [a.get("slug") if isinstance(a, dict) else a for a in meta.get("agencies") or []]
+                if primary := primary_agency(slugs, settings.rules["sources"]["federal_register"]["agencies"]):
+                    meta["primary_slug"] = primary
+                    item.agency_group = FR_AGENCIES[primary]
+                    item.agency_label = AGENCY_LABELS[item.agency_group]
+                item.content_text = strip_fr_boilerplate(before)
+                if meta.get("abstract"):
+                    meta["abstract"] = strip_fr_boilerplate(meta["abstract"])
+            if not dry_run and empty_or_social(item.content_text):
+                if client is None:
+                    client = stack.enter_context(default_client())
+                _repair_text(settings, item, client)
+            if before != item.content_text:
+                result.repaired += 1
+            match = engine.classify(item)
+            if match.matched:
+                rules[item.id] = match
+                eligible.append(item)
+
+    # Prefer an existing milestone archive over a v1 package copy on equal content.
+    kept = deduplicate(sorted(eligible, key=lambda item: item.id in legacy))
+    result.removed = len(original) - len(kept)
+    if dry_run:
+        return result
+    if settings.llm_api_key and settings.rules["llm_review"]["enabled_when_api_key_present"]:
+        missing = [item for item in kept if not item.ai_translation_zh.strip()
+                   or "未取得有效复核结果" in item.ai_reason_zh]
+        # A failed or vetoed backfill must not erase earlier translations or rule hits.
+        candidates = [(deepcopy(item), rules[item.id]) for item in missing]
+        decisions = _review_batch(settings, candidates)
+        for item, (reviewed, _), decision in zip(missing, candidates, decisions):
+            if decision["decision"] != "keep" or not reviewed.ai_translation_zh.strip():
+                continue
+            for key in ("ai_title_zh", "ai_translation_zh", "ai_summary_zh", "ai_reason_zh", "china_focus_zh"):
+                if value := getattr(reviewed, key):
+                    setattr(item, key, value)
+            result.translated += 1
+    ordered = sorted(kept, key=_ordered_key)
+    prior = set()
+    for item in ordered:
+        if item.bill_ids:
+            item.is_stage_update |= bool(prior.intersection(item.bill_ids))
+            prior.update(item.bill_ids)
+    store.reconcile(original, ordered)
+    feed.publish(kept, now=now, replace_index=True)
+    store.save(now=now)
     return result

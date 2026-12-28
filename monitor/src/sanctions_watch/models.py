@@ -19,6 +19,7 @@ AGENCY_LABELS = {
 }
 FR_AGENCIES = {
     "foreign-assets-control-office": "OFAC",
+    "investment-security-office": "OFAC",
     "financial-crimes-enforcement-network": "FINCEN",
     "defense-department": "DOD",
     "industry-and-security-bureau": "COMMERCE",
@@ -200,37 +201,71 @@ class Article:
                 if k not in {"source_metadata", "attachments", "content_text", "ai_translation_zh"}}
 
 
-def unique_articles(articles: Iterable[Article]) -> Iterator[Article]:
+_FORWARD = re.compile(r"^(?:(?:(?:treasury|fincen|ofac) )?press release|fincen|ofac|treasury)\s*[:：]\s*")
+
+
+def normalized_title_key(title: str) -> str:
+    text = " ".join(title.casefold().split())
+    while match := _FORWARD.match(text):
+        text = text[match.end():]
+    return text or title.casefold()
+
+
+def treasury_key(article: Article) -> str | None:
+    if article.agency_group in ("OFAC", "FINCEN"):
+        return _fingerprint(article.published_at[:10] + "\n" + normalized_title_key(article.title))
+    return None
+
+
+def _unique(articles: Iterable[Article], batch: list[Article] | None) -> Iterator[Article]:
     """Congress.gov reuses the same page as a bill advances through Congress."""
-    seen_ids, seen_urls, seen_titles = set(), set(), set()
-    seen_stages: dict[tuple[str, str], Article] = {}
+    seen: dict[tuple, int] = {}
+    items: list[Article] = [] if batch is None else batch
     for item in articles:
         stage = item.legislative_stage
-        key = (item.published_at[:10], item.agency_group, item.title_hash, stage)
-        milestones = [(bill, stage) for bill in item.bill_ids] if stage else []
-        previous = next((seen_stages[k] for k in milestones if k in seen_stages), None)
-        if previous is not None:
+        keys = [("stage", bill, stage) for bill in item.bill_ids if stage]
+        keys.extend([("id", item.id), ("url", item.url, stage),
+                     ("title", item.published_at[:10], item.agency_group, item.title_hash, stage)])
+        if key := treasury_key(item):
+            keys.append(("treasury", key))
+        index = next((seen[k] for k in keys if k in seen), None)
+        if index is not None:
+            previous = items[index]
+            # A Congress.gov summary can be longer than the complete GovInfo text
+            # simply because it appends an action line. Prefer the official text.
+            summary = (previous.source in {"govinfo_bills", "govinfo_plaw"}
+                       and previous.content_text and item.source == "congress_api")
+            replace = (batch is not None and previous.content_length < 80
+                       and previous.content_length < item.content_length and not summary)
+            winner, other = (item, previous) if replace else (previous, item)
             # The first copy may be the law text without a bill citation. Retain
             # an explicit cross-reference from the API when both arrive together.
-            if stage == "SIGNED_INTO_LAW" and len(item.bill_ids) == 2:
-                alias = "origin_bill_id" if previous.source == "govinfo_plaw" else "public_law_id"
-                for bill, _ in milestones:
-                    if bill not in previous.bill_ids:
-                        previous.source_metadata.setdefault(alias, bill)
-                        seen_stages[bill, stage] = previous
+            if stage == "SIGNED_INTO_LAW" and set(winner.bill_ids).intersection(other.bill_ids):
+                alias = "origin_bill_id" if winner.source == "govinfo_plaw" else "public_law_id"
+                for bill in other.bill_ids:
+                    if bill not in winner.bill_ids:
+                        winner.source_metadata.setdefault(alias, bill)
+                        seen["stage", bill, stage] = index
+            if replace:
+                items[index] = winner
+                for k in keys:
+                    seen.setdefault(k, index)
             continue
-        if item.id in seen_ids or (item.url, stage) in seen_urls or key in seen_titles:
-            continue
-        seen_ids.add(item.id)
-        seen_urls.add((item.url, stage))
-        seen_titles.add(key)
-        for milestone in milestones:
-            seen_stages[milestone] = item
+        for k in keys:
+            seen[k] = len(items)
+        items.append(item)
         yield item
 
 
+def unique_articles(articles: Iterable[Article]) -> Iterator[Article]:
+    return _unique(articles, None)
+
+
 def deduplicate(articles: Iterable[Article]) -> list[Article]:
-    return list(unique_articles(articles))
+    batch: list[Article] = []
+    for _ in _unique(articles, batch):
+        pass
+    return batch
 
 
 @dataclass

@@ -18,6 +18,7 @@ dependencies = [
 sanctions-watch = "sanctions_watch.cli:main"
 
 [project.optional-dependencies]
+tls = ["curl_cffi>=0.7,<1"]
 test = ["pytest>=7,<10"]
 
 [tool.setuptools.packages.find]

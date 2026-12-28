@@ -121,17 +121,22 @@ class ArticleSearchTest {
                                1, '限制上海实体采购', 'PASSED_HOUSE', '众议院通过', 1)"""
                 )
             }
+            db.createStatement().use { sql ->
+                sql.execute("UPDATE articles SET isRead = CASE WHEN id = 'legacy' THEN 1 ELSE 0 END")
+            }
             fun search(
                 query: String,
                 agency: String? = null,
                 track: String? = null,
                 saved: Boolean = false,
+                unreadOnly: Boolean = false,
             ): List<String> = db.prepareStatement(ARTICLE_LIST_SQL).use { statement ->
                 // SQLite assigns one parameter index per distinct name, in order of appearance.
                 statement.setString(1, agency)
                 statement.setString(2, track)
                 statement.setInt(3, if (saved) 1 else 0)
                 statement.setString(4, query)
+                statement.setInt(5, if (unreadOnly) 1 else 0)
                 statement.executeQuery().use { rows ->
                     buildList {
                         while (rows.next()) {
@@ -152,6 +157,10 @@ class ArticleSearchTest {
                 }
             }
 
+            assertEquals(setOf("new", "bill"), search("", unreadOnly = true).toSet())
+            assertEquals(listOf("bill"), search("", track = "CHINA_SANCTIONS", unreadOnly = true))
+            assertEquals(listOf("new"), search("报告期限", "OFAC", "GLOBAL_SANCTIONS_GUIDANCE", true, true))
+            assertTrue(search("old rule", unreadOnly = true).isEmpty())
             assertEquals(listOf("legacy"), search("EXPORT"))
             assertEquals(listOf("legacy"), search("old rule"))
             assertEquals(listOf("new"), search("合规"))

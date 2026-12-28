@@ -89,14 +89,14 @@ def test_negative_masks_only_that_occurrence(engine):
     ("ofac_recent", "General License 31A", "Venezuela", [C, B]),
     ("treasury_press", "Bilateral meetings with China", "Financial cooperation", []),
     ("treasury_press", "Debt ceiling", "FAQ on sanctions", [C]),
-    ("treasury_press", "Analysis", "Measures under the Bank Secrecy Act", [B]),
+    ("treasury_press", "Analysis", "Measures under the Bank Secrecy Act", []),
     ("dod_rss", "Report under Section 1260H", "", [A, C]),
     ("dod_rss", "Chinese Military Companies", "", [A, C]),
     ("dod_rss", "Procurement best practices", "", [B]),
     ("dod_rss", "Safety alert", "Personnel in China", []),
-    ("fincen_advisories", "Report on patterns", "AML risks for banks", [B]),
+    ("fincen_advisories", "Report on patterns", "AML risks for banks", []),
     ("fincen_advisories", "Report on patterns", "Unrelated statistics", []),
-    ("fincen_press", "FinCEN issues advisory", "Fraud", [B]),
+    ("fincen_press", "FinCEN issues advisory", "Fraud", []),
     ("fincen_enforcement", "Settlement with a bank in Macau", "Section 311", [A, C]),
     ("bis_news", "Export Controls FAQ", "Huawei and other entities", [A, C, B]),
     ("bis_news", "Company joins Entity List", "Firm is based in the UK", [C]),
@@ -244,5 +244,5 @@ def test_hard_wraps_in_bill_and_pdf_do_not_split_terms_or_change_original(engine
                    legislative_stage="COMMITTEE_REPORTED")
     assert "sanctions:Export Controls" in engine.classify(bill).matched_rules
     assert bill.content_text == "New Export\n   Controls."
-    entry = article("fincen_advisories", "Report", "New Bank Secrecy\nAct guidance.")
+    entry = article("fincen_advisories", "Report", "New Trading with the Enemy\nAct guidance.")
     assert engine.classify(entry).match_tracks == [B]

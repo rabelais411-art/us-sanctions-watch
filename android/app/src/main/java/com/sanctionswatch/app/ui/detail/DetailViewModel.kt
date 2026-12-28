@@ -8,8 +8,10 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 internal enum class DetailLoad { LOADING, READY, ERROR }
@@ -20,7 +22,7 @@ internal class DetailViewModel(
     private val settings: SettingsRepository,
 ) : ViewModel() {
     val article = repository.observeArticle(articleId)
-    val preferences = settings.settings
+    val preferences = settings.settings.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     private val load = MutableStateFlow(DetailLoad.LOADING)
     val loadState = load.asStateFlow()
@@ -46,6 +48,8 @@ internal class DetailViewModel(
             }
         }
     }
+
+    fun toggleRead(currentlyRead: Boolean) = update { repository.setRead(articleId, !currentlyRead) }
 
     fun toggleBookmark() = update { repository.toggleBookmark(articleId) }
 

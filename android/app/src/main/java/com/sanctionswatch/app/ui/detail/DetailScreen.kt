@@ -21,10 +21,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -33,10 +35,16 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AttachFile
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.BookmarkBorder
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.MarkEmailRead
+import androidx.compose.material.icons.filled.MarkEmailUnread
 import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -47,24 +55,32 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -75,13 +91,18 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.sanctionswatch.app.R
+import com.sanctionswatch.app.data.CHINA_SANCTIONS
 import com.sanctionswatch.app.data.local.ArticleEntity
 import com.sanctionswatch.app.data.prefs.SettingsRepository
 import com.sanctionswatch.app.data.repository.SanctionsRepository
+import com.sanctionswatch.app.ui.agencyLabel
 import com.sanctionswatch.app.ui.feed.ArticleBadges
 import com.sanctionswatch.app.ui.formatPublication
+import com.sanctionswatch.app.ui.legislativeStageName
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
@@ -101,14 +122,16 @@ fun DetailScreen(
     }
     val model: DetailViewModel = viewModel(key = articleId, factory = factory)
     val current by model.article.collectAsStateWithLifecycle(initialValue = null)
-    val prefs by model.preferences.collectAsStateWithLifecycle(initialValue = null)
+    val prefs by model.preferences.collectAsStateWithLifecycle()
     val load by model.loadState.collectAsStateWithLifecycle()
     val article = current
+    val feedBaseUrl = prefs?.feedBaseUrl
+    var searching by rememberSaveable(articleId) { mutableStateOf(false) }
     LaunchedEffect(model, context) {
         model.saveFailures.collect { context.message(R.string.detail_save_error) }
     }
 
-    Column(Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize().imePadding()) {
         TopAppBar(
             title = { Text(stringResource(R.string.detail_title)) },
             navigationIcon = {
@@ -118,6 +141,16 @@ fun DetailScreen(
             },
             actions = {
                 if (article != null) {
+                    IconButton(onClick = { searching = !searching }) {
+                        Icon(Icons.Default.Search, stringResource(R.string.detail_find))
+                    }
+                    IconButton(onClick = { model.toggleRead(article.isRead) }) {
+                        if (article.isRead) {
+                            Icon(Icons.Default.MarkEmailUnread, stringResource(R.string.detail_mark_unread))
+                        } else {
+                            Icon(Icons.Default.MarkEmailRead, stringResource(R.string.detail_mark_read))
+                        }
+                    }
                     IconButton(onClick = model::toggleBookmark) {
                         if (article.isBookmarked) {
                             Icon(Icons.Default.Bookmark, stringResource(R.string.detail_unbookmark))
@@ -125,7 +158,10 @@ fun DetailScreen(
                             Icon(Icons.Default.BookmarkBorder, stringResource(R.string.detail_bookmark))
                         }
                     }
-                    IconButton(onClick = { context.shareArticle(article) }) {
+                    IconButton(
+                        enabled = feedBaseUrl != null,
+                        onClick = { if (feedBaseUrl != null) context.shareArticle(article, feedBaseUrl) },
+                    ) {
                         Icon(Icons.Default.Share, stringResource(R.string.detail_share))
                     }
                 }
@@ -144,6 +180,8 @@ fun DetailScreen(
                     fontSize = prefs?.readerFontSizeSp ?: 16,
                     setFontSize = model::setFontSize,
                     retry = model::retry,
+                    searching = searching,
+                    closeSearch = { searching = false },
                 )
             }
         }
@@ -165,6 +203,8 @@ private fun ArticleReader(
     fontSize: Int,
     setFontSize: (Int) -> Unit,
     retry: () -> Unit,
+    searching: Boolean,
+    closeSearch: () -> Unit,
 ) {
     val context = LocalContext.current
     val original = article.contentText.orEmpty()
@@ -182,9 +222,42 @@ private fun ArticleReader(
             }
         }
     }
-    val blocks = readingText(text, keywords)
+    var query by rememberSaveable(searching) { mutableStateOf("") }
+    var selectedHit by rememberSaveable(mode, query) { mutableIntStateOf(0) }
+    val document = readingText(text, keywords, if (searching) query else "")
+    val blocks = document?.blocks
+    val matches = document?.takeIf { searching && it.query == query }?.matches.orEmpty()
+    val hitIndex = selectedHit.coerceIn(0, matches.lastIndex.coerceAtLeast(0))
+    val focused = matches.getOrNull(hitIndex)
+    val focusStyle = SpanStyle(color = MaterialTheme.colorScheme.onPrimary, background = MaterialTheme.colorScheme.primary)
     val attachments = remember(article) { article.attachments }
+    val listState = rememberLazyListState()
+    val layouts = remember(text, fontSize) { mutableStateMapOf<Int, TextLayoutResult>() }
+    val showTranslationNote = mode != ReadingMode.ORIGINAL
+    // Intro and reader controls are always present. The search bar is outside the list.
+    val headerCount = 2 + (if (showTranslationNote) 1 else 0) + (if (article.contentTruncated) 1 else 0)
+    LaunchedEffect(document, focused, headerCount, fontSize, article.contentText) {
+        if (focused == null || document == null || article.contentText == null) return@LaunchedEffect
+        val index = focused.blockIndex
+        val item = headerCount + index
+        if (layouts[index] == null) listState.animateScrollToItem(item)
+        val layout = snapshotFlow { layouts[index] }.filterNotNull().first()
+        val offset = focused.range.first - document.blocks[index].start
+        val line = layout.getLineForOffset(offset)
+        listState.animateScrollToItem(item, layout.getLineTop(line).toInt())
+    }
+    if (searching) {
+        SearchBar(
+            query = query,
+            change = { query = it },
+            index = hitIndex,
+            count = matches.size,
+            move = { delta -> if (matches.isNotEmpty()) selectedHit = (hitIndex + delta + matches.size) % matches.size },
+            close = closeSearch,
+        )
+    }
     LazyColumn(
+        state = listState,
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 28.dp),
     ) {
@@ -260,7 +333,7 @@ private fun ArticleReader(
                 }
             }
         }
-        if (mode != ReadingMode.ORIGINAL) {
+        if (showTranslationNote) {
             item(key = "translation-note") {
                 Text(
                     stringResource(R.string.detail_translation_note),
@@ -287,10 +360,27 @@ private fun ArticleReader(
             text.isBlank() -> item(key = "empty") {
                 Text(stringResource(R.string.detail_empty))
             }
-            else -> itemsIndexed(blocks, key = { i, _ -> "text-$mode-$i" }) { _, block ->
+            else -> itemsIndexed(blocks, key = { i, _ -> "text-$mode-$i" }) { index, block ->
+                val display = remember(block, focused, focusStyle) {
+                    val range = focused?.range
+                    val end = block.start + block.text.length
+                    if (range == null || range.last < block.start || range.first >= end) block.text
+                    else buildAnnotatedString {
+                        append(block.text)
+                        addStyle(
+                            focusStyle,
+                            maxOf(range.first, block.start) - block.start,
+                            minOf(range.last + 1, end) - block.start,
+                        )
+                    }
+                }
+                DisposableEffect(layouts, index) {
+                    onDispose { layouts.remove(index) }
+                }
                 SelectionContainer {
                     Text(
-                        text = block,
+                        text = display,
+                        onTextLayout = { layouts[index] = it },
                         fontFamily = FontFamily.Serif,
                         fontSize = fontSize.sp,
                         lineHeight = (fontSize * 1.6f).sp,
@@ -346,24 +436,90 @@ private fun ArticleReader(
 }
 
 @Composable
-private fun readingText(text: String, keywords: Set<String>): List<AnnotatedString>? {
-    if (text.isBlank()) return emptyList()
+private fun SearchBar(
+    query: String,
+    change: (String) -> Unit,
+    index: Int,
+    count: Int,
+    move: (Int) -> Unit,
+    close: () -> Unit,
+) {
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(focus) { focus.requestFocus() }
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        OutlinedTextField(
+            value = query,
+            onValueChange = change,
+            modifier = Modifier.weight(1f).focusRequester(focus),
+            label = { Text(stringResource(R.string.detail_find), maxLines = 1) },
+            singleLine = true,
+        )
+        Text(
+            stringResource(R.string.detail_find_count, if (count == 0) 0 else index + 1, count),
+            modifier = Modifier.padding(start = 8.dp),
+            style = MaterialTheme.typography.labelMedium,
+        )
+        IconButton(onClick = { move(-1) }, enabled = count > 0) {
+            Icon(Icons.Default.KeyboardArrowUp, stringResource(R.string.detail_previous))
+        }
+        IconButton(onClick = { move(1) }, enabled = count > 0) {
+            Icon(Icons.Default.KeyboardArrowDown, stringResource(R.string.detail_next))
+        }
+        IconButton(onClick = close) {
+            Icon(Icons.Default.Close, stringResource(R.string.detail_close_find))
+        }
+    }
+}
+
+private data class TextBlock(val start: Int, val text: AnnotatedString)
+private data class ReadingDocument(
+    val query: String,
+    val blocks: List<TextBlock>,
+    val matches: List<SearchMatch>,
+)
+
+@Composable
+private fun readingText(text: String, keywords: Set<String>, query: String): ReadingDocument? {
+    val colors = MaterialTheme.colorScheme
     val style = SpanStyle(
-        color = MaterialTheme.colorScheme.onTertiaryContainer,
-        background = MaterialTheme.colorScheme.tertiaryContainer,
+        color = colors.onTertiaryContainer,
+        background = colors.tertiaryContainer,
         fontWeight = FontWeight.SemiBold,
     )
-    return key(text, keywords, style) {
-        val result by produceState<List<AnnotatedString>?>(null) {
+    val searchStyle = SpanStyle(color = colors.onSecondaryContainer, background = colors.secondaryContainer)
+    return key(text, keywords, style, searchStyle) {
+        val result by produceState<ReadingDocument?>(null, query) {
             value = withContext(Dispatchers.Default) {
-                // Find matches before partitioning so a phrase spanning two blocks stays highlighted.
-                val annotated = buildAnnotatedString {
-                    append(text)
-                    for (range in highlightRanges(text, keywords)) {
-                        addStyle(style, range.first, range.last + 1)
+                val ranges = readingBlocks(text)
+                val hits = findMatchesInBlocks(text, ranges, query)
+                val highlights = highlightRanges(text, keywords)
+                // Clip both layers at block edges without rescanning all matches for each block.
+                var keywordIndex = 0
+                var hitIndex = 0
+                val blocks = ranges.map { range ->
+                    val annotated = buildAnnotatedString {
+                        append(text.substring(range))
+                        while (keywordIndex < highlights.size) {
+                            val term = highlights[keywordIndex]
+                            if (term.first > range.last) break
+                            addStyle(style, maxOf(term.first - range.first, 0), minOf(term.last, range.last) - range.first + 1)
+                            if (term.last > range.last) break
+                            keywordIndex++
+                        }
+                        while (hitIndex < hits.size) {
+                            val hit = hits[hitIndex].range
+                            if (hit.first > range.last) break
+                            addStyle(searchStyle, maxOf(hit.first - range.first, 0), minOf(hit.last, range.last) - range.first + 1)
+                            if (hit.last > range.last) break
+                            hitIndex++
+                        }
                     }
+                    TextBlock(range.first, annotated)
                 }
-                readingBlocks(text).map { annotated.subSequence(it.first, it.last + 1) }
+                ReadingDocument(query, blocks, hits)
             }
         }
         result
@@ -507,12 +663,39 @@ private fun Context.openLink(raw: String) {
     }
 }
 
-private fun Context.shareArticle(article: ArticleEntity) {
+private fun Context.shareArticle(article: ArticleEntity, baseUrl: String) {
     val url = webUrl(article.url) ?: return message(R.string.detail_link_error)
+    val title = article.aiTitleZh.ifBlank { article.title }
+    val headline = if (article.isChinaRelated || CHINA_SANCTIONS in article.matchTracks) {
+        getString(R.string.notification_china, title)
+    } else title
+    val stage = legislativeStageName(article.agencyGroup, article.legislativeStage, article.legislativeStageLabel)
+        ?: article.legislativeStageLabel.ifBlank { article.legislativeStage }
+    val archive = article.webArchivePath.takeIf { it.isNotBlank() }?.let {
+        webUrl(baseUrl.trimEnd('/') + "/" + it.trimStart('/'))
+    }
+    val brief = buildString {
+        appendLine(headline)
+        if (title != article.title) appendLine(article.title)
+        appendLine(
+            listOf(getString(agencyLabel(article.agencyGroup)), stage, formatPublication(article.publishedAt))
+                .filter { it.isNotBlank() }.joinToString(" · ")
+        )
+        fun section(label: Int, value: String) {
+            if (value.isBlank()) return
+            appendLine()
+            appendLine(getString(label))
+            appendLine(value.trim())
+        }
+        section(R.string.detail_china_focus, article.chinaFocusZh)
+        section(R.string.detail_share_summary, article.aiSummaryZh)
+        section(R.string.detail_share_archive, archive.orEmpty())
+        section(R.string.detail_share_source, url)
+    }.trimEnd()
     val share = Intent(Intent.ACTION_SEND).apply {
         type = "text/plain"
-        putExtra(Intent.EXTRA_SUBJECT, article.title)
-        putExtra(Intent.EXTRA_TEXT, article.title + "\n" + url)
+        putExtra(Intent.EXTRA_SUBJECT, headline)
+        putExtra(Intent.EXTRA_TEXT, brief)
     }
     try {
         startActivity(Intent.createChooser(share, getString(R.string.detail_share)))

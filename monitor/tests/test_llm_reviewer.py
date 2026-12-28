@@ -41,6 +41,7 @@ def response(decision):
 
 
 def test_review_success_headers_body_cap_and_article_fields(config):
+    config.rules["llm_review"]["append_excerpt_note"] = False
     entry = article(title="PRC export controls advisory")
     entry.content_text = "0123456789" * 900 + "\nSec. 3. Restrict exports to Shanghai Sample Co."
     calls = []
@@ -59,7 +60,7 @@ def test_review_success_headers_body_cap_and_article_fields(config):
     assert request.headers["authorization"] == "Bearer stub-review"
     assert request.extensions["timeout"]["read"] == config.rules["llm_review"]["timeout_seconds"] == 90
     body = json.loads(request.content)
-    assert body["model"] == "mock" and body["max_tokens"] == 4096
+    assert body["model"] == "mock" and body["max_tokens"] == 8192
     assert body["response_format"] == {"type": "json_object"}
     assert all(key in body["messages"][0]["content"] for key in KEEP)
     material = json.loads(body["messages"][1]["content"])
@@ -133,6 +134,7 @@ def test_high_confidence_protected_from_veto(config, source):
     "invalid-flag", "invalid-focus", "empty-focus", "inconsistent-flag", "incomplete-new-fields",
 ])
 def test_provider_failure_cannot_drop_high_confidence(config, failure):
+    config.rules["llm_review"]["retry_backoff_seconds"] = 0
     def handle(request):
         if failure == "timeout":
             raise httpx.ReadTimeout("timeout")
@@ -242,6 +244,7 @@ def test_global_keep_clears_stale_china_focus_and_respects_custom_timeout(config
 
 
 def test_timeout_preserves_tail_evidence_but_not_negative_phrases(config):
+    config.rules["llm_review"]["retry_backoff_seconds"] = 0
     entry = article("govinfo_bills", "Export controls on fine china")
     entry.content_text = "Section 1.\n" + "0" * 20000 + "\nSHANGHAI Sample Co., China"
 
@@ -285,3 +288,57 @@ def test_system_prompt_requires_drop_for_routine_ita_trade_remedies(config):
         "OFAC/SDN", "ICTS", "国家安全禁令", "必须判为 drop",
     ):
         assert term in policy
+
+
+@pytest.mark.parametrize("failure", [429, 500, 502, 503, 504, "length", "json", "timeout", "network", "protocol"])
+def test_retry_backoff_max_tokens_and_excerpt(config, failure):
+    attempts, waits = [], []
+    config.rules["llm_review"].update(max_tokens=1234, retry_backoff_seconds=0.25, max_input_chars=4)
+
+    def handle(request):
+        attempts.append(json.loads(request.content))
+        if len(attempts) == 3:
+            return response(KEEP)
+        if isinstance(failure, int):
+            return httpx.Response(failure)
+        if failure == "length":
+            return httpx.Response(200, json={"choices": [{"finish_reason": "length"}]})
+        if failure == "json":
+            return response('{"decision":"ke')
+        raise {"timeout": httpx.ReadTimeout, "network": httpx.ConnectError,
+               "protocol": httpx.RemoteProtocolError}[failure]("private")
+
+    entry = article()
+    entry.content_text = "Export controls."
+    with httpx.Client(transport=httpx.MockTransport(handle)) as client:
+        with LLMReviewer(config, client=client, sleep=waits.append) as reviewer:
+            decision = reviewer.review(entry)
+        assert not client.is_closed
+    assert [r["max_tokens"] for r in attempts] == [1234] * 3 and waits == [0.25, 0.5]
+    assert decision["translation_zh"].startswith(KEEP["translation_zh"])
+    assert "节译" in entry.ai_translation_zh and "4 个字符" in entry.ai_translation_zh
+
+
+@pytest.mark.parametrize("status,count", [(401, 1), (400, 1), (503, 3)])
+def test_retries_exhausted_or_permanent_logs_only_status(config, caplog, status, count):
+    calls = []
+
+    def handle(request):
+        calls.append(request)
+        return httpx.Response(status, text="secret-provider-body")
+
+    with httpx.Client(transport=httpx.MockTransport(handle)) as client:
+        result = LLMReviewer(config, client=client, sleep=lambda _: None).review(article())
+    assert len(calls) == count and result["decision"] == "keep"
+    assert f"HTTP {status}" in caplog.text
+    assert "secret-provider-body" not in caplog.text and "stub-review" not in caplog.text
+
+
+def test_persistent_owned_client(config, monkeypatch):
+    client = httpx.Client(transport=httpx.MockTransport(lambda _: response(KEEP)))
+    calls = []
+    monkeypatch.setattr(httpx, "Client", lambda: calls.append(1) or client)
+    with LLMReviewer(config) as reviewer:
+        assert reviewer.review(article()) == reviewer.review(article()) == KEEP
+        assert not client.is_closed
+    assert calls == [1] and client.is_closed

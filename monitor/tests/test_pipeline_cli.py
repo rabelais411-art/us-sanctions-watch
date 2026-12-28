@@ -438,7 +438,7 @@ def test_ci_triggers_notifier_env_and_artifacts():
     folder = ROOT / "ci_workflows"
     monitor = yaml.safe_load((folder / "monitor.yml").read_text("utf-8"))
     assert monitor["on"]["schedule"] == [{"cron": "*/30 * * * *"}]
-    assert set(monitor["on"]["workflow_dispatch"]["inputs"]) == {"since_days", "no_notify"}
+    assert set(monitor["on"]["workflow_dispatch"]["inputs"]) == {"since_days", "no_notify", "repair_feed"}
     steps = monitor["jobs"]["monitor"]["steps"]
     env = next(s["env"] for s in steps if "sanctions-watch --config" in s.get("run", ""))
     for name in ("SMTP_USER", "SMTP_PASS", "SMTP_HOST", "SMTP_PORT", "SMTP_TO", "FEISHU_WEBHOOK_URL",
@@ -454,4 +454,4 @@ def test_ci_triggers_notifier_env_and_artifacts():
     assert any(s.get("with", {}).get("java-version") == "17" for s in steps)
     assert any(s.get("with", {}).get("gradle-version") == "8.11.1" for s in steps)
     assert any(":app:testDebugUnitTest :app:assembleDebug" in s.get("run", "") for s in steps)
-    assert any(s.get("with", {}).get("path", "").endswith("*.apk") for s in steps)
+    assert any(s.get("with", {}).get("path", "").strip().endswith("*.apk") for s in steps)

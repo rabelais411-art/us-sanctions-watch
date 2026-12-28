@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import os
 import re
 from dataclasses import dataclass, field
@@ -48,6 +49,7 @@ def validate_rules(doc: dict) -> None:
     if not isinstance(doc, dict):
         raise ValueError("rules.yaml must contain a mapping")
     _limit(doc, "general.default_lookback_days", 0)
+    _limit(doc, "general.source_failure_alert_threshold")
     for key in ("max_notify_per_run", "max_content_chars", "email_attachment_threshold_bytes"):
         _limit(doc, f"general.{key}")
     for path in ("general.include_trade_remedies", "general.include_non_china_general_license",
@@ -83,6 +85,14 @@ def validate_rules(doc: dict) -> None:
     if not agencies or set(agencies).difference(FR_AGENCIES):
         raise ValueError("Invalid sources.federal_register.agencies")
     _limit(doc, "llm_review.timeout_seconds")
+    _limit(doc, "llm_review.max_tokens", 256)
+    _limit(doc, "llm_review.max_retries", 0)
+    _limit(doc, "llm_review.max_concurrency")
+    delay = doc["llm_review"].get("retry_backoff_seconds")
+    if type(delay) not in (int, float) or delay < 0 or not math.isfinite(delay):
+        raise ValueError("llm_review.retry_backoff_seconds must be a nonnegative number")
+    if "append_excerpt_note" in doc["llm_review"]:
+        _require(doc, "llm_review.append_excerpt_note", bool)
     _limit(doc, "llm_review.max_input_chars")
     _limit(doc, "llm_review.max_china_excerpt_chars")
     if set(_require(doc, "llm_review.allow_llm_drop_for_sources", list)).difference(SOURCE_CONFIG):

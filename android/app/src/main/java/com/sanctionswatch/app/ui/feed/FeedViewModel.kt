@@ -18,7 +18,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-private data class Filter(val query: String, val agency: String?, val track: String?)
+private data class Filter(val query: String, val agency: String?, val track: String?, val unreadOnly: Boolean)
 
 class FeedViewModel(
     private val repository: SanctionsRepository,
@@ -28,6 +28,7 @@ class FeedViewModel(
     val query = savedState.getStateFlow("query", "")
     val agency = savedState.getStateFlow<String?>("agency", null)
     val track = savedState.getStateFlow<String?>("track", null)
+    val unreadOnly = savedState.getStateFlow("unreadOnly", false)
     val syncState = repository.syncState
     private val writeErrors = Channel<Unit>(Channel.CONFLATED)
     val saveFailures = writeErrors.receiveAsFlow()
@@ -35,11 +36,11 @@ class FeedViewModel(
     // Keep the previous list visible while the user types. A null initial value
     // distinguishes the first Room read from a successful query with no matches.
     @OptIn(ExperimentalCoroutinesApi::class)
-    val articles: StateFlow<List<ArticleEntity>?> = combine(query, agency, track) { text, group, path ->
-        Filter(text.trim(), group, path)
+    val articles: StateFlow<List<ArticleEntity>?> = combine(query, agency, track, unreadOnly) { text, group, path, unread ->
+        Filter(text.trim(), group, path, unread)
     }.distinctUntilChanged().flatMapLatest { filter ->
         if (filter.query.isNotEmpty()) delay(160)
-        repository.observeArticles(filter.agency, filter.track, bookmarkedOnly, filter.query)
+        repository.observeArticles(filter.agency, filter.track, bookmarkedOnly, filter.query, filter.unreadOnly)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun search(value: String) {
@@ -54,16 +55,27 @@ class FeedViewModel(
         savedState["track"] = value.takeUnless { it == track.value }
     }
 
+    fun toggleUnreadOnly() {
+        savedState["unreadOnly"] = !unreadOnly.value
+    }
+
     fun clearFilters() {
         search("")
         selectAgency(null)
         savedState.set<String?>("track", null)
+        savedState["unreadOnly"] = false
     }
 
-    fun toggleBookmark(id: String) {
+    fun markAllRead() = write {
+        repository.markAllRead(agency.value, track.value, bookmarkedOnly, query.value)
+    }
+
+    fun toggleBookmark(id: String) = write { repository.toggleBookmark(id) }
+
+    private fun write(action: suspend () -> Unit) {
         viewModelScope.launch {
             try {
-                repository.toggleBookmark(id)
+                action()
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {

@@ -19,6 +19,25 @@ internal fun bilingualText(translation: String, original: String, zhLabel: Strin
     }
 }
 
+data class SearchMatch(val range: IntRange, val blockIndex: Int)
+
+internal fun findMatchesInBlocks(text: String, blocks: List<IntRange>, query: String): List<SearchMatch> {
+    val term = query.trim()
+    if (term.isEmpty() || blocks.isEmpty()) return emptyList()
+    return buildList {
+        var block = 0
+        var offset = 0
+        while (offset < text.length) {
+            val start = text.indexOf(term, offset, ignoreCase = true)
+            if (start < 0) break
+            while (block < blocks.size && start > blocks[block].last) block++
+            if (block == blocks.size) break
+            offset = start + term.length
+            if (start in blocks[block]) add(SearchMatch(start until offset, block))
+        }
+    }
+}
+
 /** Literal UTF-16 ranges, leftmost first. At the same offset the longest term wins. */
 internal fun highlightRanges(text: String, keywords: Set<String>): List<IntRange> {
     if (text.isEmpty() || keywords.isEmpty()) return emptyList()

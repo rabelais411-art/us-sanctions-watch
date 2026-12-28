@@ -93,7 +93,31 @@ def test_fincen_routine_exceptions_and_guidance_only(engine, signal, tracks):
 @pytest.mark.parametrize("title", ["Alert", "Advisory", "Guidance", "Financial Trend Analysis"])
 def test_fincen_guidance_categories_without_explicit_sanctions_context(engine, title):
     item = entry("federal_register", title, "Fraud against retirees", agency_group="FINCEN")
+    assert not engine.classify(item).matched
+
+
+@pytest.mark.parametrize("title", ["Financial Trend Analysis", "Exceptive Relief", "Advisory"])
+@pytest.mark.parametrize("source", ["fincen_press", "fincen_advisories", "fincen_enforcement"])
+def test_domestic_sar_is_not_sanctions_context(engine, title, source):
+    body = "FinCEN identity fraud SAR filings, AML, anti-money laundering and Bank Secrecy Act."
+    assert not engine.classify(entry(source, title, body)).matched
+
+
+@pytest.mark.parametrize("law", ["IEEPA", "International Emergency Economic Powers Act",
+                                 "Trading with the Enemy Act"])
+def test_whistleblower_statutes(engine, law):
+    item = entry("fincen_press", "FinCEN whistleblower awards", f"Violations of {law}.")
     assert engine.classify(item).match_tracks == [GUIDANCE]
+    assert f"context:{law}" in item.matched_rules
+
+
+@pytest.mark.parametrize("text,expected", [("Committee meeting", []), ("China", [CHINA]),
+                                          ("Outbound investment", [CONTROL]), ("Sanctions", [CONTROL])])
+def test_investment_office_has_no_automatic_ofac_control(engine, text, expected):
+    item = entry("federal_register", "Notice", text, agency_group="OFAC",
+                 source_metadata={"primary_slug": "investment-security-office"})
+    assert engine.classify(item).match_tracks == expected
+    assert "agency:OFAC" not in item.matched_rules
 
 
 def test_new_domestic_regex_is_applied_from_settings():

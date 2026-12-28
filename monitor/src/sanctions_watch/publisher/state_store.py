@@ -8,15 +8,21 @@ from collections.abc import Iterable, Iterator
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from ..models import LEGISLATIVE_STAGES, Article, canonical_url, iso_utc, parse_date
+from ..models import (LEGISLATIVE_STAGES, Article, canonical_url, iso_utc,
+                      normalized_title_key, parse_date, treasury_key)
 from .feed_builder import write_json_atomic
 
 RETRY_WINDOW = timedelta(hours=48)
 
 
 def _title_key(article: Article) -> str:
+    return treasury_key(article) or _legacy_title_key(article, article.agency_group, article.title)
+
+
+def _legacy_title_key(article: Article, group: str, title: str) -> str:
     # The v1 record has no separate agency/date fields. Include both in the digest.
-    scope = f"{article.published_at[:10]}\n{article.agency_group}\n{article.title_hash}"
+    digest = hashlib.sha1(title.casefold().encode("utf-8"), usedforsecurity=False).hexdigest()
+    scope = f"{article.published_at[:10]}\n{group}\n{digest}"
     if article.legislative_stage:
         scope += f"\n{article.legislative_stage}"
     return hashlib.sha1(scope.encode("utf-8"), usedforsecurity=False).hexdigest()
@@ -65,8 +71,10 @@ class StateStore:
                         or any(not isinstance(b, str) or stage not in history.get(b, ()) for b in bills)):
                     raise ValueError("Inconsistent bill_stages")
                 for bill in bills:
-                    self._stage_ids[bill, stage] = key
-            self._titles[record["title_hash"]] = key
+                    if not record.get("retired") or (bill, stage) not in self._stage_ids:
+                        self._stage_ids[bill, stage] = key
+            if not record.get("retired") or record["title_hash"] not in self._titles:
+                self._titles[record["title_hash"]] = key
             self.seen_urls[canonical_url(record["url"])] = key
         for url, key in data["seen_urls"].items():
             normalized = canonical_url(url)
@@ -92,7 +100,18 @@ class StateStore:
                 known = "legislative_stage" in record or any(self.bill_stages.get(b) for b in article.bill_ids)
                 if known and record.get("legislative_stage") != stage:
                     previous = None
-        return previous or self._titles.get(_title_key(article))
+        existing = previous or self._titles.get(_title_key(article))
+        if existing or not treasury_key(article):
+            return existing
+        # Older stores only kept a scoped digest. Test common forwarding variants
+        # without mutating history on a read-only run.
+        title = normalized_title_key(article.title)
+        for group in ("OFAC", "FINCEN"):
+            for variant in (article.title, title, "Treasury Press Release: " + title,
+                            "Press Release: " + title, "FinCEN: " + title, "OFAC: " + title):
+                if key := self._titles.get(_legacy_title_key(article, group, variant)):
+                    return key
+        return None
 
     def is_seen(self, article: Article) -> bool:
         return self.find_id(article) is not None
@@ -139,9 +158,55 @@ class StateStore:
         current = parse_date(now or datetime.now(timezone.utc))
         active = list(dict.fromkeys(channels))
         for key, record in self.seen_ids.items():
+            if record.get("retired"):
+                continue
             missing = [c for c in active if c not in record["pushed_channels"]]
             if missing and timedelta(0) <= current - parse_date(record["first_seen_at"]) < RETRY_WINDOW:
                 yield key, missing
+
+    def reconcile(self, original: list[Article], kept: list[Article]) -> None:
+        """Keep receipts outside the active index. Never enqueue rediscovered archives."""
+        remaining = {a.id for a in kept}
+        for old in original:
+            if old.id not in remaining and (record := self.seen_ids.get(old.id)):
+                if not record.get("retired"):
+                    record["retired"] = True
+                    self._dirty = True
+                if old.agency_group == "CONGRESS" and old.bill_ids and "legislative_stage" not in record:
+                    self.index_bill(old)
+        for item in kept:
+            record = self.seen_ids.get(item.id)
+            if record is None:
+                record = self.seen_ids[item.id] = {
+                    "url": item.url, "first_seen_at": item.fetched_at, "notified": False,
+                    "pushed_channels": [], "retired": True,
+                }
+                self._dirty = True
+            digest = _title_key(item)
+            if record.get("title_hash") != digest:
+                record["title_hash"] = digest
+                self._dirty = True
+            self._titles[digest] = item.id
+            if item.bill_ids and (record.get("legislative_stage") != item.legislative_stage
+                                  or record.get("bill_ids") != list(item.bill_ids)):
+                self.index_bill(item)
+        # Congress.gov reuses a URL. Compare only the final stage to avoid
+        # dirtying the store on each subsequent repair.
+        for url, key in {item.url: item.id for item in kept}.items():
+            if self.seen_urls.get(url) != key:
+                self.seen_urls[url] = key
+                self._dirty = True
+        # A removed copy may have already reached some of the survivor's channels.
+        for old in original:
+            if old.id in remaining or old.id not in self.seen_ids:
+                continue
+            for item in kept:
+                if (old.legislative_stage == item.legislative_stage and
+                        (old.url == item.url or _title_key(old) == _title_key(item)
+                         or set(old.bill_ids).intersection(item.bill_ids))):
+                    for channel in self.seen_ids[old.id]["pushed_channels"]:
+                        self.mark_pushed(item.id, channel)
+                    break
 
     def mark_pushed(self, key: str, channel: str) -> None:
         record = self.seen_ids[key]
@@ -161,3 +226,24 @@ class StateStore:
             "bill_stages": self.bill_stages,
         })
         self._dirty = False
+
+
+class SourceHealthStore:
+    """Only failing sources occupy a row. An unselected source keeps its streak."""
+
+    def __init__(self, state_dir: str | Path):
+        self.path = Path(state_dir) / "health.json"
+        self.failures = json.loads(self.path.read_text("utf-8")) if self.path.exists() else {}
+        if not isinstance(self.failures, dict):
+            raise ValueError("Invalid source health")
+
+    def update(self, sources: Iterable[str], errors: dict[str, str]) -> None:
+        before = self.failures.copy()
+        for source in sorted(sources):
+            if source in errors:
+                count = self.failures.get(source, {}).get("consecutive_failures", 0)
+                self.failures[source] = {"consecutive_failures": count + 1, "last_error": errors[source]}
+            else:
+                self.failures.pop(source, None)
+        if self.failures != before:
+            write_json_atomic(self.path, self.failures)

@@ -197,7 +197,10 @@ class RulesEngine:
 
         ofac = source == "ofac_recent" or (
             source == "federal_register" and article.agency_group == "OFAC"
+            and article.source_metadata.get("primary_slug") in (None, "foreign-assets-control-office")
         )
+        investment = (source == "federal_register"
+                      and article.source_metadata.get("primary_slug") == "investment-security-office")
         bis = _is_bis(article)
         fincen = article.agency_group == "FINCEN"
         signal_text = _APO_SANCTION.sub(lambda m: " " * len(m[0]), text)
@@ -225,12 +228,16 @@ class RulesEngine:
         china_text = self.china.mask(china_text)
         precise = _hits(self.china.precise, china_text)
         china = precise + _hits(self.china.standard, china_text)
-        if fincen and not (strong or china):
+        markers = _hits(self.guidance, headline)
+        advisory = source == "fincen_advisories"
+        context = _hits(self.context, signal_text) if advisory or markers or fincen else []
+        statute = any(c.casefold() in {"ieepa", "international emergency economic powers act",
+                                       "trading with the enemy act"} for c in context)
+        if fincen and not (strong or china or statute):
             notice = " ".join(text.split())
             if _hits(self.domestic, notice) or _FINCEN_SHORT_ROUTINE.search(notice):
                 return RuleResult([], [], False, False)
 
-        markers = _hits(self.guidance, headline)
         if ofac:
             if not china and not self.general["include_non_china_general_license"]:
                 markers = [m for m in markers if m.casefold() not in {"general license", "general licenses"}]
@@ -239,13 +246,16 @@ class RulesEngine:
 
         category = article.source_metadata.get("category") or article.raw_category
         auto = source == "ofac_recent" and category in config["auto_guidance_categories"]
-        advisory = source == "fincen_advisories"
-        context = _hits(self.context, signal_text) if advisory or markers else []
+        if fincen and china:
+            context.extend(china)
         control = bool(ofac or bis or strong)
-        guidance = bool(auto or (markers and (control or fincen or context))
+        guidance = bool(auto or (markers and (control or context))
+                        or (fincen and statute and re.search(r"\bwhistleblower", text, re.I))
                         or (advisory and (context or strong or china)))
         supporting = _hits(self.supporting, text) if china else []
-        if not (control or guidance or (china and (supporting or trade))):
+        if investment and not (strong or china or statute):
+            return RuleResult([], [], False, False)
+        if not (control or guidance or (china and (supporting or trade or investment))):
             return RuleResult([], [], False, False)
 
         tracks = []
@@ -271,5 +281,5 @@ class RulesEngine:
             if not ofac:
                 evidence.extend(_evidence("context", context))
 
-        high = bool(control or guidance or trade or (precise and source == "fincen_enforcement"))
+        high = bool(control or guidance or trade or investment or (precise and source == "fincen_enforcement"))
         return RuleResult(tracks, list(dict.fromkeys(evidence)), high, bool(tracks) and not high)

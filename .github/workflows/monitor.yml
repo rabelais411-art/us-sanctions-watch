@@ -13,6 +13,10 @@ name: Monitor US sanctions
         description: 本轮只归档，不发送通知
         type: boolean
         default: false
+      repair_feed:
+        description: 修复清洗历史归档并补译缺译条目（不发送通知）
+        type: boolean
+        default: false
 
 # Keep state changes and Pages deployments in the same order.
 concurrency:
@@ -35,7 +39,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python -m pip install ./monitor
+      - name: Install monitor package
+        run: python -m pip install "./monitor[tls]" || python -m pip install ./monitor
       - uses: actions/configure-pages@v5
         id: pages
       - name: Collect, archive and notify
@@ -57,12 +62,17 @@ jobs:
           FEED_BASE_WEB_URL: ${{ steps.pages.outputs.base_url || format('https://{0}.github.io/{1}/', github.repository_owner, github.event.repository.name) }}
           SINCE_DAYS: ${{ github.event.inputs.since_days }}
           NO_NOTIFY: ${{ github.event.inputs.no_notify }}
+          REPAIR_FEED: ${{ github.event.inputs.repair_feed }}
         run: |
           export FEED_BASE_WEB_URL="${FEED_BASE_WEB_URL%/}/"
-          args=()
-          if [[ -n "$SINCE_DAYS" ]]; then args+=(--since-days "$SINCE_DAYS"); fi
-          if [[ "$NO_NOTIFY" == true ]]; then args+=(--no-notify); fi
-          sanctions-watch --config config/rules.yaml --state-dir data --feed-dir feed "${args[@]}"
+          if [[ "$REPAIR_FEED" == true ]]; then
+            sanctions-watch --config config/rules.yaml --state-dir data --feed-dir feed --repair-feed
+          else
+            args=()
+            if [[ -n "$SINCE_DAYS" ]]; then args+=(--since-days "$SINCE_DAYS"); fi
+            if [[ "$NO_NOTIFY" == true ]]; then args+=(--no-notify); fi
+            sanctions-watch --config config/rules.yaml --state-dir data --feed-dir feed "${args[@]}"
+          fi
       - name: Commit changed receipts and archives
         id: commit
         shell: bash
@@ -78,7 +88,16 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Update sanctions feed and delivery state"
-          git push origin "HEAD:$GITHUB_REF"
+          for attempt in 1 2 3; do
+            if git push origin "HEAD:$GITHUB_REF"; then
+              break
+            fi
+            if [[ "$attempt" -eq 3 ]]; then
+              exit 1
+            fi
+            sleep $((attempt * 2))
+            git pull --rebase -X theirs origin "${GITHUB_REF#refs/heads/}"
+          done
       - uses: actions/upload-pages-artifact@v3
         if: steps.commit.outputs.publish == 'true'
         with:

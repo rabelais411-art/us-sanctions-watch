@@ -4,7 +4,7 @@ from collections.abc import Iterator
 from html import unescape
 
 from ..models import Article
-from .base import BaseCollector, absolute_url, clean_text, pdf_links, soup
+from .base import BaseCollector, absolute_url, clean_text, empty_or_social, pdf_links, soup
 
 INDEX_URL = "https://ofac.treasury.gov/recent-actions/index.json"
 PRESS_URL = "https://home.treasury.gov/news/press-releases"
@@ -76,9 +76,20 @@ class OFACCollector(BaseCollector):
     def _detail(self, source: str, url: str) -> tuple[str, list[dict]]:
         try:
             page = soup(self.get(url).text)
-            body = page.select_one(
-                "div.region-content" if source == "ofac_recent" else ".field--name-body"
-            )
+            if source == "treasury_press":
+                best = "", []
+                # Include fields outside the usual article/main/region wrappers.
+                for node in reversed(page.select(".field--name-body")):
+                    text = clean_text(node)
+                    if empty_or_social(text):
+                        node.decompose()
+                    elif len(text) >= len(best[0]):
+                        best = text, pdf_links(node, url)
+                if best[0]:
+                    return best
+                body = page.select_one("article") or page.select_one("div.region-content") or page.select_one("main")
+            else:
+                body = page.select_one("div.region-content")
             body = body or page.select_one("div.region-content, article, main") or page
             attachments = pdf_links(body, url)
             return clean_text(body), attachments

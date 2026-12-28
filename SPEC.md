@@ -1,7 +1,7 @@
 # SPEC.md：美国制裁动态监测系统与安卓客户端技术契约
 
-版本：v2.0（2026-12-27升级冻结，向下兼容`schema_version=1`）
-适用范围：`软件开发/美国制裁监测/`全栈工程（Python云端监测引擎 + GitHub Actions发布 + 原生Android客户端`SanctionsWatch`）
+版本：v2.1（2026-12-28升级冻结，向下兼容`schema_version=1`）
+适用范围：`软件开发/美国制裁监测/`全栈工程（Python云端监测引擎 + GitHub Actions发布 + 交互式双语Web站/RSS + 原生Android客户端`SanctionsWatch`）
 
 ---
 
@@ -82,7 +82,7 @@
 - `fincen_advisories`、`fincen_press`、`fincen_enforcement` -> `agency_group = "FINCEN"`
 - `dod_rss` -> `agency_group = "DOD"`
 - `bis_news` -> `agency_group = "COMMERCE"`
-- `federal_register` -> 按主机构slug动态映射：`foreign-assets-control-office`->`OFAC`、`financial-crimes-enforcement-network`->`FINCEN`、`defense-department`->`DOD`、`industry-and-security-bureau`/`commerce-department`->`COMMERCE`
+- `federal_register` -> 按主机构slug动态映射（子局优先于父部委）：`foreign-assets-control-office`->`OFAC`、`investment-security-office`->`OFAC`（E.O. 14105对外投资审查与CFIUS）、`financial-crimes-enforcement-network`->`FINCEN`、`defense-department`->`DOD`、`industry-and-security-bureau`/`commerce-department`->`COMMERCE`
 - `govinfo_bills`、`govinfo_plaw`、`congress_api` -> `agency_group = "CONGRESS"`
 
 ### 2.3 `match_tracks` 固定枚举（三类触发轨）
@@ -170,7 +170,8 @@
   }
 }
 ```
-幂等红线：同一URL（规范化去尾斜杠与跟踪参数）或同一`id`或同日同机构同标题指纹（国会条目另附`legislative_stage`）已记录在`state.json`中时，绝不重复推送；国会同一`bill_id`首次进入新里程碑时将`is_stage_update`置为`true`并追加进`bill_stages[bill_id]`；若本次推送部分通道失败，记录已成功通道，下次仅对未成功且处于有效窗口（48小时内）的条目补推，或在全部通道均未开启时仅记`notified: false`。
+幂等红线：同一URL（规范化去尾斜杠与跟踪参数）或同一`id`或同日同机构同标题指纹（财政部系`OFAC`与`FINCEN`之间额外对剥离转发前缀后的规范化标题做跨源合并，同批优先保留正文更完整者；国会条目另附`legislative_stage`）已记录在`state.json`中时，绝不重复推送；国会同一`bill_id`首次进入新里程碑时将`is_stage_update`置为`true`并追加进`bill_stages[bill_id]`；若本次推送部分通道失败，记录已成功通道，下次仅对未成功且处于有效窗口（48小时内）的条目补推，或在全部通道均未开启时仅记`notified: false`。采集器连续失败健康计数独立记录于`data/health.json`（仅在失败计数变化时更新，避免空跑污染`state.json`与`index.json`）。
+归档维护契约：`sanctions-watch --repair-feed`支持在不重发任何外部通知的前提下，对既有`feed/`执行正文浮层清洗、残缺正文重抓、按现行规则重筛清退历史残留误报/跨版本重复项（保留底层归档文件不物理删除，仅移出`index.json`/`index.html`/`feed.xml`），以及对Fail-Open缺译条目调用LLM回填中文标题、涉华专项标注、导读与译文。
 
 ---
 
@@ -201,10 +202,10 @@
 - **应用名**：`SanctionsWatch`（中文展示名：`美制裁动态`）
 - **SDK目标**：`minSdk = 26`，`compileSdk = 35`，`targetSdk = 35`，Java/Kotlin JVM Target `17`
 - **架构**：单Activity Jetpack Compose + Material 3 + Room + DataStore + OkHttp + Kotlinx Serialization + WorkManager + Chrome Custom Tabs
-- **核心界面（4大功能视图）**：
-  1. **动态流（FeedScreen）**：顶部关键词搜索 + 5大机构横向FilterChip（全部/国会/OFAC/FinCEN/国防部/商务部）+ 命中轨Toggle（涉华制裁/全局提示）+ 下拉刷新 + 未读角标 + 摘要与标签卡片；
-  2. **原文详情（DetailScreen）**：标题/机构/发布时间/命中规则标签 + 可折叠「中文导读与研判依据」卡片 + 完整离线英文原文（可调字号`14sp~22sp`、支持长按选中复制与本地自定义词高亮）+ 顶部与底部「打开官方原文」按钮（Chrome Custom Tabs）+ 收藏/分享原文链接；
-  3. **收藏夹（BookmarksScreen）**：已收藏文章离线列表与快速检索；
-  4. **设置页（SettingsScreen）**：云端Feed地址（默认指向公开GitHub Pages，支持自定义镜像前缀）、定时同步间隔（15/30/60分钟）、通知总开关与分机构静音开关、本地自定义高亮关键词增删、测试连接与立即同步按钮、打开系统电池优化/通知设置快捷入口。
-- **离线与缓存策略**：拉取`feed/index.json`后自动存入Room数据库；点开文章时若本地尚无完整`content_text`，按`article_path`拉取单篇JSON并持久化进Room，之后永久离线可读；同步时可后台预拉取最新20篇未读原文确保点开通知秒开。
+- **核心界面（4大功能视图，v2.1）**：
+  1. **动态流（FeedScreen）**：顶部关键词搜索 + 5大机构横向FilterChip（全部/国会/OFAC/FinCEN/国防部/商务部）+ 三轨FilterChip（涉华焦点/全球制裁·管制/合规提示·分析）+「仅看未读」FilterChip + 顶栏「全部已读」快捷操作 + 下拉刷新 + 未读角标 + 红色「涉华专项标注」3行预览与立法推进胶囊徽章；
+  2. **原文详情（DetailScreen）**：标题/机构/发布时间/立法里程碑与涉华徽章 + 顶部红框「涉华专项标注」卡片 + 可折叠「中文要点导读与命中规则」卡片 +「中文译文/英文原文/中英对照」三模切换 + 长文「文内查找（计数与↑/↓段落跳转）」+ 可调字号`14sp~22sp`、长按复制与本地自定义词高亮 + 顶栏已读/未读切换、收藏与结构化双语简报分享 + 顶部与底部「打开官方原文链接」按钮（Chrome Custom Tabs）；
+  3. **收藏夹（BookmarksScreen）**：已收藏文章离线列表，完整支持关键词检索、5大机构筛选、三轨筛选与未读筛选；
+  4. **设置页（SettingsScreen）**：云端Feed地址与镜像前缀、`ETag`条件同步与定时周期（15/30/60分钟）、通知总开关 +「仅提醒涉华动态」/分轨道静音 + 分机构静音开关、本地自定义高亮关键词增删、收藏与高亮配置SAF JSON导出/导入、系统电池优化/通知设置快捷入口。
+- **离线、缓存与瘦身策略**：`FeedApiClient`支持`ETag`/`If-None-Match`（`304 Not Modified`零流量短路）；云端补译或修复正文后客户端自动无损刷新本地详情缓存，并同步清理云端已剔除的未收藏历史误报条目；提供开启R8代码与资源压缩的`release`构建配置。
 - **通知分组**：`SyncWorker`发现新命中文章时，按机构与命中轨发出高优先级Android通知（Android 13+按需申请`POST_NOTIFICATIONS`权限），点击通知经DeepLink直接打开对应`DetailScreen`。

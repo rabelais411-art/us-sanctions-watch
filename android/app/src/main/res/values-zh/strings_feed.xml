@@ -20,4 +20,6 @@
     <string name="feed_no_bookmarks">点击文章上的书签图标，即可在这里查看收藏。</string>
     <string name="feed_no_items">暂无制裁动态</string>
     <string name="feed_clear_filters">清除搜索与筛选</string>
+    <string name="feed_mark_all_read">全部已读</string>
+    <string name="feed_unread_only">仅看未读</string>
 </resources>

@@ -4,7 +4,7 @@
     <string name="detail_back">返回</string>
     <string name="detail_bookmark">收藏</string>
     <string name="detail_unbookmark">取消收藏</string>
-    <string name="detail_share">分享官方原文链接</string>
+    <string name="detail_share">分享双语简报</string>
     <string name="detail_official">打开官方原文链接</string>
     <string name="detail_china_focus">涉华专项标注</string>
     <string name="detail_stage_update">立法推进 · %1$s</string>
@@ -34,4 +34,14 @@
     <string name="detail_save_error">保存失败，请重试。</string>
     <string name="detail_link_error">链接无效或未找到可用的浏览器。</string>
     <string name="detail_share_error">未找到可用于分享链接的应用。</string>
+    <string name="detail_find">文内查找</string>
+    <string name="detail_find_count">%1$d / %2$d</string>
+    <string name="detail_previous">上一处</string>
+    <string name="detail_next">下一处</string>
+    <string name="detail_close_find">关闭查找</string>
+    <string name="detail_mark_read">标为已读</string>
+    <string name="detail_mark_unread">标为未读</string>
+    <string name="detail_share_summary">中文导读</string>
+    <string name="detail_share_archive">双语归档页</string>
+    <string name="detail_share_source">官方原文</string>
 </resources>

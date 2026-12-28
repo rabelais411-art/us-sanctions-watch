@@ -2,6 +2,7 @@
 # 修改本文件无需改动代码即可调整筛选词典与策略
 
 general:
+  source_failure_alert_threshold: 6
   # 首次空库初始化时默认回溯天数（防老数据刷屏）
   default_lookback_days: 3
   # 单次定时运行最多对外推送条数（放开全球口径后上调至20，全部命中项仍会写入Feed归档）
@@ -179,16 +180,15 @@ guidance_alert_signals:
   sanctions_context_for_general_agencies:
     - "\\bsanction(?:s|ed|ing)?\\b"
     - "\\bofac\\b"
-    - "\\bfincen\\b"
+    - "\\bieepa\\b"
+    - "\\binternational emergency economic powers act\\b"
+    - "\\btrading with the enemy act\\b"
     - "\\bexport control(?:s)?\\b"
     - "\\bexport administration regulations\\b"
     - "\\bentity list\\b"
     - "\\bevasion\\b"
-    - "\\baml\\b"
-    - "\\banti-money laundering\\b"
     - "\\bterrorist financing\\b"
     - "\\bproliferation\\b"
-    - "\\bbank secrecy act\\b"
     - "\\bsection 311\\b"
     - "\\bprocurement\\b"
     - "\\bforeign adversary\\b"
@@ -220,6 +220,7 @@ sources:
     agencies:
       - "industry-and-security-bureau"
       - "foreign-assets-control-office"
+      - "investment-security-office"
       - "financial-crimes-enforcement-network"
       - "defense-department"
       - "commerce-department"
@@ -238,6 +239,12 @@ sources:
 
 # Layer 2：可选LLM二次语义研判、涉华专项标注、中文标题与正文忠实中译
 llm_review:
+  max_tokens: 8192
+  max_retries: 2
+  retry_backoff_seconds: 2
+  max_concurrency: 3
+  # 关闭时保留模型返回的译文原样
+  append_excerpt_note: true
   enabled_when_api_key_present: true
   timeout_seconds: 90
   # 核心正文输入上限（搭配下方涉华周边段落摘录，兼顾速度与不漏文末涉华主体）

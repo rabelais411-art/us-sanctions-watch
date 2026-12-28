@@ -3,7 +3,11 @@
 from __future__ import annotations
 
 import json
+import logging
 import re
+import time
+from collections.abc import Callable
+from threading import Lock
 from typing import Literal, TypedDict
 
 import httpx
@@ -11,6 +15,22 @@ import httpx
 from ..config import Settings, load_config
 from ..models import Article, RuleResult, TRACKS
 from .rules_engine import RulesEngine, extract_china_excerpts
+
+logger = logging.getLogger(__name__)
+
+
+class TruncatedResponse(ValueError):
+    """Provider stopped before completing the review object."""
+
+
+def _retryable(exc: Exception) -> bool:
+    if isinstance(exc, httpx.HTTPStatusError):
+        return exc.response.status_code in {429, 500, 502, 503, 504}
+    if isinstance(exc, json.JSONDecodeError):
+        return (exc.pos >= len(exc.doc.rstrip()) or exc.msg.startswith("Unterminated")
+                or (exc.doc.lstrip().startswith("{") and not exc.doc.rstrip().endswith("}")))
+    return isinstance(exc, (httpx.TimeoutException, httpx.NetworkError, httpx.RemoteProtocolError,
+                            TruncatedResponse))
 
 
 class ReviewDecision(TypedDict):
@@ -38,6 +58,7 @@ is_china_related 为 JSON 布尔值，涉华时必须为 true 并保留 CHINA_SA
 china_focus_zh 为涉华专项标注。逐项核对标题、content 和全文证据 china_evidence_excerpts，
 混合清单也须检查文末主体。涉华时具体写明中国大陆、香港、澳门的实体或个人中英文原名、
 各自受到的制裁或限制、清单和条款。仅依据所给材料，未载明的名称或条款不得杜撰。
+涉及多个主体时逐条分行列明每一主体的中英文名称、所属清单、适用措施和条款，不用“等”省略主体。
 非涉华时 china_focus_zh 必须为空字符串。
 title_zh 为准确简洁的中文标题，保留法案号和关键专名。依 legislative_stage_label 区分立法环节，
 未经签署不得把法案当成已生效法律。
@@ -103,11 +124,32 @@ def _parse(content: str, candidates: list[str]) -> ReviewDecision:
 
 
 class LLMReviewer:
-    def __init__(self, settings: Settings | None = None, *, client: httpx.Client | None = None):
+    def __init__(self, settings: Settings | None = None, *, client: httpx.Client | None = None,
+                 sleep: Callable[[float], None] = time.sleep):
         self.settings = settings or load_config()
         self.config = self.settings.rules["llm_review"]
         self.client = client
+        self._owned = client is None
+        self._lock = Lock()
+        self.sleep = sleep
         self.engine = RulesEngine(self.settings)
+
+    def _client(self) -> httpx.Client:
+        with self._lock:
+            if self.client is None:
+                self.client = httpx.Client()
+            return self.client
+
+    def close(self) -> None:
+        if self._owned and self.client is not None:
+            self.client.close()
+            self.client = None
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        self.close()
 
     def _request(self, client: httpx.Client, article: Article, result: RuleResult) -> ReviewDecision:
         cap = self.config["max_input_chars"]
@@ -125,7 +167,7 @@ class LLMReviewer:
             self.settings.llm_api_base.rstrip("/") + "/chat/completions",
             headers={"Authorization": f"Bearer {self.settings.llm_api_key}"},
             json={
-                "model": self.settings.llm_model, "temperature": 0, "max_tokens": 4096,
+                "model": self.settings.llm_model, "temperature": 0, "max_tokens": self.config.get("max_tokens", 8192),
                 "response_format": {"type": "json_object"},
                 "messages": [
                     {"role": "system", "content": _PROMPT},
@@ -135,7 +177,16 @@ class LLMReviewer:
             timeout=self.config["timeout_seconds"], follow_redirects=False,
         )
         response.raise_for_status()
-        return _parse(response.json()["choices"][0]["message"]["content"], result.match_tracks)
+        choice = response.json()["choices"][0]
+        if not isinstance(choice, dict):
+            raise ValueError("Invalid choice")
+        if choice.get("finish_reason") == "length":
+            raise TruncatedResponse
+        decision = _parse(choice["message"]["content"], result.match_tracks)
+        if (decision["decision"] == "keep" and decision["translation_zh"].strip()
+                and len(article.content_text) > cap and self.config.get("append_excerpt_note", True)):
+            decision["translation_zh"] += f"\n\n【节译说明】仅翻译英文正文前 {cap} 个字符，余文请查阅官方原文。"
+        return decision
 
     @staticmethod
     def _rules_only(result: RuleResult, keep: bool, reason: str) -> ReviewDecision:
@@ -156,17 +207,19 @@ class LLMReviewer:
         configured = (self.config["enabled_when_api_key_present"] and self.settings.llm_api_key
                       and self.settings.llm_api_base and self.settings.llm_model)
         if configured:
-            try:
-                if self.client is not None:
-                    decision = self._request(self.client, article, result)
-                else:
-                    with httpx.Client() as client:
-                        decision = self._request(client, article, result)
-            except (httpx.HTTPError, httpx.InvalidURL, ValueError, KeyError, TypeError,
-                    IndexError, OSError, RecursionError):
-                # Don't serialize provider errors or include API credentials in diagnostics.
-                pass
-            else:
+            retries = self.config.get("max_retries", 2)
+            for attempt in range(retries + 1):
+                try:
+                    decision = self._request(self._client(), article, result)
+                except (httpx.HTTPError, httpx.InvalidURL, ValueError, KeyError, TypeError,
+                        IndexError, OSError, RecursionError) as exc:
+                    if attempt < retries and _retryable(exc):
+                        self.sleep(self.config.get("retry_backoff_seconds", 2) * 2 ** attempt)
+                        continue
+                    error = (f"HTTP {exc.response.status_code}" if isinstance(exc, httpx.HTTPStatusError)
+                             else type(exc).__name__)
+                    logger.warning("LLM 复核失败 %s", error)
+                    break
                 can_veto = result.gray_zone or article.source in self.config["allow_llm_drop_for_sources"]
                 if not can_veto and result.high_confidence:
                     if decision["decision"] == "drop":

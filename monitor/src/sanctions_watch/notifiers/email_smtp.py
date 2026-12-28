@@ -10,7 +10,7 @@ from email.message import EmailMessage
 from email.utils import formatdate, make_msgid
 from html import escape
 
-from ..models import Article
+from ..models import Article, canonical_url
 from .base import Notifier, TRACK_LABELS, article_labels, web_url
 
 
@@ -23,7 +23,7 @@ def _headline(article: Article) -> str:
     return " ".join(article.ai_title_zh.split()) or article.title
 
 
-def _bodies(article: Article, text: str, attached: bool) -> tuple[str, str]:
+def _bodies(article: Article, text: str, attached: bool, base_web_url: str = "") -> tuple[str, str]:
     display = article_labels(article)
     labels = [TRACK_LABELS[track] for track in article.match_tracks]
     if display.stage:
@@ -62,6 +62,10 @@ def _bodies(article: Article, text: str, attached: bool) -> tuple[str, str]:
         f'<p><a style="display:inline-block;color:#fff;background:#00658a;text-decoration:none;'
         f'padding:12px 24px;border-radius:6px" href="{escape(article.url)}">打开官方原文</a></p>'
     )
+    if base_web_url:
+        archive = f"{base_web_url}/{article.web_archive_path}"
+        plain.append("查看云端双语全文页\n" + archive)
+        html.append(f'<p><a href="{escape(archive)}">查看云端双语全文页</a></p>')
     if article.ai_translation_zh.strip():
         plain.append(f"中文译文\n{article.ai_translation_zh}")
         html.append(f'<h3>中文译文</h3><div style="white-space:pre-wrap">'
@@ -95,6 +99,7 @@ class EmailSMTPNotifier(Notifier):
 
     def __init__(
         self, *, environ: Mapping[str, str] | None = None,
+        base_web_url: str = "",
         email_attachment_threshold_bytes: int = 60_000,
         smtp_factory: Callable | None = None,
     ):
@@ -108,6 +113,11 @@ class EmailSMTPNotifier(Notifier):
         )) or [self.user]
         self.enabled = bool(self.user and self.password)
         self.threshold = email_attachment_threshold_bytes
+        base = (base_web_url or env.get("FEED_BASE_WEB_URL", "")).strip()
+        try:
+            self.base_web_url = canonical_url(base) if base and "?" not in base and "#" not in base else ""
+        except ValueError:
+            self.base_web_url = ""
         self.smtp_factory = smtp_factory or smtplib.SMTP_SSL
 
     def _message(self, article: Article | None) -> EmailMessage:
@@ -128,7 +138,7 @@ class EmailSMTPNotifier(Notifier):
             if len(raw) > self.threshold:
                 attachment = raw
                 text = raw[:min(self.threshold, 4800)].decode("utf-8", "ignore") or text[:1]
-            plain, html = _bodies(article, text, attachment is not None)
+            plain, html = _bodies(article, text, attachment is not None, self.base_web_url)
         message.set_content(plain, charset="utf-8")
         message.add_alternative(html, subtype="html", charset="utf-8")
         if attachment is not None:

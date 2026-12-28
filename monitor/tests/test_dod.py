@@ -128,3 +128,36 @@ def test_optional_rss_tls_fallback_only_on_default_transport(monkeypatch):
     assert len(calls) == 1 and calls[0][1]["verify"] is True
     monkeypatch.setitem(sys.modules, "curl_cffi", None)
     assert DoDCollector(now=NOW, fetch_details=False).collect() == []
+
+
+@pytest.mark.parametrize("details", [True, False])
+def test_dod_enclosure_description_and_detail_pdfs(monkeypatch, details, caplog):
+    calls = []
+    rss = """<rss><channel><item><title>List update</title>
+    <pubDate>2026-12-26</pubDate><link>https://example.gov/release/</link>
+    <description><![CDATA[<p>Notice.</p><a href="/a.pdf">Attachment</a>]]></description>
+    <enclosure type="application/pdf" url="/1260H"/></item></channel></rss>"""
+
+    def fetch(url):
+        calls.append(url)
+        if "RSS.ashx" in url:
+            return rss
+        if url.endswith("release/"):
+            return ('<article>Official long release text.<a href="/a.pdf">Same PDF</a>'
+                    '<a href="/b.PDF?param=1">Another PDF</a></article>')
+        if url.endswith("/a.pdf"):
+            raise httpx.ConnectError("sensitive")
+        return b"test fixture"
+
+    def reader(stream):
+        assert stream.read() == b"test fixture"
+        return SimpleNamespace(pages=[SimpleNamespace(extract_text=lambda: "Shanghai Sample Co.")])
+
+    monkeypatch.setattr("sanctions_watch.collectors.dod.PdfReader", reader)
+    item, = DoDCollector(now=NOW, fetch=fetch, fetch_details=details).collect()
+    assert len(item.attachments) == (3 if details else 2)
+    if details:
+        assert len(calls) == 5 and item.content_text.count("Shanghai Sample Co.") == 2
+        assert "Official long release" in item.content_text and "ConnectError" in caplog.text
+    else:
+        assert len(calls) == 1 and "Notice." in item.content_text

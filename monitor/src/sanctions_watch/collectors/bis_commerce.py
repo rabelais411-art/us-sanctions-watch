@@ -49,6 +49,11 @@ def _detail_body(page):
 class BISCommerceCollector(BaseCollector):
     sources = ("bis_news",)
 
+    def detail(self, url: str) -> tuple[str, list[dict]]:
+        body = _detail_body(soup(self.get(url).content))
+        links = pdf_links(body, url)
+        return clean_text(body), links
+
     def collect_source(self, source: str) -> Iterable[Article]:
         page = soup(self.get(NEWS_URL).content)
         for teaser in _page_props(page)["pressReleaseTeasers"]:
@@ -78,10 +83,9 @@ class BISCommerceCollector(BaseCollector):
         content = clean_text(body)
         if len(content) < SHORT_BODY_CHARS:
             try:
-                detail = _detail_body(soup(self.get(url).content))
+                detail_text, links = self.detail(url)
                 known = {link["url"] for link in attachments}
-                attachments.extend(link for link in pdf_links(detail, url) if link["url"] not in known)
-                detail_text = clean_text(detail)
+                attachments.extend(link for link in links if link["url"] not in known)
                 if len(detail_text) > len(content):
                     content = detail_text
             except Exception as exc:

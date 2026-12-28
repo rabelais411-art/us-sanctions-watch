@@ -20,4 +20,6 @@
     <string name="feed_no_bookmarks">Tap the bookmark icon on an article to save it here.</string>
     <string name="feed_no_items">No updates yet.</string>
     <string name="feed_clear_filters">Clear search and filters</string>
+    <string name="feed_mark_all_read">Mark all as read</string>
+    <string name="feed_unread_only">Unread only</string>
 </resources>

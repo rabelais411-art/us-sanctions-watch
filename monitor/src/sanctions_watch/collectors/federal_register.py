@@ -1,5 +1,6 @@
 """Federal Register documents for agencies in the monitor's fixed taxonomy."""
 
+import re
 from collections.abc import Iterable
 
 from ..models import FR_AGENCIES, Article
@@ -14,6 +15,20 @@ FIELDS = (
     "document_number", "title", "publication_date", "type", "abstract",
     "html_url", "body_html_url", "agencies", "pdf_url",
 )
+
+
+def strip_fr_boilerplate(text: str) -> str:
+    return re.sub(
+        r"^\s*Document\s+Headings\b.*?See\s+the\s+Document\s+Drafting\s+Handbook\s+for\s+more\s+details\.\s*",
+        "", text, count=1, flags=re.I | re.S,
+    )
+
+
+def primary_agency(slugs: list[str], enabled: list[str]) -> str | None:
+    primary = next((s for s in slugs if s in enabled and s in CORE), None)
+    if primary is None and COMMERCE in slugs and COMMERCE in enabled:
+        return COMMERCE
+    return primary
 
 
 class FederalRegisterCollector(BaseCollector):
@@ -31,14 +46,21 @@ class FederalRegisterCollector(BaseCollector):
         # Reserve a full page for core agencies before requesting Commerce.
         # Fetch both indexes before the shared per-run item limit takes effect.
         documents = []
+        failures = []
+        succeeded = False
         for agencies in ([s for s in enabled if s in CORE], [s for s in enabled if s == COMMERCE]):
             if not agencies:
                 continue
             try:
                 query = {**params, "conditions[agencies][]": agencies}
                 documents.extend(self.get(API_URL, params=query).json()["results"])
+                succeeded = True
             except Exception as exc:
-                self.warn(source, exc)
+                failures.append(exc)
+        if failures and not succeeded:
+            raise failures[-1]
+        for exc in failures:
+            self.warn(source, exc)
 
         seen = set()
         for doc in documents:
@@ -57,13 +79,12 @@ class FederalRegisterCollector(BaseCollector):
         date = doc["publication_date"]
         if not self.in_window(date):
             return None
-        # Treasury may appear before its relevant bureau. Keep the first in-scope
-        # slug in API order, and retain all agencies (including ITA) for screening.
+        # Keep all agencies (including ITA) for screening, preferring a core bureau.
         agencies = doc.get("agencies") or []
         slugs = [a.get("slug") if isinstance(a, dict) else a for a in agencies]
         if NOAA in slugs and CORE.isdisjoint(slugs):
             return None
-        primary = next((s for s in slugs if s in enabled and s in FR_AGENCIES), None)
+        primary = primary_agency(slugs, enabled)
         if primary is None:
             return None
 
@@ -71,12 +92,12 @@ class FederalRegisterCollector(BaseCollector):
         title = (doc.get("title") or "").strip()
         if not url or not title:
             return None
-        abstract = clean_text(doc.get("abstract") or "")
+        abstract = strip_fr_boilerplate(clean_text(doc.get("abstract") or ""))
         body_url = absolute_url(url, doc.get("body_html_url") or "")
         content = abstract
         if body_url:
             try:
-                content = clean_text(self.get(body_url).text) or abstract
+                content = strip_fr_boilerplate(clean_text(self.get(body_url).text)) or abstract
             except Exception as exc:
                 self.warn(source, exc)
 
