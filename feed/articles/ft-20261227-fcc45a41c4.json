@@ -1,0 +1,39 @@
+{
+  "source": "ft_rss",
+  "title": "Trump will not sign China export controls bill but says it will become law",
+  "url": "https://www.ft.com/content/120bf049-ffde-40fb-bb4c-41c19b6a989d",
+  "published_at": "2026-12-27T23:35:47Z",
+  "content_text": "President reverses pledge to sign legislation, saying it is ‘bad and dangerous’ for the US",
+  "agency_group": "FT",
+  "raw_category": "",
+  "source_metadata": {
+    "paywalled": true,
+    "content_scope": "rss_summary",
+    "guid": "120bf049-ffde-40fb-bb4c-41c19b6a989d"
+  },
+  "attachments": [],
+  "fetched_at": "2026-12-28T15:52:15Z",
+  "content_truncated": false,
+  "match_tracks": [
+    "CHINA_SANCTIONS"
+  ],
+  "matched_rules": [
+    "china:China",
+    "sanctions:export controls"
+  ],
+  "ai_summary_zh": "特朗普表示不会签署一项对华出口管制法案，但称该法案将成为法律。他推翻了此前签署该立法的承诺，并称该法案对美国“糟糕且危险”。报道为付费墙摘要，未披露法案号、具体管制措施或涉及的中国实体。",
+  "ai_reason_zh": "标题与导语实质涉及对华出口管制立法，属于经济制裁与出口管制范畴，且直接指向中国，符合 ft_rss 的保留标准；摘要未提供法案号、具体实体或条款，故仅依据标题与导语提炼。",
+  "ai_title_zh": "特朗普称不会签署对华出口管制法案，但表示其将成为法律",
+  "ai_translation_zh": "特朗普将不会签署对华出口管制法案，但表示该法案将成为法律。\n\n总统推翻了此前签署该立法的承诺，称该法案对美国“糟糕且危险”。",
+  "is_china_related": true,
+  "china_focus_zh": "报道涉及美国对华出口管制立法（标题称“China export controls bill”），但所给摘要未载明具体中国实体或个人名称、清单或条款，无法逐项列明。",
+  "legislative_stage": "",
+  "legislative_stage_label": "",
+  "is_stage_update": false,
+  "id": "ft-20261227-fcc45a41c4",
+  "agency_label": "金融时报 FT",
+  "article_path": "articles/ft-20261227-fcc45a41c4.json",
+  "web_archive_path": "web/ft-20261227-fcc45a41c4.html",
+  "content_excerpt": "President reverses pledge to sign legislation, saying it is ‘bad and dangerous’ for the US",
+  "content_length": 90
+}

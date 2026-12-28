@@ -1,0 +1,40 @@
+{
+  "source": "ft_rss",
+  "title": "US chip controls would cause ‘massive shocks’ to supply chains, warns China",
+  "url": "https://www.ft.com/content/a1c420b6-a0a0-48f5-8b28-5b22ade35aa2",
+  "published_at": "2026-12-25T18:18:55Z",
+  "content_text": "Beijing’s commerce ministry responds to Donald Trump’s decision to sign curbs despite trade truce",
+  "agency_group": "FT",
+  "raw_category": "",
+  "source_metadata": {
+    "paywalled": true,
+    "content_scope": "rss_summary",
+    "guid": "a1c420b6-a0a0-48f5-8b28-5b22ade35aa2"
+  },
+  "attachments": [],
+  "fetched_at": "2026-12-28T15:52:15Z",
+  "content_truncated": false,
+  "match_tracks": [
+    "CHINA_SANCTIONS"
+  ],
+  "matched_rules": [
+    "china:China",
+    "china:Beijing",
+    "sanctions:chip controls"
+  ],
+  "ai_summary_zh": "中国商务部回应唐纳德·特朗普决定签署芯片出口管制措施。中方警告称，该管制将对供应链造成“巨大冲击”。报道指出，此举发生在贸易休战背景下。",
+  "ai_reason_zh": "该报道实质涉及美国对华芯片出口管制（chip controls），且中国商务部（Beijing’s commerce ministry）作为中国主体作出回应，符合 CHINA_SANCTIONS 的涉华制裁与出口管制焦点；仅依据所给标题、导语和分类标签提炼，未涉及付费墙内正文。",
+  "ai_title_zh": "中国警告：美国芯片管制将对供应链造成“巨大冲击”",
+  "ai_translation_zh": "中国警告称，美国的芯片管制将对供应链造成“巨大冲击”。北京商务部回应了唐纳德·特朗普在贸易休战背景下仍决定签署限制措施一事。",
+  "is_china_related": true,
+  "china_focus_zh": "中国商务部（Beijing’s commerce ministry）就唐纳德·特朗普（Donald Trump）决定签署芯片出口管制措施作出回应，警告该管制将对供应链造成“巨大冲击”。材料未载明具体实体、个人、清单名称或条款。",
+  "legislative_stage": "",
+  "legislative_stage_label": "",
+  "is_stage_update": false,
+  "id": "ft-20261225-83a209df2e",
+  "agency_label": "金融时报 FT",
+  "article_path": "articles/ft-20261225-83a209df2e.json",
+  "web_archive_path": "web/ft-20261225-83a209df2e.html",
+  "content_excerpt": "Beijing’s commerce ministry responds to Donald Trump’s decision to sign curbs despite trade truce",
+  "content_length": 97
+}

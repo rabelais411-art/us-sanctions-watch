@@ -1,0 +1,59 @@
+{
+  "source": "nyt_rss",
+  "title": "In Shenzhen’s Electronics Bazaar, a Chinese Dream and a U.S. Headache",
+  "url": "https://www.nytimes.com/2026/12/27/world/asia/china-russia-shenzhen-chips.html",
+  "published_at": "2026-12-27T05:01:11Z",
+  "content_text": "The city’s hardware market celebrates grit and self-made fortunes. It is also where parts for Russia’s war machine can change hands.",
+  "agency_group": "NYT",
+  "raw_category": "Electronics · Shopping and Retail · International Relations · United States International Relations · International Trade and World Market",
+  "source_metadata": {
+    "paywalled": true,
+    "content_scope": "rss_summary",
+    "categories": [
+      "Electronics",
+      "Shopping and Retail",
+      "International Relations",
+      "United States International Relations",
+      "International Trade and World Market",
+      "Arms Trade",
+      "Embargoes and Sanctions",
+      "Computer Chips",
+      "Drones (Pilotless Planes)",
+      "Russian Invasion of Ukraine (2022)",
+      "Artificial Intelligence",
+      "China",
+      "Shenzhen (China)",
+      "NVIDIA Corporation",
+      "Russia",
+      "Iran"
+    ]
+  },
+  "attachments": [],
+  "fetched_at": "2026-12-28T15:52:15Z",
+  "content_truncated": false,
+  "match_tracks": [
+    "CHINA_SANCTIONS"
+  ],
+  "matched_rules": [
+    "china:China",
+    "china:Chinese",
+    "china:Shenzhen",
+    "sanctions:Sanctions",
+    "category:Embargoes and Sanctions"
+  ],
+  "ai_summary_zh": "报道以深圳电子硬件市场为切入点，描述当地对拼搏精神和白手起家财富的推崇。导语同时指出，该市场也是俄罗斯战争机器所需零部件可能转手的地方。文章将这一现象置于美中关系、国际贸易、军火贸易及制裁与禁运的背景下讨论。",
+  "ai_reason_zh": "标题与导语实质涉及深圳电子零部件可能流向俄罗斯战争机器，触及制裁规避与出口管制议题，并实质涉及中国深圳，符合 CHINA_SANCTIONS 保留条件；因属付费墙外摘要，仅依据所给标题、导语和分类标签提炼。",
+  "ai_title_zh": "深圳电子市场：中国梦想与美国难题",
+  "ai_translation_zh": "在深圳的电子集市，既有中国梦想，也有美国的头疼。\n\n这座城市的硬件市场颂扬坚韧与白手起家的财富。这里也是俄罗斯战争机器所需零部件可能转手的地方。",
+  "is_china_related": true,
+  "china_focus_zh": "报道聚焦中国深圳的电子硬件市场，称俄罗斯战争机器所需零部件可在此转手；材料未载明具体中国大陆、香港或澳门实体或个人名称，也未载明具体制裁清单、条款或措施。",
+  "legislative_stage": "",
+  "legislative_stage_label": "",
+  "is_stage_update": false,
+  "id": "nyt-20261227-c079e9b78b",
+  "agency_label": "纽约时报 NYT",
+  "article_path": "articles/nyt-20261227-c079e9b78b.json",
+  "web_archive_path": "web/nyt-20261227-c079e9b78b.html",
+  "content_excerpt": "The city’s hardware market celebrates grit and self-made fortunes. It is also where parts for Russia’s war machine can change hands.",
+  "content_length": 132
+}

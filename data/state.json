@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-28T14:06:25Z",
+  "updated_at": "2026-12-28T15:52:15Z",
   "seen_ids": {
     "fr-20261216-0a32e1a0f2": {
       "url": "https://www.federalregister.gov/documents/2026/12/16/2026-25537/notice-of-removal-of-designated-chinese-military-company",
@@ -259,6 +259,27 @@
         "dingtalk"
       ],
       "retired": true
+    },
+    "ft-20261225-83a209df2e": {
+      "url": "https://www.ft.com/content/a1c420b6-a0a0-48f5-8b28-5b22ade35aa2",
+      "title_hash": "94c48adcbc32c71242260ae02a60727ceaa8230b",
+      "first_seen_at": "2026-12-28T15:52:15Z",
+      "notified": false,
+      "pushed_channels": []
+    },
+    "nyt-20261227-c079e9b78b": {
+      "url": "https://www.nytimes.com/2026/12/27/world/asia/china-russia-shenzhen-chips.html",
+      "title_hash": "32e2ab5dd3e1bb330077238db0594d7d8ee3a21c",
+      "first_seen_at": "2026-12-28T15:52:15Z",
+      "notified": false,
+      "pushed_channels": []
+    },
+    "ft-20261227-fcc45a41c4": {
+      "url": "https://www.ft.com/content/120bf049-ffde-40fb-bb4c-41c19b6a989d",
+      "title_hash": "29ca975a22eb9fc9eef5f49c2a6581c532833b8f",
+      "first_seen_at": "2026-12-28T15:52:15Z",
+      "notified": false,
+      "pushed_channels": []
     }
   },
   "seen_urls": {
@@ -289,7 +310,10 @@
     "https://www.federalregister.gov/documents/2026/12/23/2026-26205/whistleblower-incentives-and-protections": "fr-20261223-5d25881a2c",
     "https://www.govinfo.gov/content/pkg/BILLS-119s6088cps/html/BILLS-119s6088cps.htm": "govinfo-20261224-fbcb9d18b5",
     "https://www.federalregister.gov/documents/2026/12/28/2026-26296/notice-of-ofac-sanctions-actions": "fr-20261228-cc6b2efb2f",
-    "https://www.federalregister.gov/documents/2026/12/28/2026-26341/crystalline-silicon-photovoltaic-cells-whether-or-not-assembled-into-modules-from-the-peoples": "fr-20261228-9fdda8b7dd"
+    "https://www.federalregister.gov/documents/2026/12/28/2026-26341/crystalline-silicon-photovoltaic-cells-whether-or-not-assembled-into-modules-from-the-peoples": "fr-20261228-9fdda8b7dd",
+    "https://www.ft.com/content/a1c420b6-a0a0-48f5-8b28-5b22ade35aa2": "ft-20261225-83a209df2e",
+    "https://www.nytimes.com/2026/12/27/world/asia/china-russia-shenzhen-chips.html": "nyt-20261227-c079e9b78b",
+    "https://www.ft.com/content/120bf049-ffde-40fb-bb4c-41c19b6a989d": "ft-20261227-fcc45a41c4"
   },
   "bill_stages": {
     "119-s-6088": [
