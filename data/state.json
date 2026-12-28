@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-28T15:52:15Z",
+  "updated_at": "2026-12-28T15:53:06Z",
   "seen_ids": {
     "fr-20261216-0a32e1a0f2": {
       "url": "https://www.federalregister.gov/documents/2026/12/16/2026-25537/notice-of-removal-of-designated-chinese-military-company",
@@ -264,22 +264,28 @@
       "url": "https://www.ft.com/content/a1c420b6-a0a0-48f5-8b28-5b22ade35aa2",
       "title_hash": "94c48adcbc32c71242260ae02a60727ceaa8230b",
       "first_seen_at": "2026-12-28T15:52:15Z",
-      "notified": false,
-      "pushed_channels": []
+      "notified": true,
+      "pushed_channels": [
+        "dingtalk"
+      ]
     },
     "nyt-20261227-c079e9b78b": {
       "url": "https://www.nytimes.com/2026/12/27/world/asia/china-russia-shenzhen-chips.html",
       "title_hash": "32e2ab5dd3e1bb330077238db0594d7d8ee3a21c",
       "first_seen_at": "2026-12-28T15:52:15Z",
-      "notified": false,
-      "pushed_channels": []
+      "notified": true,
+      "pushed_channels": [
+        "dingtalk"
+      ]
     },
     "ft-20261227-fcc45a41c4": {
       "url": "https://www.ft.com/content/120bf049-ffde-40fb-bb4c-41c19b6a989d",
       "title_hash": "29ca975a22eb9fc9eef5f49c2a6581c532833b8f",
       "first_seen_at": "2026-12-28T15:52:15Z",
-      "notified": false,
-      "pushed_channels": []
+      "notified": true,
+      "pushed_channels": [
+        "dingtalk"
+      ]
     }
   },
   "seen_urls": {
