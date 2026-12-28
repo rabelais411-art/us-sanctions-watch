@@ -21,7 +21,8 @@ def build_notifiers(
             email_attachment_threshold_bytes=settings.rules["general"]["email_attachment_threshold_bytes"],
         ),
         FeishuNotifier(environ=environ, base_web_url=base_web_url),
-        DingTalkNotifier(environ=environ, base_web_url=base_web_url),
+        DingTalkNotifier(environ=environ, base_web_url=base_web_url,
+                         dingtalk_config=settings.rules.get("dingtalk")),
     ]
 
 

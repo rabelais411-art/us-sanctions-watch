@@ -1,0 +1,270 @@
+"""DingTalk card renderers. The wire budget includes the entire JSON envelope."""
+
+from __future__ import annotations
+
+import json
+import re
+from collections import Counter
+from datetime import timedelta
+from urllib.parse import quote
+
+from ..models import AGENCY_LABELS, EXTERNAL_AGENCIES, OFFICIAL_AGENCIES, Article, parse_date
+from .base import article_labels, tracks, web_url
+
+_LIMIT = 16_000
+
+
+def _markdown(value: str, *, multiline: bool = False) -> str:
+    text = value.replace("\r\n", "\n").replace("\r", "\n") if multiline else " ".join(value.split())
+    text = re.sub(r"([\\*_{}\[\]()<>#!|~`])", r"\\\1", text)
+    # Neutralize list and heading markers at the start of individual lines.
+    text = re.sub(r"(?m)^([ \t]*)([+=-])", r"\1\\\2", text)
+    return re.sub(r"(?m)^([ \t]*[0-9]+)\.(?=\s)", r"\1\\.", text)
+
+
+def _size(value: dict | str) -> int:
+    # Include the envelope, title and JSON escapes in the webhook byte budget.
+    return len(json.dumps(value, ensure_ascii=False).encode("utf-8"))
+
+
+def _shorten(text: str, excess: int, suffix: str, minimum: int = 0) -> str:
+    # Search the escaped text by character, never cutting a UTF-8 sequence.
+    budget = _size(text) - excess
+    low, high = min(minimum, len(text)), min(len(text), _LIMIT)
+    while low < high:
+        mid = (low + high + 1) // 2
+        if _size(text[:mid] + suffix) <= budget:
+            low = mid
+        else:
+            high = mid - 1
+    return text if low == len(text) else text[:low].rstrip("\\ \n") + suffix
+
+
+def format_beijing_time(iso_str: str) -> str:
+    utc = parse_date(iso_str)
+    if not (utc.hour or utc.minute or utc.second or utc.microsecond):
+        return utc.strftime("%Y-%m-%d")
+    return (utc + timedelta(hours=8)).strftime("%Y-%m-%d %H:%M (北京时间)")
+
+
+def safe_structured_markdown(text: str) -> str:
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
+    text = re.sub(r"([\\*_{}\[\]()<>!|~`])", r"\\\1", text)
+    return re.sub(r"(?m)^([ \t]*)(#+|={2,}|-{3,})", r"\1\\\2", text)
+
+
+def _root(base_web_url: str | None) -> str:
+    base = web_url((base_web_url or "").strip().rstrip("/"))
+    return base if base and not any(c in base for c in "?#\r\n ") else ""
+
+
+def article_action_links(article: Article, base_web_url: str) -> list[tuple[str, str]]:
+    links = []
+    if base := _root(base_web_url):
+        links.append(("📖 查看云端中英全文", f"{base}/{article.web_archive_path}"))
+    if url := web_url(article.url):
+        if article.agency_group == "WIKIRAN":
+            label = "🕵️ 打开 WikIran 调查原文"
+        elif article.agency_group in EXTERNAL_AGENCIES:
+            label = "📰 打开外媒原文"
+        else:
+            label = "🏛️ 打开美国官方原文"
+        links.append((label, url))
+    count = 0
+    for attachment in article.attachments:
+        url = web_url(attachment.get("url") or "")
+        if not url or any(c in url for c in "\r\n"):
+            continue
+        label = " ".join((attachment.get("label") or "").split())[:32] or "文件"
+        prefix = "📄 原文附件：" if article.agency_group in EXTERNAL_AGENCIES else "📄 官方附件："
+        links.append((prefix + label, url))
+        count += 1
+        if count == 2:
+            break
+    return links
+
+
+def _link(label: str, url: str) -> str:
+    target = quote(url, safe=":/?&=%+#@!$'*,;")
+    return f"[{_markdown(label)}]({target})"
+
+
+def _card(title, text, links, action=True, mobiles=(), at_all=False):
+    content = {"title": title[:240], "text": text}
+    if action and links:
+        content.update(btnOrientation="0", btns=[
+            {"title": label, "actionURL": url} for label, url in links
+        ])
+        return {"msgtype": "actionCard", "actionCard": content}
+    if links:
+        content["text"] += "\n\n---\n\n" + "\n\n".join(_link(*link) for link in links)
+    payload = {"msgtype": "markdown", "markdown": content}
+    if mobiles:
+        payload["at"] = {"atMobiles": list(mobiles), "isAtAll": False}
+        content["text"] += "\n\n" + " ".join("@" + mobile for mobile in mobiles)
+    elif at_all:
+        payload["at"] = {"isAtAll": True}
+    return payload
+
+
+def build_article_payload(article: Article, base_web_url: str = "", *, card_mode="compact",
+                          use_action_card=True, at_mobiles=(), at_all=False) -> dict:
+    labels = article_labels(article)
+    zh = " ".join(article.ai_title_zh.split())
+    title = f"{labels.prefix} {zh or article.title}"
+    parts = {"title": "### " + _markdown(title)}
+    if zh:
+        parts["original"] = "> 原标题：" + _markdown(article.title)
+    meta = f"**{article.agency_label}** · {format_beijing_time(article.published_at)} · {tracks(article)}"
+    parts["meta"] = meta + (f" · **{labels.stage}**" if labels.stage else "") + "\n\n---"
+    if labels.focus:
+        parts["focus"] = "**涉华专项标注**\n\n" + safe_structured_markdown(labels.focus)
+    guide = article.ai_summary_zh.strip()
+    if guide:
+        parts["guide"] = "**核心导读**\n\n" + safe_structured_markdown(guide)
+    if card_mode == "full" and article.ai_translation_zh.strip():
+        parts["body"] = "**中文译文**\n\n" + safe_structured_markdown(article.ai_translation_zh)
+    elif (not guide or card_mode == "full") and article.content_excerpt:
+        parts["body"] = "**英文原文摘录**\n\n" + _markdown(article.content_excerpt, multiline=True)
+    if article.source_metadata.get("paywalled") is True:
+        parts["notice"] = "> 注：外媒报道仅收录官方RSS公开导语，完整正文请打开原文链接。"
+
+    links = article_action_links(article, base_web_url)
+
+    def render():
+        return _card(title, "\n\n".join(parts.values()), links, use_action_card, at_mobiles, at_all)
+
+    # Preserve headings, links and mentions. Never cut a signed URL in half.
+    payload = render()
+    for key in ("body", "guide", "original", "title", "focus"):
+        excess = _size(payload) - _LIMIT
+        if excess <= 0:
+            return payload
+        if key in parts and len(parts[key]) > 100:
+            parts[key] = _shorten(parts[key], excess, "…", minimum=96)
+            payload = render()
+    while links and _size(payload) > _LIMIT:
+        links.remove(max(links, key=lambda pair: _size(pair[1])))
+        payload = render()
+    if _size(payload) > _LIMIT:
+        raise ValueError("DingTalk mention list exceeds message budget")
+    return payload
+
+
+def _home(base_web_url):
+    base = _root(base_web_url)
+    return [("📖 查看云端归档首页", base + "/")] if base and _size(base) < 3000 else []
+
+
+def _entry(i, article, base, *, summary=False):
+    title = _markdown((article.ai_title_zh.strip() or article.title)[:160])
+    line = f"{i}. **{title}**\n\n{article.agency_label} · {article.published_at[:10]}"
+    if article.legislative_stage_label:
+        line += " · " + article.legislative_stage_label
+    if summary:
+        brief = article.ai_summary_zh.strip() or article.content_excerpt
+        if brief:
+            line += "\n\n" + _markdown(brief[:120])
+    for label, url in article_action_links(article, base):
+        if label.startswith("📄"):
+            break
+        original = "原文" if article.agency_group in EXTERNAL_AGENCIES else "官方原文"
+        link = _link("云端全文" if label.startswith("📖") else original, url)
+        if _size(line + link) < 9500:
+            line += " · " + link
+    return line
+
+
+def build_burst_digest_payload(articles, base_web_url="", *, use_action_card=True,
+                               at_mobiles=(), at_all=False, id_groups=None) -> list[dict]:
+    """Record each slice alongside its payload without adding metadata to the wire."""
+    title = f"🌐 全球制裁与管制常规动态合集（本轮共 {len(articles)} 条）"
+    links = _home(base_web_url)
+    payloads, rows, ids = [], [], []
+
+    def render():
+        return _card(title, "### " + title + "\n\n" + "\n\n".join(rows), links,
+                     use_action_card, at_mobiles, at_all)
+
+    def flush():
+        payload = render()
+        if _size(payload) > _LIMIT:
+            raise ValueError("DingTalk digest entry exceeds message budget")
+        payloads.append(payload)
+        if id_groups is not None:
+            id_groups.append(ids.copy())
+        rows.clear()
+        ids.clear()
+
+    for i, article in enumerate(articles, 1):
+        rows.append(_entry(i, article, base_web_url, summary=True))
+        if ids and _size(render()) > _LIMIT:
+            last = rows.pop()
+            flush()
+            rows.append(last)
+        ids.append(article.id)
+    if ids:
+        flush()
+    return payloads
+
+
+def build_weekly_digest_payload(articles, *, start_dt, end_dt, base_web_url, health_failures,
+                                heartbeat_when_empty, use_action_card=True) -> dict | None:
+    if not articles and not heartbeat_when_empty:
+        return None
+    title = ("📊 美国制裁与立法态势周报" if articles else "💓 美国制裁监测 · 每周巡检存活心跳")
+    title += f"（{start_dt:%m.%d} - {end_dt:%m.%d}）"
+    china = [a for a in articles if article_labels(a).focus]
+    official = [a for a in china if a.agency_group in OFFICIAL_AGENCIES]
+    external = [a for a in china if a.agency_group in EXTERNAL_AGENCIES]
+    congress = [a for a in articles if a.agency_group == "CONGRESS"]
+    other = [a for a in articles if not article_labels(a).focus and a.agency_group != "CONGRESS"]
+    counts = Counter(a.agency_group for a in articles)
+    distribution = " · ".join(f"{label} {counts[key]}" for key, label in AGENCY_LABELS.items())
+    failures = [key for key, row in health_failures.items() if row.get("consecutive_failures", 0)]
+    health = "正常" if not failures else f"{len(failures)} 项异常，" + _markdown("、".join(failures)[:300])
+    parts = [f"### {title}", "**本周概览**",
+             f"共 {len(articles)} 条 · 涉华 {len(china)} 条 · 国会立法 {len(congress)} 条",
+             distribution, "信源健康状态：" + health]
+    links = _home(base_web_url)
+    notice = "篇幅有限，更多动态请查看云端归档首页。" if links else "篇幅有限，更多动态请查看完整归档。"
+
+    def render(extra=""):
+        return _card(title, "\n\n".join(parts) + extra, links, use_action_card)
+
+    truncated = False
+    if articles:
+        for label, group in (("🔴本周官方涉华重点动态", official), ("🕵️/📰开源调查与外媒涉华报道", external),
+                             ("🏛️国会实质立法推进", congress),
+                             ("🌐全球其他管制与提示", other)):
+            parts.append("#### " + label)
+            if not group:
+                parts.append("无")
+            if truncated and group:
+                parts.append(f"共 {len(group)} 条")
+                continue
+            for i, article in enumerate(group, 1):
+                parts.append(_entry(i, article, base_web_url))
+                if _size(render("\n\n" + notice)) > _LIMIT - 512:
+                    parts.pop()
+                    truncated = True
+                    break
+    if truncated:
+        parts.append(notice)
+    return render()
+
+
+def build_ops_alert_payload(alerts, base_web_url="", *, use_action_card=True) -> dict:
+    recovered = all(a.kind.endswith("_recovered") for a in alerts)
+    title = "✅【系统巡检恢复】" if recovered else "⚠️【系统巡检告警】"
+    parts = ["### " + title]
+    links = _home(base_web_url)
+    for alert in alerts:
+        name = "LLM 复核" if alert.source == "_llm_review" else _markdown(alert.source[:100])
+        status = ("已恢复" if alert.kind.endswith("_recovered") else
+                  f"连续失败 {alert.consecutive_failures} 次 · {_markdown(alert.last_error[:64])}")
+        parts.append(f"**{name}** {status}")
+        if _size(_card(title, "\n\n".join(parts), links, use_action_card)) > _LIMIT:
+            parts.pop()
+            break
+    return _card(title, "\n\n".join(parts), links, use_action_card)

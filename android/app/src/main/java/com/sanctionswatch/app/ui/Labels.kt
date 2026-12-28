@@ -22,6 +22,9 @@ fun agencyLabel(code: String, short: Boolean = false): Int = when (code) {
     "FINCEN" -> if (short) R.string.short_fincen else R.string.fincen
     "DOD" -> if (short) R.string.short_dod else R.string.dod
     "COMMERCE" -> if (short) R.string.short_commerce else R.string.commerce
+    "WIKIRAN" -> if (short) R.string.short_wikiran else R.string.wikiran
+    "FT" -> if (short) R.string.short_ft else R.string.ft
+    "NYT" -> if (short) R.string.short_nyt else R.string.nyt
     else -> R.string.agency_other
 }
 

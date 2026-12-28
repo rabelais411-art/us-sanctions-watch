@@ -338,6 +338,12 @@ def test_cli_offline_rss_to_feed_and_redacted_preview(tmp_path, monkeypatch, cap
 
 
 def test_cli_test_only_group_expansion_and_failure_redaction(monkeypatch, capsys):
+    external = {"wikiran", "ft_rss", "nyt_rss", "nyt_api"}
+    assert external <= pipeline.select_sources(None)
+    assert pipeline.select_sources(["wikiran", "ft_rss", "nyt_rss"]) == external
+    assert pipeline.select_sources(["nyt_api"]) == {"nyt_api"}
+    monkeypatch.setenv("NYT_API_KEY", "mock-nyt")
+    assert cli._preview("NYT mock-nyt") == "NYT ***"
     assert pipeline.select_sources(["fincen", "congress"]) == {
         "fincen_advisories", "fincen_press", "fincen_enforcement", "govinfo_bills", "govinfo_plaw",
         "congress_api",
@@ -437,13 +443,37 @@ def test_mirror_build_commands_only_run_in_target(sync, tmp_path, monkeypatch):
 def test_ci_triggers_notifier_env_and_artifacts():
     folder = ROOT / "ci_workflows"
     monitor = yaml.safe_load((folder / "monitor.yml").read_text("utf-8"))
-    assert monitor["on"]["schedule"] == [{"cron": "*/30 * * * *"}]
-    assert set(monitor["on"]["workflow_dispatch"]["inputs"]) == {"since_days", "no_notify", "repair_feed"}
-    steps = monitor["jobs"]["monitor"]["steps"]
-    env = next(s["env"] for s in steps if "sanctions-watch --config" in s.get("run", ""))
+    assert monitor["on"]["schedule"] == [{"cron": "*/30 * * * *"}, {"cron": "0 1 * * 1"}]
+    inputs = monitor["on"]["workflow_dispatch"]["inputs"]
+    assert set(inputs) == {"since_days", "no_notify", "repair_feed", "weekly_digest"}
+    assert inputs["weekly_digest"]["type"] == "boolean" and inputs["weekly_digest"]["default"] is False
+    assert monitor["concurrency"]["cancel-in-progress"] is False
+    jobs = monitor["jobs"]
+    assert set(jobs) == {"monitor", "deploy", "notify"}
+    assert {"publish", "notify", "weekly"} <= jobs["monitor"]["outputs"].keys()
+    steps = jobs["monitor"]["steps"]
+    collect = next(s for s in steps if s.get("id") == "collect")
+    assert all(flag in collect["run"] for flag in ("--repair-feed", "--no-notify", "--github-output"))
+    for name in ("LLM_API_KEY", "LLM_API_BASE", "LLM_MODEL", "CONGRESS_API_KEY", "NYT_API_KEY"):
+        assert collect["env"][name] == "$" + "{{ secrets." + name + " }}"
+    commit = next(s for s in steps if s.get("id") == "commit")
+    assert "has_pending_notify" in commit["env"]["PENDING"]
+    assert "inputs.weekly_digest" in commit["env"]["WEEKLY"]
+    assert "inputs.no_notify" in commit["env"]["ALLOW_SEND"]
+    assert jobs["deploy"]["needs"] == "monitor"
+    assert jobs["deploy"]["if"] == "needs.monitor.outputs.publish == 'true'"
+    notify = jobs["notify"]
+    assert notify["needs"] == ["monitor", "deploy"]
+    for condition in ("always()", "needs.monitor.result == 'success'", "needs.deploy.result == 'success'",
+                      "outputs.publish != 'true'", "outputs.notify == 'true'", "outputs.weekly == 'true'"):
+        assert condition in notify["if"]
+    delivery = next(s for s in notify["steps"] if "--notify-only" in s.get("run", ""))
+    assert "--weekly-digest" in delivery["run"]
+    assert "git pull --rebase -X theirs" in notify["steps"][-1]["run"]
+    env = delivery["env"]
     for name in ("SMTP_USER", "SMTP_PASS", "SMTP_HOST", "SMTP_PORT", "SMTP_TO", "FEISHU_WEBHOOK_URL",
                  "FEISHU_WEBHOOK_SECRET", "DINGTALK_WEBHOOK_URL", "DINGTALK_WEBHOOK_SECRET",
-                 "LLM_API_KEY", "LLM_API_BASE", "LLM_MODEL", "CONGRESS_API_KEY"):
+                 "DINGTALK_AT_MOBILES", "DINGTALK_AT_ALL"):
         assert env[name] == "$" + "{{ secrets." + name + " }}"
     assert "base_url" in env["FEED_BASE_WEB_URL"]
     actions = {s.get("uses") for job in monitor["jobs"].values() for s in job["steps"]}

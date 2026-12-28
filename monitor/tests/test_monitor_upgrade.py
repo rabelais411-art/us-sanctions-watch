@@ -11,7 +11,7 @@ from bs4 import BeautifulSoup
 
 from sanctions_watch import cli, pipeline
 from sanctions_watch.config import load_config
-from sanctions_watch.models import Article, deduplicate, normalized_title_key, unique_articles
+from sanctions_watch.models import AGENCY_LABELS, Article, deduplicate, normalized_title_key, unique_articles
 from sanctions_watch.notifiers import build_notifiers
 from sanctions_watch.publisher import FeedBuilder, SourceHealthStore, StateStore
 from sanctions_watch.publisher.state_store import _legacy_title_key
@@ -121,7 +121,7 @@ def test_css_atom_email_and_file_stability(tmp_path):
     html = BeautifulSoup((tmp_path / "index.html").read_text("utf-8"), "html.parser")
     assert html.select_one('header a[href="feed.xml"]')
     assert len(html.select("input[type=radio][name=track]")) == 4
-    assert len(html.select("input[type=radio][name=agency]")) == 6
+    assert len(html.select("input[type=radio][name=agency]")) == len(AGENCY_LABELS) + 1
     assert len(html.select("input[checked]")) == 2
     assert html.select_one('li[data-agency=OFAC][data-track-china="1"][data-track-guidance="0"]')
     assert "prefers-color-scheme: dark" in html.style.string and ":has(" in html.style.string

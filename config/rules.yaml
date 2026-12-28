@@ -151,6 +151,23 @@ sanctions_restriction_signals:
     - "\\bforeign adversary\\b"
     - "\\bcountry of concern\\b"
 
+# 外部调查与外媒渠道（WikIran / FT / NYT）补充的实质制裁规避、影子网络与出口禁令强信号
+external_media_sanctions_signals:
+  - "\\bsanctions? evasion\\b"
+  - "\\bevad(?:e|ed|es|ing) (?:us |u\\.s\\. |western |international )?sanctions?\\b"
+  - "\\bcircumvent(?:s|ed|ing|ion)? (?:us |u\\.s\\. |western |international )?sanctions?\\b"
+  - "\\bfront compan(?:y|ies)\\b"
+  - "\\bshadow fleet\\b"
+  - "\\bdark fleet\\b"
+  - "\\bghost fleet\\b"
+  - "\\bshadow banking\\b"
+  - "\\bteapot refiner(?:y|ies)\\b"
+  - "\\bchip (?:ban|bans|curb|curbs|controls?|restrictions?)\\b"
+  - "\\bexport (?:ban|bans|curb|curbs|restrictions?)\\b"
+  - "\\btech(?:nology)? (?:curb|curbs|export restrictions?|blacklist)\\b"
+  - "\\btrade blacklist\\b"
+  - "\\bblacklist(?:ed|ing)?\\b"
+
 # 通道B：全局制裁合规提示、指引与分析信号（无论是否涉华）
 guidance_alert_signals:
   title_or_category:
@@ -236,6 +253,31 @@ sources:
     # 法案文本仅扫描标题+前N字符以防在无关长文背景段落误报
     bill_scan_chars: 18000
     max_items_per_run: 40
+  wikiran:
+    enabled: true
+    listing_urls:
+      - "https://wikiran.org/search?tabType=articles"
+      - "https://wikiran.org/leaks"
+    max_items_per_run: 15
+  ft_rss:
+    enabled: true
+    feed_urls:
+      - "https://www.ft.com/china?format=rss"
+      - "https://www.ft.com/us-china-relations?format=rss"
+      - "https://www.ft.com/global-trade?format=rss"
+      - "https://www.ft.com/world?format=rss"
+      - "https://www.ft.com/world/us?format=rss"
+      - "https://www.ft.com/companies/technology?format=rss"
+    max_items_per_run: 35
+  nyt_rss:
+    enabled: true
+    feed_urls:
+      - "https://rss.nytimes.com/services/xml/rss/nyt/World.xml"
+      - "https://rss.nytimes.com/services/xml/rss/nyt/AsiaPacific.xml"
+      - "https://rss.nytimes.com/services/xml/rss/nyt/Business.xml"
+      - "https://rss.nytimes.com/services/xml/rss/nyt/Economy.xml"
+      - "https://rss.nytimes.com/services/xml/rss/nyt/Politics.xml"
+    max_items_per_run: 40
 
 # Layer 2：可选LLM二次语义研判、涉华专项标注、中文标题与正文忠实中译
 llm_review:
@@ -247,9 +289,9 @@ llm_review:
   append_excerpt_note: true
   enabled_when_api_key_present: true
   timeout_seconds: 90
-  # 核心正文输入上限（搭配下方涉华周边段落摘录，兼顾速度与不漏文末涉华主体）
+  # 核心正文输入上限（搭配下方涉华周边段落摘录，兼顾速度与不漏文末及中部涉华主体）
   max_input_chars: 4500
-  max_china_excerpt_chars: 1500
+  max_china_excerpt_chars: 3600
   # 高置信度规则命中时：即使LLM超时/报错也必须放行推送（Fail-Open）
   fail_open_on_high_confidence: true
   # 仅对需要复核的来源或灰区启用LLM过滤否决；高置信度OFAC/BIS/FinCEN提示始终保留并生成导读与译文
@@ -262,3 +304,33 @@ llm_review:
     - "federal_register"
     - "fincen_press"
     - "fincen_enforcement"
+    - "wikiran"
+    - "ft_rss"
+    - "nyt_rss"
+    - "nyt_api"
+
+# 钉钉主力推送行为配置（v2.2）
+dingtalk:
+  # 卡片详略：compact（决策速览卡，默认）或 full（完整译文长卡）
+  card_mode: "compact"
+  # 卡片载体：smart（默认：不@时用ActionCard独立底部按钮，触发@时自动切Markdown）或 markdown
+  message_type: "smart"
+  # 强提醒范围：china_and_major_law（涉华+呈送总统/签署生效）| china_only | all | none
+  mention_policy: "china_and_major_law"
+  # 未配置 DINGTALK_AT_MOBILES 时，命中强提醒策略是否自动 @所有人
+  at_all_on_mention: true
+  # 外部开源调查与外媒渠道（WikIran / FT / NYT）默认用ActionCard按钮卡静默入群，不触发@所有人
+  mention_external_sources: false
+  # 同轮非涉华且非国会立法的常规动态数 >= 此阈值时自动合并为1张合集卡（0表示关闭）
+  burst_digest_threshold: 4
+  # 连续发送最小间隔秒数（60 / 3.1 < 20，严守钉钉20条/分钟限流红线）
+  min_interval_seconds: 3.1
+  # 钉钉限流或瞬时网络错误重试参数
+  max_retries: 2
+  retry_backoff_seconds: 4.0
+  # 系统自检告警（信源连续失败/恢复、LLM鉴权或连续失败/恢复）开关与冷却小时数
+  ops_alerts_enabled: true
+  ops_alert_cooldown_hours: 24
+  # 每周态势汇总简报回溯天数与零新增存活心跳开关
+  weekly_digest_days: 7
+  weekly_heartbeat_when_empty: true

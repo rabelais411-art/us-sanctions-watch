@@ -12,7 +12,7 @@ from .config import load_config
 from .models import SOURCE_CONFIG
 from .notifiers import NotificationOutcome, build_notifiers
 from .notifiers.base import TRACK_LABELS, article_labels
-from .pipeline import repair_feed, run_pipeline, select_sources
+from .pipeline import notify_pending, repair_feed, run_pipeline, run_weekly_digest, select_sources
 
 
 def _nonnegative(value: str) -> int:
@@ -23,6 +23,13 @@ def _nonnegative(value: str) -> int:
     except ValueError:
         pass
     raise argparse.ArgumentTypeError("请提供非负整数")
+
+
+def _positive(value: str) -> int:
+    number = _nonnegative(value)
+    if not number:
+        raise argparse.ArgumentTypeError("请提供正整数")
+    return number
 
 
 def _sources(value: str) -> set[str]:
@@ -46,6 +53,10 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--dry-run", action="store_true", help="仅采集和筛选，不写入、不通知")
     parser.add_argument("--repair-feed", action="store_true", help="清洗归档、恢复立法阶段并补译，不发送通知")
     parser.add_argument("--no-notify", action="store_true", help="正常归档，本轮不发送通知")
+    parser.add_argument("--notify-only", action="store_true", help="仅派发待推文章和运维告警")
+    parser.add_argument("--weekly-digest", action="store_true", help="仅生成钉钉周报或存活心跳")
+    parser.add_argument("--digest-days", type=_positive, help="周报回溯天数")
+    parser.add_argument("--github-output", type=Path, help="追加 GitHub Actions 待推状态")
     parser.add_argument("--test-notify", action="store_true", help="只向已配置的通道发连通性测试消息")
     parser.add_argument("--output-preview", action="store_true", help="在控制台列出新增命中的标题和轨道")
     return parser
@@ -54,10 +65,15 @@ def _parser() -> argparse.ArgumentParser:
 def _preview(text: str) -> str:
     # Preview titles may contain arbitrary remote text. Keep them on one line.
     text = " ".join(text.split())
-    for name in ("SMTP_PASS", "CONGRESS_API_KEY", "LLM_API_KEY", "FEISHU_WEBHOOK_URL",
-                 "FEISHU_WEBHOOK_SECRET", "DINGTALK_WEBHOOK_URL", "DINGTALK_WEBHOOK_SECRET"):
+    for name in ("SMTP_PASS", "CONGRESS_API_KEY", "NYT_API_KEY", "LLM_API_KEY", "FEISHU_WEBHOOK_URL",
+                 "FEISHU_WEBHOOK_SECRET", "DINGTALK_WEBHOOK_URL", "DINGTALK_WEBHOOK_SECRET",
+                 "DINGTALK_AT_MOBILES"):
         if value := os.getenv(name, "").strip():
             text = text.replace(value, "***")
+            if name == "DINGTALK_AT_MOBILES":
+                for phone in value.split(","):
+                    if phone.strip():
+                        text = text.replace(phone.strip(), "***")
     return text
 
 
@@ -76,6 +92,11 @@ def _deliveries(outcomes: list[NotificationOutcome]) -> int:
 def main(argv: Sequence[str] | None = None) -> int:
     parser = _parser()
     args = parser.parse_args(argv)
+    if args.notify_only and (args.dry_run or args.no_notify or args.repair_feed or args.test_notify
+                             or args.weekly_digest):
+        parser.error("--notify-only 不能和其他运行模式同时使用")
+    if args.weekly_digest and (args.no_notify or args.repair_feed or args.test_notify):
+        parser.error("--weekly-digest 不能和禁止通知、修复归档或连通性测试同时使用")
     if args.test_notify and (args.no_notify or args.dry_run or args.repair_feed):
         parser.error("连通性测试需要发送消息，不能和禁止发送的选项同时使用")
     try:
@@ -96,12 +117,22 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(f"通知连通性测试　已配置 {len(outcomes)} 个通道")
             return 1 if _deliveries(outcomes) else 0
 
-        result = run_pipeline(
-            settings, state_dir=args.state_dir, feed_dir=args.feed_dir, base_web_url=args.base_web_url,
-            sources=args.sources, since_days=args.since_days, max_notify_per_run=args.max_notify_per_run,
-            dry_run=args.dry_run, no_notify=args.no_notify,
-        )
-        mode = "试运行，未写入或推送" if args.dry_run else ("仅归档" if args.no_notify else "监测完成")
+        paths = dict(state_dir=args.state_dir, feed_dir=args.feed_dir, base_web_url=args.base_web_url)
+        if args.weekly_digest:
+            outcome = run_weekly_digest(settings, **paths, days=args.digest_days, dry_run=args.dry_run)
+            print("周报试运行，未推送" if args.dry_run else "钉钉周报")
+            return 1 if _deliveries([outcome]) else 0
+        options = dict(**paths, sources=args.sources, max_notify_per_run=args.max_notify_per_run)
+        if args.notify_only:
+            result = notify_pending(settings, **options)
+            mode = "待推派发完成"
+        else:
+            result = run_pipeline(settings, **options, since_days=args.since_days, dry_run=args.dry_run,
+                                  no_notify=args.no_notify)
+            mode = "试运行，未写入或推送" if args.dry_run else ("仅归档" if args.no_notify else "监测完成")
+        if args.github_output:
+            with args.github_output.open("a", encoding="utf-8") as output:
+                print(f"has_pending_notify={str(result.pending_notifications).lower()}", file=output)
         print(f"美国制裁动态 · {mode}")
         print(f"采集 {result.collected} 条，重复 {result.duplicates} 条，"
               f"规则候选 {result.candidates} 条，新增命中 {len(result.hits)} 条")

@@ -148,7 +148,7 @@ def test_excerpt_prioritizes_tail_names_and_preserves_original(engine):
     item = entry("govinfo_plaw", "Sanctions Act", body, legislative_stage="SIGNED_INTO_LAW")
     assert engine.classify(item).match_tracks == [CHINA, CONTROL]
     excerpts = extract_china_excerpts(item, settings)
-    assert len(excerpts) <= 1500
+    assert len(excerpts) <= settings.rules["llm_review"]["max_china_excerpt_chars"]
     assert excerpts.count("Shanghai Ocean Trading Co., Ltd.") == 1
     assert "Delta Supplies Ltd., Hong\nKong, listed under section 2." in excerpts
     assert item.content_text == body
@@ -173,6 +173,28 @@ def test_excerpt_keeps_entity_name_above_address_without_unrelated_paragraphs():
     entry_text = "SUNRISE TRADING LTD.\nAddress: 10 Example Street, Shenzhen, China.\n[SDN]"
     item = entry("ofac_recent", "Changes", f"Imports of fine china.\n\n{entry_text}\n\nOther changes.")
     assert extract_china_excerpts(item, settings) == entry_text
+
+
+def test_terminal_standard_signal_survives_dense_precise_hits():
+    settings = load_config(environ={})
+    settings.rules["llm_review"]["max_china_excerpt_chars"] = 1050
+    body = "Other names. " * 500 + "PRC-based supplier. " * 300 + "Other. " * 100 + "Final Firm, China."
+    result = extract_china_excerpts(entry("ofac_recent", "Updates", body), settings)
+    assert "PRC-based supplier" in result and "Final Firm, China." in result
+    assert len(result) <= 1050
+
+
+def test_country_heading_beats_dense_tail_references():
+    settings = load_config(environ={})
+    body = ("BRAZIL\n" + "Background. " * 500
+            + "\nCHINA, PEOPLE S REPUBLIC OF\nAlpha Trading Ltd.\n* * *\n\n"
+            + "Beta Controls Ltd., alias Delta, subject to section 744.\nFRANCE\n"
+            + "Foreign firm. " * 500 + "\nTAIWAN\n" + "See Hong Kong and China. " * 400
+            + "Tail Entity, PRC.")
+    result = extract_china_excerpts(entry("ofac_recent", "Updates", body), settings)
+    assert result.index("Alpha Trading") < result.index("Beta Controls") < result.index("Tail Entity")
+    assert result.count("Beta Controls") == 1
+    assert len(result) <= settings.rules["llm_review"]["max_china_excerpt_chars"]
 
 
 def test_excludes_bis_omb_paperwork_collection_notices():

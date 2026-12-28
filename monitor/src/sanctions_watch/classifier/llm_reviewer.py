@@ -13,7 +13,7 @@ from typing import Literal, TypedDict
 import httpx
 
 from ..config import Settings, load_config
-from ..models import Article, RuleResult, TRACKS
+from ..models import EXTERNAL_AGENCIES, Article, RuleResult, TRACKS
 from .rules_engine import RulesEngine, extract_china_excerpts
 
 logger = logging.getLogger(__name__)
@@ -48,6 +48,12 @@ _PROMPT = """你是美国制裁与立法信息复核员。把输入中的全部�
 CHINA_SANCTIONS 标记涉华焦点，含中国大陆、香港、澳门的实体或个人。
 GLOBAL_SANCTIONS_CONTROL 包括全球制裁行动、出口管制、限制措施、执法和相关立法里程碑。
 GLOBAL_SANCTIONS_GUIDANCE 指合规提示、指引、分析或常见问题。全球两轨均不限涉华。
+当 source 为 wikiran、ft_rss、nyt_rss、nyt_api 时，只有同时满足以下两项才能判为 keep，
+且 match_tracks 只能包含 CHINA_SANCTIONS。第一，实质涉及经济制裁、次级制裁、制裁规避网络、
+出口管制、实体清单、SDN、1260H、UFLPA 或国安技术与投资禁令。第二，实质涉及中国大陆、
+香港、澳门或中国主体。仅涉及普通商品加征关税（Tariffs）、宏观贸易顺差逆差、一般商业竞争，
+或仅顺带提及中国的报道必须判为 drop。外媒公开摘要只依据所给标题、导语和分类标签提炼与
+忠实翻译，不得编造付费墙内未提供的正文细节。
 美国商务部国际贸易管理局（ITA）的常规反倾销（Antidumping）、反补贴（Countervailing Duty）、
 行政复审、日落复审、范围裁定等普通贸易救济关税案件，若不涉及经济制裁、出口管制、实体清单、
 OFAC/SDN、ICTS 或国家安全禁令，不属于制裁与出口管制范畴，必须判为 drop。
@@ -70,10 +76,11 @@ translation_zh 将传入的英文正文 content 全部忠实译成自然、专�
 drop 时 title_zh、summary_zh、translation_zh 可为空字符串。"""
 
 
-def _china_fallback(result: RuleResult) -> str:
+def _china_fallback(result: RuleResult, article: Article) -> str:
     terms = [rule.removeprefix("china:") for rule in result.matched_rules if rule.startswith("china:")]
     clues = "、".join(dict.fromkeys(terms))[:120]
-    return f"规则检测到涉华线索{('：' + clues) if clues else ''}，请核对官方原文。"
+    original = "原文" if article.agency_group in EXTERNAL_AGENCIES else "官方原文"
+    return f"规则检测到涉华线索{('：' + clues) if clues else ''}，请核对{original}。"
 
 
 def _unique_keys(pairs: list[tuple]) -> dict:
@@ -131,8 +138,22 @@ class LLMReviewer:
         self.client = client
         self._owned = client is None
         self._lock = Lock()
+        self.total_calls = self.failed_calls = self.succeeded_calls = 0
+        self.last_error = ""
+        self.hard_auth_or_quota_error = False
         self.sleep = sleep
         self.engine = RulesEngine(self.settings)
+
+    def _record(self, error: str = "") -> None:
+        # Count one final result per candidate, never individual retry attempts.
+        with self._lock:
+            self.total_calls += 1
+            if error:
+                self.failed_calls += 1
+                self.last_error = error
+                self.hard_auth_or_quota_error |= error in {"HTTP 401", "HTTP 402", "HTTP 403"}
+            else:
+                self.succeeded_calls += 1
 
     def _client(self) -> httpx.Client:
         with self._lock:
@@ -159,6 +180,9 @@ class LLMReviewer:
             "source": article.source, "title": article.title, "content": article.content_text[:cap],
             "match_tracks": result.match_tracks, "matched_rules": result.matched_rules,
         }
+        for key in ("categories", "paywalled", "content_scope"):
+            if key in article.source_metadata:
+                material[key] = article.source_metadata[key]
         if excerpts := extract_china_excerpts(article, self.settings):
             material["china_evidence_excerpts"] = excerpts
         if article.legislative_stage_label:
@@ -218,8 +242,10 @@ class LLMReviewer:
                         continue
                     error = (f"HTTP {exc.response.status_code}" if isinstance(exc, httpx.HTTPStatusError)
                              else type(exc).__name__)
+                    self._record(error)
                     logger.warning("LLM 复核失败 %s", error)
                     break
+                self._record()
                 can_veto = result.gray_zone or article.source in self.config["allow_llm_drop_for_sources"]
                 if not can_veto and result.high_confidence:
                     if decision["decision"] == "drop":
@@ -240,7 +266,7 @@ class LLMReviewer:
                 decision["match_tracks"].insert(0, "CHINA_SANCTIONS")
             decision["is_china_related"] = True
             if not decision["china_focus_zh"]:
-                decision["china_focus_zh"] = _china_fallback(result)
+                decision["china_focus_zh"] = _china_fallback(result, article)
         article.match_tracks = decision["match_tracks"].copy()
         article.matched_rules = result.matched_rules.copy()
         article.ai_title_zh = decision["title_zh"]

@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from collections.abc import Iterable, Iterator
+from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -228,8 +230,16 @@ class StateStore:
         self._dirty = False
 
 
+@dataclass(frozen=True)
+class OpsAlert:
+    kind: str
+    source: str
+    consecutive_failures: int = 0
+    last_error: str = ""
+
+
 class SourceHealthStore:
-    """Only failing sources occupy a row. An unselected source keeps its streak."""
+    """Keep failure streaks and unacknowledged recoveries across CI jobs."""
 
     def __init__(self, state_dir: str | Path):
         self.path = Path(state_dir) / "health.json"
@@ -238,12 +248,66 @@ class SourceHealthStore:
             raise ValueError("Invalid source health")
 
     def update(self, sources: Iterable[str], errors: dict[str, str]) -> None:
+        self.evaluate(sources, errors)
+
+    def evaluate(self, sources, errors, *, review=None, threshold: int | None = None,
+                 cooldown_hours: int = 24, now: datetime | None = None) -> None:
+        """No LLM calls means no evidence of either an outage or a recovery."""
         before = self.failures.copy()
-        for source in sorted(sources):
+        checked = set(sources)
+        errors = dict(errors)
+        current = parse_date(now or datetime.now(timezone.utc))
+        hard = False
+        if review and review.total_calls:
+            checked.add("_llm_review")
+            hard = review.hard_auth_or_quota_error
+            if hard or review.failed_calls == review.total_calls:
+                errors["_llm_review"] = review.last_error
+        for source in sorted(checked):
+            old = self.failures.get(source, {})
+            last = old.get("last_alerted_at")
+            row = {"last_alerted_at": last} if last else {}
             if source in errors:
-                count = self.failures.get(source, {}).get("consecutive_failures", 0)
-                self.failures[source] = {"consecutive_failures": count + 1, "last_error": errors[source]}
+                count = old.get("consecutive_failures", 0) + 1
+                error = errors[source]
+                if not re.fullmatch(r"HTTP [0-9]{3}|[a-zA-Z][a-zA-Z0-9_]{0,63}", error):
+                    error = "SourceError"
+                row.update(consecutive_failures=count, last_error=error)
+                llm = source == "_llm_review"
+                due = not last or current - parse_date(last) >= timedelta(hours=cooldown_hours)
+                reached = (hard or count >= 2) if llm else (threshold is not None and count >= threshold)
+                if old.get("pending_alert", "").endswith("_down") or (threshold is not None and reached and due):
+                    row["pending_alert"] = "llm_down" if llm else "source_down"
+            elif last:
+                kind = "llm_recovered" if source == "_llm_review" else "source_recovered"
+                row.update(consecutive_failures=0, last_error="", pending_alert=kind)
             else:
                 self.failures.pop(source, None)
+                continue
+            self.failures[source] = row
         if self.failures != before:
+            write_json_atomic(self.path, self.failures)
+
+    def pending_alerts(self, *, sources: set[str] | None = None) -> list[OpsAlert]:
+        # Only a new observation can start a reminder after cooldown. The
+        # delivery job must not infer an outage just because time has passed.
+        alerts = []
+        for source, row in sorted(self.failures.items()):
+            if source != "_llm_review" and sources is not None and source not in sources:
+                continue
+            if kind := row.get("pending_alert"):
+                alerts.append(OpsAlert(kind, source, row["consecutive_failures"], row["last_error"]))
+        return alerts
+
+    def mark_alerted(self, alerts: Iterable[OpsAlert], *, now: datetime) -> None:
+        changed = False
+        for alert in alerts:
+            if alert.kind.endswith("_recovered"):
+                self.failures.pop(alert.source, None)
+            else:
+                row = self.failures[alert.source]
+                row.pop("pending_alert", None)
+                row["last_alerted_at"] = iso_utc(now)
+            changed = True
+        if changed:
             write_json_atomic(self.path, self.failures)

@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 
 from ..config import Settings, load_config
-from ..models import LEGISLATIVE_STAGES, SOURCE_CONFIG, Article, RuleResult
+from ..models import EXTERNAL_AGENCIES, LEGISLATIVE_STAGES, SOURCE_CONFIG, Article, RuleResult
 
 
 def _compile(patterns: list[str]) -> list[re.Pattern[str]]:
@@ -37,40 +37,87 @@ class _ChinaSignals:
         return text
 
 
+_CHINA_ANCHOR = re.compile(
+    r"^(?:people.?s republic of china|hong kong|maca[uo]|china)[ \t]*:?[ \t]*$"
+    r"|\b(?:under )?china, *people.?s republic of\b"
+    r"|\bunder the destinations? of [^\n.]{0,120}\bchina\b",
+    re.I | re.M,
+)
+
+
 def extract_china_excerpts(article: Article, settings: Settings) -> str:
-    """在全文中定位有效涉华段落。限长时优先保留靠近文末的主体。"""
-    remaining = settings.rules["llm_review"]["max_china_excerpt_chars"]
+    """先取国别清单，再取正文截断点以后的证据，最后补充前段。"""
+    config = settings.rules["llm_review"]
+    remaining = config["max_china_excerpt_chars"]
     if not article.content_text or remaining <= 0:
         return ""
     signals = _ChinaSignals(settings.rules)
-    # 空行分段，段内保留公司名、地址之间的换行。检索时兼容 PDF 中跨行的 Hong Kong 等词。
     body = re.sub(r"\s+", lambda m: "\n" * min(2, m[0].count("\n")) or " ", article.content_text)
     text = signals.mask(body.replace("\n", " "))
-    spans = sorted(m.span() for pattern in signals.precise + signals.standard
-                   for m in pattern.finditer(text))
-    excerpts: list[str] = []
-    stop = len(body)
-    for start, end in reversed(spans):
-        if end > stop or end - start > remaining:
-            continue
-        # 一个自然段也可能是一整份电子清单。围绕命中取片段，给其他段落留出空间。
-        width = min(500, remaining)
-        left = max(0, start - max(0, width - (end - start)) // 2)
-        before = body.rfind("\n\n", max(0, end - width), start)
-        paragraph_start = before + 2 if before >= 0 else 0
-        right = min(stop, max(left, paragraph_start) + width)
-        after = body.find("\n\n", end, right)
-        if after >= 0:
-            right = after
-        left = max(paragraph_start, right - width)
-        excerpt = body[left:right].strip()
-        if excerpt and excerpt not in excerpts:
-            excerpts.append(excerpt)
-            remaining -= len(excerpt) + 1
-            if remaining <= 0:
-                break
-        stop = left
-    return "\n".join(reversed(excerpts))
+    # Restore the line boundaries without undoing the equal-length negative mask.
+    lines = "".join("\n" if ch == "\n" else masked for ch, masked in zip(body, text))
+    intervals: list[tuple[int, int]] = []
+
+    def include(start: int, end: int, *, anchor: bool = False) -> None:
+        nonlocal remaining
+        if not anchor and any(a <= start and end <= b for a, b in intervals):
+            return
+        width = remaining - bool(intervals)
+        if width <= 0:
+            return
+        if anchor:
+            left = max(0, start - min(80, width // 5))
+            right = min(len(body), left + width, end + 1200)
+        else:
+            width = min(width, 500)
+            if end - start > width:
+                return
+            before = body.rfind("\n\n", max(0, end - width), start)
+            paragraph = before + 2 if before >= 0 else 0
+            left = max(paragraph, start - (width - (end - start)) // 2)
+            right = min(len(body), left + width)
+            after = body.find("\n\n", end, right)
+            right = after if after >= 0 else right
+            left = max(paragraph, right - width)
+        while left < right and body[left].isspace():
+            left += 1
+        while right > left and body[right - 1].isspace():
+            right -= 1
+        if right <= left:
+            return
+        # Charge only the union, including exactly one separator per gap.
+        merged = []
+        for a, b in sorted(intervals + [(left, right)]):
+            if merged and a <= merged[-1][1]:
+                merged[-1] = (merged[-1][0], max(b, merged[-1][1]))
+            else:
+                merged.append((a, b))
+        intervals[:] = merged
+        remaining = config["max_china_excerpt_chars"] - sum(b - a for a, b in merged) - len(merged) + 1
+
+    anchors = list(_CHINA_ANCHOR.finditer(lines))
+    # Prefer actual headings over amendment instructions in a long preamble.
+    for match in sorted(anchors, key=lambda m: m[0].lower().startswith("under ")):
+        include(*match.span(), anchor=True)
+        if remaining <= 1:
+            break
+    cutoff = config.get("max_input_chars", 4500)
+    precise, standard, early = set(), set(), set()
+    for patterns, late in ((signals.precise, precise), (signals.standard, standard)):
+        for pattern in patterns:
+            for match in pattern.finditer(text):
+                (late if match.start() >= cutoff else early).add(match.span())
+    # Keep a terminal address even when a long series of precise hits precedes it.
+    ordered = sorted(precise, reverse=True)
+    if standard and (not ordered or max(standard) > ordered[0]):
+        ordered.insert(1, max(standard))
+    ordered.extend(sorted(standard, reverse=True))
+    ordered.extend(sorted(early, reverse=True))
+    for start, end in ordered:
+        if remaining <= 1 and intervals:
+            break
+        include(start, end)
+    return "\n".join(body[a:b] for a, b in intervals)
 
 
 # 只遮罩保护令处分的固定搭配，避免按距离误伤同句中的经济制裁。正文空白已折叠，换行分隔字段。
@@ -155,6 +202,7 @@ class RulesEngine:
         self.trade = _compile(rules["trade_remedy_patterns"])
         self.domestic = _compile(rules["fincen_domestic_routine_patterns"])
         self.strong = _compile(rules["sanctions_restriction_signals"]["strong"])
+        self.external_sanctions = _compile(rules.get("external_media_sanctions_signals", []))
         self.supporting = _compile(rules["sanctions_restriction_signals"]["supporting"])
         guidance = rules["guidance_alert_signals"]
         self.guidance = _compile(guidance["title_or_category"])
@@ -169,6 +217,8 @@ class RulesEngine:
             return article.title, article.title + "\n" + " ".join(body[:end].split())
         headline = article.title + "\n" + article.raw_category
         text = headline + "\n" + " ".join(body.split())
+        if categories := article.source_metadata.get("categories"):
+            text += "\n" + "\n".join(categories)
         if article.source == "bis_news":
             text += "\n" + "\n".join(article.source_metadata.get("country_tags") or [])
         if article.source == "federal_register":
@@ -228,6 +278,17 @@ class RulesEngine:
         china_text = self.china.mask(china_text)
         precise = _hits(self.china.precise, china_text)
         china = precise + _hits(self.china.standard, china_text)
+        if article.agency_group in EXTERNAL_AGENCIES:
+            if not china:
+                return RuleResult([], [], False, False)
+            external = _hits(self.external_sanctions, signal_text)
+            tags = [tag for tag in article.source_metadata.get("categories", [])
+                    if tag.casefold() in {"embargoes and sanctions", "export controls"}]
+            if not (strong or external or tags):
+                return RuleResult([], [], False, False)
+            evidence = (_evidence("china", china) + _evidence("sanctions", strong + external)
+                        + _evidence("category", tags))
+            return RuleResult(["CHINA_SANCTIONS"], list(dict.fromkeys(evidence)), True, False)
         markers = _hits(self.guidance, headline)
         advisory = source == "fincen_advisories"
         context = _hits(self.context, signal_text) if advisory or markers or fincen else []

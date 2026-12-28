@@ -9,19 +9,20 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack
 from copy import deepcopy
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from .classifier import LLMReviewer, RulesEngine
 from .collectors import (BISCommerceCollector, CongressCollector, DoDCollector,
-                         FederalRegisterCollector, FinCENCollector, OFACCollector, collect_all)
+                         FederalRegisterCollector, FinCENCollector, MediaCollector, OFACCollector,
+                         WikIranCollector, collect_all)
 from .collectors.base import clean_text, default_client, empty_or_social, soup
 from .collectors.congress import LAW_PACKAGE, PACKAGE, VERSION_STAGES, action_stage
 from .collectors.federal_register import primary_agency, strip_fr_boilerplate
 from .config import Settings
 from .models import (AGENCY_LABELS, FR_AGENCIES, Article, LEGISLATIVE_STAGES, SOURCE_CONFIG,
                      RuleResult, deduplicate, parse_date)
-from .notifiers import NotificationOutcome, Notifier, build_notifiers
+from .notifiers import DingTalkNotifier, NotificationOutcome, Notifier, build_notifiers
 from .publisher import FeedBuilder, SourceHealthStore, StateStore
 
 logger = logging.getLogger(__name__)
@@ -37,6 +38,8 @@ class RunResult:
     deferred: int = 0
     retry_load_errors: int = 0
     outcomes: list[NotificationOutcome] = field(default_factory=list)
+    pending_notifications: bool = False
+    ops_alerts_sent: int = 0
 
 
 def select_sources(sources: Iterable[str] | None) -> set[str]:
@@ -95,8 +98,15 @@ def _restore_bill_history(store: StateStore, feed: FeedBuilder) -> None:
 
 def _send_pending(
     result: RunResult, store: StateStore, feed: FeedBuilder, now: datetime,
-    selected: set[str], active: dict[str, Notifier], limit: int, min_congress: int,
+    selected: set[str], active: dict[str, Notifier], limit: int, settings: Settings,
+    health: SourceHealthStore, *, no_notify: bool = False,
 ) -> None:
+    min_congress = settings.rules["sources"]["congress"]["min_congress"]
+    config = settings.rules["dingtalk"]
+    ding = active.get("dingtalk")
+    # Mock(spec=DingTalkNotifier) spoofs __class__, so also check the concrete type.
+    batch = isinstance(ding, DingTalkNotifier) and issubclass(type(ding), DingTalkNotifier)
+    alerts = health.pending_alerts(sources=selected) if batch and config["ops_alerts_enabled"] else []
     fresh = {a.id: a for a in result.hits}
     queue = []
     for key, missing in store.pending(active, now=now):
@@ -116,19 +126,51 @@ def _send_pending(
 
     # The cap counts distinct articles across channels. New hits precede old retries.
     queue.sort(key=lambda pair: (pair[0].id in fresh, pair[0].published_at), reverse=True)
+    if no_notify:
+        result.pending_notifications = bool(queue or alerts or result.retry_load_errors)
+        return
+
+    def receipt(channel, ids, outcome):
+        result.outcomes.append(outcome)
+        if outcome.sent:
+            for key in ids:
+                store.mark_pushed(key, channel)
+            store.save(now=now)
+
+    ding_items = []
     result.deferred = max(0, len(queue) - limit)
     for article, missing in queue[:limit]:
         result.attempted += 1
         for channel in missing:
+            if batch and channel == "dingtalk":
+                ding_items.append(article)
+                continue
             try:
                 outcome = active[channel].send(article)
             except Exception as exc:
                 # A transport error must neither leak a webhook URL nor stop other channels.
                 outcome = NotificationOutcome(channel, failed=1, errors=[type(exc).__name__])
-            result.outcomes.append(outcome)
-            if outcome.sent:
-                store.mark_pushed(article.id, channel)
-                store.save(now=now)
+            receipt(channel, [article.id], outcome)
+    if ding_items:
+        try:
+            deliveries = ding.send_batch(ding_items)
+        except Exception as exc:
+            deliveries = [([], NotificationOutcome("dingtalk", failed=1, errors=[type(exc).__name__]))]
+        for ids, outcome in deliveries:
+            receipt("dingtalk", ids, outcome)
+    if alerts:
+        try:
+            outcome = ding.send_ops_alerts(alerts)
+        except Exception as exc:
+            outcome = NotificationOutcome("dingtalk", failed=1, errors=[type(exc).__name__])
+        result.outcomes.append(outcome)
+        if outcome.sent:
+            health.mark_alerted(alerts, now=now)
+            result.ops_alerts_sent = len(alerts)
+    result.pending_notifications = bool(
+        result.retry_load_errors or len(alerts) > result.ops_alerts_sent
+        or any(channel not in store.seen_ids[a.id]["pushed_channels"]
+               for a, missing in queue for channel in missing))
 
 
 _STAGE_ORDER = {stage: i for i, stage in enumerate(LEGISLATIVE_STAGES)}
@@ -138,15 +180,26 @@ def _ordered_key(article: Article) -> tuple[str, int]:
     return article.published_at, _STAGE_ORDER.get(article.legislative_stage, -1)
 
 
-def _review_batch(settings: Settings, candidates: list[tuple[Article, RuleResult]]) -> list[dict]:
+def _review_batch(settings: Settings, candidates: list[tuple[Article, RuleResult]]
+                  ) -> tuple[list[dict], LLMReviewer | None]:
     if not candidates:
-        return []
+        return [], None
     workers = settings.rules["llm_review"]["max_concurrency"]
     with LLMReviewer(settings) as reviewer:
         if len(candidates) > 1 and workers > 1:
             with ThreadPoolExecutor(max_workers=workers) as pool:
-                return list(pool.map(lambda pair: reviewer.review(*pair), candidates))
-        return [reviewer.review(*pair) for pair in candidates]
+                return list(pool.map(lambda pair: reviewer.review(*pair), candidates)), reviewer
+        return [reviewer.review(*pair) for pair in candidates], reviewer
+
+
+def _notification_scope(settings, sources, max_notify_per_run):
+    selected = {s for s in select_sources(sources)
+                if settings.rules["sources"][SOURCE_CONFIG[s]]["enabled"]}
+    limit = (settings.rules["general"]["max_notify_per_run"]
+             if max_notify_per_run is None else max_notify_per_run)
+    if type(limit) is not int or limit < 0:
+        raise ValueError("Invalid notification cap")
+    return selected, limit
 
 
 def run_pipeline(
@@ -158,12 +211,7 @@ def run_pipeline(
 ) -> RunResult:
     """Dry runs only collect and screen. No-notify runs archive without sending this run."""
     now = parse_date(now or datetime.now(timezone.utc))
-    selected = {s for s in select_sources(sources)
-                if settings.rules["sources"][SOURCE_CONFIG[s]]["enabled"]}
-    limit = (settings.rules["general"]["max_notify_per_run"]
-             if max_notify_per_run is None else max_notify_per_run)
-    if type(limit) is not int or limit < 0:
-        raise ValueError("Invalid notification cap")
+    selected, limit = _notification_scope(settings, sources, max_notify_per_run)
     if base_web_url is None:
         base_web_url = os.getenv("FEED_BASE_WEB_URL", "")
     store = StateStore(state_dir)
@@ -171,15 +219,6 @@ def run_pipeline(
     engine = RulesEngine(settings)
     errors = {}
     collected = collect_all(settings, sources=selected, since_days=since_days, now=now, errors_out=errors)
-    if not dry_run:
-        health = SourceHealthStore(state_dir)
-        checked = selected if settings.congress_api_key else selected - {"congress_api"}
-        health.update(checked, errors)
-        threshold = settings.rules["general"]["source_failure_alert_threshold"]
-        for source in sorted(checked.intersection(errors)):
-            count = health.failures[source]["consecutive_failures"]
-            if count == threshold:
-                logger.warning("采集告警 %s 连续失败 %d 次，最近错误 %s", source, count, errors[source])
     result = RunResult(collected=len(collected))
     distinct = deduplicate(collected)
     result.duplicates = len(collected) - len(distinct)
@@ -196,7 +235,7 @@ def run_pipeline(
         if rules.matched:
             candidates.append((article, rules))
     result.candidates = len(candidates)
-    decisions = _review_batch(settings, candidates)
+    decisions, review = _review_batch(settings, candidates)
     for (article, _), decision in zip(candidates, decisions):
         if decision["decision"] == "keep":
             if store.is_seen(article):
@@ -209,16 +248,74 @@ def run_pipeline(
     if dry_run:
         return result
 
-    index = feed.publish(result.hits, now=now)
-    store.save(now=now)
-    if not no_notify:
-        if notifiers is None:
-            notifiers = build_notifiers(settings, base_web_url=index["base_web_url"])
-        active = {n.channel: n for n in notifiers if n.enabled}
-        if active:
-            _send_pending(result, store, feed, now, selected, active, limit,
-                          settings.rules["sources"]["congress"]["min_congress"])
+    index = feed.publish(result.hits, now=now) if result.hits else feed.read_index()
+    if result.hits or store.path.exists():
+        store.save(now=now)
+    if notifiers is None:
+        notifiers = build_notifiers(settings, base_web_url=base_web_url or index.get("base_web_url", ""))
+    active = {n.channel: n for n in notifiers if n.enabled}
+    health = SourceHealthStore(state_dir)
+    checked = selected if settings.congress_api_key else selected - {"congress_api"}
+    if not settings.nyt_api_key:
+        checked = checked - {"nyt_api"}
+    threshold = settings.rules["general"]["source_failure_alert_threshold"]
+    ding = settings.rules["dingtalk"]
+    alerts_enabled = ding["ops_alerts_enabled"] and "dingtalk" in active
+    health.evaluate(checked, errors, review=review, threshold=threshold if alerts_enabled else None,
+                    cooldown_hours=ding["ops_alert_cooldown_hours"], now=now)
+    for source in sorted(checked.intersection(errors)):
+        row = health.failures[source]
+        if row["consecutive_failures"] == threshold:
+            logger.warning("采集告警 %s 连续失败 %d 次，最近错误 %s", source, threshold, row["last_error"])
+
+    _send_pending(result, store, feed, now, selected, active, limit, settings, health, no_notify=no_notify)
     return result
+
+
+def notify_pending(
+    settings: Settings, *, state_dir: str | Path = "data", feed_dir: str | Path = "feed",
+    base_web_url=None, sources=None, max_notify_per_run=None, now=None, notifiers=None,
+) -> RunResult:
+    """Dispatch persisted articles and health events without collecting or reviewing."""
+    now = parse_date(now or datetime.now(timezone.utc))
+    selected, limit = _notification_scope(settings, sources, max_notify_per_run)
+    feed = FeedBuilder(feed_dir)
+    if notifiers is None:
+        base = base_web_url or os.getenv("FEED_BASE_WEB_URL") or feed.read_index().get("base_web_url", "")
+        notifiers = build_notifiers(settings, base_web_url=base)
+    active = {n.channel: n for n in notifiers if n.enabled}
+    result = RunResult()
+    _send_pending(result, StateStore(state_dir), feed, now, selected, active, limit, settings,
+                  SourceHealthStore(state_dir))
+    return result
+
+
+def run_weekly_digest(
+    settings: Settings, *, state_dir: str | Path = "data", feed_dir: str | Path = "feed",
+    base_web_url=None, days=None, dry_run=False, now=None, notifiers=None,
+) -> NotificationOutcome:
+    config = settings.rules["dingtalk"]
+    days = config["weekly_digest_days"] if days is None else days
+    if type(days) is not int or days < 1:
+        raise ValueError("Invalid digest days")
+    end = parse_date(now or datetime.now(timezone.utc))
+    start = end - timedelta(days=days)
+    feed = FeedBuilder(feed_dir)
+    index = feed.read_index()
+    articles = [feed.load_article(row["id"]) for row in index.get("items", [])
+                if start <= parse_date(row.get("fetched_at") or row["published_at"]) <= end]
+    failures = SourceHealthStore(state_dir).failures
+    if dry_run or (not articles and not config["weekly_heartbeat_when_empty"]):
+        return NotificationOutcome("dingtalk")
+    if notifiers is None:
+        base = base_web_url or os.getenv("FEED_BASE_WEB_URL") or index.get("base_web_url", "")
+        notifiers = build_notifiers(settings, base_web_url=base)
+    for channel in notifiers:
+        if channel.channel == "dingtalk" and channel.enabled:
+            return channel.send_weekly_digest(
+                articles, start_dt=start, end_dt=end, health_failures=failures,
+                heartbeat_when_empty=config["weekly_heartbeat_when_empty"])
+    return NotificationOutcome("dingtalk")
 
 
 @dataclass
@@ -230,6 +327,11 @@ class RepairResult:
 
 def _refetch(settings: Settings, article: Article, client) -> tuple[str, list[dict]]:
     source, url, meta = article.source, article.url, article.source_metadata
+    if source in MediaCollector.sources:
+        return article.content_text, article.attachments
+    if source == "wikiran":
+        _, body, files = WikIranCollector(settings, client=client).detail(url)
+        return body, files
     if source in OFACCollector.sources:
         return OFACCollector(settings, client=client)._detail(source, url)
     if source in FinCENCollector.sources:
@@ -320,10 +422,13 @@ def repair_feed(
         return result
     if settings.llm_api_key and settings.rules["llm_review"]["enabled_when_api_key_present"]:
         missing = [item for item in kept if not item.ai_translation_zh.strip()
-                   or "未取得有效复核结果" in item.ai_reason_zh]
+                   or "未取得有效复核结果" in item.ai_reason_zh
+                   or (item.is_china_related and (not item.china_focus_zh.strip()
+                       or "规则检测到涉华线索" in item.china_focus_zh
+                       or "未载明具体中国大陆或香港实体的完整名称" in item.china_focus_zh))]
         # A failed or vetoed backfill must not erase earlier translations or rule hits.
         candidates = [(deepcopy(item), rules[item.id]) for item in missing]
-        decisions = _review_batch(settings, candidates)
+        decisions, _ = _review_batch(settings, candidates)
         for item, (reviewed, _), decision in zip(missing, candidates, decisions):
             if decision["decision"] != "keep" or not reviewed.ai_translation_zh.strip():
                 continue

@@ -10,7 +10,7 @@ from urllib.parse import urlsplit
 
 import httpx
 
-from ..models import Article
+from ..models import EXTERNAL_AGENCIES, Article
 
 TRACK_LABELS = {
     "CHINA_SANCTIONS": "涉华焦点",
@@ -36,8 +36,15 @@ def article_labels(article: Article | Mapping) -> ArticleLabels:
         stage = f"【{status}：{label}】"
     focus = ""
     if item.get("is_china_related") or "CHINA_SANCTIONS" in matched:
-        prefix = "🔴【涉华】"
-        focus = (item.get("china_focus_zh") or "").strip() or "涉华主体和具体措施请核对官方原文。"
+        group = item.get("agency_group")
+        if group == "WIKIRAN":
+            prefix = "🕵️【开源调查·涉华】"
+        elif group in EXTERNAL_AGENCIES:
+            prefix = "📰【外媒·涉华】"
+        else:
+            prefix = "🔴【涉华】"
+        original = "原文" if group in EXTERNAL_AGENCIES else "官方原文"
+        focus = (item.get("china_focus_zh") or "").strip() or f"涉华主体和具体措施请核对{original}。"
     elif "GLOBAL_SANCTIONS_CONTROL" in matched:
         prefix = "🌐【全球制裁·管制】"
     else:

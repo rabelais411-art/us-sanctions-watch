@@ -16,12 +16,14 @@ def test_defaults_environment_and_secret_redaction(monkeypatch):
     assert defaults.rules["sources"]["congress"]["min_congress"] == 119
     assert not defaults.rules["sources"]["congress"]["include_introduced_stage"]
     assert TRACKS == ("CHINA_SANCTIONS", "GLOBAL_SANCTIONS_CONTROL", "GLOBAL_SANCTIONS_GUIDANCE")
-    assert defaults.congress_api_key == defaults.llm_api_key == ""
+    assert defaults.congress_api_key == defaults.llm_api_key == defaults.nyt_api_key == ""
+    monkeypatch.setenv("NYT_API_KEY", " mock-nyt ")
     monkeypatch.setenv("CONGRESS_API_KEY", " mock-congress ")
     monkeypatch.setenv("LLM_API_KEY", "mock-llm")
     monkeypatch.setenv("LLM_API_BASE", "https://provider.test/v1/")
     monkeypatch.setenv("LLM_MODEL", "model-id")
     settings = load_config()
+    assert settings.nyt_api_key == "mock-nyt" and "mock-nyt" not in repr(settings)
     assert settings.congress_api_key == "mock-congress" and settings.llm_api_key == "mock-llm"
     assert settings.llm_api_base == "https://provider.test/v1" and settings.llm_model == "model-id"
     assert "mock-llm" not in repr(settings) and "mock-congress" not in repr(settings)
@@ -29,6 +31,15 @@ def test_defaults_environment_and_secret_redaction(monkeypatch):
 
 @pytest.mark.parametrize("path,value", [
     ("general.source_failure_alert_threshold", 0),
+    ("external_media_sanctions_signals", []),
+    ("external_media_sanctions_signals", ["("]),
+    ("sources.wikiran.listing_urls", []),
+    ("sources.wikiran.listing_urls", ["file:///local"]),
+    ("sources.ft_rss.feed_urls", ["https://user@ft.com/"]),
+    ("sources.ft_rss.feed_urls", "https://ft.com/"),
+    ("sources.nyt_rss.feed_urls", ["https://rss.nytimes.com:bad/"]),
+    ("sources.nyt_rss.feed_urls", ["http://"]),
+    ("dingtalk.mention_external_sources", 0),
     ("llm_review.max_tokens", 255),
     ("llm_review.max_retries", -1),
     ("llm_review.retry_backoff_seconds", -0.1),

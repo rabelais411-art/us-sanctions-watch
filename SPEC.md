@@ -1,6 +1,6 @@
 # SPEC.md：美国制裁动态监测系统与安卓客户端技术契约
 
-版本：v2.1（2026-12-28升级冻结，向下兼容`schema_version=1`）
+版本：v2.3（2026-12-28新增WikIran/FT/NYT涉华制裁监测与钉钉主力升级冻结，向下兼容`schema_version=1`）
 适用范围：`软件开发/美国制裁监测/`全栈工程（Python云端监测引擎 + GitHub Actions发布 + 交互式双语Web站/RSS + 原生Android客户端`SanctionsWatch`）
 
 ---
@@ -33,7 +33,9 @@
 │   │   │   ├── dod.py            # DoD/war.gov RSS (+ TLS降级提取)
 │   │   │   ├── bis_commerce.py   # BIS __NEXT_DATA__ + 详情页
 │   │   │   ├── federal_register.py # FR API (BIS/OFAC/FinCEN/DoD/Commerce)
-│   │   │   └── congress.py       # GovInfo Bills RSS+HTM + 可选Congress.gov v3 API
+│   │   │   ├── congress.py       # GovInfo Bills/PLaw RSS+HTM + 可选Congress.gov v3 API
+│   │   │   ├── wikiran.py        # WikIran 开源泄密与调查全文（月粒度时间+永久去重）
+│   │   │   └── media_rss.py      # 金融时报FT与纽约时报NYT官方公开RSS (+ 可选NYT Article Search API)
 │   │   ├── classifier/
 │   │   │   ├── __init__.py
 │   │   │   ├── rules_engine.py
@@ -43,7 +45,8 @@
 │   │   │   ├── base.py
 │   │   │   ├── email_smtp.py     # QQ邮箱SSL SMTP (触发微信QQ邮箱提醒)
 │   │   │   ├── feishu.py         # 飞书自定义群机器人卡片
-│   │   │   └── dingtalk.py       # 钉钉自定义群机器人Markdown
+│   │   │   ├── dingtalk_cards.py # 钉钉双模式卡片/ActionCard/合集/周报/自检告警渲染
+│   │   │   └── dingtalk.py       # 钉钉自定义群机器人（节流退避、智能@强提醒、批量合集）
 │   │   ├── publisher/
 │   │   │   ├── __init__.py
 │   │   │   ├── state_store.py    # data/state.json 去重状态库
@@ -70,12 +73,15 @@
 
 ## 2. 核心固定枚举与数据契约（Python与Android严格一致）
 
-### 2.1 `agency_group` 固定枚举（5大机构）
+### 2.1 `agency_group` 固定枚举（5大美国官方机构 + 3大外部开源调查与外媒）
 - `CONGRESS`：美国国会（显示名：`美国国会`）
 - `OFAC`：美国财政部OFAC及财政部制裁通稿（显示名：`财政部 OFAC`）
 - `FINCEN`：美国财政部FinCEN（显示名：`财政部 FinCEN`）
 - `DOD`：美国国防部（显示名：`美国国防部`）
 - `COMMERCE`：美国商务部及BIS（显示名：`商务部 / BIS`）
+- `WIKIRAN`：WikIran开源泄密与制裁规避调查平台（显示名：`WikIran 调查`，仅收涉制裁/规避制裁且涉华/港澳主体条目）
+- `FT`：英国《金融时报》英文主站官方公开RSS（显示名：`金融时报 FT`，仅收涉制裁/出口管制且涉华/港澳主体条目）
+- `NYT`：《纽约时报》英文主站官方公开RSS及可选官方Article Search API（显示名：`纽约时报 NYT`，仅收涉制裁/出口管制且涉华/港澳主体条目）
 
 ### 2.2 `source` 细分采集器标识
 - `ofac_recent`、`treasury_press` -> `agency_group = "OFAC"`
@@ -84,6 +90,9 @@
 - `bis_news` -> `agency_group = "COMMERCE"`
 - `federal_register` -> 按主机构slug动态映射（子局优先于父部委）：`foreign-assets-control-office`->`OFAC`、`investment-security-office`->`OFAC`（E.O. 14105对外投资审查与CFIUS）、`financial-crimes-enforcement-network`->`FINCEN`、`defense-department`->`DOD`、`industry-and-security-bureau`/`commerce-department`->`COMMERCE`
 - `govinfo_bills`、`govinfo_plaw`、`congress_api` -> `agency_group = "CONGRESS"`
+- `wikiran` -> `agency_group = "WIKIRAN"`（ID前缀`wikiran`）
+- `ft_rss` -> `agency_group = "FT"`（ID前缀`ft`，自动剔除`?syn-*`动态分发参数并以`guid`去重）
+- `nyt_rss`、`nyt_api` -> `agency_group = "NYT"`（ID前缀`nyt` / `nyt-api`）
 
 ### 2.3 `match_tracks` 固定枚举（三类触发轨）
 - `CHINA_SANCTIONS`：涉及中国或中国主体（含大陆/港澳/涉军企业等）的制裁、出口管制或限制措施（同时置`is_china_related = true`）
@@ -170,8 +179,9 @@
   }
 }
 ```
-幂等红线：同一URL（规范化去尾斜杠与跟踪参数）或同一`id`或同日同机构同标题指纹（财政部系`OFAC`与`FINCEN`之间额外对剥离转发前缀后的规范化标题做跨源合并，同批优先保留正文更完整者；国会条目另附`legislative_stage`）已记录在`state.json`中时，绝不重复推送；国会同一`bill_id`首次进入新里程碑时将`is_stage_update`置为`true`并追加进`bill_stages[bill_id]`；若本次推送部分通道失败，记录已成功通道，下次仅对未成功且处于有效窗口（48小时内）的条目补推，或在全部通道均未开启时仅记`notified: false`。采集器连续失败健康计数独立记录于`data/health.json`（仅在失败计数变化时更新，避免空跑污染`state.json`与`index.json`）。
-归档维护契约：`sanctions-watch --repair-feed`支持在不重发任何外部通知的前提下，对既有`feed/`执行正文浮层清洗、残缺正文重抓、按现行规则重筛清退历史残留误报/跨版本重复项（保留底层归档文件不物理删除，仅移出`index.json`/`index.html`/`feed.xml`），以及对Fail-Open缺译条目调用LLM回填中文标题、涉华专项标注、导读与译文。
+幂等红线：同一URL（规范化去尾斜杠与跟踪参数）或同一`id`或同日同机构同标题指纹（财政部系`OFAC`与`FINCEN`之间额外对剥离转发前缀后的规范化标题做跨源合并，同批优先保留正文更完整者；国会条目另附`legislative_stage`）已记录在`state.json`中时，绝不重复推送；国会同一`bill_id`首次进入新里程碑时将`is_stage_update`置为`true`并追加进`bill_stages[bill_id]`；若本次推送部分通道失败，记录已成功通道，下次仅对未成功且处于有效窗口（48小时内）的条目补推，或在全部通道均未开启时仅记`notified: false`。采集器连续失败健康计数与自检告警冷却时间戳独立记录于`data/health.json`（含采集源故障键与可选`_llm_review`故障键，记录`consecutive_failures`、`last_error`及可选`last_alerted_at`；仅在失败计数或告警状态变化时更新，正常无故障空跑零文件写入，避免污染`state.json`与`index.json`）。
+两阶段零404推送契约：CI定时巡检先以`sanctions-watch --no-notify`完成采集、归档与`state.json`待推入队，待GitHub Pages部署成功后再运行`sanctions-watch --notify-only`统一派发待推文章与系统自检告警并回写回执，确保钉钉卡片中的云端双语全文链接在消息送达瞬间100%可访问。此外支持`sanctions-watch --weekly-digest`生成过去N天的每周制裁与立法态势周报（零新增时按配置发送巡检存活心跳卡）。
+归档维护契约：`sanctions-watch --repair-feed`支持在不重发任何外部通知的前提下，对既有`feed/`执行正文浮层清洗、残缺正文重抓、按现行规则重筛清退历史残留误报/跨版本重复项（保留底层归档文件不物理删除，仅移出`index.json`/`index.html`/`feed.xml`），以及对Fail-Open缺译或涉华标注残缺（如规则兜底线索或未抓全混合清单主体名称）条目调用LLM回填中文标题、涉华专项标注、导读与译文。
 
 ---
 
@@ -188,7 +198,10 @@
 | `FEISHU_WEBHOOK_SECRET` | 飞书机器人加签密钥 | 可选 |
 | `DINGTALK_WEBHOOK_URL` | 钉钉自定义群机器人Webhook | 钉钉通道开启时 |
 | `DINGTALK_WEBHOOK_SECRET` | 钉钉机器人加签密钥（`SEC...`） | 可选 |
+| `DINGTALK_AT_MOBILES` | 钉钉分级强提醒`@`成员手机号列表（英文逗号分隔；配置后优先`@`指定手机号而非所有人） | 可选 |
+| `DINGTALK_AT_ALL` | 钉钉分级强提醒是否`@所有人`（`true`/`false`，覆盖`rules.yaml`中的`dingtalk.at_all_on_mention`） | 可选 |
 | `CONGRESS_API_KEY` | `api.data.gov` 免费Congress.gov v3 API Key | 可选（不填用GovInfo RSS） |
+| `NYT_API_KEY` | `developer.nytimes.com` 免费NYT Article Search API Key | 可选（不填用NYT官方5频道RSS） |
 | `LLM_API_BASE` | OpenAI兼容接口Base URL（如DeepSeek/OpenAI/Gemini兼容地址） | 可选 |
 | `LLM_API_KEY` | 大模型API Key | 可选 |
 | `LLM_MODEL` | 模型名（如`deepseek-chat`） | 可选 |

@@ -15,7 +15,7 @@ from urllib.parse import urlsplit
 from uuid import NAMESPACE_URL, uuid5
 from xml.etree import ElementTree as ET
 
-from ..models import AGENCY_LABELS, Article, canonical_url, iso_utc, parse_date
+from ..models import AGENCY_LABELS, EXTERNAL_AGENCIES, Article, canonical_url, iso_utc, parse_date
 from ..notifiers.base import TRACK_LABELS as TRACK_NAMES, article_labels
 
 FEED_TITLE = "US Sanctions & Legislation Watch"
@@ -183,16 +183,25 @@ def _article_html(item: dict) -> str:
         except ValueError:
             continue
         files += f'<p><a href="{escape(url)}">{escape(attachment["label"] or url)}</a></p>'
-    link = f'<a class="button" href="{escape(item["url"])}">打开官方原文 ↗</a>'
-    notice = "<p>此处收录节选，全文请查看官方原文。</p>" if item["content_truncated"] else ""
-    body = escape(item["content_text"]) or "未获取到正文，请查看官方原文或附件。"
+    external = item["agency_group"] in EXTERNAL_AGENCIES
+    original = "官方原文"
+    if external:
+        original = "WikIran 调查原文" if item["agency_group"] == "WIKIRAN" else "外媒原文"
+    link = f'<a class="button" href="{escape(item["url"])}">打开{original} ↗</a>'
+    heading_en = original
+    notice = f"<p>此处收录节选，全文请查看{original}。</p>" if item["content_truncated"] else ""
+    if item.get("source_metadata", {}).get("paywalled") is True:
+        heading_en = "外媒公开导语"
+        notice = "<p>此处收录外媒官方RSS公开导语摘要，完整报道请打开原文链接。</p>"
+    body = escape(item["content_text"]) or f"未获取到正文，请查看{original}或附件。"
+    attachments = "<h2>原文附件</h2>" if external else "<h2>官方附件</h2>"
     return _page(title, f"""<p><a href="../index.html">← 最新动态</a></p>
 <article>{_meta(item, labels.stage)}{heading}{link}
 {_focus(labels.focus)}
 {'<aside>' + guide + '</aside>' if guide else ''}
 {translated}
-<section class="english"><h2>官方原文</h2>{notice}<div class="body" lang="en">{body}</div></section>
-{'<h2>官方附件</h2>' + files if files else ''}{link}</article>""", "../index.html")
+<section class="english"><h2>{heading_en}</h2>{notice}<div class="body" lang="en">{body}</div></section>
+{attachments + files if files else ''}{link}</article>""", "../index.html")
 
 
 def _index_row(item: dict) -> str:
@@ -259,6 +268,7 @@ class FeedBuilder:
         if data["id"] != article_id:
             raise ValueError("Archive ID mismatch")
         # Older schema-1 archives predate bilingual review and legislative stages.
+        data["fetched_at"] = data.get("fetched_at") or data["published_at"]
         data.setdefault("ai_title_zh", "")
         data.setdefault("ai_translation_zh", "")
         data.setdefault("is_china_related", "CHINA_SANCTIONS" in data["match_tracks"])

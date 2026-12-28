@@ -10,5 +10,5 @@ def offline(monkeypatch):
         pytest.fail("Unexpected real HTTP request")
 
     monkeypatch.setattr(httpx.HTTPTransport, "handle_request", block)
-    for key in ("LLM_API_BASE", "LLM_API_KEY", "LLM_MODEL", "CONGRESS_API_KEY"):
+    for key in ("LLM_API_BASE", "LLM_API_KEY", "LLM_MODEL", "CONGRESS_API_KEY", "NYT_API_KEY"):
         monkeypatch.setenv(key, "")

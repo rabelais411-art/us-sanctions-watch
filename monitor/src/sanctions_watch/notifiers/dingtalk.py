@@ -1,47 +1,27 @@
-"""DingTalk custom robot with a signed query and Markdown links."""
+"""Signed DingTalk delivery with rate limiting and legacy Markdown support."""
 
 from __future__ import annotations
 
 import base64
 import hmac
-import json
+import os
 import re
 import time
+from threading import Lock
 from urllib.parse import parse_qsl, quote, urlencode, urlsplit
 
-from ..models import Article
-from .base import WebhookNotifier, article_labels, tracks
+import httpx
+
+from ..config import DINGTALK_DEFAULTS
+from ..models import EXTERNAL_AGENCIES, Article
+from .base import NotificationOutcome, WebhookNotifier, WebhookRejected, article_labels, tracks
+from .dingtalk_cards import (_LIMIT, _markdown, _shorten, _size, build_article_payload,
+                             build_burst_digest_payload, build_ops_alert_payload,
+                             build_weekly_digest_payload)
 
 
-_LIMIT = 16_000
 _TRANSLATION_LABEL = "**中文译文**\n\n"
 _NOTICE = "译文较长，点击下方查看云端全文阅读完整中英对照。"
-
-
-def _markdown(value: str, *, multiline: bool = False) -> str:
-    text = value.replace("\r\n", "\n").replace("\r", "\n") if multiline else " ".join(value.split())
-    text = re.sub(r"([\\*_{}\[\]()<>#!|~`])", r"\\\1", text)
-    # Neutralize list and heading markers at the start of individual lines.
-    text = re.sub(r"(?m)^([ \t]*)([+=-])", r"\1\\\2", text)
-    return re.sub(r"(?m)^([ \t]*[0-9]+)\.(?=\s)", r"\1\\.", text)
-
-
-def _size(value: dict | str) -> int:
-    # Include the envelope, title and JSON escapes in the webhook byte budget.
-    return len(json.dumps(value, ensure_ascii=False).encode("utf-8"))
-
-
-def _shorten(text: str, excess: int, suffix: str, minimum: int = 0) -> str:
-    # Search the escaped text by character, never cutting a UTF-8 sequence.
-    budget = _size(text) - excess
-    low, high = min(minimum, len(text)), min(len(text), _LIMIT)
-    while low < high:
-        mid = (low + high + 1) // 2
-        if _size(text[:mid] + suffix) <= budget:
-            low = mid
-        else:
-            high = mid - 1
-    return text if low == len(text) else text[:low].rstrip("\\ \n") + suffix
 
 
 def _message(article: Article, links: list[tuple[str, str]]) -> dict:
@@ -101,6 +81,39 @@ class DingTalkNotifier(WebhookNotifier):
     channel = "dingtalk"
     status_keys = ("errcode",)
 
+    def __init__(self, *, environ=None, base_web_url=None, client=None, dingtalk_config=None,
+                 clock=time.monotonic, sleep=time.sleep):
+        super().__init__(environ=environ, base_web_url=base_web_url, client=client)
+        self.legacy = dingtalk_config is None
+        self.config = {**DINGTALK_DEFAULTS, **(dingtalk_config or {})}
+        self.clock, self.sleep = clock, sleep
+        self._lock = Lock()
+        self._last_request = None
+        env = os.environ if environ is None else environ
+        self.at_mobiles = list(dict.fromkeys(
+            phone.strip() for phone in env.get("DINGTALK_AT_MOBILES", "").split(",")
+            if re.fullmatch(r"\+?[0-9]+", phone.strip())))
+        flag = env.get("DINGTALK_AT_ALL", "").strip().lower()
+        self.at_all = self.config["at_all_on_mention"]
+        if flag in ("true", "1", "yes", "false", "0", "no"):
+            self.at_all = flag in ("true", "1", "yes")
+
+    def should_mention(self, article: Article) -> bool:
+        if article.agency_group in EXTERNAL_AGENCIES and not self.config.get("mention_external_sources", False):
+            return False
+        if self.legacy or not (self.at_mobiles or self.at_all):
+            return False
+        policy = self.config["mention_policy"]
+        china = bool(article_labels(article).focus)
+        major = article.legislative_stage in ("ENROLLED", "SIGNED_INTO_LAW")
+        return (policy == "all" or (policy == "china_only" and china)
+                or (policy == "china_and_major_law" and (china or major)))
+
+    def _options(self, article):
+        mention = self.should_mention(article)
+        return dict(use_action_card=self.config["message_type"] == "smart" and not mention,
+                    at_mobiles=self.at_mobiles if mention else (), at_all=mention and self.at_all)
+
     def _signed_url(self) -> str:
         if not self.secret:
             return self.url
@@ -118,6 +131,84 @@ class DingTalkNotifier(WebhookNotifier):
             title = "美制裁动态 · 推送测试"
             text = f"### {title}\n\n钉钉通知已连通。"
             payload = {"msgtype": "markdown", "markdown": {"title": title, "text": text}}
-        else:
+        elif self.legacy:
             payload = _message(article, self.links(article))
-        self._post(self._signed_url(), payload)
+        else:
+            payload = build_article_payload(article, self.base_web_url, card_mode=self.config["card_mode"],
+                                            **self._options(article))
+        self._post_payload(payload)
+
+    def _post_payload(self, payload: dict) -> None:
+        if self.legacy:
+            self._post(self._signed_url(), payload)
+            return
+        post = self.client.post if self.client is not None else httpx.post
+        retries = self.config["max_retries"]
+        for attempt in range(retries + 1):
+            try:
+                with self._lock:
+                    if self._last_request is not None:
+                        wait = self.config["min_interval_seconds"] - (self.clock() - self._last_request)
+                        if wait > 0:
+                            self.sleep(wait)
+                    self._last_request = self.clock()
+                    response = post(self._signed_url(), json=payload, timeout=20, follow_redirects=False)
+                response.raise_for_status()
+            except httpx.HTTPStatusError as exc:
+                if attempt == retries or exc.response.status_code not in {429, 500, 502, 503, 504}:
+                    raise
+            except (httpx.TimeoutException, httpx.NetworkError):
+                if attempt == retries:
+                    raise
+            else:
+                data = response.json()
+                if not isinstance(data, dict):
+                    raise WebhookRejected
+                code = str(data.get("errcode"))
+                if code == "0":
+                    return
+                limited = (code in {"130101", "300001", "410100", "88"}
+                           or re.search(r"限流|too fast|freq", str(data.get("errmsg", "")), re.I))
+                if attempt == retries or not limited:
+                    raise WebhookRejected
+            self.sleep(self.config["retry_backoff_seconds"] * 2 ** attempt)
+
+    def _send_card(self, payload: dict | None) -> NotificationOutcome:
+        if not self.enabled or payload is None:
+            return NotificationOutcome(self.channel)
+        try:
+            self._post_payload(payload)
+        except Exception as exc:
+            code = (f"HTTP {exc.response.status_code}" if isinstance(exc, httpx.HTTPStatusError)
+                    else type(exc).__name__)
+            return NotificationOutcome(self.channel, failed=1, errors=[code])
+        return NotificationOutcome(self.channel, sent=1)
+
+    def send_batch(self, articles) -> list[tuple[list[str], NotificationOutcome]]:
+        articles = list(articles)
+        threshold = self.config["burst_digest_threshold"]
+        regular = [a for a in articles if not article_labels(a).focus and not a.legislative_stage]
+        if self.legacy or not threshold or len(regular) < threshold:
+            return [([a.id], self.send(a)) for a in articles]
+        groups = []
+        payloads = build_burst_digest_payload(regular, self.base_web_url, id_groups=groups,
+                                              **self._options(regular[0]))
+        results = [([a.id], self.send(a)) for a in articles
+                   if article_labels(a).focus or a.legislative_stage]
+        results.extend((ids, self._send_card(payload)) for ids, payload in zip(groups, payloads))
+        return results
+
+    def send_weekly_digest(self, articles, *, start_dt, end_dt, health_failures,
+                           heartbeat_when_empty=None) -> NotificationOutcome:
+        if heartbeat_when_empty is None:
+            heartbeat_when_empty = self.config["weekly_heartbeat_when_empty"]
+        return self._send_card(build_weekly_digest_payload(
+            articles, start_dt=start_dt, end_dt=end_dt, base_web_url=self.base_web_url,
+            health_failures=health_failures, heartbeat_when_empty=heartbeat_when_empty,
+            use_action_card=self.config["message_type"] == "smart"))
+
+    def send_ops_alerts(self, alerts) -> NotificationOutcome:
+        if not alerts or not self.config["ops_alerts_enabled"]:
+            return NotificationOutcome(self.channel)
+        return self._send_card(build_ops_alert_payload(
+            alerts, self.base_web_url, use_action_card=self.config["message_type"] == "smart"))

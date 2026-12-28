@@ -16,6 +16,14 @@ from .models import FR_AGENCIES, SOURCE_CONFIG
 
 DEFAULT_RULES_PATH = Path(__file__).resolve().parents[3] / "config" / "rules.yaml"
 
+DINGTALK_DEFAULTS = {
+    "card_mode": "compact", "message_type": "smart", "mention_policy": "china_and_major_law",
+    "at_all_on_mention": True, "burst_digest_threshold": 4, "min_interval_seconds": 3.1,
+    "max_retries": 2, "retry_backoff_seconds": 4.0, "ops_alerts_enabled": True,
+    "ops_alert_cooldown_hours": 24, "weekly_digest_days": 7, "weekly_heartbeat_when_empty": True,
+    "mention_external_sources": False,
+}
+
 
 @dataclass
 class Settings:
@@ -24,6 +32,7 @@ class Settings:
     llm_api_base: str = ""
     llm_api_key: str = field(default="", repr=False)
     llm_model: str = ""
+    nyt_api_key: str = field(default="", repr=False)
 
 
 def _require(doc: dict, path: str, kind: type) -> Any:
@@ -45,9 +54,40 @@ def _limit(doc: dict, path: str, minimum: int = 1) -> None:
         raise ValueError(f"{path} must be >= {minimum}")
 
 
+def _validate_url(value: str, path: str) -> None:
+    try:
+        url = urlsplit(value)
+        valid = (url.scheme in ("http", "https") and url.hostname and url.username is None
+                 and not re.search(r"[\s\\]", value) and url.port != 0)
+    except ValueError:
+        valid = False
+    if not valid:
+        raise ValueError(f"Invalid URL in {path}")
+
+
 def validate_rules(doc: dict) -> None:
     if not isinstance(doc, dict):
         raise ValueError("rules.yaml must contain a mapping")
+    doc.setdefault("dingtalk", DINGTALK_DEFAULTS.copy())
+    ding = _require(doc, "dingtalk", dict)
+    for key, choices in {
+        "card_mode": ("compact", "full"), "message_type": ("smart", "markdown"),
+        "mention_policy": ("china_and_major_law", "china_only", "all", "none"),
+    }.items():
+        if _require(doc, f"dingtalk.{key}", str) not in choices:
+            raise ValueError(f"Invalid dingtalk.{key}")
+    for key in ("at_all_on_mention", "ops_alerts_enabled", "weekly_heartbeat_when_empty",
+                "mention_external_sources"):
+        _require(doc, f"dingtalk.{key}", bool)
+    for key in ("burst_digest_threshold", "max_retries"):
+        _limit(doc, f"dingtalk.{key}", 0)
+    for key in ("ops_alert_cooldown_hours", "weekly_digest_days"):
+        _limit(doc, f"dingtalk.{key}")
+    for key in ("min_interval_seconds", "retry_backoff_seconds"):
+        value = ding.get(key)
+        if (type(value) not in (int, float) or value < 0
+                or (type(value) is float and not math.isfinite(value))):
+            raise ValueError(f"dingtalk.{key} must be a finite nonnegative number")
     _limit(doc, "general.default_lookback_days", 0)
     _limit(doc, "general.source_failure_alert_threshold")
     for key in ("max_notify_per_run", "max_content_chars", "email_attachment_threshold_bytes"):
@@ -57,13 +97,16 @@ def validate_rules(doc: dict) -> None:
                  "llm_review.enabled_when_api_key_present", "llm_review.fail_open_on_high_confidence"):
         _require(doc, path, bool)
     for path in (
-        "fincen_domestic_routine_patterns",
+        "fincen_domestic_routine_patterns", "external_media_sanctions_signals",
         "trade_remedy_patterns", "china_signals.high_precision", "china_signals.standard",
         "sanctions_restriction_signals.strong", "sanctions_restriction_signals.supporting",
         "guidance_alert_signals.title_or_category",
         "guidance_alert_signals.sanctions_context_for_general_agencies",
     ):
-        for index, pattern in enumerate(_require(doc, path, list)):
+        patterns = _require(doc, path, list)
+        if path == "external_media_sanctions_signals" and not patterns:
+            raise ValueError(f"{path} must not be empty")
+        for index, pattern in enumerate(patterns):
             try:
                 re.compile(pattern, re.IGNORECASE)
             except re.error as exc:
@@ -76,9 +119,13 @@ def validate_rules(doc: dict) -> None:
     _require(doc, "sources.ofac_recent.auto_guidance_categories", list)
     for path in ("sources.congress.govinfo_rss_url", "sources.congress.govinfo_plaw_rss_url",
                  "sources.dod_rss.rss_url"):
-        url = urlsplit(_require(doc, path, str))
-        if url.scheme not in ("http", "https") or not url.hostname or url.username is not None:
-            raise ValueError(f"Invalid URL in {path}")
+        _validate_url(_require(doc, path, str), path)
+    for path in ("sources.wikiran.listing_urls", "sources.ft_rss.feed_urls", "sources.nyt_rss.feed_urls"):
+        urls = _require(doc, path, list)
+        if not urls:
+            raise ValueError(f"{path} must not be empty")
+        for index, value in enumerate(urls):
+            _validate_url(value, f"{path}[{index}]")
     _limit(doc, "sources.congress.bill_scan_chars")
     _limit(doc, "sources.congress.min_congress")
     agencies = _require(doc, "sources.federal_register.agencies", list)
@@ -112,6 +159,7 @@ def load_config(
     return Settings(
         rules=doc,
         congress_api_key=env.get("CONGRESS_API_KEY", "").strip(),
+        nyt_api_key=env.get("NYT_API_KEY", "").strip(),
         llm_api_base=env.get("LLM_API_BASE", "").strip().rstrip("/"),
         llm_api_key=env.get("LLM_API_KEY", "").strip(),
         llm_model=env.get("LLM_MODEL", "").strip(),

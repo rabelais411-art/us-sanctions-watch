@@ -9,11 +9,17 @@
     <string name="fincen">财政部 FinCEN</string>
     <string name="dod">美国国防部</string>
     <string name="commerce">商务部 / BIS</string>
+    <string name="wikiran">WikIran 调查</string>
+    <string name="ft">金融时报 FT</string>
+    <string name="nyt">纽约时报 NYT</string>
     <string name="short_congress">国会</string>
     <string name="short_ofac">OFAC</string>
     <string name="short_fincen">FinCEN</string>
     <string name="short_dod">国防部</string>
     <string name="short_commerce">商务部</string>
+    <string name="short_wikiran">WikIran</string>
+    <string name="short_ft">FT</string>
+    <string name="short_nyt">NYT</string>
     <string name="track_china">涉华焦点</string>
     <string name="track_control">全球制裁·管制</string>
     <string name="track_guidance">合规提示·分析</string>

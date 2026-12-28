@@ -3,6 +3,7 @@ name: Monitor US sanctions
 "on":
   schedule:
     - cron: "*/30 * * * *"
+    - cron: "0 1 * * 1"
   workflow_dispatch:
     inputs:
       since_days:
@@ -15,6 +16,10 @@ name: Monitor US sanctions
         default: false
       repair_feed:
         description: 修复清洗历史归档并补译缺译条目（不发送通知）
+        type: boolean
+        default: false
+      weekly_digest:
+        description: 巡检后发送钉钉周报（仅归档或修复时跳过）
         type: boolean
         default: false
 
@@ -31,6 +36,9 @@ jobs:
       pages: read
     outputs:
       publish: ${{ steps.commit.outputs.publish }}
+      notify: ${{ steps.commit.outputs.notify }}
+      weekly: ${{ steps.commit.outputs.weekly }}
+      base_url: ${{ steps.pages.outputs.base_url }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -43,19 +51,17 @@ jobs:
         run: python -m pip install "./monitor[tls]" || python -m pip install ./monitor
       - uses: actions/configure-pages@v5
         id: pages
-      - name: Collect, archive and notify
+      - name: Collect and archive without sending
+        id: collect
         shell: bash
         env:
-          SMTP_HOST: ${{ secrets.SMTP_HOST }}
-          SMTP_PORT: ${{ secrets.SMTP_PORT }}
-          SMTP_USER: ${{ secrets.SMTP_USER }}
-          SMTP_PASS: ${{ secrets.SMTP_PASS }}
-          SMTP_TO: ${{ secrets.SMTP_TO }}
-          FEISHU_WEBHOOK_URL: ${{ secrets.FEISHU_WEBHOOK_URL }}
-          FEISHU_WEBHOOK_SECRET: ${{ secrets.FEISHU_WEBHOOK_SECRET }}
-          DINGTALK_WEBHOOK_URL: ${{ secrets.DINGTALK_WEBHOOK_URL }}
-          DINGTALK_WEBHOOK_SECRET: ${{ secrets.DINGTALK_WEBHOOK_SECRET }}
+          # Only channel availability is needed to compute missing receipts.
+          SMTP_USER: ${{ secrets.SMTP_USER != '' && 'configured' || '' }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS != '' && 'configured' || '' }}
+          FEISHU_WEBHOOK_URL: ${{ secrets.FEISHU_WEBHOOK_URL != '' && 'configured' || '' }}
+          DINGTALK_WEBHOOK_URL: ${{ secrets.DINGTALK_WEBHOOK_URL != '' && 'configured' || '' }}
           CONGRESS_API_KEY: ${{ secrets.CONGRESS_API_KEY }}
+          NYT_API_KEY: ${{ secrets.NYT_API_KEY }}
           LLM_API_BASE: ${{ secrets.LLM_API_BASE }}
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
           LLM_MODEL: ${{ secrets.LLM_MODEL }}
@@ -68,20 +74,30 @@ jobs:
           if [[ "$REPAIR_FEED" == true ]]; then
             sanctions-watch --config config/rules.yaml --state-dir data --feed-dir feed --repair-feed
           else
-            args=()
+            args=(--no-notify)
             if [[ -n "$SINCE_DAYS" ]]; then args+=(--since-days "$SINCE_DAYS"); fi
-            if [[ "$NO_NOTIFY" == true ]]; then args+=(--no-notify); fi
+            if [[ "$NO_NOTIFY" != true ]]; then args+=(--github-output "$GITHUB_OUTPUT"); fi
             sanctions-watch --config config/rules.yaml --state-dir data --feed-dir feed "${args[@]}"
           fi
       - name: Commit changed receipts and archives
         id: commit
         shell: bash
+        env:
+          PENDING: ${{ steps.collect.outputs.has_pending_notify }}
+          ALLOW_SEND: ${{ !inputs.no_notify && !inputs.repair_feed }}
+          WEEKLY: ${{ github.event.schedule == '0 1 * * 1' || inputs.weekly_digest }}
         run: |
+          if [[ "$ALLOW_SEND" == true && "$PENDING" == true ]]; then
+            echo "notify=true" >> "$GITHUB_OUTPUT"
+          fi
+          if [[ "$ALLOW_SEND" == true && "$WEEKLY" == true ]]; then
+            echo "weekly=true" >> "$GITHUB_OUTPUT"
+          fi
           for directory in data feed; do
             if [[ -d "$directory" ]]; then git add -A -- "$directory/"; fi
           done
-          # A manual dispatch can restore Pages after a failed deployment.
-          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]] || ! git diff --cached --quiet -- feed/; then
+          # Re-deploy pending archives even after a previously failed deployment.
+          if [[ -f feed/index.html ]] && { [[ "$GITHUB_EVENT_NAME" == workflow_dispatch || "$PENDING" == true ]] || ! git diff --cached --quiet -- feed/; }; then
             echo "publish=true" >> "$GITHUB_OUTPUT"
           fi
           if git diff --cached --quiet -- data/ feed/; then exit 0; fi
@@ -116,3 +132,61 @@ jobs:
     steps:
       - uses: actions/deploy-pages@v4
         id: deployment
+
+  notify:
+    needs: [monitor, deploy]
+    if: >-
+      always() && !cancelled() && needs.monitor.result == 'success' &&
+      (needs.monitor.outputs.notify == 'true' || needs.monitor.outputs.weekly == 'true') &&
+      (needs.monitor.outputs.publish != 'true' || needs.deploy.result == 'success')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install ./monitor
+      - name: Deliver pending notifications and weekly digest
+        shell: bash
+        env:
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          SMTP_TO: ${{ secrets.SMTP_TO }}
+          FEISHU_WEBHOOK_URL: ${{ secrets.FEISHU_WEBHOOK_URL }}
+          FEISHU_WEBHOOK_SECRET: ${{ secrets.FEISHU_WEBHOOK_SECRET }}
+          DINGTALK_WEBHOOK_URL: ${{ secrets.DINGTALK_WEBHOOK_URL }}
+          DINGTALK_WEBHOOK_SECRET: ${{ secrets.DINGTALK_WEBHOOK_SECRET }}
+          DINGTALK_AT_MOBILES: ${{ secrets.DINGTALK_AT_MOBILES }}
+          DINGTALK_AT_ALL: ${{ secrets.DINGTALK_AT_ALL }}
+          FEED_BASE_WEB_URL: ${{ needs.monitor.outputs.base_url || format('https://{0}.github.io/{1}/', github.repository_owner, github.event.repository.name) }}
+          NOTIFY: ${{ needs.monitor.outputs.notify }}
+          WEEKLY: ${{ needs.monitor.outputs.weekly }}
+        run: |
+          export FEED_BASE_WEB_URL="${FEED_BASE_WEB_URL%/}/"
+          args=(--config config/rules.yaml --state-dir data --feed-dir feed)
+          status=0
+          if [[ "$NOTIFY" == true ]]; then sanctions-watch "${args[@]}" --notify-only || status=1; fi
+          if [[ "$WEEKLY" == true ]]; then sanctions-watch "${args[@]}" --weekly-digest || status=1; fi
+          exit "$status"
+      - name: Commit successful delivery receipts
+        if: ${{ !cancelled() && needs.monitor.outputs.notify == 'true' }}
+        shell: bash
+        run: |
+          if [[ ! -d data ]]; then exit 0; fi
+          git add -A -- data/
+          if git diff --cached --quiet -- data/; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Record sanctions delivery receipts"
+          for attempt in 1 2 3; do
+            if git push origin "HEAD:$GITHUB_REF"; then exit 0; fi
+            sleep $((attempt * 2))
+            git pull --rebase -X theirs origin "${GITHUB_REF#refs/heads/}"
+          done
+          git push origin "HEAD:$GITHUB_REF"

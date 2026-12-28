@@ -9,11 +9,17 @@
     <string name="fincen">Treasury · FinCEN</string>
     <string name="dod">Department of Defense</string>
     <string name="commerce">Commerce / BIS</string>
+    <string name="wikiran">WikIran</string>
+    <string name="ft">Financial Times</string>
+    <string name="nyt">New York Times</string>
     <string name="short_congress">Congress</string>
     <string name="short_ofac">OFAC</string>
     <string name="short_fincen">FinCEN</string>
     <string name="short_dod">Defense</string>
     <string name="short_commerce">Commerce</string>
+    <string name="short_wikiran">WikIran</string>
+    <string name="short_ft">FT</string>
+    <string name="short_nyt">NYT</string>
     <string name="track_china">China focus</string>
     <string name="track_control">Global sanctions &amp; controls</string>
     <string name="track_guidance">Compliance &amp; analysis</string>

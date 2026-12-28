@@ -16,7 +16,12 @@ AGENCY_LABELS = {
     "FINCEN": "财政部 FinCEN",
     "DOD": "美国国防部",
     "COMMERCE": "商务部 / BIS",
+    "WIKIRAN": "WikIran 调查",
+    "FT": "金融时报 FT",
+    "NYT": "纽约时报 NYT",
 }
+OFFICIAL_AGENCIES = frozenset({"CONGRESS", "OFAC", "FINCEN", "DOD", "COMMERCE"})
+EXTERNAL_AGENCIES = frozenset({"WIKIRAN", "FT", "NYT"})
 FR_AGENCIES = {
     "foreign-assets-control-office": "OFAC",
     "investment-security-office": "OFAC",
@@ -38,6 +43,10 @@ _SOURCES = {
     "govinfo_bills": ("congress", "CONGRESS", "govinfo"),
     "govinfo_plaw": ("congress", "CONGRESS", "govinfo-plaw"),
     "congress_api": ("congress", "CONGRESS", "congress"),
+    "wikiran": ("wikiran", "WIKIRAN", "wikiran"),
+    "ft_rss": ("ft_rss", "FT", "ft"),
+    "nyt_rss": ("nyt_rss", "NYT", "nyt"),
+    "nyt_api": ("nyt_rss", "NYT", "nyt-api"),
 }
 SOURCE_CONFIG = {source: row[0] for source, row in _SOURCES.items()}
 TRACKS = ("CHINA_SANCTIONS", "GLOBAL_SANCTIONS_CONTROL", "GLOBAL_SANCTIONS_GUIDANCE")
@@ -58,6 +67,7 @@ def canonical_url(url: str) -> str:
     if parts.scheme not in {"http", "https"} or not parts.hostname or parts.username is not None:
         raise ValueError("Expected an absolute HTTP(S) URL without credentials")
     host = parts.hostname
+    ft = host == "ft.com" or host.endswith(".ft.com")
     if ":" in host:
         host = f"[{host}]"
     if parts.port is not None and parts.port != {"http": 80, "https": 443}[parts.scheme]:
@@ -66,6 +76,7 @@ def canonical_url(url: str) -> str:
         (key, value)
         for key, value in parse_qsl(parts.query, keep_blank_values=True)
         if key.lower() not in _TRACKING_PARAMS and not key.lower().startswith("utm_")
+        and not (ft and key.lower().startswith("syn-"))
     )
     return urlunsplit((parts.scheme, host, parts.path.rstrip("/"), urlencode(query), ""))
 
@@ -228,6 +239,8 @@ def _unique(articles: Iterable[Article], batch: list[Article] | None) -> Iterato
                      ("title", item.published_at[:10], item.agency_group, item.title_hash, stage)])
         if key := treasury_key(item):
             keys.append(("treasury", key))
+        if item.source == "ft_rss" and (guid := item.source_metadata.get("guid")):
+            keys.append(("ft_guid", guid))
         index = next((seen[k] for k in keys if k in seen), None)
         if index is not None:
             previous = items[index]
@@ -235,9 +248,15 @@ def _unique(articles: Iterable[Article], batch: list[Article] | None) -> Iterato
             # simply because it appends an action line. Prefer the official text.
             summary = (previous.source in {"govinfo_bills", "govinfo_plaw"}
                        and previous.content_text and item.source == "congress_api")
-            replace = (batch is not None and previous.content_length < 80
+            nyt = previous.agency_group == item.agency_group == "NYT" and previous.url == item.url
+            replace = (batch is not None and (nyt or previous.content_length < 80)
                        and previous.content_length < item.content_length and not summary)
             winner, other = (item, previous) if replace else (previous, item)
+            if nyt:
+                categories = list(dict.fromkeys(
+                    tag for row in (previous, item) for tag in row.source_metadata.get("categories", [])))
+                winner.source_metadata["categories"] = categories
+                winner.raw_category = " · ".join(categories[:5])
             # The first copy may be the law text without a bill citation. Retain
             # an explicit cross-reference from the API when both arrive together.
             if stage == "SIGNED_INTO_LAW" and set(winner.bill_ids).intersection(other.bill_ids):
