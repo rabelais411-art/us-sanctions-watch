@@ -1,0 +1,70 @@
+{
+  "source": "federal_register",
+  "title": "Notice of OFAC Sanctions Actions",
+  "url": "https://www.federalregister.gov/documents/2026/12/28/2026-26296/notice-of-ofac-sanctions-actions",
+  "published_at": "2026-12-28T00:00:00Z",
+  "content_text": "Document Headings\nDocument headings vary by document type but may contain\nthe following:\nthe agency or agencies that issued and signed a document\nthe number of the CFR title and the number of each part\nthe document amends, proposes to amend, or is directly\nrelated to\nthe agency docket number / agency internal file number\nthe RIN which identifies each regulatory action listed in\nthe Unified Agenda of Federal Regulatory and Deregulatory\nActions\nSee the\nDocument Drafting Handbook\nfor more details.\nDepartment of the Treasury\nOffice of Foreign Assets Control\nAGENCY:\nOffice of Foreign Assets Control, Treasury.\nACTION:\nNotice.\nSUMMARY:\nThe U.S. Department of the Treasury's Office of Foreign Assets Control (OFAC) is publishing the names of one or more persons whose property and interests in property have been unblocked and who have been removed from the Specially Designated Nationals and Blocked Persons List (SDN List).\nDATES:\nSee Supplementary Information for relevant dates.\nFOR FURTHER INFORMATION CONTACT:\nOFAC: Associate Director for Global Targeting, 202-622-2420; Assistant Director for Licensing, 202-622-2480; Assistant Director for Sanctions Compliance, 202-622-2490 or\nhttps://ofac.treasury.gov/​contact-ofac.\nSUPPLEMENTARY INFORMATION:\nElectronic Availability\nThe SDN List and additional information concerning OFAC sanctions programs are available on OFAC's website:\nhttps://ofac.treasury.gov.\nNotice of OFAC Actions\nA. On October 21, 2026, OFAC determined that the property and interests in property subject to U.S. jurisdiction of the following persons are unblocked and they have been removed from the SDN List.\n( printed page 86740)\nB. On December 8, 2026, OFAC determined that the property and interests in property subject to U.S. jurisdiction of the following person is unblocked and they have been removed from the SDN List.\n1. DISTRIBUIDORA Y COMERCIALIZADORA ATAF (a.k.a. DISTRIBUIDORA Y COMERCIALIZADORA ATAF S.A.S.), Juarez, Chihuahua, Mexico; Secondary sanctions risk: section 1(b) of Executive Order 13224, as amended by Executive Order 13886; Organization Established Date 20 Apr 2022; Organization Type: Wholesale and retail trade; Company Number SAS2022499192 (Mexico) [SDGT] [ILLICIT-DRUGS-EO14059] (Linked To: TORRES TORRES, Luis Alfonso).\nC. On December 16, 2026, OFAC determined that the property and interests in property subject to U.S. jurisdiction of the following person is unblocked and they have been removed from the SDN List.\n1. KIM, Myong Chol (a.k.a. KIM, Myo'ng-Ch'o'l), Paris, France; DOB 12 May 1972; Gender Male; Secondary sanctions risk: North Korea Sanctions Regulations, sections 510.201 and 510.210; Transactions Prohibited For Persons Owned or Controlled By U.S. Financial Institutions: North Korea Sanctions Regulations section 510.214; Passport 836210080 (Korea, North) expires 14 May 2021 (individual) [DPRK3] (Linked To: SEK STUDIO).\nD. As of December 21, 2026, OFAC is correcting the following previously published information regarding the designation of the following persons. OFAC previously noted that these persons were designated pursuant to section 1(a)(iii)(C) of Executive Order (E.O.) 13224, as amended, for being owned, controlled, or directed by, or having acted or purported to act for or on behalf of, directly or indirectly, the ISLAMIC REVOLUTIONARY GUARD CORPS-QODS FORCE, a person whose property and interests in property are blocked pursuant to E.O. 13224. OFAC is amending this information to reflect the correct text of section 1(a)(iii)(C) of E.O. 13224, as amended: these persons were designated pursuant to section 1(a)(iii)(C) of E.O. 13224, as amended, for having materially assisted, sponsored, or provided financial, material, or technological support for, or goods or services to or in support of, an act of terrorism as defined in section 3(d) of this order, or the ISLAMIC REVOLUTIONARY GUARD CORPS-QODS FORCE, a person whose property and interests in property are blocked pursuant to E.O. 13224.\n( printed page 86741)\n(Authority: 31 CFR chapter V.)\nBradley T. Smith,\nDirector, Office of Foreign Assets Control.\n[FR Doc. 2026-26296 Filed 12-23-26; 8:45 am]\nBILLING CODE 4810-AL-P",
+  "agency_group": "OFAC",
+  "raw_category": "Notice",
+  "source_metadata": {
+    "document_number": "2026-26296",
+    "fr_type": "Notice",
+    "agencies": [
+      {
+        "raw_name": "DEPARTMENT OF THE TREASURY",
+        "name": "Treasury Department",
+        "id": 497,
+        "url": "https://www.federalregister.gov/agencies/treasury-department",
+        "json_url": "https://www.federalregister.gov/api/v1/agencies/497",
+        "parent_id": null,
+        "slug": "treasury-department"
+      },
+      {
+        "raw_name": "Office of Foreign Assets Control",
+        "name": "Foreign Assets Control Office",
+        "id": 203,
+        "url": "https://www.federalregister.gov/agencies/foreign-assets-control-office",
+        "json_url": "https://www.federalregister.gov/api/v1/agencies/203",
+        "parent_id": 497,
+        "slug": "foreign-assets-control-office"
+      }
+    ],
+    "primary_slug": "foreign-assets-control-office",
+    "abstract": "The U.S. Department of the Treasury's Office of Foreign Assets Control (OFAC) is publishing the names of one or more persons whose property and interests in property have been unblocked and who have been removed from the Specially Designated Nationals and Blocked Persons List (SDN List).",
+    "body_html_url": "https://www.federalregister.gov/documents/full_text/html/2026/12/28/2026-26296.html"
+  },
+  "attachments": [
+    {
+      "label": "PDF",
+      "url": "https://www.govinfo.gov/content/pkg/FR-2026-12-28/pdf/2026-26296.pdf"
+    }
+  ],
+  "fetched_at": "2026-12-28T01:45:28Z",
+  "content_truncated": false,
+  "match_tracks": [
+    "GLOBAL_SANCTIONS_CONTROL"
+  ],
+  "matched_rules": [
+    "sanctions:Sanctions",
+    "sanctions:OFAC",
+    "sanctions:Specially Designated Nationals",
+    "sanctions:SDN List",
+    "sanctions:Secondary sanctions",
+    "agency:OFAC"
+  ],
+  "ai_summary_zh": "OFAC发布制裁行动公告，说明若干人员及实体的财产和财产权益已解除冻结并从SDN名单移除。公告分别载明2026年10月21日、12月8日和12月16日的解除列名决定，涉及墨西哥公司DISTRIBUIDORA Y COMERCIALIZADORA ATAF及在法国的朝鲜籍个人KIM, Myong Chol。公告还说明，自2026年12月21日起，OFAC更正此前关于若干人员依据第13224号行政令第1(a)(iii)(C)条被指定的信息，改为反映该条款的正确文本。公告援引31 CFR第五章作为授权依据。",
+  "ai_reason_zh": "该公告由美国财政部外国资产控制办公室（OFAC）发布，涉及SDN名单解除列名、二级制裁风险及依据第13224号行政令的指定依据更正，属于全球制裁行动与执法信息，应保留GLOBAL_SANCTIONS_CONTROL轨道。全文所列实体和个人位于墨西哥、法国，涉及朝鲜制裁项目，未出现中国大陆、香港或澳门实体或个人，故不涉华。",
+  "ai_title_zh": "OFAC制裁行动公告：解除SDN名单列名及更正指定依据",
+  "ai_translation_zh": "文件标题\n文件标题因文件类型而异，但可能包含以下内容：\n发布并签署文件的机构或各机构\n《联邦法规汇编》（CFR）的标题编号以及文件修订、拟修订或直接相关的各部分编号\n机构案卷编号／机构内部文件编号\nRIN，用于标识《联邦监管与放松监管行动统一议程》中列出的每项监管行动\n更多详情请参见《文件起草手册》。\n\n美国财政部\n外国资产控制办公室\n机构：\n财政部外国资产控制办公室。\n行动：\n公告。\n摘要：\n美国财政部外国资产控制办公室（OFAC）公布一名或多名人员的姓名，这些人员的财产和财产权益已解除冻结，并已从特别指定国民和被冻结人员名单（SDN名单）中移除。\n日期：\n相关日期见补充信息。\n进一步信息联系方式：\nOFAC：全球目标定位副主任，202-622-2420；许可事务助理主任，202-622-2480；制裁合规助理主任，202-622-2490，或访问 https://ofac.treasury.gov/contact-ofac。\n补充信息：\n电子获取\nSDN名单及有关OFAC制裁项目的更多信息可在OFAC网站获取：\nhttps://ofac.treasury.gov。\nOFAC行动公告\nA. 2026年10月21日，OFAC认定下列人员受美国管辖的财产和财产权益已解除冻结，并已将其从SDN名单中移除。\n（印刷页码86740）\nB. 2026年12月8日，OFAC认定下列人员受美国管辖的财产和财产权益已解除冻结，并已将其从SDN名单中移除。\n1. DISTRIBUIDORA Y COMERCIALIZADORA ATAF（又称 DISTRIBUIDORA Y COMERCIALIZADORA ATAF S.A.S.），墨西哥奇瓦瓦州华雷斯；二级制裁风险：经第13886号行政令修订的第13224号行政令第1(b)条；组织成立日期2022年4月20日；组织类型：批发和零售贸易；公司编号 SAS2022499192（墨西哥）[SDGT] [ILLICIT-DRUGS-EO14059]（关联方：TORRES TORRES, Luis Alfonso）。\nC. 2026年12月16日，OFAC认定下列人员受美国管辖的财产和财产权益已解除冻结，并已将其从SDN名单中移除。\n1. KIM, Myong Chol（又称 KIM, Myo'ng-Ch'o'l），法国巴黎；出生日期1972年5月12日；性别男；二级制裁风险：《朝鲜制裁条例》第510.201条和第510.210条；禁止美国金融机构拥有或控制的人员进行交易：《朝鲜制裁条例》第510.214条；护照836210080（朝鲜），有效期至2021年5月14日（个人）[DPRK3]（关联方：SEK STUDIO）。\nD. 自2026年12月21日起，OFAC更正此前公布的关于下列人员指定的信息。OFAC此前指出，这些人员系依据经修订的第13224号行政令（E.O. 13224）第1(a)(iii)(C)条被指定，理由是其由伊斯兰革命卫队圣城旅拥有、控制或指挥，或直接或间接为伊斯兰革命卫队圣城旅行事或声称行事，而伊斯兰革命卫队圣城旅的财产和财产权益依据第13224号行政令被冻结。OFAC现修订该信息，以反映经修订的第13224号行政令第1(a)(iii)(C)条的正确文本：这些人员系依据经修订的第13224号行政令第1(a)(iii)(C)条被指定，理由是其为该行政令第3(d)条所定义的恐怖主义行为，或为伊斯兰革命卫队圣城旅（其财产和财产权益依据第13224号行政令被冻结）提供重大协助、赞助或金融、物质或技术支持，或向其提供货物或服务，或为其提供支持。\n（印刷页码86741）\n（授权依据：31 CFR第五章。）\nBradley T. Smith，\n外国资产控制办公室副主任。\n[FR Doc. 2026-26296 于2026年12月23日提交；上午8:45]\n计费代码 4810-AL-P",
+  "is_china_related": false,
+  "china_focus_zh": "",
+  "legislative_stage": "",
+  "legislative_stage_label": "",
+  "is_stage_update": false,
+  "id": "fr-20261228-cc6b2efb2f",
+  "agency_label": "财政部 OFAC",
+  "article_path": "articles/fr-20261228-cc6b2efb2f.json",
+  "web_archive_path": "web/fr-20261228-cc6b2efb2f.html",
+  "content_excerpt": "Document Headings\nDocument headings vary by document type but may contain\nthe following:\nthe agency or agencies that issued and signed a document\nthe number of the CFR title and the number of each part\nthe document amends, proposes to amend, or is directly\nrelated to\nthe agency docket number / agency internal file number\nthe RIN which identifies each regulatory action listed in\nthe Unified Agenda ",
+  "content_length": 4175
+}

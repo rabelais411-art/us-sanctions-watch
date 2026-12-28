@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-27T12:45:36Z",
+  "updated_at": "2026-12-28T01:45:28Z",
   "seen_ids": {
     "fr-20261216-0a32e1a0f2": {
       "url": "https://www.federalregister.gov/documents/2026/12/16/2026-25537/notice-of-removal-of-designated-chinese-military-company",
@@ -239,6 +239,24 @@
       "bill_ids": [
         "119-s-6088"
       ]
+    },
+    "fr-20261228-cc6b2efb2f": {
+      "url": "https://www.federalregister.gov/documents/2026/12/28/2026-26296/notice-of-ofac-sanctions-actions",
+      "title_hash": "36f4681341929e2107c1b0385a240fd91fc12034",
+      "first_seen_at": "2026-12-28T01:45:28Z",
+      "notified": true,
+      "pushed_channels": [
+        "dingtalk"
+      ]
+    },
+    "fr-20261228-9fdda8b7dd": {
+      "url": "https://www.federalregister.gov/documents/2026/12/28/2026-26341/crystalline-silicon-photovoltaic-cells-whether-or-not-assembled-into-modules-from-the-peoples",
+      "title_hash": "dfc376e7e952bf27b8b02436dd7c4da651a54644",
+      "first_seen_at": "2026-12-28T01:45:28Z",
+      "notified": true,
+      "pushed_channels": [
+        "dingtalk"
+      ]
     }
   },
   "seen_urls": {
@@ -267,7 +285,9 @@
     "https://www.federalregister.gov/documents/2026/12/22/2026-26073/dpas-directive-allocation-order-and-additional-requirements-for-recoverable-critical-minerals-and": "fr-20261222-c679e7a9cf",
     "https://www.federalregister.gov/documents/2026/12/22/2026-26009/additions-and-revisions-to-the-entity-list": "fr-20261222-c9e723f449",
     "https://www.federalregister.gov/documents/2026/12/23/2026-26205/whistleblower-incentives-and-protections": "fr-20261223-5d25881a2c",
-    "https://www.govinfo.gov/content/pkg/BILLS-119s6088cps/html/BILLS-119s6088cps.htm": "govinfo-20261224-fbcb9d18b5"
+    "https://www.govinfo.gov/content/pkg/BILLS-119s6088cps/html/BILLS-119s6088cps.htm": "govinfo-20261224-fbcb9d18b5",
+    "https://www.federalregister.gov/documents/2026/12/28/2026-26296/notice-of-ofac-sanctions-actions": "fr-20261228-cc6b2efb2f",
+    "https://www.federalregister.gov/documents/2026/12/28/2026-26341/crystalline-silicon-photovoltaic-cells-whether-or-not-assembled-into-modules-from-the-peoples": "fr-20261228-9fdda8b7dd"
   },
   "bill_stages": {
     "119-s-6088": [
