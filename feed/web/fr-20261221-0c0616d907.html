@@ -26,13 +26,35 @@ aside p,.body,.translation{white-space:pre-wrap}
 .body{font:18px/1.8 Georgia,serif;color:#162f43}
 ul{padding:0;list-style:none}li{margin:12px 0}li a{display:block;font-size:19px;font-weight:650;
 line-height:1.5;text-decoration:none;margin-top:8px}li a:hover{text-decoration:underline}
+fieldset{border:0;padding:0;margin:12px 0;display:flex;gap:6px;flex-wrap:wrap}
+label{cursor:pointer;padding:4px 10px;border:1px solid #7895a8;border-radius:8px;font-size:15px}
+label:has(:checked){background:#075985;color:#fff;border-color:#075985}
+input{accent-color:#12aba6;margin:0 6px 0 0}
+label:focus-within{outline:3px solid #e49025;outline-offset:2px}
+.subscribe{float:right;letter-spacing:normal}
+article:has(#read-zh:checked) .english,article:has(#read-en:checked) .chinese{display:none}
+@media(prefers-color-scheme: dark){
+  body{background:#101923;color:#e1ebf2;color-scheme:dark}
+  article,li{background:#192936;border-color:#3d5162}
+  a{color:#8cd5ff}small,time,.original{color:#b4c9d8}.body{color:#e1ebf2}
+  aside{background:#20394c}.focus,.china{background:#502c32;color:#ffc7bd}
+  span{background:#103f46;color:#9aefeb}.stage{background:#392d58;color:#e4d6ff}
+}
+main:has(#track-china:checked) li:not([data-track-china="1"]){display:none}
+main:has(#track-control:checked) li:not([data-track-control="1"]){display:none}
+main:has(#track-guidance:checked) li:not([data-track-guidance="1"]){display:none}
+main:has(#agency-CONGRESS:checked) li:not([data-agency="CONGRESS"]){display:none}
+main:has(#agency-OFAC:checked) li:not([data-agency="OFAC"]){display:none}
+main:has(#agency-FINCEN:checked) li:not([data-agency="FINCEN"]){display:none}
+main:has(#agency-DOD:checked) li:not([data-agency="DOD"]){display:none}
+main:has(#agency-COMMERCE:checked) li:not([data-agency="COMMERCE"]){display:none}
 </style></head>
 <body><header><div><a href="../index.html">美国制裁动态</a></div></header>
 <main><p><a href="../index.html">← 最新动态</a></p>
 <article><span>财政部 OFAC</span><span class="global">全球制裁·管制</span> <time>2026-12-21 00:00 UTC</time><h1>🌐【全球制裁·管制】 OFAC制裁行动公告：依据第14059号行政令将涉全球非法毒品贸易人员列入SDN名单</h1><p class="original" lang="en">Notice of OFAC Sanctions Action</p><a class="button" href="https://www.federalregister.gov/documents/2026/12/21/2026-25859/notice-of-ofac-sanctions-action">打开官方原文 ↗</a>
 
 <aside><h2>中文导读</h2><p>美国财政部外国资产控制办公室（OFAC）于2026年12月16日发布制裁行动公告，将一名或多名个人列入SDN名单。OFAC认定相关人员符合2021年12月15日第14059号行政令第1(a)-(c)条规定的制裁标准，并依据第2(a)(i)条实施封锁制裁。被列入者的受美国管辖财产及财产权益被冻结，美国人一般被禁止与其交易。公告列出的个人包括巴哈马的Dwayne Andrew Bassett、Mario Alexander Bowe Jr.、Alecia Shawjuan Bowe及牙买加的Danny Davidson等，均标注[ILLICIT-DRUGS-EO14059]。</p><h2>研判依据</h2><p>该公告为美国财政部外国资产控制办公室（OFAC）依据第14059号行政令（全球非法毒品贸易）作出的制裁行动，将多名个人列入特别指定国民和被封锁人员名单（SDN List）并实施财产封锁，属于全球制裁行动与执法，应保留GLOBAL_SANCTIONS_CONTROL轨道。材料所列个人均为巴哈马、牙买加等国籍，未载明中国大陆、香港或澳门实体或个人，故不涉华，不保留CHINA_SANCTIONS。</p></aside>
-<h2>中文译文</h2><div class="translation">文件标题
+<fieldset aria-label="阅读模式"><label><input type="radio" name="read" id="read-both" value="both" checked>中英对照</label><label><input type="radio" name="read" id="read-zh" value="zh">仅看中文</label><label><input type="radio" name="read" id="read-en" value="en">仅看英文</label></fieldset><section class="chinese"><h2>中文译文</h2><div class="translation">文件标题
 文件标题因文件类型而异，但可能包含以下内容：
 签发并签署文件的机构；
 《联邦法规汇编》（CFR）的标题编号及所修订、拟修订或直接相关的各部分编号；
@@ -68,22 +90,8 @@ OFAC行动公告
 依据E.O. 14059第(1)(b)(iii)条被指定，因其直接或间接为Top Notch Builders Limited（一家依据E.O. 14059其财产及财产权益被冻结的受制裁人员）行事或声称代表其行事。
 4. DAVIDSON, Danny，牙买加；出生日期1950年2月24日；出生地牙买加奥乔里奥斯；国籍牙买加；性别男；护照1541964（牙买加）（个人）[ILLICIT-DRUGS-EO14059]。
 依据E.O. 14059第(1)(a)(i)条被指定，因其从事或试图从事对非法毒品或其生产手段的国际扩散有实质性贡献、或构成实质性贡献重大风险的活动或交易。
-5. DAVIS, Riccardo Adolphus，巴哈马；出生日期1965年12月19日；出生地巴哈马；国籍巴</div>
-<h2>官方原文</h2><div class="body" lang="en">Document Headings
-Document headings vary by document type but may contain
-the following:
-the agency or agencies that issued and signed a document
-the number of the CFR title and the number of each part
-the document amends, proposes to amend, or is directly
-related to
-the agency docket number / agency internal file number
-the RIN which identifies each regulatory action listed in
-the Unified Agenda of Federal Regulatory and Deregulatory
-Actions
-See the
-Document Drafting Handbook
-for more details.
-Department of the Treasury
+5. DAVIS, Riccardo Adolphus，巴哈马；出生日期1965年12月19日；出生地巴哈马；国籍巴</div></section>
+<section class="english"><h2>官方原文</h2><div class="body" lang="en">Department of the Treasury
 Office of Foreign Assets Control
 AGENCY:
 Office of Foreign Assets Control, Treasury.
@@ -168,5 +176,5 @@ Blocked pursuant to section 2(a)(i) of E.O. 14059 for being property in which Kh
 Bradley T. Smith,
 Director, Office of Foreign Assets Control.
 [FR Doc. 2026-25859 Filed 12-18-26; 8:45 am]
-BILLING CODE 4810-AL-P</div>
+BILLING CODE 4810-AL-P</div></section>
 <h2>官方附件</h2><p><a href="https://www.govinfo.gov/content/pkg/FR-2026-12-21/pdf/2026-25859.pdf">PDF</a></p><a class="button" href="https://www.federalregister.gov/documents/2026/12/21/2026-25859/notice-of-ofac-sanctions-action">打开官方原文 ↗</a></article></main></body></html>

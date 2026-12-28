@@ -26,13 +26,35 @@ aside p,.body,.translation{white-space:pre-wrap}
 .body{font:18px/1.8 Georgia,serif;color:#162f43}
 ul{padding:0;list-style:none}li{margin:12px 0}li a{display:block;font-size:19px;font-weight:650;
 line-height:1.5;text-decoration:none;margin-top:8px}li a:hover{text-decoration:underline}
+fieldset{border:0;padding:0;margin:12px 0;display:flex;gap:6px;flex-wrap:wrap}
+label{cursor:pointer;padding:4px 10px;border:1px solid #7895a8;border-radius:8px;font-size:15px}
+label:has(:checked){background:#075985;color:#fff;border-color:#075985}
+input{accent-color:#12aba6;margin:0 6px 0 0}
+label:focus-within{outline:3px solid #e49025;outline-offset:2px}
+.subscribe{float:right;letter-spacing:normal}
+article:has(#read-zh:checked) .english,article:has(#read-en:checked) .chinese{display:none}
+@media(prefers-color-scheme: dark){
+  body{background:#101923;color:#e1ebf2;color-scheme:dark}
+  article,li{background:#192936;border-color:#3d5162}
+  a{color:#8cd5ff}small,time,.original{color:#b4c9d8}.body{color:#e1ebf2}
+  aside{background:#20394c}.focus,.china{background:#502c32;color:#ffc7bd}
+  span{background:#103f46;color:#9aefeb}.stage{background:#392d58;color:#e4d6ff}
+}
+main:has(#track-china:checked) li:not([data-track-china="1"]){display:none}
+main:has(#track-control:checked) li:not([data-track-control="1"]){display:none}
+main:has(#track-guidance:checked) li:not([data-track-guidance="1"]){display:none}
+main:has(#agency-CONGRESS:checked) li:not([data-agency="CONGRESS"]){display:none}
+main:has(#agency-OFAC:checked) li:not([data-agency="OFAC"]){display:none}
+main:has(#agency-FINCEN:checked) li:not([data-agency="FINCEN"]){display:none}
+main:has(#agency-DOD:checked) li:not([data-agency="DOD"]){display:none}
+main:has(#agency-COMMERCE:checked) li:not([data-agency="COMMERCE"]){display:none}
 </style></head>
 <body><header><div><a href="../index.html">美国制裁动态</a></div></header>
 <main><p><a href="../index.html">← 最新动态</a></p>
-<article><span>财政部 FinCEN</span><span class="global">全球制裁·管制</span> <time>2026-12-21 12:00 UTC</time><h1>🌐【全球制裁·管制】 美国财政部发布最终规则：FinCEN 启动举报人奖励计划</h1><p class="original" lang="en">Treasury Press Release: Treasury Takes Final Step to Begin Whistleblower Awards</p><a class="button" href="https://www.fincen.gov/news/news-releases/treasury-press-release-treasury-takes-final-step-begin-whistleblower-awards">打开官方原文 ↗</a>
+<article><span>财政部 FinCEN</span><span class="global">全球制裁·管制</span><span class="global">合规提示·分析</span> <time>2026-12-21 12:00 UTC</time><h1>🌐【全球制裁·管制】 美国财政部发布最终规则：FinCEN 启动举报人奖励计划</h1><p class="original" lang="en">Treasury Press Release: Treasury Takes Final Step to Begin Whistleblower Awards</p><a class="button" href="https://www.fincen.gov/news/news-releases/treasury-press-release-treasury-takes-final-step-begin-whistleblower-awards">打开官方原文 ↗</a>
 
 <aside><h2>中文导读</h2><p>美国财政部金融犯罪执法网络（FinCEN）发布最终规则，正式启动举报人奖励计划。该规则允许 FinCEN 就涉及洗钱、制裁违规及其他特定非法活动的举报线索，向举报人支付美国政府所收罚款的 10% 至 30%。规则依据 31 U.S.C. 5323 制定，涵盖《银行保密法》《国际紧急经济权力法》《1917年与敌国贸易法》和《外国麻醉品头目认定法》的潜在违规信息。规则还规定了提交信息与申请奖励的程序、FinCEN 审理奖励申请的标准，以及对举报人的若干保护措施。FinCEN 表示已按法定要求与司法部磋商，并预计举报线索增加将增强财政部和司法部执行《银行保密法》及美国贸易与经济制裁的能力。</p><h2>研判依据</h2><p>该最终规则由 FinCEN 依据 31 U.S.C. 5323 制定，建立针对《银行保密法》《国际紧急经济权力法》《1917年与敌国贸易法》及《外国麻醉品头目认定法》潜在违规信息的举报人奖励与保护机制，奖励比例一般为美国政府所收罚款的 10% 至 30%，属于全球制裁执法与出口管制相关的立法/规则里程碑，故保留 GLOBAL_SANCTIONS_CONTROL 轨道。材料未提及中国大陆、香港或澳门实体或个人，不涉华。</p></aside>
-<h2>中文译文</h2><div class="translation">今天，美国财政部金融犯罪执法网络（FinCEN）最终确定了一项规则，使举报人财务奖励机制得以运作。该规则使 FinCEN 能够就涉及洗钱、制裁违规及某些其他非法活动的举报线索，向举报人支付美国政府所收罚款的 10% 至 30% 作为奖励。
+<fieldset aria-label="阅读模式"><label><input type="radio" name="read" id="read-both" value="both" checked>中英对照</label><label><input type="radio" name="read" id="read-zh" value="zh">仅看中文</label><label><input type="radio" name="read" id="read-en" value="en">仅看英文</label></fieldset><section class="chinese"><h2>中文译文</h2><div class="translation">今天，美国财政部金融犯罪执法网络（FinCEN）最终确定了一项规则，使举报人财务奖励机制得以运作。该规则使 FinCEN 能够就涉及洗钱、制裁违规及某些其他非法活动的举报线索，向举报人支付美国政府所收罚款的 10% 至 30% 作为奖励。
 资源
 财政部新闻稿
 最终规则
@@ -61,8 +83,8 @@ FinCEN 发布本最终规则，以实施 31 U.S.C. 5323 所规定的举报人计
 按照 31 U.S.C. 5323(i) 的要求，FinCEN 已就本最终规则与司法部进行了磋商。 
  
 1 FinCEN，拟议规则制定通知，举报人激励与保护，91 FR 16328（2026年4月1日），https://www.federalregister.gov/documents/2026/04/01/2026-06271/whistleblower-incentives-and-protections。 
-2 通常称为《银行保密法》（BSA）的立法框架由经修订的1970年《货币与对外交易报告法》、经2001年《通过提供拦截和阻止恐怖主义所需的适当工具来团结和加强美国法》（USA PATRIOT Act，公法 107–56，2001年10月26日）修订的该法，以及其他立法（包括《反洗钱法》）组成。《银行保密法》编纂于 12 U.S.C. 1829b、12 U.S.C. 1951–1960、31 U.S.C. 5311–5314 和 5316–5336 及其注释，实施条例见 31 CFR 第 X 章。《反洗钱法》第 6003(1) 条（定义）将《银行保密法》界定为《联邦存款保险法》第 21 条（12 U.S.C. 1829b）、公法 91-508 第一编第 2 章（12 U.S.C. 1951 及以下）以及 31 U.S.C. 第 53 章第 II 分章。《2021财年国防授权法》F 编、《反洗钱法》第 6314 条除其他事项外修订了第 5323 条……</div>
-<h2>官方原文</h2><p>此处收录节选，全文请查看官方原文。</p><div class="body" lang="en">Today, the U.S. Department of the Treasury’s Financial Crimes Enforcement Network (FinCEN) finalized a rule to operationalize financial awards for whistleblowers. The rule enables FinCEN to award whistleblowers generally 10% to 30% of monetary penalties collected by the U.S. government involving tips related to money laundering, sanctions violations, and certain other illicit activity.
+2 通常称为《银行保密法》（BSA）的立法框架由经修订的1970年《货币与对外交易报告法》、经2001年《通过提供拦截和阻止恐怖主义所需的适当工具来团结和加强美国法》（USA PATRIOT Act，公法 107–56，2001年10月26日）修订的该法，以及其他立法（包括《反洗钱法》）组成。《银行保密法》编纂于 12 U.S.C. 1829b、12 U.S.C. 1951–1960、31 U.S.C. 5311–5314 和 5316–5336 及其注释，实施条例见 31 CFR 第 X 章。《反洗钱法》第 6003(1) 条（定义）将《银行保密法》界定为《联邦存款保险法》第 21 条（12 U.S.C. 1829b）、公法 91-508 第一编第 2 章（12 U.S.C. 1951 及以下）以及 31 U.S.C. 第 53 章第 II 分章。《2021财年国防授权法》F 编、《反洗钱法》第 6314 条除其他事项外修订了第 5323 条……</div></section>
+<section class="english"><h2>官方原文</h2><p>此处收录节选，全文请查看官方原文。</p><div class="body" lang="en">Today, the U.S. Department of the Treasury’s Financial Crimes Enforcement Network (FinCEN) finalized a rule to operationalize financial awards for whistleblowers. The rule enables FinCEN to award whistleblowers generally 10% to 30% of monetary penalties collected by the U.S. government involving tips related to money laundering, sanctions violations, and certain other illicit activity.
 Resources
 Treasury Press Release
 Final Rule
@@ -2605,5 +2627,5 @@ effect (e.g., because the potential subject perceived a heightened probability e
 reported to the federal government for potential violations or of having such matters brought to 
 its attention by employees motivated by the rule).  Without such a perc
 
-[官方全文] https://www.fincen.gov/news/news-releases/treasury-press-release-treasury-takes-final-step-begin-whistleblower-awards/</div>
+[官方全文] https://www.fincen.gov/news/news-releases/treasury-press-release-treasury-takes-final-step-begin-whistleblower-awards/</div></section>
 <h2>官方附件</h2><p><a href="https://www.fincen.gov/sites/default/files/100/Whistleblower-Final-Rule.pdf">Final Rule</a></p><p><a href="https://home.treasury.gov/system/files/136/TreasuryWhistleblowerAwardsFactSheet.pdf">Fact Sheet</a></p><a class="button" href="https://www.fincen.gov/news/news-releases/treasury-press-release-treasury-takes-final-step-begin-whistleblower-awards">打开官方原文 ↗</a></article></main></body></html>

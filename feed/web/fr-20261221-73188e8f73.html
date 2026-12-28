@@ -26,13 +26,35 @@ aside p,.body,.translation{white-space:pre-wrap}
 .body{font:18px/1.8 Georgia,serif;color:#162f43}
 ul{padding:0;list-style:none}li{margin:12px 0}li a{display:block;font-size:19px;font-weight:650;
 line-height:1.5;text-decoration:none;margin-top:8px}li a:hover{text-decoration:underline}
+fieldset{border:0;padding:0;margin:12px 0;display:flex;gap:6px;flex-wrap:wrap}
+label{cursor:pointer;padding:4px 10px;border:1px solid #7895a8;border-radius:8px;font-size:15px}
+label:has(:checked){background:#075985;color:#fff;border-color:#075985}
+input{accent-color:#12aba6;margin:0 6px 0 0}
+label:focus-within{outline:3px solid #e49025;outline-offset:2px}
+.subscribe{float:right;letter-spacing:normal}
+article:has(#read-zh:checked) .english,article:has(#read-en:checked) .chinese{display:none}
+@media(prefers-color-scheme: dark){
+  body{background:#101923;color:#e1ebf2;color-scheme:dark}
+  article,li{background:#192936;border-color:#3d5162}
+  a{color:#8cd5ff}small,time,.original{color:#b4c9d8}.body{color:#e1ebf2}
+  aside{background:#20394c}.focus,.china{background:#502c32;color:#ffc7bd}
+  span{background:#103f46;color:#9aefeb}.stage{background:#392d58;color:#e4d6ff}
+}
+main:has(#track-china:checked) li:not([data-track-china="1"]){display:none}
+main:has(#track-control:checked) li:not([data-track-control="1"]){display:none}
+main:has(#track-guidance:checked) li:not([data-track-guidance="1"]){display:none}
+main:has(#agency-CONGRESS:checked) li:not([data-agency="CONGRESS"]){display:none}
+main:has(#agency-OFAC:checked) li:not([data-agency="OFAC"]){display:none}
+main:has(#agency-FINCEN:checked) li:not([data-agency="FINCEN"]){display:none}
+main:has(#agency-DOD:checked) li:not([data-agency="DOD"]){display:none}
+main:has(#agency-COMMERCE:checked) li:not([data-agency="COMMERCE"]){display:none}
 </style></head>
 <body><header><div><a href="../index.html">美国制裁动态</a></div></header>
 <main><p><a href="../index.html">← 最新动态</a></p>
 <article><span>商务部 / BIS</span><span class="china">涉华焦点</span><span class="global">全球制裁·管制</span> <time>2026-12-21 00:00 UTC</time><h1>🔴【涉华】 出口管理条例：综合太空改革（CSR）临时最终规则（RIN 0694-AJ87）</h1><p class="original" lang="en">Export Administration Regulations: Combined Space Reform (CSR)</p><a class="button" href="https://www.federalregister.gov/documents/2026/12/21/2026-25903/export-administration-regulations-combined-space-reform-csr">打开官方原文 ↗</a>
 <aside class="focus"><h2>涉华专项标注</h2><p>材料在出口管制分类号（ECCN）9A004、9E515等条目的许可要求注释中，将中国与俄罗斯、委内瑞拉并列，援引《出口管理条例》§ 742.6(a)(7)（区域稳定/RS管制）作为对华许可要求依据；未载明具体中国实体或个人名称，亦未载明针对特定中国实体的清单或制裁措施。</p></aside>
 <aside><h2>中文导读</h2><p>美国商务部工业与安全局发布《出口管理条例》临时最终规则，配合国务院将部分物项从美国军品清单移出，为较不敏感的太空物项开辟出口路径，同时维持对关键技术的保护。规则新设“商业太空活动”（CSA）许可例外，并扩大“航空器、船舶和航天器”（AVS）许可例外的适用范围，以涵盖溅落后航天器的回收。CSA许可例外涵盖多数阿尔忒弥斯计划及其他若干NASA计划，但暂不包括载人着陆系统（HLS）。规则自2027年6月1日生效（第1项修订指示自2026年12月21日生效），评论截止日期为2027年2月19日。相关许可要求注释将中国与俄罗斯、委内瑞拉并列，援引§ 742.6(a)(7)。</p><h2>研判依据</h2><p>该文件是美国商务部工业与安全局（BIS）发布的《出口管理条例》临时最终规则，属于出口管制立法与监管行动，应保留GLOBAL_SANCTIONS_CONTROL；其许可要求注释明确将中国与俄罗斯、委内瑞拉并列并援引§ 742.6(a)(7)，构成涉华出口管制内容，应保留CHINA_SANCTIONS。</p></aside>
-<h2>中文译文</h2><div class="translation">文件标题
+<fieldset aria-label="阅读模式"><label><input type="radio" name="read" id="read-both" value="both" checked>中英对照</label><label><input type="radio" name="read" id="read-zh" value="zh">仅看中文</label><label><input type="radio" name="read" id="read-en" value="en">仅看英文</label></fieldset><section class="chinese"><h2>中文译文</h2><div class="translation">文件标题
 文件标题因文件类型而异，但可能包含以下内容：
 发布并签署文件的机构；
 文件所修订、拟修订或直接相关的《联邦法规汇编》（CFR）标题编号及各部分编号；
@@ -59,22 +81,8 @@ RIN 0694-AJ87
 www.regulations.gov。
 本规则的regulations.gov ID为：BIS-2025-0587。请在所有评论中注明RIN 0694-AJ87。
 所有使用该门户的提交者应按照以下说明，以提交评论的个人或实体的名称作为其文件名称。任何提交商业保密信息者应在提交时明确标识商业保密部分，提交一份说明不披露理由并援引所主张的具体法律依据的声明，并提供该提交材料的非保密版本。
-对于以电子方式提交且包含商业保密信息的评论，商业保密版本的文件名应以字符“BC”开头。任何包含商业保密信息的页面必须在页面顶部清晰标注“BUSINESS CONFIDENTIAL”。这些评论相应的非保密版本必须清晰标注“PUBLIC”。非保密版本的文件名</div>
-<h2>官方原文</h2><p>此处收录节选，全文请查看官方原文。</p><div class="body" lang="en">Document Headings
-Document headings vary by document type but may contain
-the following:
-the agency or agencies that issued and signed a document
-the number of the CFR title and the number of each part
-the document amends, proposes to amend, or is directly
-related to
-the agency docket number / agency internal file number
-the RIN which identifies each regulatory action listed in
-the Unified Agenda of Federal Regulatory and Deregulatory
-Actions
-See the
-Document Drafting Handbook
-for more details.
-Department of Commerce
+对于以电子方式提交且包含商业保密信息的评论，商业保密版本的文件名应以字符“BC”开头。任何包含商业保密信息的页面必须在页面顶部清晰标注“BUSINESS CONFIDENTIAL”。这些评论相应的非保密版本必须清晰标注“PUBLIC”。非保密版本的文件名</div></section>
+<section class="english"><h2>官方原文</h2><p>此处收录节选，全文请查看官方原文。</p><div class="body" lang="en">Department of Commerce
 Bureau of Industry and Security
 15 CFR Parts 734, 740, 744, 746, 762, 772, and 774
 [Docket No. 261113-0013]
@@ -1768,5 +1776,5 @@ d. “Technology” “required” for the “development,” “production,” 
 e. “Technology” “required” for the “development,” “production,” failure analysis or anomaly resolution of commodities controlled by ECCN 9A515.e.
 f. “Technology” “required” for the “development,” “production,” installation, repair (including on-orbit anomaly resolution and analysis beyond established procedures), overhaul, or refurbishing of commodities controlled by ECCN 9A515.a.
 
-[官方全文] https://www.federalregister.gov/documents/2026/12/21/2026-25903/export-administration-regulations-combined-space-reform-csr</div>
+[官方全文] https://www.federalregister.gov/documents/2026/12/21/2026-25903/export-administration-regulations-combined-space-reform-csr</div></section>
 <h2>官方附件</h2><p><a href="https://www.govinfo.gov/content/pkg/FR-2026-12-21/pdf/2026-25903.pdf">PDF</a></p><a class="button" href="https://www.federalregister.gov/documents/2026/12/21/2026-25903/export-administration-regulations-combined-space-reform-csr">打开官方原文 ↗</a></article></main></body></html>

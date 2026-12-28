@@ -24,17 +24,25 @@
   "fetched_at": "2026-12-27T12:05:51Z",
   "content_truncated": false,
   "match_tracks": [
+    "GLOBAL_SANCTIONS_CONTROL",
     "GLOBAL_SANCTIONS_GUIDANCE"
   ],
   "matched_rules": [
+    "sanctions:Sanctions",
+    "sanctions:OFAC",
+    "agency:OFAC",
     "guidance:Frequently Asked Questions",
-    "guidance:General Licenses",
-    "agency:OFAC"
+    "guidance:General Licenses"
   ],
   "ai_summary_zh": "美国财政部海外资产控制办公室（OFAC）发布专题报道，介绍其与英国金融制裁执行办公室（OFSI）的持续合作。OFAC同时发布俄罗斯相关通用许可证55G，授权与“萨哈林-2”项目相关的特定服务；以及俄罗斯相关通用许可证115E，授权与民用核能相关的特定交易。此外，OFAC还发布了修订后的常见问题解答第967、978、999、1011、1117、1182、1203和1216号。",
   "ai_reason_zh": "该文为美国财政部海外资产控制办公室（OFAC）发布的制裁合规指引类信息，涉及俄罗斯相关通用许可证55G、115E的修订及多项常见问题解答的更新，并介绍OFAC与英国金融制裁执行办公室（OFSI）的合作，属于全球制裁合规提示与指引范畴，与候选轨道GLOBAL_SANCTIONS_GUIDANCE匹配。",
   "ai_title_zh": "OFAC发布修订版俄罗斯相关通用许可证及常见问题解答，并发布OFAC/OFSI联合博文",
   "ai_translation_zh": "发布修订版俄罗斯相关通用许可证及常见问题解答；发布OFAC/OFSI联合博文\n发布日期\n2026年12月14日\n近期行动正文\n美国财政部海外资产控制办公室（OFAC）发布了一篇专题报道，介绍其与英国金融制裁执行办公室（OFSI）的持续合作。\n此外，OFAC正在发布俄罗斯相关通用许可证55G，题为“授权与萨哈林-2相关的特定服务”；以及俄罗斯相关通用许可证115E，题为“授权与民用核能相关的特定交易”。\n最后，OFAC正在发布修订后的常见问题解答第967、978、999、1011、1117、1182、1203和1216号。",
+  "is_china_related": false,
+  "china_focus_zh": "",
+  "legislative_stage": "",
+  "legislative_stage_label": "",
+  "is_stage_update": false,
   "id": "ofac-20261214-17c2a26602",
   "agency_label": "财政部 OFAC",
   "article_path": "articles/ofac-20261214-17c2a26602.json",

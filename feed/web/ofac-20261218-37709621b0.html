@@ -26,13 +26,35 @@ aside p,.body,.translation{white-space:pre-wrap}
 .body{font:18px/1.8 Georgia,serif;color:#162f43}
 ul{padding:0;list-style:none}li{margin:12px 0}li a{display:block;font-size:19px;font-weight:650;
 line-height:1.5;text-decoration:none;margin-top:8px}li a:hover{text-decoration:underline}
+fieldset{border:0;padding:0;margin:12px 0;display:flex;gap:6px;flex-wrap:wrap}
+label{cursor:pointer;padding:4px 10px;border:1px solid #7895a8;border-radius:8px;font-size:15px}
+label:has(:checked){background:#075985;color:#fff;border-color:#075985}
+input{accent-color:#12aba6;margin:0 6px 0 0}
+label:focus-within{outline:3px solid #e49025;outline-offset:2px}
+.subscribe{float:right;letter-spacing:normal}
+article:has(#read-zh:checked) .english,article:has(#read-en:checked) .chinese{display:none}
+@media(prefers-color-scheme: dark){
+  body{background:#101923;color:#e1ebf2;color-scheme:dark}
+  article,li{background:#192936;border-color:#3d5162}
+  a{color:#8cd5ff}small,time,.original{color:#b4c9d8}.body{color:#e1ebf2}
+  aside{background:#20394c}.focus,.china{background:#502c32;color:#ffc7bd}
+  span{background:#103f46;color:#9aefeb}.stage{background:#392d58;color:#e4d6ff}
+}
+main:has(#track-china:checked) li:not([data-track-china="1"]){display:none}
+main:has(#track-control:checked) li:not([data-track-control="1"]){display:none}
+main:has(#track-guidance:checked) li:not([data-track-guidance="1"]){display:none}
+main:has(#agency-CONGRESS:checked) li:not([data-agency="CONGRESS"]){display:none}
+main:has(#agency-OFAC:checked) li:not([data-agency="OFAC"]){display:none}
+main:has(#agency-FINCEN:checked) li:not([data-agency="FINCEN"]){display:none}
+main:has(#agency-DOD:checked) li:not([data-agency="DOD"]){display:none}
+main:has(#agency-COMMERCE:checked) li:not([data-agency="COMMERCE"]){display:none}
 </style></head>
 <body><header><div><a href="../index.html">美国制裁动态</a></div></header>
 <main><p><a href="../index.html">← 最新动态</a></p>
 <article><span>财政部 OFAC</span><span class="china">涉华焦点</span><span class="global">全球制裁·管制</span><span class="global">合规提示·分析</span> <time>2026-12-18 00:00 UTC</time><h1>🔴【涉华】 OFAC发布反恐、古巴、伊朗及跨国犯罪组织指定、更新与移除公告，并签发伊朗相关及修订后的俄罗斯相关一般许可与常见问题</h1><p class="original" lang="en">Counter Terrorism, Cuba, Iran-related, and Transnational Criminal Organization Designations, Updates, and Removals; Issuance of Iran-related and Amended Russia-related General Licenses and Frequently Asked Questions</p><a class="button" href="https://ofac.treasury.gov/recent-actions/20261218">打开官方原文 ↗</a>
 <aside class="focus"><h2>涉华专项标注</h2><p>涉华实体：SHANGHAI BREEZE SHIPPING CO LTD（上海，中国），地址为上海市浦东新区Yesheng Lu 188号A-522室，2022年设立，IMO编号6368551；依据第13846号行政命令第5(a)(iv)条被列入OFAC特别指定国民和被封锁人员名单（SDN List），制裁内容为冻结财产及财产权益（BLOCKING PROPERTY AND INTERESTS IN PROPERTY），清单标签为[IRAN-EO13846]。</p></aside>
 <aside><h2>中文导读</h2><p>OFAC于2026年12月18日发布多项行动，包括针对伊朗石油及石化产品贸易的制裁、对古巴政权金融便利者及经济支持者的进一步制裁，以及“Maniac Murder Cult”的恐怖主义指定。OFAC同时签发伊朗相关一般许可II，授权逐步结束与U M Khona and Co.相关的交易，并签发俄罗斯相关一般许可131M，授权就出售Lukoil International GmbH及相关维护活动谈判和订立或有合同。OFAC还更新了俄罗斯相关常见问题FAQ 1224和1225。SDN名单新增多名个人和实体，涉及古巴、伊朗相关网络；其中位于中国上海的SHANGHAI BREEZE SHIPPING CO LTD依据第13846号行政命令第5(a)(iv)条被列入名单并冻结财产。</p><h2>研判依据</h2><p>材料为OFAC 2026年12月18日行动公告，涉及SDN名单新增、伊朗相关一般许可II、俄罗斯相关一般许可131M及FAQ更新，属于全球制裁行动与合规指引；文末SDN名单新增主体中包含位于中国上海的SHANGHAI BREEZE SHIPPING CO LTD，依据第13846号行政命令第5(a)(iv)条被冻结财产，构成涉华制裁焦点，故保留三条候选轨道。</p></aside>
-<h2>中文译文</h2><div class="translation">反恐、古巴、伊朗相关及跨国犯罪组织指定、更新与移除；签发伊朗相关及修订后的俄罗斯相关一般许可与常见问题
+<fieldset aria-label="阅读模式"><label><input type="radio" name="read" id="read-both" value="both" checked>中英对照</label><label><input type="radio" name="read" id="read-zh" value="zh">仅看中文</label><label><input type="radio" name="read" id="read-en" value="en">仅看英文</label></fieldset><section class="chinese"><h2>中文译文</h2><div class="translation">反恐、古巴、伊朗相关及跨国犯罪组织指定、更新与移除；签发伊朗相关及修订后的俄罗斯相关一般许可与常见问题
 发布日期
 2026年12月18日
 新闻稿链接
@@ -58,8 +80,8 @@ ROCA SANCHEZ, Gustavo Renan，古巴；英国；出生日期1940年12月；国�
 以下实体已被加入OFAC的SDN名单：
 AACEN SHIPPING AGENCIES PRIVATE LIMITED，印度泰米尔纳德邦图蒂科林Victoria Extension Road Victoria Street 18/B，邮编628002；第13846号行政命令信息：冻结财产及财产权益。第5(a)(iv)条；组织设立日期2024年3月27日；C.I.N. U52292TN2024PTC168823（印度）[IRAN-EO13846]。
 AGS PARAFIN SANAYI VE TICARET ANONIM SIRKETI（拉丁字母：AGS PARAFİN SANAYİ VE TİCARET ANONİM ŞİRKETİ）（又名AGS PARAFIN SAN VE TIC. A.S.），土耳其伊兹密尔博尔诺瓦Doganlar 1419 Sokak 28号，邮编35050；第13846号行政命令信息：冻结财产及财产权益。第5(a)(iv)条；组织设立日期1987年6月1日；税号0080607245（土耳其）；注册号99766（土耳其）[IRAN-EO13846]。
-ARYA POLIMER NIKAN MEHR CO（阿拉伯文：شرکت آریا پلیم</div>
-<h2>官方原文</h2><div class="body" lang="en">Counter Terrorism, Cuba, Iran-related, and Transnational Criminal Organization Designations, Updates, and Removals; Issuance of Iran-related and Amended Russia-related General Licenses and Frequently Asked Questions
+ARYA POLIMER NIKAN MEHR CO（阿拉伯文：شرکت آریا پلیم</div></section>
+<section class="english"><h2>官方原文</h2><div class="body" lang="en">Counter Terrorism, Cuba, Iran-related, and Transnational Criminal Organization Designations, Updates, and Removals; Issuance of Iran-related and Amended Russia-related General Licenses and Frequently Asked Questions
 Release Date
 12/18/2026
 Press Release Link
@@ -128,5 +150,5 @@ The following changes have been made to OFAC’s SDN List:
 HAVIN BANK LIMITED (a.k.a. HAVANA INTERNATIONAL BANK, LTD), 4th Floor, 189 Marsh Wall, London E14 9SH, United Kingdom; Edificio Atlantic, Oficina 4 H, Calle D No. 8 entre 1ra. y 3ra., Vedado, Plaza de la Revolucion, Havana 10400, Cuba; SWIFT/BIC HAVIGB2L; Website www.havanaintbank.co.uk; alt. Website www.hib.uk.com; Company Number 01074897 (United Kingdom) [CUBA]. -to- HAVIN BANK LIMITED (a.k.a. HAVANA INTERNATIONAL BANK, LTD), SQB Building, 4th Floor, 77 Marsh Wall, London E14 9SH, United Kingdom; Edificio Atlantic, Oficina 4 H, Calle D No. 8 entre 1ra. y 3ra., Vedado, Plaza de la Revolucion, Havana 10400, Cuba; SWIFT/BIC HAVIGB2L; Organization Established Date 03 Oct 1972; Target Type Financial Institution; Company Number 01074897 (United Kingdom); Financial Identity Code 204481 (United Kingdom); Legal Entity Number 213800YMG7E1F48JC136 [CUBA] [CUBA-EO14404].
 RIVAS NUNEZ, Juan Gabriel (Latin: RIVAS NUÑEZ, Juan Gabriel) (a.k.a. APONTE RODRIGUEZ, Wilson Stalyn; a.k.a. APONTE RODRIGUEZ, Wilson Starling; a.k.a. “Juancho”; a.k.a. “Negro Juancho”), Venezuela; DOB 02 Oct 1981; nationality Venezuela; Gender Male; Secondary sanctions risk: section 1(b) of Executive Order 13224, as amended by Executive Order 13886; Cedula No. 15962862 (Venezuela) (individual) [SDGT] [TCO] (Linked To: TREN DE ARAGUA). -to- RIVAS NUNEZ, Juan Gabriel (Latin: RIVAS NUÑEZ, Juan Gabriel) (a.k.a. “Juancho”; a.k.a. “Negro Juancho”), Venezuela; DOB 02 Oct 1981; nationality Venezuela; Gender Male; Secondary sanctions risk: section 1(b) of Executive Order 13224, as amended by Executive Order 13886; Cedula No. 15962862 (Venezuela) (individual) [SDGT] [TCO] (Linked To: TREN DE ARAGUA).
 Unrelated Administrative List Changes:
-None</div>
+None</div></section>
 <h2>官方附件</h2><p><a href="https://ofac.treasury.gov/system/files/100/iran_gl_ii.pdf">Iran-related General License II</a></p><p><a href="https://ofac.treasury.gov/system/files/100/russia_gl131m.pdf">Russia-related General License 131M</a></p><a class="button" href="https://ofac.treasury.gov/recent-actions/20261218">打开官方原文 ↗</a></article></main></body></html>

@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-28T01:45:28Z",
+  "generated_at": "2026-12-28T14:06:25Z",
   "feed_title": "US Sanctions & Legislation Watch",
   "base_web_url": "https://rabelais411-art.github.io/us-sanctions-watch/",
-  "total_count": 22,
+  "total_count": 14,
   "items": [
     {
       "source": "federal_register",
@@ -37,178 +37,8 @@
       "agency_label": "财政部 OFAC",
       "article_path": "articles/fr-20261228-cc6b2efb2f.json",
       "web_archive_path": "web/fr-20261228-cc6b2efb2f.html",
-      "content_excerpt": "Document Headings\nDocument headings vary by document type but may contain\nthe following:\nthe agency or agencies that issued and signed a document\nthe number of the CFR title and the number of each part\nthe document amends, proposes to amend, or is directly\nrelated to\nthe agency docket number / agency internal file number\nthe RIN which identifies each regulatory action listed in\nthe Unified Agenda ",
-      "content_length": 4175
-    },
-    {
-      "source": "federal_register",
-      "title": "Crystalline Silicon Photovoltaic Cells, Whether or Not Assembled into Modules, From the People's Republic of China: Final Results and Rescission, in Part, of Antidumping Duty Administrative Review; 2023-2024",
-      "url": "https://www.federalregister.gov/documents/2026/12/28/2026-26341/crystalline-silicon-photovoltaic-cells-whether-or-not-assembled-into-modules-from-the-peoples",
-      "published_at": "2026-12-28T00:00:00Z",
-      "agency_group": "COMMERCE",
-      "raw_category": "Notice",
-      "fetched_at": "2026-12-28T01:45:28Z",
-      "content_truncated": false,
-      "match_tracks": [
-        "CHINA_SANCTIONS",
-        "GLOBAL_SANCTIONS_CONTROL"
-      ],
-      "matched_rules": [
-        "china:People's Republic of China",
-        "china:China",
-        "china:Chinese",
-        "china:Hong Kong",
-        "china:Beijing",
-        "china:Shanghai",
-        "china:Shenzhen",
-        "sanctions:sanction",
-        "trade_remedy:Antidumping",
-        "trade_remedy:Countervailing Duty",
-        "trade_remedy:Administrative Review",
-        "trade_remedy:duty order",
-        "trade_exception:Sdn"
-      ],
-      "ai_summary_zh": "美国商务部认定获单独税率的公司在2023年12月1日至2024年11月30日复审期内以低于正常价值的价格销售涉诉晶体硅光伏电池产品。商务部同时对茂迪太阳能科技（东莞）有限公司、晶科太阳能中国和正泰三家公司部分撤销本次复审，理由是无可复审的暂停清关进口，并对五家公司不予授予单独税率。文件还提及中国全国统一实体税率及其历史沿革，并说明相关评论意见由问题与决定备忘录处理。",
-      "ai_reason_zh": "该文件为美国商务部国际贸易管理局依据《1930年关税法》第751(a)条对中国大陆晶体硅光伏电池产品作出的反倾销行政复审终裁，涉及中国全国统一实体税率、单独税率授予及对茂迪、晶科、正泰的部分撤销，属涉华贸易救济与限制措施，同时属于全球制裁与出口管制/贸易救济执法范畴，故保留两条轨道。",
-      "ai_title_zh": "美国商务部对中华人民共和国晶体硅光伏电池（无论是否组装成组件）反倾销行政复审终裁结果及部分撤销（2023-2024复审期）",
-      "is_china_related": true,
-      "china_focus_zh": "涉华主体为中国大陆企业：Maodi Solar Technology (Dongguan) Co., Ltd.（茂迪太阳能科技（东莞）有限公司）、Jinko Solar China（晶科太阳能中国）及 Chint（正泰）。美国商务部依据19 CFR 351.213(d)(3)对上述三家公司部分撤销本次反倾销行政复审，理由为复审期内无涉诉产品的可复审、暂停清关进口；另对五家公司不予授予单独税率，并认定获单独税率的公司以低于正常价值的价格销售涉诉产品。材料提及中国全国统一实体（China-wide entity）税率，但未载明具体税率数值。",
-      "legislative_stage": "",
-      "legislative_stage_label": "",
-      "is_stage_update": false,
-      "id": "fr-20261228-9fdda8b7dd",
-      "agency_label": "商务部 / BIS",
-      "article_path": "articles/fr-20261228-9fdda8b7dd.json",
-      "web_archive_path": "web/fr-20261228-9fdda8b7dd.html",
-      "content_excerpt": "Document Headings\nDocument headings vary by document type but may contain\nthe following:\nthe agency or agencies that issued and signed a document\nthe number of the CFR title and the number of each part\nthe document amends, proposes to amend, or is directly\nrelated to\nthe agency docket number / agency internal file number\nthe RIN which identifies each regulatory action listed in\nthe Unified Agenda ",
-      "content_length": 24879
-    },
-    {
-      "source": "govinfo_bills",
-      "title": "H.R. 11409 (IH) - China Wrongful Detention Accountability Act",
-      "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11409ih/html/BILLS-119hr11409ih.htm",
-      "published_at": "2026-12-24T07:22:02Z",
-      "agency_group": "CONGRESS",
-      "raw_category": "ih",
-      "fetched_at": "2026-12-27T11:20:06Z",
-      "content_truncated": false,
-      "match_tracks": [
-        "CHINA_SANCTIONS"
-      ],
-      "matched_rules": [
-        "china:People's Republic of China",
-        "china:Chinese Communist Party",
-        "china:China",
-        "china:Chinese",
-        "sanctions:sanctions",
-        "supporting:DESIGNATION"
-      ],
-      "ai_summary_zh": "",
-      "ai_reason_zh": "未取得有效复核结果，按高置信度规则放行。",
-      "id": "govinfo-20261224-04edf5a57e",
-      "agency_label": "美国国会",
-      "article_path": "articles/govinfo-20261224-04edf5a57e.json",
-      "web_archive_path": "web/govinfo-20261224-04edf5a57e.html",
-      "content_excerpt": "[Congressional Bills 119th Congress]\n[From the U.S. Government Publishing Office]\n[H.R. 11409 Introduced in House (IH)]\n<DOC>\n119th CONGRESS\n2d Session\nH. R. 11409\nTo require an annual review with respect to United States nationals\nwrongfully detained in China, to impose certain sanctions to the extent\nthat such wrongful detention persists, and to expand the authority of\nthe Special Presidential E",
-      "content_length": 9389
-    },
-    {
-      "source": "govinfo_bills",
-      "title": "H.R. 11571 (IH) - No Capital Gains Allowance for American Adversaries Act",
-      "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11571ih/html/BILLS-119hr11571ih.htm",
-      "published_at": "2026-12-24T07:20:00Z",
-      "agency_group": "CONGRESS",
-      "raw_category": "ih",
-      "fetched_at": "2026-12-27T11:47:26Z",
-      "content_truncated": false,
-      "match_tracks": [
-        "CHINA_SANCTIONS"
-      ],
-      "matched_rules": [
-        "china:People's Republic of China",
-        "china:China",
-        "china:Hong Kong",
-        "china:Macao",
-        "supporting:country of concern"
-      ],
-      "ai_summary_zh": "H.R. 11571《No Capital Gains Allowance for American Adversaries Act》拟修订1986年国内税收法典，将来自“受关注国家”（含中国、香港、澳门，不含台湾，以及俄罗斯、白俄罗斯、伊朗、朝鲜）的特定财产处置收益和股息按普通收入征税，取消死亡时的计税基础提升，并要求SEC发布相关证券清单及通知规则，适用于2026年1月1日及之后的处置和股息。",
-      "ai_reason_zh": "该法案将中国（含香港、澳门，不含台湾）列为“受关注国家”，并对源自该等国家的证券收益、股息及继承计税基础作出限制性税务处理，属于针对中国主体的限制性立法，符合涉华制裁/限制轨道。",
-      "id": "govinfo-20261224-478fcb7a29",
-      "agency_label": "美国国会",
-      "article_path": "articles/govinfo-20261224-478fcb7a29.json",
-      "web_archive_path": "web/govinfo-20261224-478fcb7a29.html",
-      "content_excerpt": "[Congressional Bills 119th Congress]\n[From the U.S. Government Publishing Office]\n[H.R. 11571 Introduced in House (IH)]\n<DOC>\n119th CONGRESS\n2d Session\nH. R. 11571\nTo amend the Internal Revenue Code of 1986 to treat certain gains and\ndividends derived from counties of concern as ordinary income.\n_______________________________________________________________________\nIN THE HOUSE OF REPRESENTATIVES",
-      "content_length": 5402
-    },
-    {
-      "source": "govinfo_bills",
-      "title": "H.R. 11572 (IH) - No China in Index Funds Act",
-      "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11572ih/html/BILLS-119hr11572ih.htm",
-      "published_at": "2026-12-24T07:18:07Z",
-      "agency_group": "CONGRESS",
-      "raw_category": "ih",
-      "fetched_at": "2026-12-27T12:02:26Z",
-      "content_truncated": false,
-      "match_tracks": [
-        "CHINA_SANCTIONS"
-      ],
-      "matched_rules": [
-        "china:People's Republic of China",
-        "china:China",
-        "china:Chinese",
-        "supporting:prohibit",
-        "supporting:Civil Penalty"
-      ],
-      "ai_summary_zh": "美国众议院第119届国会第2会期提出的H.R. 11572号法案，题为《指数基金禁止投资中国公司法案》，由众议员Sherman于2026年12月17日提出并提交金融服务委员会。法案禁止指数基金投资“中国公司”，并对法案生效日已持有的相关投资给予180天撤资安全港。违反者面临最高25万美元或违规交易金额两倍的民事罚款，以较高者为准。法案授权美国证券交易委员会制定实施规则，并对“中国公司”“对冲基金”“指数基金”“投资公司”作出定义。",
-      "ai_reason_zh": "该法案直接针对中国公司，禁止指数基金投资中国公司，并设定180天撤资安全港、民事罚款及SEC规则制定权，属于涉华制裁与限制性立法，符合CHINA_SANCTIONS轨道。",
-      "ai_title_zh": "H.R. 11572（第119届国会）《指数基金禁止投资中国公司法案》",
-      "id": "govinfo-20261224-bd9c05c903",
-      "agency_label": "美国国会",
-      "article_path": "articles/govinfo-20261224-bd9c05c903.json",
-      "web_archive_path": "web/govinfo-20261224-bd9c05c903.html",
-      "content_excerpt": "[Congressional Bills 119th Congress]\n[From the U.S. Government Publishing Office]\n[H.R. 11572 Introduced in House (IH)]\n<DOC>\n119th CONGRESS\n2d Session\nH. R. 11572\nTo prohibit index funds from investing in Chinese companies, and for\nother purposes.\n_______________________________________________________________________\nIN THE HOUSE OF REPRESENTATIVES\nDecember 17, 2026\nMr. Sherman introduced the fo",
-      "content_length": 3373
-    },
-    {
-      "source": "govinfo_bills",
-      "title": "S. 6088 (CPS) - Export Controls Modernization Act of 2026",
-      "url": "https://www.govinfo.gov/content/pkg/BILLS-119s6088cps/html/BILLS-119s6088cps.htm",
-      "published_at": "2026-12-24T07:15:04Z",
-      "agency_group": "CONGRESS",
-      "raw_category": "cps",
-      "fetched_at": "2026-12-27T12:05:51Z",
-      "content_truncated": false,
-      "match_tracks": [
-        "CHINA_SANCTIONS"
-      ],
-      "matched_rules": [
-        "china:People's Republic of China",
-        "china:Chinese military company",
-        "china:section 1260H",
-        "china:1260H",
-        "china:China",
-        "china:Chinese",
-        "china:Hong Kong",
-        "china:Macau",
-        "sanctions:Export Administration Regulations",
-        "sanctions:Export Controls",
-        "sanctions:Chinese military company",
-        "sanctions:1260H",
-        "supporting:prohibited",
-        "supporting:restricted",
-        "supporting:SEMICONDUCTOR",
-        "supporting:National Defense Authorization Act",
-        "supporting:country of concern"
-      ],
-      "ai_summary_zh": "美国参议院第119届国会第2会期审议通过S. 6088号法案，即《2026年出口管制现代化法案》。法案在《2018年出口管制法》中新增第1758A条，要求工业与安全事务副部长对向受关注国家实体出口、再出口或境内转移“涵盖集成电路”和“受限集成电路”实施许可管理，并禁止签发一般许可。法案规定批准对受关注国家实体出口涵盖集成电路前须至少提前15日向国会提交许可申请及拟议许可，并附数量、最终收货人、美国境内供货情况等认证条件。法案还要求提交“美国人工智能胜利战略”，并对向受关注国家实体或1260H条款所列中国军事企业出口受限集成电路一律拒发许可，对其他情形适用推定拒绝。",
-      "ai_reason_zh": "该法案修订《2018年出口管制法》，新增第1758A条，要求对向受关注国家实体出口、再出口或境内转移特定集成电路实施许可管理，并针对中国、澳门及1260H条款所列中国军事企业设置许可禁止与推定拒绝规则，属于典型的涉华出口管制立法，符合CHINA_SANCTIONS轨道。",
-      "ai_title_zh": "S. 6088（CPS）《2026年出口管制现代化法案》",
-      "id": "govinfo-20261224-0bfa6ea8ec",
-      "agency_label": "美国国会",
-      "article_path": "articles/govinfo-20261224-0bfa6ea8ec.json",
-      "web_archive_path": "web/govinfo-20261224-0bfa6ea8ec.html",
-      "content_excerpt": "[Congressional Bills 119th Congress]\n[From the U.S. Government Publishing Office]\n[S. 6088 Considered and Passed Senate (CPS)]\n<DOC>\n119th CONGRESS\n2d Session\nS. 6088\nTo require the Under Secretary of Commerce for Industry and Security to\nrequire a license for the export, reexport, or in-country transfer of\ncertain integrated circuits, and for other purposes.\n______________________________________",
-      "content_length": 95741
+      "content_excerpt": "Department of the Treasury\nOffice of Foreign Assets Control\nAGENCY:\nOffice of Foreign Assets Control, Treasury.\nACTION:\nNotice.\nSUMMARY:\nThe U.S. Department of the Treasury's Office of Foreign Assets Control (OFAC) is publishing the names of one or more persons whose property and interests in property have been unblocked and who have been removed from the Specially Designated Nationals and Blocked",
+      "content_length": 3675
     },
     {
       "source": "govinfo_bills",
@@ -259,62 +89,6 @@
       "content_length": 95741
     },
     {
-      "source": "govinfo_bills",
-      "title": "H.R. 11406 (IH) - International Artificial Intelligence Safety Act of 2026",
-      "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11406ih/html/BILLS-119hr11406ih.htm",
-      "published_at": "2026-12-23T12:01:04Z",
-      "agency_group": "CONGRESS",
-      "raw_category": "ih",
-      "fetched_at": "2026-12-27T12:05:51Z",
-      "content_truncated": false,
-      "match_tracks": [
-        "CHINA_SANCTIONS"
-      ],
-      "matched_rules": [
-        "china:People's Republic of China",
-        "china:China",
-        "sanctions:Export Administration Regulations",
-        "sanctions:Export Control",
-        "supporting:designated"
-      ],
-      "ai_summary_zh": "该法案由众议员Liccardo等人于2026年12月14日提出，旨在通过制定人工智能模型测试、评估与核查的共同标准推进人工智能安全并降低灾难性风险。法案要求国务卿与中方政府开展外交接触，商定前沿人工智能评估标准、合规核查措施，并建立类似华盛顿—莫斯科直通热线的中美人工智能灾难性事件热线。法案还要求超智能创新与标准促进中心在国际标准组织中推动安全测试与核查标准的协调统一，并授权拨款2000万美元。第4条在登记、接受联邦官员观察等条件下，允许美国人工智能专家与中方同行直接沟通，同时禁止提供有助于蒸馏美国大语言模型、泄露美国知识产权或非公开网络安全漏洞的信息。法案要求国务卿与商务部长每30天向国会提交实施报告。",
-      "ai_reason_zh": "该法案虽以人工智能安全与外交为主题，但第2条要求国务卿与商务部、财政部、国防部等协商，就前沿人工智能安全标准、核查措施及人工智能相关灾难性事件热线与中华人民共和国政府开展外交接触；第4条在特定条件下豁免《出口管理条例》《2018年出口管制改革法》《国际紧急经济权力法》等对华出口管制与制裁法律的适用，允许美国人工智能专家与中方同行直接沟通，并禁止提供有助于蒸馏美国大语言模型或泄露美国知识产权、网络安全漏洞的信息。上述内容直接涉及对华出口管制、制裁法律适用及中国主体限制，属于涉华制裁与出口管制轨道，故保留。",
-      "ai_title_zh": "H.R. 11406（第119届国会）《2026年国际人工智能安全法案》",
-      "id": "govinfo-20261223-8e94c8f5e8",
-      "agency_label": "美国国会",
-      "article_path": "articles/govinfo-20261223-8e94c8f5e8.json",
-      "web_archive_path": "web/govinfo-20261223-8e94c8f5e8.html",
-      "content_excerpt": "[Congressional Bills 119th Congress]\n[From the U.S. Government Publishing Office]\n[H.R. 11406 Introduced in House (IH)]\n<DOC>\n119th CONGRESS\n2d Session\nH. R. 11406\nTo advance artificial intelligence safety and mitigate catastrophic\nrisk through development of common standards for artificial\nintelligence model testing, evaluation, and verification, establish\nartificial intelligence diplomacy with t",
-      "content_length": 8141
-    },
-    {
-      "source": "fincen_press",
-      "title": "Temporary, Limited Exceptive Relief for Certain Beneficial Ownership Information Reports and FinCEN ID Submissions",
-      "url": "https://www.fincen.gov/news/news-releases/temporary-limited-exceptive-relief-certain-beneficial-ownership-information-reports-fincen-id-submissions",
-      "published_at": "2026-12-23T12:00:00Z",
-      "agency_group": "FINCEN",
-      "raw_category": "",
-      "fetched_at": "2026-12-27T12:05:51Z",
-      "content_truncated": false,
-      "match_tracks": [
-        "GLOBAL_SANCTIONS_GUIDANCE"
-      ],
-      "matched_rules": [
-        "guidance:Exceptive Relief",
-        "context:FinCEN",
-        "context:Bank Secrecy Act"
-      ],
-      "ai_summary_zh": "FinCEN 于 2026 年 12 月 23 日发布第 FIN-2026-R003 号命令，针对服务中断导致申报人难以履行报告义务的情况，依据 31 U.S.C. § 5318(a)(7) 和 31 C.F.R. § 1010.970 给予临时、有限的例外救济。该命令修订了 FinCEN 于 2026 年 11 月 24 日发布的临时有限例外救济。根据命令，原本应在 2026 年 11 月 18 日至 2027 年 1 月 14 日期间提交受益所有权信息报告或更新 FinCEN ID 的报告公司和个人，在该期间内免除提交义务，但须最迟于 2027 年 1 月 15 日补交。FinCEN 可自行决定修改或延长该命令。命令同时明确，其不修订此前针对截至 2026 年 11 月 18 日使用 SDTM 提交《银行保密法》项下报告的金融机构所提供的例外救济。",
-      "ai_reason_zh": "该文件为 FinCEN 依据 31 U.S.C. § 5318(a)(7) 和 31 C.F.R. § 1010.970 发布的临时有限例外救济命令，涉及《银行保密法》及《公司透明度法》项下受益所有权信息报告与 FinCEN ID 更新义务的延期履行，属于全球制裁与反洗钱合规指引类材料，与候选轨道 GLOBAL_SANCTIONS_GUIDANCE 匹配；文中未涉及涉华制裁或对中国主体的限制，故不匹配 CHINA_SANCTIONS。",
-      "ai_title_zh": "FinCEN 第 FIN-2026-R003 号命令：对特定受益所有权信息报告及 FinCEN ID 提交给予临时有限例外救济",
-      "id": "fincen-press-20261223-eebcde71ed",
-      "agency_label": "财政部 FinCEN",
-      "article_path": "articles/fincen-press-20261223-eebcde71ed.json",
-      "web_archive_path": "web/fincen-press-20261223-eebcde71ed.html",
-      "content_excerpt": "Temporary, Limited Exceptive Relief for Certain Beneficial Ownership Information Reports and FinCEN ID Submissions\nImmediate Release\nDecember 23, 2026\n\nORDER \nFIN-2026-R003 \nIssued:  December 23, 2026 \nSubject:  Temporary, limited exceptive relief for certain Beneficial Ownership Information \nReports and FinCEN ID submissions \nPursuant to 31 U.S.C. § 5318(a)(7) and 31 C.F.R. § 1010.970, FinCEN is ",
-      "content_length": 2193
-    },
-    {
       "source": "federal_register",
       "title": "Whistleblower Incentives and Protections",
       "url": "https://www.federalregister.gov/documents/2026/12/23/2026-26205/whistleblower-incentives-and-protections",
@@ -324,7 +98,8 @@
       "fetched_at": "2026-12-27T12:45:36Z",
       "content_truncated": true,
       "match_tracks": [
-        "GLOBAL_SANCTIONS_CONTROL"
+        "GLOBAL_SANCTIONS_CONTROL",
+        "GLOBAL_SANCTIONS_GUIDANCE"
       ],
       "matched_rules": [
         "sanctions:sanctions",
@@ -333,11 +108,18 @@
         "sanctions:SDN List",
         "sanctions:Outbound Investment",
         "sanctions:blocked property",
-        "sanctions:evades"
+        "sanctions:evades",
+        "context:sanctions",
+        "context:OFAC",
+        "context:IEEPA",
+        "context:International Emergency Economic Powers Act",
+        "context:Trading With the Enemy Act",
+        "context:terrorist financing",
+        "context:proliferation"
       ],
-      "ai_summary_zh": "",
-      "ai_reason_zh": "未取得有效复核结果，按高置信度规则放行。",
-      "ai_title_zh": "",
+      "ai_summary_zh": "FinCEN发布最终规则，建立举报人奖励与保护制度，鼓励个人自愿举报涉及《银行保密法》《国际紧急经济权力法》《1917年对敌贸易法》和《外国毒枭认定法》潜在违法的信息。规则规定了向FinCEN提交信息及申请奖励的程序、FinCEN审理奖励申请的过程与标准，以及适用于举报人的若干保护措施。规则依据31 U.S.C. 5323实施，FinCEN已按该条要求与司法部磋商。规则自2027年1月22日起生效。",
+      "ai_reason_zh": "该最终规则由财政部金融犯罪执法网络（FinCEN）发布，依据31 U.S.C. 5323建立举报人奖励与保护制度，适用于《银行保密法》《国际紧急经济权力法》《1917年对敌贸易法》及《外国毒枭认定法》相关违法信息，直接涉及美国经济制裁执法与合规指引，属于全球制裁控制及指引轨道；材料未涉及中国大陆、香港或澳门实体或个人，故不保留涉华轨道。",
+      "ai_title_zh": "FinCEN发布举报人激励与保护最终规则（31 CFR Part 1010，RIN 1506-AB57）",
       "is_china_related": false,
       "china_focus_zh": "",
       "legislative_stage": "",
@@ -347,8 +129,8 @@
       "agency_label": "财政部 FinCEN",
       "article_path": "articles/fr-20261223-5d25881a2c.json",
       "web_archive_path": "web/fr-20261223-5d25881a2c.html",
-      "content_excerpt": "Document Headings\nDocument headings vary by document type but may contain\nthe following:\nthe agency or agencies that issued and signed a document\nthe number of the CFR title and the number of each part\nthe document amends, proposes to amend, or is directly\nrelated to\nthe agency docket number / agency internal file number\nthe RIN which identifies each regulatory action listed in\nthe Unified Agenda ",
-      "content_length": 199999
+      "content_excerpt": "Department of the Treasury\nFinancial Crimes Enforcement Network\n31 CFR Part 1010\nRIN 1506-AB57\n( printed page 85902)\nAGENCY:\nFinancial Crimes Enforcement Network (FinCEN), Treasury.\nACTION:\nFinal rule.\nSUMMARY:\nFinCEN is issuing this final rule to establish a whistleblower program that offers incentives and protections to encourage individuals who have information about potential violations of the",
+      "content_length": 199499
     },
     {
       "source": "federal_register",
@@ -381,11 +163,11 @@
         "supporting:National Defense Authorization Act",
         "agency:BIS"
       ],
-      "ai_summary_zh": "",
-      "ai_reason_zh": "未取得有效复核结果，按高置信度规则放行。",
-      "ai_title_zh": "",
+      "ai_summary_zh": "美国商务部工业与安全局（BIS）发布最终规则，修订《出口管理条例》（EAR），在巴西、中华人民共和国、法国、印度尼西亚、日本、马来西亚、巴基斯坦、新加坡、韩国、台湾、泰国和阿联酋等目的地新增47个实体至实体清单，并修改马来西亚2个、新加坡1个现有条目。BIS认定这些实体违反美国国家安全或外交政策利益，依据EAR第744.11条对其施加所有受EAR管辖物项的许可要求，许可审查适用推定拒绝。规则自2026年12月18日起生效。材料摘录还显示香港地址及台湾实体Air Tiger Express Logistics (Taiwan) Co., Ltd.等被列入清单。",
+      "ai_reason_zh": "该文件为BIS依据EAR第744.11条修订实体清单的最终规则，新增47个实体并修改3个现有条目，涉及出口管制、实体清单及许可审查政策，属于全球制裁与出口管制范畴；材料明确涉及中国、香港、台湾等目的地及涉华实体，故保留CHINA_SANCTIONS与GLOBAL_SANCTIONS_CONTROL两轨。",
+      "ai_title_zh": "美国商务部工业与安全局修订实体清单：新增47个实体并修改3个现有条目",
       "is_china_related": true,
-      "china_focus_zh": "规则检测到涉华线索：People's Republic of China、China、Hong Kong，请核对官方原文。",
+      "china_focus_zh": "材料显示，美国商务部工业与安全局（BIS）依据《出口管理条例》（EAR）第744.11条，将47个实体列入实体清单，目的地包括中华人民共和国（中国）、香港、台湾等。涉华证据摘录中列有香港地址（九龙观塘、大角咀等）及台湾实体 Air Tiger Express Logistics (Taiwan) Co., Ltd.（别名包括 Air Tiger Logistics (Hong Kong) Limited）和 Flying Tiger Technology Co., Ltd.；对上述实体适用“所有受EAR管辖物项”的许可要求，许可审查政策为“推定拒绝”（Presumption of denial）。材料未载明具体中国大陆或香港实体的完整名称、清单条款及个别措施，故仅依据所给摘录列明上述可核实内容。",
       "legislative_stage": "",
       "legislative_stage_label": "",
       "is_stage_update": false,
@@ -393,8 +175,8 @@
       "agency_label": "商务部 / BIS",
       "article_path": "articles/fr-20261222-c9e723f449.json",
       "web_archive_path": "web/fr-20261222-c9e723f449.html",
-      "content_excerpt": "Document Headings\nDocument headings vary by document type but may contain\nthe following:\nthe agency or agencies that issued and signed a document\nthe number of the CFR title and the number of each part\nthe document amends, proposes to amend, or is directly\nrelated to\nthe agency docket number / agency internal file number\nthe RIN which identifies each regulatory action listed in\nthe Unified Agenda ",
-      "content_length": 44563
+      "content_excerpt": "Department of Commerce\nBureau of Industry and Security\n15 CFR Part 744\n[Docket No. 271217-0005]\nRIN 0694-AK61\nAGENCY:\nBureau of Industry and Security, Department of Commerce.\nACTION:\nFinal rule.\nSUMMARY:\nIn this rule, the Bureau of Industry and Security (BIS) amends the Export Administration Regulations (EAR) by adding 47 entities to the Entity List, under the destinations of Brazil, People's Repu",
+      "content_length": 44063
     },
     {
       "source": "federal_register",
@@ -428,8 +210,8 @@
       "agency_label": "财政部 OFAC",
       "article_path": "articles/fr-20261222-22bbe07806.json",
       "web_archive_path": "web/fr-20261222-22bbe07806.html",
-      "content_excerpt": "Document Headings\nDocument headings vary by document type but may contain\nthe following:\nthe agency or agencies that issued and signed a document\nthe number of the CFR title and the number of each part\nthe document amends, proposes to amend, or is directly\nrelated to\nthe agency docket number / agency internal file number\nthe RIN which identifies each regulatory action listed in\nthe Unified Agenda ",
-      "content_length": 2807
+      "content_excerpt": "Department of the Treasury\nOffice of Foreign Assets Control\nAGENCY:\nOffice of Foreign Assets Control, Treasury.\nACTION:\nNotice.\nSUMMARY:\nThe U.S. Department of the Treasury's Office of Foreign Assets Control (OFAC) is publishing updates to the identifying information of one person currently included on OFAC's Specially Designated Nationals and Blocked Persons List (SDN List) whose property and int",
+      "content_length": 2307
     },
     {
       "source": "federal_register",
@@ -460,8 +242,8 @@
       "agency_label": "商务部 / BIS",
       "article_path": "articles/fr-20261222-c679e7a9cf.json",
       "web_archive_path": "web/fr-20261222-c679e7a9cf.html",
-      "content_excerpt": "Document Headings\nDocument headings vary by document type but may contain\nthe following:\nthe agency or agencies that issued and signed a document\nthe number of the CFR title and the number of each part\nthe document amends, proposes to amend, or is directly\nrelated to\nthe agency docket number / agency internal file number\nthe RIN which identifies each regulatory action listed in\nthe Unified Agenda ",
-      "content_length": 34698
+      "content_excerpt": "Department of Commerce\nBureau of Industry and Security\n15 CFR 700\n[Docket No. 261210-0008]\nRIN 0694-AK51\nAGENCY:\nBureau of Industry and Security, Department of Commerce.\nACTION:\nTemporary final rule; Correction.\nSUMMARY:\nThe Bureau of Industry and Security (BIS) is publishing this correction to the temporary final rule “DPAS Directive Allocation Order and Additional Requirements for Recoverable Cr",
+      "content_length": 34198
     },
     {
       "source": "fincen_press",
@@ -473,13 +255,21 @@
       "fetched_at": "2026-12-27T12:45:36Z",
       "content_truncated": true,
       "match_tracks": [
-        "GLOBAL_SANCTIONS_CONTROL"
+        "GLOBAL_SANCTIONS_CONTROL",
+        "GLOBAL_SANCTIONS_GUIDANCE"
       ],
       "matched_rules": [
         "sanctions:sanctions",
         "sanctions:OFAC",
         "sanctions:Outbound Investment",
-        "sanctions:blocked property"
+        "sanctions:blocked property",
+        "context:sanctions",
+        "context:OFAC",
+        "context:IEEPA",
+        "context:International Emergency Economic Powers Act",
+        "context:Trading With the Enemy Act",
+        "context:terrorist financing",
+        "context:proliferation"
       ],
       "ai_summary_zh": "美国财政部金融犯罪执法网络（FinCEN）发布最终规则，正式启动举报人奖励计划。该规则允许 FinCEN 就涉及洗钱、制裁违规及其他特定非法活动的举报线索，向举报人支付美国政府所收罚款的 10% 至 30%。规则依据 31 U.S.C. 5323 制定，涵盖《银行保密法》《国际紧急经济权力法》《1917年与敌国贸易法》和《外国麻醉品头目认定法》的潜在违规信息。规则还规定了提交信息与申请奖励的程序、FinCEN 审理奖励申请的标准，以及对举报人的若干保护措施。FinCEN 表示已按法定要求与司法部磋商，并预计举报线索增加将增强财政部和司法部执行《银行保密法》及美国贸易与经济制裁的能力。",
       "ai_reason_zh": "该最终规则由 FinCEN 依据 31 U.S.C. 5323 制定，建立针对《银行保密法》《国际紧急经济权力法》《1917年与敌国贸易法》及《外国麻醉品头目认定法》潜在违规信息的举报人奖励与保护机制，奖励比例一般为美国政府所收罚款的 10% 至 30%，属于全球制裁执法与出口管制相关的立法/规则里程碑，故保留 GLOBAL_SANCTIONS_CONTROL 轨道。材料未提及中国大陆、香港或澳门实体或个人，不涉华。",
@@ -534,8 +324,8 @@
       "agency_label": "商务部 / BIS",
       "article_path": "articles/fr-20261221-73188e8f73.json",
       "web_archive_path": "web/fr-20261221-73188e8f73.html",
-      "content_excerpt": "Document Headings\nDocument headings vary by document type but may contain\nthe following:\nthe agency or agencies that issued and signed a document\nthe number of the CFR title and the number of each part\nthe document amends, proposes to amend, or is directly\nrelated to\nthe agency docket number / agency internal file number\nthe RIN which identifies each regulatory action listed in\nthe Unified Agenda ",
-      "content_length": 200000
+      "content_excerpt": "Department of Commerce\nBureau of Industry and Security\n15 CFR Parts 734, 740, 744, 746, 762, 772, and 774\n[Docket No. 261113-0013]\nRIN 0694-AJ87\n( printed page 84322)\nAGENCY:\nBureau of Industry and Security, Department of Commerce.\nACTION:\nInterim final rule with request for comments.\nSUMMARY:\nThis interim final rule (IFR) is a deregulatory action to advance the President's directives to strengthe",
+      "content_length": 199500
     },
     {
       "source": "federal_register",
@@ -568,33 +358,8 @@
       "agency_label": "财政部 OFAC",
       "article_path": "articles/fr-20261221-0c0616d907.json",
       "web_archive_path": "web/fr-20261221-0c0616d907.html",
-      "content_excerpt": "Document Headings\nDocument headings vary by document type but may contain\nthe following:\nthe agency or agencies that issued and signed a document\nthe number of the CFR title and the number of each part\nthe document amends, proposes to amend, or is directly\nrelated to\nthe agency docket number / agency internal file number\nthe RIN which identifies each regulatory action listed in\nthe Unified Agenda ",
-      "content_length": 15236
-    },
-    {
-      "source": "treasury_press",
-      "title": "FinCEN Analysis Reveals $319 Billion Linked to Identity-Related Suspicious Activity",
-      "url": "https://home.treasury.gov/news/press-releases/sb0718",
-      "published_at": "2026-12-18T19:00:00Z",
-      "agency_group": "OFAC",
-      "raw_category": "Press Releases",
-      "fetched_at": "2026-12-27T11:14:57Z",
-      "content_truncated": false,
-      "match_tracks": [
-        "GLOBAL_SANCTIONS_GUIDANCE"
-      ],
-      "matched_rules": [
-        "guidance:Analysis",
-        "context:FinCEN"
-      ],
-      "ai_summary_zh": "",
-      "ai_reason_zh": "未取得有效复核结果，按高置信度规则放行。",
-      "id": "treasury-20261218-bae11ce36c",
-      "agency_label": "财政部 OFAC",
-      "article_path": "articles/treasury-20261218-bae11ce36c.json",
-      "web_archive_path": "web/treasury-20261218-bae11ce36c.html",
-      "content_excerpt": "Twitter\nFacebook",
-      "content_length": 16
+      "content_excerpt": "Department of the Treasury\nOffice of Foreign Assets Control\nAGENCY:\nOffice of Foreign Assets Control, Treasury.\nACTION:\nNotice.\nSUMMARY:\nThe U.S. Department of the Treasury's Office of Foreign Assets Control (OFAC) is publishing the names of one or more persons that have been placed on OFAC's Specially Designated Nationals and Blocked Persons List (SDN List) based on OFAC's determination that one ",
+      "content_length": 14736
     },
     {
       "source": "fincen_press",
@@ -606,6 +371,7 @@
       "fetched_at": "2026-12-27T12:41:23Z",
       "content_truncated": false,
       "match_tracks": [
+        "GLOBAL_SANCTIONS_CONTROL",
         "GLOBAL_SANCTIONS_GUIDANCE"
       ],
       "matched_rules": [
@@ -614,11 +380,7 @@
         "sanctions:Circumventing",
         "guidance:Analysis",
         "context:sanctions",
-        "context:OFAC",
-        "context:FinCEN",
-        "context:AML",
-        "context:anti-money laundering",
-        "context:Bank Secrecy Act"
+        "context:OFAC"
       ],
       "ai_summary_zh": "美国财政部金融犯罪执法网络（FinCEN）发布金融趋势分析，识别出2025年与身份相关可疑活动关联的金额约3190亿美元。报告基于2019年至2025年《银行保密法》数据，分析犯罪分子如何利用身份验证、核实和认证流程非法获取金融账户、产品和服务。2025年FinCEN共收到约500万份BSA报告，涉及可疑活动金额超过9500亿美元；其中约230万份报告、约3190亿美元涉及身份相关可疑活动，占当年BSA报告总数的46%。欺诈类类型最为普遍，约200万份报告、约2430亿美元，占身份相关报告数量的83%和价值量的66%。报告依据《2020年反洗钱法》第6206条发布，并与国土安全部科技局合作完成。",
       "ai_reason_zh": "该材料为FinCEN依据《银行保密法》数据发布的金融趋势分析，属于反洗钱合规分析与威胁趋势指引，符合GLOBAL_SANCTIONS_GUIDANCE；其内容不涉及具体制裁行动、出口管制或限制措施，也未提及中国、香港或澳门实体，故不保留GLOBAL_SANCTIONS_CONTROL，且不属涉华。",
@@ -687,7 +449,8 @@
       "fetched_at": "2026-12-27T12:05:51Z",
       "content_truncated": false,
       "match_tracks": [
-        "CHINA_SANCTIONS"
+        "CHINA_SANCTIONS",
+        "GLOBAL_SANCTIONS_CONTROL"
       ],
       "matched_rules": [
         "china:Chinese Military Company",
@@ -696,18 +459,24 @@
         "china:Chinese",
         "sanctions:Chinese Military Company",
         "sanctions:1260H",
+        "sanctions:Military Company",
         "supporting:Designated",
         "supporting:National Defense Authorization Act"
       ],
       "ai_summary_zh": "美国国防部副部长依据第1260H条决定，将诺禾致源（Novogene Co., Ltd.）从“在美经营的中国军事企业”清单中移除，但不排除基于其他或补充理由重新列入。该决定系为遵守哥伦比亚特区联邦巡回上诉法院2026年8月18日在Hesai Technology Co., Ltd.诉国防部案中作出的裁决。第1260H条要求国防部长每年识别并公布该清单，直至2030年12月31日，且至少每年增删一次，并将非保密部分刊登于《联邦公报》。通知还说明该实体的中文名称可在regulations.gov的案卷中查阅，相关函件须发送至指定邮箱。",
       "ai_reason_zh": "该文件是美国国防部依据《2021财年威廉·M·（麦克）·桑伯里国防授权法》第1260H条发布的正式通知，决定将中国主体诺禾致源（Novogene Co., Ltd.）从“在美经营的中国军事企业”清单中移除，直接涉及对华制裁/限制清单的调整，属于CHINA_SANCTIONS轨道。",
       "ai_title_zh": "美国国防部关于将诺禾致源（Novogene Co., Ltd.）移出1260H“中国军事企业”清单的通知（DOD-2026-OS-2642）",
+      "is_china_related": true,
+      "china_focus_zh": "",
+      "legislative_stage": "",
+      "legislative_stage_label": "",
+      "is_stage_update": false,
       "id": "fr-20261216-0a32e1a0f2",
       "agency_label": "美国国防部",
       "article_path": "articles/fr-20261216-0a32e1a0f2.json",
       "web_archive_path": "web/fr-20261216-0a32e1a0f2.html",
-      "content_excerpt": "Document Headings\nDocument headings vary by document type but may contain\nthe following:\nthe agency or agencies that issued and signed a document\nthe number of the CFR title and the number of each part\nthe document amends, proposes to amend, or is directly\nrelated to\nthe agency docket number / agency internal file number\nthe RIN which identifies each regulatory action listed in\nthe Unified Agenda ",
-      "content_length": 3007
+      "content_excerpt": "Department of Defense\nOffice of the Secretary\n[Docket ID: DOD-2026-OS-2642]\n( printed page 83008)\nAGENCY:\nOffice of the Under Secretary of Defense (Acquisition and Sustainment), Department of Defense.\nACTION:\nNotice of removal of a Company from the Section 1260H List of Chinese military companies operating in the United States.\nSUMMARY:\nThe Deputy Secretary of Defense has decided to delist the ent",
+      "content_length": 2507
     },
     {
       "source": "federal_register",
@@ -719,7 +488,8 @@
       "fetched_at": "2026-12-27T12:05:51Z",
       "content_truncated": false,
       "match_tracks": [
-        "CHINA_SANCTIONS"
+        "CHINA_SANCTIONS",
+        "GLOBAL_SANCTIONS_CONTROL"
       ],
       "matched_rules": [
         "china:Macau",
@@ -729,22 +499,29 @@
         "sanctions:Denied Persons List",
         "sanctions:Export Administration Regulations",
         "sanctions:Export Control",
+        "sanctions:EAR",
         "supporting:designation",
         "supporting:prohibition",
         "supporting:Restrictions",
         "supporting:Semiconductor",
         "supporting:advanced computing",
-        "supporting:National Defense Authorization Act"
+        "supporting:National Defense Authorization Act",
+        "agency:BIS"
       ],
       "ai_summary_zh": "美国商务部工业与安全局（BIS）发布临时最终规则，对大型氦制冷系统、Cryo-ECAD软件、超稳定谐振腔以及背面供电（BSPD）软件和技术实施全球许可要求。该规则在《商业管制清单》（CCL）中新增四个ECCN并修订四个现有ECCN，以新的区域稳定（RS）管制理由实施管制，并将相关物项认定为《外国投资风险审查现代化法案》项下的关键技术。许可例外仅限GOV（美国政府授权部分）和面向A:5国家组的STA。规则自2026年12月15日生效，公众评论截止日期为2027年2月16日。",
       "ai_reason_zh": "该文件是美国商务部工业与安全局（BIS）依据《出口管理条例》（EAR）发布的临时最终规则，对大型氦制冷系统、低温电子计算机设计自动化（Cryo-ECAD）软件、超稳定谐振腔及背面供电（BSPD）软件与技术等关键量子与半导体物项实施全球许可要求，新增四个出口管制分类编号（ECCN）并修订四个现有ECCN，属于对华出口管制与半导体限制范畴，故保留。",
       "ai_title_zh": "美国商务部工业与安全局（BIS）就关键量子与半导体技术实施出口管制发布临时最终规则（RIN 0694-AK17）",
+      "is_china_related": true,
+      "china_focus_zh": "",
+      "legislative_stage": "",
+      "legislative_stage_label": "",
+      "is_stage_update": false,
       "id": "fr-20261215-374e23f8fe",
       "agency_label": "商务部 / BIS",
       "article_path": "articles/fr-20261215-374e23f8fe.json",
       "web_archive_path": "web/fr-20261215-374e23f8fe.html",
-      "content_excerpt": "Document Headings\nDocument headings vary by document type but may contain\nthe following:\nthe agency or agencies that issued and signed a document\nthe number of the CFR title and the number of each part\nthe document amends, proposes to amend, or is directly\nrelated to\nthe agency docket number / agency internal file number\nthe RIN which identifies each regulatory action listed in\nthe Unified Agenda ",
-      "content_length": 82729
+      "content_excerpt": "Department of Commerce\nBureau of Industry and Security\n15 CFR Parts 736, 740, 742, 772, and 774\n[Docket No. 260918-0010]\nRIN 0694-AK17\nAGENCY:\nBureau of Industry and Security, Department of Commerce.\nACTION:\nInterim final rule.\nSUMMARY:\nThe Bureau of Industry and Security (BIS) is implementing a worldwide licensing requirement on certain critical quantum and semiconductor commodities, software, an",
+      "content_length": 82229
     },
     {
       "source": "ofac_recent",
@@ -756,16 +533,24 @@
       "fetched_at": "2026-12-27T12:05:51Z",
       "content_truncated": false,
       "match_tracks": [
+        "GLOBAL_SANCTIONS_CONTROL",
         "GLOBAL_SANCTIONS_GUIDANCE"
       ],
       "matched_rules": [
+        "sanctions:Sanctions",
+        "sanctions:OFAC",
+        "agency:OFAC",
         "guidance:Frequently Asked Questions",
-        "guidance:General Licenses",
-        "agency:OFAC"
+        "guidance:General Licenses"
       ],
       "ai_summary_zh": "美国财政部海外资产控制办公室（OFAC）发布专题报道，介绍其与英国金融制裁执行办公室（OFSI）的持续合作。OFAC同时发布俄罗斯相关通用许可证55G，授权与“萨哈林-2”项目相关的特定服务；以及俄罗斯相关通用许可证115E，授权与民用核能相关的特定交易。此外，OFAC还发布了修订后的常见问题解答第967、978、999、1011、1117、1182、1203和1216号。",
       "ai_reason_zh": "该文为美国财政部海外资产控制办公室（OFAC）发布的制裁合规指引类信息，涉及俄罗斯相关通用许可证55G、115E的修订及多项常见问题解答的更新，并介绍OFAC与英国金融制裁执行办公室（OFSI）的合作，属于全球制裁合规提示与指引范畴，与候选轨道GLOBAL_SANCTIONS_GUIDANCE匹配。",
       "ai_title_zh": "OFAC发布修订版俄罗斯相关通用许可证及常见问题解答，并发布OFAC/OFSI联合博文",
+      "is_china_related": false,
+      "china_focus_zh": "",
+      "legislative_stage": "",
+      "legislative_stage_label": "",
+      "is_stage_update": false,
       "id": "ofac-20261214-17c2a26602",
       "agency_label": "财政部 OFAC",
       "article_path": "articles/ofac-20261214-17c2a26602.json",

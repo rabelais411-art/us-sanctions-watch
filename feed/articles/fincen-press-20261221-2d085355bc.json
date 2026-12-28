@@ -20,13 +20,21 @@
   "fetched_at": "2026-12-27T12:45:36Z",
   "content_truncated": true,
   "match_tracks": [
-    "GLOBAL_SANCTIONS_CONTROL"
+    "GLOBAL_SANCTIONS_CONTROL",
+    "GLOBAL_SANCTIONS_GUIDANCE"
   ],
   "matched_rules": [
     "sanctions:sanctions",
     "sanctions:OFAC",
     "sanctions:Outbound Investment",
-    "sanctions:blocked property"
+    "sanctions:blocked property",
+    "context:sanctions",
+    "context:OFAC",
+    "context:IEEPA",
+    "context:International Emergency Economic Powers Act",
+    "context:Trading With the Enemy Act",
+    "context:terrorist financing",
+    "context:proliferation"
   ],
   "ai_summary_zh": "美国财政部金融犯罪执法网络（FinCEN）发布最终规则，正式启动举报人奖励计划。该规则允许 FinCEN 就涉及洗钱、制裁违规及其他特定非法活动的举报线索，向举报人支付美国政府所收罚款的 10% 至 30%。规则依据 31 U.S.C. 5323 制定，涵盖《银行保密法》《国际紧急经济权力法》《1917年与敌国贸易法》和《外国麻醉品头目认定法》的潜在违规信息。规则还规定了提交信息与申请奖励的程序、FinCEN 审理奖励申请的标准，以及对举报人的若干保护措施。FinCEN 表示已按法定要求与司法部磋商，并预计举报线索增加将增强财政部和司法部执行《银行保密法》及美国贸易与经济制裁的能力。",
   "ai_reason_zh": "该最终规则由 FinCEN 依据 31 U.S.C. 5323 制定，建立针对《银行保密法》《国际紧急经济权力法》《1917年与敌国贸易法》及《外国麻醉品头目认定法》潜在违规信息的举报人奖励与保护机制，奖励比例一般为美国政府所收罚款的 10% 至 30%，属于全球制裁执法与出口管制相关的立法/规则里程碑，故保留 GLOBAL_SANCTIONS_CONTROL 轨道。材料未提及中国大陆、香港或澳门实体或个人，不涉华。",

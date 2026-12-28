@@ -26,13 +26,35 @@ aside p,.body,.translation{white-space:pre-wrap}
 .body{font:18px/1.8 Georgia,serif;color:#162f43}
 ul{padding:0;list-style:none}li{margin:12px 0}li a{display:block;font-size:19px;font-weight:650;
 line-height:1.5;text-decoration:none;margin-top:8px}li a:hover{text-decoration:underline}
+fieldset{border:0;padding:0;margin:12px 0;display:flex;gap:6px;flex-wrap:wrap}
+label{cursor:pointer;padding:4px 10px;border:1px solid #7895a8;border-radius:8px;font-size:15px}
+label:has(:checked){background:#075985;color:#fff;border-color:#075985}
+input{accent-color:#12aba6;margin:0 6px 0 0}
+label:focus-within{outline:3px solid #e49025;outline-offset:2px}
+.subscribe{float:right;letter-spacing:normal}
+article:has(#read-zh:checked) .english,article:has(#read-en:checked) .chinese{display:none}
+@media(prefers-color-scheme: dark){
+  body{background:#101923;color:#e1ebf2;color-scheme:dark}
+  article,li{background:#192936;border-color:#3d5162}
+  a{color:#8cd5ff}small,time,.original{color:#b4c9d8}.body{color:#e1ebf2}
+  aside{background:#20394c}.focus,.china{background:#502c32;color:#ffc7bd}
+  span{background:#103f46;color:#9aefeb}.stage{background:#392d58;color:#e4d6ff}
+}
+main:has(#track-china:checked) li:not([data-track-china="1"]){display:none}
+main:has(#track-control:checked) li:not([data-track-control="1"]){display:none}
+main:has(#track-guidance:checked) li:not([data-track-guidance="1"]){display:none}
+main:has(#agency-CONGRESS:checked) li:not([data-agency="CONGRESS"]){display:none}
+main:has(#agency-OFAC:checked) li:not([data-agency="OFAC"]){display:none}
+main:has(#agency-FINCEN:checked) li:not([data-agency="FINCEN"]){display:none}
+main:has(#agency-DOD:checked) li:not([data-agency="DOD"]){display:none}
+main:has(#agency-COMMERCE:checked) li:not([data-agency="COMMERCE"]){display:none}
 </style></head>
 <body><header><div><a href="../index.html">美国制裁动态</a></div></header>
 <main><p><a href="../index.html">← 最新动态</a></p>
 <article><span>美国国会</span><span class="stage">【立法环节：参议院通过】</span><span class="china">涉华焦点</span><span class="global">全球制裁·管制</span> <time>2026-12-24 07:15 UTC</time><h1>🔴【涉华】【立法环节：参议院通过】 S. 6088（参议院通过版）——2026年出口管制现代化法案</h1><p class="original" lang="en">S. 6088 (CPS) - Export Controls Modernization Act of 2026</p><a class="button" href="https://www.govinfo.gov/content/pkg/BILLS-119s6088cps/html/BILLS-119s6088cps.htm">打开官方原文 ↗</a>
 <aside class="focus"><h2>涉华专项标注</h2><p>法案将“受关注国家”定义为中华人民共和国（含香港特别行政区、澳门特别行政区）、俄罗斯联邦及2026年1月1日版《联邦法规汇编》第15编第740部分补编第1号D:5国家组所列其他国家。据此，对位于或总部设于受关注国家、或其最终母公司总部设于受关注国家的实体，出口、再出口或境内转移“受覆盖集成电路”或“受限集成电路”须取得许可证，且不得签发一般许可证；向此类实体出口受覆盖集成电路的许可证须在批准前不少于15日向国会提交申请及拟发许可证副本，并附条件认证，包括对中华人民共和国的累计出货量不得超过该集成电路对美最终用户出货总量的50%。材料未载明具体被列名制裁的中国大陆、香港或澳门实体或个人。</p></aside>
 <aside><h2>中文导读</h2><p>参议院于2026年12月20日通过S. 6088号法案，拟在《2018年出口管制法》中新增第1758A条，要求工业与安全事务副部长对向受关注国家实体出口、再出口或境内转移受覆盖集成电路或受限集成电路实施许可证管理，并禁止为此签发一般许可证。法案将受关注国家界定为中华人民共和国（含香港、澳门特别行政区）、俄罗斯联邦及2026年1月1日版D:5国家组所列其他国家。批准向此类实体出口受覆盖集成电路的许可证前，须至少提前15日向国会提交申请与拟发许可证副本，并附数量、最终收货人、对美出货量及多项条件认证。认证条件包括美国国内供应充足、不挤占美国最终用户产能、对华及对澳门累计出货不超过对美最终用户出货总量的50%等。</p><h2>研判依据</h2><p>该法案为参议院已通过（CPS）的立法文本，修订《2018年出口管制法》，新增第1758A条，对向受关注国家实体出口、再出口或境内转移受覆盖集成电路设定许可证要求，并明确将中华人民共和国（含香港、澳门特别行政区）列为受关注国家，同时规定对华出货比例上限及国会认证程序，属于涉华出口管制立法与全球制裁管制行动，两条候选轨道均适用。</p></aside>
-<h2>中文译文</h2><div class="translation">[国会法案 第119届国会]
+<fieldset aria-label="阅读模式"><label><input type="radio" name="read" id="read-both" value="both" checked>中英对照</label><label><input type="radio" name="read" id="read-zh" value="zh">仅看中文</label><label><input type="radio" name="read" id="read-en" value="en">仅看英文</label></fieldset><section class="chinese"><h2>中文译文</h2><div class="translation">[国会法案 第119届国会]
 [美国政府采购出版局]
 [S. 6088 参议院审议并通过（CPS）]
 &lt;DOC&gt;
@@ -65,8 +87,8 @@ _______________________________________________________________________
 “(B) 美国境内有充足的受覆盖集成电路供应，使得许可证授权的受覆盖集成电路出口不会导致延迟履行美国客户为在美国境内最终使用而提出的任何现有或新订单（考虑正常交货期）；
 “(C) 原本将用于为美国最终用户生产类似节点或更先进受覆盖集成电路的全球晶圆代工产能，不会被转用于生产许可证授权向中华人民共和国出口的商品；
 “(D) 向中华人民共和国和澳门的受覆盖集成电路累计出货量不超过该受覆盖集成电路向客户运送用于美国境内最终使用的总量的50%；
-“(E) 该交易不是被禁止的</div>
-<h2>官方原文</h2><div class="body" lang="en">[Congressional Bills 119th Congress]
+“(E) 该交易不是被禁止的</div></section>
+<section class="english"><h2>官方原文</h2><div class="body" lang="en">[Congressional Bills 119th Congress]
 [From the U.S. Government Publishing Office]
 [S. 6088 Considered and Passed Senate (CPS)]
 &lt;DOC&gt;
@@ -2223,5 +2245,5 @@ SEC. 7. EXTENSION OF FENTANYL SANCTIONS ACT.
 Section 7234 of the Fentanyl Sanctions Act (21 U.S.C. 2334) is
 amended by striking ``the date that is 7 years after the date of the
 enactment of this Act&#x27;&#x27; and inserting ``December 31, 2033&#x27;&#x27;.
-&lt;all&gt;</div>
+&lt;all&gt;</div></section>
 <h2>官方附件</h2><p><a href="https://www.govinfo.gov/content/pkg/BILLS-119s6088cps/pdf/BILLS-119s6088cps.pdf">PDF</a></p><p><a href="https://www.govinfo.gov/content/pkg/BILLS-119s6088cps/xml/BILLS-119s6088cps.xml">XML</a></p><a class="button" href="https://www.govinfo.gov/content/pkg/BILLS-119s6088cps/html/BILLS-119s6088cps.htm">打开官方原文 ↗</a></article></main></body></html>

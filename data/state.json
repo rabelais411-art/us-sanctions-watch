@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-28T01:45:28Z",
+  "updated_at": "2026-12-28T14:06:25Z",
   "seen_ids": {
     "fr-20261216-0a32e1a0f2": {
       "url": "https://www.federalregister.gov/documents/2026/12/16/2026-25537/notice-of-removal-of-designated-chinese-military-company",
@@ -22,7 +22,7 @@
     },
     "ofac-20261214-17c2a26602": {
       "url": "https://ofac.treasury.gov/recent-actions/20261214",
-      "title_hash": "3c96df31b84fb71362562f647a681da95ae6870c",
+      "title_hash": "7f031a2c531c68b43be063fa307c9a36422211fb",
       "first_seen_at": "2026-12-27T12:05:51Z",
       "notified": true,
       "pushed_channels": [
@@ -144,11 +144,12 @@
       "notified": true,
       "pushed_channels": [
         "dingtalk"
-      ]
+      ],
+      "retired": true
     },
     "ofac-20261218-37709621b0": {
       "url": "https://ofac.treasury.gov/recent-actions/20261218",
-      "title_hash": "8a5ef2c82da301ab0b033e73c599d4abb0d79c48",
+      "title_hash": "da066820ee3ab3275409e76f87de8102df6e1bb1",
       "first_seen_at": "2026-12-27T12:41:23Z",
       "notified": true,
       "pushed_channels": [
@@ -157,7 +158,7 @@
     },
     "fincen-press-20261218-0e3070c443": {
       "url": "https://www.fincen.gov/news/news-releases/treasury-press-release-fincen-analysis-reveals-319-billion-linked-identity-related-suspicious-activity",
-      "title_hash": "1c17cff8834a8fd57894308ef146c95fd6f3f400",
+      "title_hash": "a509257415f599162acc6cdf2e066bd79bd3a097",
       "first_seen_at": "2026-12-27T12:41:23Z",
       "notified": true,
       "pushed_channels": [
@@ -175,7 +176,7 @@
     },
     "fr-20261221-0c0616d907": {
       "url": "https://www.federalregister.gov/documents/2026/12/21/2026-25859/notice-of-ofac-sanctions-action",
-      "title_hash": "b13506715420184719a3e6ffdf897e517283a2f6",
+      "title_hash": "f14280a53a74b72d569c6b32eb8093864c8ec4df",
       "first_seen_at": "2026-12-27T12:45:36Z",
       "notified": true,
       "pushed_channels": [
@@ -184,7 +185,7 @@
     },
     "fincen-press-20261221-2d085355bc": {
       "url": "https://www.fincen.gov/news/news-releases/treasury-press-release-treasury-takes-final-step-begin-whistleblower-awards",
-      "title_hash": "b18f41a5ee22c231065b79b7902d62fadec476be",
+      "title_hash": "2016e8760d04f9db8c8536e389e6f93278becaf8",
       "first_seen_at": "2026-12-27T12:45:36Z",
       "notified": true,
       "pushed_channels": [
@@ -193,7 +194,7 @@
     },
     "fr-20261222-22bbe07806": {
       "url": "https://www.federalregister.gov/documents/2026/12/22/2026-26077/notice-of-ofac-sanctions-action",
-      "title_hash": "5ad60414a8d1f74cc9998f1bf243756b06c9d843",
+      "title_hash": "04fcb29d91e019ce0545bed27bec0b7912a808cb",
       "first_seen_at": "2026-12-27T12:45:36Z",
       "notified": true,
       "pushed_channels": [
@@ -220,7 +221,7 @@
     },
     "fr-20261223-5d25881a2c": {
       "url": "https://www.federalregister.gov/documents/2026/12/23/2026-26205/whistleblower-incentives-and-protections",
-      "title_hash": "506b0bcb9ee9c83584504c9054a5a9e9148d1859",
+      "title_hash": "213a802c5db322fb29c6e820d4b26ce45053656e",
       "first_seen_at": "2026-12-27T12:45:36Z",
       "notified": true,
       "pushed_channels": [
@@ -242,7 +243,7 @@
     },
     "fr-20261228-cc6b2efb2f": {
       "url": "https://www.federalregister.gov/documents/2026/12/28/2026-26296/notice-of-ofac-sanctions-actions",
-      "title_hash": "36f4681341929e2107c1b0385a240fd91fc12034",
+      "title_hash": "cb21d873cfb0f936d8781797442c3abfd3597ce9",
       "first_seen_at": "2026-12-28T01:45:28Z",
       "notified": true,
       "pushed_channels": [
@@ -256,7 +257,8 @@
       "notified": true,
       "pushed_channels": [
         "dingtalk"
-      ]
+      ],
+      "retired": true
     }
   },
   "seen_urls": {
