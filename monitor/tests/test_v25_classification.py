@@ -106,6 +106,36 @@ def test_domestic_fincen_notices_reject_generic_context_but_keep_real_actions(en
     assert "GLOBAL_SANCTIONS_GUIDANCE" in engine.classify(item).match_tracks
 
 
+def test_domestic_fincen_headline_ignores_buried_pdf_appendix_mention_and_routine_fr_paperwork(engine):
+    buried = story(
+        "fincen_press",
+        "Treasury Press Release: FinCEN Analysis Reveals $319 Billion Linked to Identity-Related Suspicious Activity",
+        ("Fraud and BSA identity statistics. " * 200)
+        + " Appendix 2: such as when conducting OFAC sanctions screening.",
+    )
+    assert not engine.classify(buried).matched
+    real_lead = story(
+        "fincen_press",
+        "FinCEN Analysis on Identity-Related Suspicious Activity Tied to OFAC Sanctions Evasion",
+        "Executive summary covers OFAC sanctions evasion networks.",
+    )
+    assert "GLOBAL_SANCTIONS_CONTROL" in engine.classify(real_lead).match_tracks
+    fcc_pra = story(
+        "federal_register",
+        "Information Collection Being Reviewed by the Federal Communications Commission",
+        "Covered List paperwork burden renewal.",
+        agency_group="FCC",
+    )
+    assert not engine.classify(fcc_pra).matched
+    doj_tunney = story(
+        "federal_register",
+        "United States et al. v. Example Corp.; Proposed Final Judgment and Competitive Impact Statement",
+        "Contempt of court may result in sanctions.",
+        agency_group="DOJ",
+    )
+    assert not engine.classify(doj_tunney).matched
+
+
 @pytest.mark.parametrize("evasion", [
     "tax evasion", "tax evasion networks", "domestic check fraud and evasion networks",
     "evading reporting requirements", "circumventing KYC",

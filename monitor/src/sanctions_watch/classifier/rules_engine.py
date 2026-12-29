@@ -230,7 +230,12 @@ _DHS_LABOR_CONTEXT = re.compile(r"\b(?:entity list|xinjiang|uyghur|china|prc)\b"
 _FR_PAPERWORK = re.compile(
     r"\b(?:agency information collection activit(?:y|ies)|"
     r"proposed information collection\s*;\s*comment request|"
+    r"information collections? being (?:reviewed by|submitted)|"
     r"submission to the office of management and budget \(omb\))\b",
+    re.IGNORECASE,
+)
+_DOJ_ANTITRUST_ROUTINE = re.compile(
+    r"\bproposed final judgment and competitive impact statement\b",
     re.IGNORECASE,
 )
 
@@ -413,8 +418,11 @@ class RulesEngine:
             if not (strong or supporting):
                 return RuleResult([], [], False, False)
         if article.agency_group == "DOJ":
-            if match := _DOJ_ACTION.search(text):
-                strong.append(match[0])
+            action = _DOJ_ACTION.search(text)
+            if action:
+                strong.append(action[0])
+            if _DOJ_ANTITRUST_ROUTINE.search(headline) and not (china or action):
+                return RuleResult([], [], False, False)
             if not strong:
                 return RuleResult([], [], False, False)
         if article.agency_group == "FCC":
@@ -425,6 +433,14 @@ class RulesEngine:
             if not action:
                 return RuleResult([], [], False, False)
             strong.append(action[0])
+        if fincen and not china and (_hits(self.domestic, headline) or _FINCEN_SHORT_ROUTINE.search(headline)):
+            lead = _APO_SANCTION.sub(
+                lambda m: " " * len(m[0]),
+                headline + "\n" + " ".join(article.content_text[:4000].split()),
+            )
+            if not (_hits(self.strong, lead) or _EAR.search(lead) or _FINCEN_ACTION.search(lead)
+                    or re.search(rf"\b(?:{_IEEPA}|trading with the enemy act)\b", lead, re.I)):
+                return RuleResult([], [], False, False)
         markers = _hits(self.guidance, headline)
         advisory = source == "fincen_advisories"
         context = _hits(self.context, signal_text) if advisory or markers or fincen else []
