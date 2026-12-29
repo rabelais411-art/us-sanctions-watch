@@ -1,6 +1,7 @@
 {
   "bis_news": {
-    "consecutive_failures": 5,
-    "last_error": "Timeout"
+    "consecutive_failures": 6,
+    "last_error": "Timeout",
+    "pending_alert": "source_down"
   }
 }
