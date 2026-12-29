@@ -1,7 +1,7 @@
 {
   "bis_news": {
-    "consecutive_failures": 6,
-    "last_error": "Timeout",
-    "last_alerted_at": "2026-12-29T13:50:05Z"
+    "last_alerted_at": "2026-12-29T13:50:05Z",
+    "consecutive_failures": 7,
+    "last_error": "Timeout"
   }
 }
