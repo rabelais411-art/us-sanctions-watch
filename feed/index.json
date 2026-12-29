@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-29T09:41:23Z",
+  "generated_at": "2026-12-29T10:25:32Z",
   "feed_title": "US Sanctions & Legislation Watch",
   "base_web_url": "https://rabelais411-art.github.io/us-sanctions-watch/",
-  "total_count": 16,
+  "total_count": 15,
   "items": [
     {
       "source": "federal_register",
@@ -434,41 +434,6 @@
       "web_archive_path": "web/fr-20261221-0c0616d907.html",
       "content_excerpt": "Department of the Treasury\nOffice of Foreign Assets Control\nAGENCY:\nOffice of Foreign Assets Control, Treasury.\nACTION:\nNotice.\nSUMMARY:\nThe U.S. Department of the Treasury's Office of Foreign Assets Control (OFAC) is publishing the names of one or more persons that have been placed on OFAC's Specially Designated Nationals and Blocked Persons List (SDN List) based on OFAC's determination that one ",
       "content_length": 14736
-    },
-    {
-      "source": "fincen_press",
-      "title": "Treasury Press Release: FinCEN Analysis Reveals $319 Billion Linked to Identity-Related Suspicious Activity",
-      "url": "https://www.fincen.gov/news/news-releases/treasury-press-release-fincen-analysis-reveals-319-billion-linked-identity-related-suspicious-activity",
-      "published_at": "2026-12-18T12:00:00Z",
-      "agency_group": "FINCEN",
-      "raw_category": "",
-      "fetched_at": "2026-12-27T12:41:23Z",
-      "content_truncated": false,
-      "match_tracks": [
-        "GLOBAL_SANCTIONS_CONTROL",
-        "GLOBAL_SANCTIONS_GUIDANCE"
-      ],
-      "matched_rules": [
-        "sanctions:sanctions",
-        "sanctions:OFAC",
-        "guidance:Analysis",
-        "context:sanctions",
-        "context:OFAC"
-      ],
-      "ai_summary_zh": "美国财政部金融犯罪执法网络（FinCEN）发布金融趋势分析，识别出2025年与身份相关可疑活动关联的金额约3190亿美元。报告基于2019年至2025年《银行保密法》数据，分析犯罪分子如何利用身份验证、核实和认证流程非法获取金融账户、产品和服务。2025年FinCEN共收到约500万份BSA报告，涉及可疑活动金额超过9500亿美元；其中约230万份报告、约3190亿美元涉及身份相关可疑活动，占当年BSA报告总数的46%。欺诈类类型最为普遍，约200万份报告、约2430亿美元，占身份相关报告数量的83%和价值量的66%。报告依据《2020年反洗钱法》第6206条发布，并与国土安全部科技局合作完成。",
-      "ai_reason_zh": "该材料为FinCEN依据《银行保密法》数据发布的金融趋势分析，属于反洗钱合规分析与威胁趋势指引，符合GLOBAL_SANCTIONS_GUIDANCE；其内容不涉及具体制裁行动、出口管制或限制措施，也未提及中国、香港或澳门实体，故不保留GLOBAL_SANCTIONS_CONTROL，且不属涉华。",
-      "ai_title_zh": "美国财政部新闻稿：FinCEN分析显示2025年与身份相关的可疑活动涉及3190亿美元",
-      "is_china_related": false,
-      "china_focus_zh": "",
-      "legislative_stage": "",
-      "legislative_stage_label": "",
-      "is_stage_update": false,
-      "id": "fincen-press-20261218-0e3070c443",
-      "agency_label": "财政部 FinCEN",
-      "article_path": "articles/fincen-press-20261218-0e3070c443.json",
-      "web_archive_path": "web/fincen-press-20261218-0e3070c443.html",
-      "content_excerpt": "Today, the U.S. Department of the Treasury’s Financial Crimes Enforcement Network (FinCEN) issued a Financial Trend Analysis identifying $319 billion linked to identity-related suspicious activity in 2025. The analysis examines how criminals exploit identity validation, verification, and authentication processes to gain unauthorized access to financial accounts, products, and services.\nResources\nT",
-      "content_length": 74462
     },
     {
       "source": "ofac_recent",
