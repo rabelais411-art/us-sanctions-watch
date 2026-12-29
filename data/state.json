@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-29T15:30:43Z",
+  "updated_at": "2026-12-29T17:46:25Z",
   "seen_ids": {
     "fr-20261216-0a32e1a0f2": {
       "url": "https://www.federalregister.gov/documents/2026/12/16/2026-25537/notice-of-removal-of-designated-chinese-military-company",
@@ -352,6 +352,13 @@
       "retired": true,
       "vetoed": true,
       "document_number": "2026-26326"
+    },
+    "scmp-20261228-d5c72d69b2": {
+      "url": "https://www.scmp.com/news/world/united-states-canada/article/3379605/us-removes-cxmt-pentagons-list-chinese-military-companies-notice-shows",
+      "title_hash": "392b525487062ad0bb602ec15f7e61bf5b1c5777",
+      "first_seen_at": "2026-12-29T17:46:25Z",
+      "notified": false,
+      "pushed_channels": []
     }
   },
   "seen_urls": {
@@ -390,11 +397,18 @@
     "https://www.federalregister.gov/public-inspection/2026-26493/removal-of-designated-chinese-military-company": "fr-20261228-8e40697ad0",
     "https://www.federalregister.gov/documents/2026/12/28/2026-26337/united-states-et-al-v-general-technologies-inc-et-al-proposed-final-judgment-and-competitive-impact": "fr-20261228-f5b7375515",
     "https://www.federalregister.gov/documents/2026/12/28/2026-26331/promoting-the-integrity-and-security-of-telecommunications-certification-bodies-measurement": "fr-20261228-c2aec1905b",
-    "https://www.federalregister.gov/documents/2026/12/28/2026-26326/information-collection-being-reviewed-by-the-federal-communications-commission": "fr-20261228-5f32072509"
+    "https://www.federalregister.gov/documents/2026/12/28/2026-26326/information-collection-being-reviewed-by-the-federal-communications-commission": "fr-20261228-5f32072509",
+    "https://www.scmp.com/news/world/united-states-canada/article/3379605/us-removes-cxmt-pentagons-list-chinese-military-companies-notice-shows": "scmp-20261228-d5c72d69b2"
   },
   "bill_stages": {
     "119-s-6088": [
       "PASSED_SENATE"
     ]
+  },
+  "source_polled_at": {
+    "c4ads_rss": "2026-12-29T17:46:25Z",
+    "occrp_rss": "2026-12-29T17:46:25Z",
+    "iranwatch_rss": "2026-12-29T17:46:25Z",
+    "house_ccp_rss": "2026-12-29T17:46:25Z"
   }
 }

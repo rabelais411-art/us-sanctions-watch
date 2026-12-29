@@ -1,0 +1,47 @@
+{
+  "source": "scmp_rss",
+  "title": "US removes CXMT from Pentagon’s list of Chinese military companies, notice shows",
+  "url": "https://www.scmp.com/news/world/united-states-canada/article/3379605/us-removes-cxmt-pentagons-list-chinese-military-companies-notice-shows",
+  "published_at": "2026-12-28T21:09:39Z",
+  "content_text": "The US is ⁠removing Chinese memory chipmaker CXMT from ⁠a Pentagon list of companies accused of aiding ⁠China’s military, handing one of Beijing’s leading chipmakers a victory just as Washington tries to tighten curbs on access to advanced technology.\nThe US Department of Defence disclosed the move in a Federal Register notice on Monday. It cited an August 18 ruling by a US appeal court that found the Pentagon had violated ‌Chinese lidar maker Hesai’s rights by blacklisting it without giving it...",
+  "agency_group": "SCMP",
+  "raw_category": "",
+  "source_metadata": {
+    "paywalled": true,
+    "content_scope": "rss_summary",
+    "article_id": "3379605"
+  },
+  "attachments": [],
+  "fetched_at": "2026-12-29T17:46:25Z",
+  "content_truncated": false,
+  "match_tracks": [
+    "CHINA_SANCTIONS"
+  ],
+  "matched_rules": [
+    "china:Chinese military companies",
+    "china:China",
+    "china:Chinese",
+    "china:Beijing",
+    "china:Hesai",
+    "china:CXMT",
+    "sanctions:Chinese military companies",
+    "sanctions:blacklisting",
+    "entity:companies",
+    "entity:maker"
+  ],
+  "ai_summary_zh": "美国正将中国存储芯片制造商长鑫存储（CXMT）从五角大楼指控协助中国军队的企业名单中移除。美国国防部在周一的联邦公报通知中披露了这一举措。通知援引美国上诉法院8月18日的裁决，该裁决认定五角大楼在未给予中国激光雷达制造商禾赛（Hesai）陈述机会的情况下将其列入名单，侵犯了其权利。此举正值华盛顿试图收紧先进技术获取限制之际。",
+  "ai_reason_zh": "美国国防部在联邦公报通知中宣布将中国存储芯片制造商长鑫存储（CXMT）从“中国军事企业”名单中移除，并援引美国上诉法院关于禾赛（Hesai）被列入名单程序违法的裁决。材料涉及具体中国企业与美国国防部涉军企业名单的列名及移除。",
+  "ai_title_zh": "美国将长鑫存储（CXMT）从五角大楼中国军事企业名单中移除",
+  "ai_translation_zh": "美国正将中国存储芯片制造商长鑫存储（CXMT）从五角大楼指控协助中国军队的企业名单中移除，这使北京一家领先的芯片制造商在华盛顿试图收紧先进技术获取限制之际取得一项胜利。\n\n美国国防部在周一的联邦公报通知中披露了这一举措。通知援引美国上诉法院8月18日的一项裁决，该裁决认定五角大楼在未给予中国激光雷达制造商禾赛（Hesai）陈述机会的情况下将其列入名单，侵犯了其权利……",
+  "is_china_related": true,
+  "china_focus_zh": "长鑫存储（CXMT，中国大陆存储芯片制造商）：美国国防部将其从“中国军事企业”名单中移除，依据为美国联邦公报通知及8月18日美国上诉法院关于禾赛（Hesai）被列入名单程序违法的裁决；材料未载明具体条款。\n禾赛（Hesai，中国大陆激光雷达制造商）：美国上诉法院8月18日裁定美国国防部在未给予其陈述机会的情况下将其列入名单，侵犯其权利；材料未载明具体条款。",
+  "legislative_stage": "",
+  "legislative_stage_label": "",
+  "is_stage_update": false,
+  "id": "scmp-20261228-d5c72d69b2",
+  "agency_label": "南华早报 SCMP",
+  "article_path": "articles/scmp-20261228-d5c72d69b2.json",
+  "web_archive_path": "web/scmp-20261228-d5c72d69b2.html",
+  "content_excerpt": "The US is ⁠removing Chinese memory chipmaker CXMT from ⁠a Pentagon list of companies accused of aiding ⁠China’s military, handing one of Beijing’s leading chipmakers a victory just as Washington tries to tighten curbs on access to advanced technology.\nThe US Department of Defence disclosed the move in a Federal Register notice on Monday. It cited an August 18 ruling by a US appeal court that found",
+  "content_length": 502
+}
