@@ -5,7 +5,9 @@ from __future__ import annotations
 import re
 
 from ..config import Settings, load_config
-from ..models import EXTERNAL_AGENCIES, LEGISLATIVE_STAGES, SOURCE_CONFIG, Article, RuleResult
+from ..models import (
+    EXTERNAL_AGENCIES, LEGISLATIVE_STAGES, OSINT_AGENCIES, SOURCE_CONFIG, Article, RuleResult,
+)
 
 
 def _compile(patterns: list[str]) -> list[re.Pattern[str]]:
@@ -143,8 +145,13 @@ _TRADE_EXCEPTION = re.compile(
 # 机关特有的缩写及执法表述。EAR 限大写，避免把普通名词 ear 当成管制信号。
 _EAR = re.compile(r"\bEAR\b")
 _OFAC_GL = re.compile(r"\bGLs?\b")
+_FINCEN_MISSION = re.compile(
+    r"\bFinCEN is a bureau of the U\.?S\.? Department of the Treasury\b", re.I,
+)
 _FINCEN_ACTION = re.compile(
-    r"\b(?:evasion|evad(?:e[ds]?|ing)|circumvent(?:s|ed|ing|ion)?|311 actions?)\b|§\s*311\b",
+    r"\b(?:(?:customs|tariff|embargo|export) evasion|"
+    r"(?:evad(?:e[ds]?|ing)|circumvent(?:s|ed|ing)?) (?:U\.?S\.? |international )?embargo(?:es)?|"
+    r"311 actions?)\b|§\s*311\b",
     re.IGNORECASE,
 )
 # 仅补充官方标题中单独使用的简称和倒装用语。
@@ -173,6 +180,44 @@ _STATE_ACTION = re.compile(
     r"\b(?:ITAR|international traffic in arms|defense trade controls|DDTC|arms export control act|"
     r"AECA|CAATSA|nonproliferation measures?|statutory debarment|e\.o\.\s*(?:14024|13846)|"
     r"executive order 14024|department of state sanctions action)\b", re.I,
+)
+_IEEPA = r"IEEPA|international emergency economic powers act"
+_BULK_DATA = r"(?:E\.?\s*O\.?\s*|executive order )14117|bulk (?:U\.?S\.? )?sensitive personal data"
+_WHITEHOUSE_ACTION = re.compile(
+    rf"\b(?:{_IEEPA}|{_BULK_DATA}|(?:E\.?\s*O\.?\s*|executive order )14105)\b", re.I,
+)
+_WHITEHOUSE_EMERGENCY = re.compile(r"\bnational emergency\b", re.I)
+# 完整命令通常说明威胁来自境外。仅有标题的续期公告则须明确以涉外国别或地区为对象。
+_WHITEHOUSE_FOREIGN_THREAT = re.compile(
+    r"\b(?:foreign policy|foreign adversar(?:y|ies)|outside (?:of )?the United States|"
+    r"blocking (?:the )?property|national emergency (?:with respect to|regarding|concerning) "
+    r"(?:the (?:situation in|actions and policies of) )?(?:the )?"
+    r"(?:Belarus|Burma|China|Cuba|Democratic Republic of the Congo|Ethiopia|Haiti|Hong Kong|"
+    r"Iran|Iraq|Lebanon|Libya|Myanmar|Nicaragua|North Korea|DPRK|Russia(?:n Federation)?|"
+    r"Somalia|South Sudan|Sudan|Syria|Ukraine|Venezuela|Western Balkans|Yemen|Zimbabwe))\b", re.I,
+)
+_DOJ_EXPORT = r"(?:smuggl(?:e[ds]?|ing)|(?:unlawful|illegal)(?:ly)? export(?:s|ed|ing|ation)?)"
+_DOJ_ITEMS = (
+    r"(?:microchips?|chips?|semiconductors?|processors?|GPUs?|drones?|"
+    r"military[ -](?:grade|equipment|components?|technology|items?|aircraft)|defense articles?|"
+    r"missiles?|munitions?|ammunition)"
+)
+_DOJ_FORFEITURE = r"(?:forfeit(?:ure|ed|s|ing)?|seiz(?:ure|ed|es|ing))"
+_DOJ_ASSET = r"(?:Iranian|IRGC|Russian|North Korean|DPRK|Venezuelan)\b.{0,60}\b(?:oil|tankers?|assets?)"
+_DOJ_ACTION = re.compile(
+    rf"\b(?:{_IEEPA}|{_BULK_DATA}|ECRA|export control reform act|AECA|arms export control act|"
+    r"ITAR|international traffic in arms regulations|disruptive technology strike force|"
+    rf"{_DOJ_EXPORT}\b.{{0,120}}\b{_DOJ_ITEMS}|{_DOJ_ITEMS}\b.{{0,120}}\b{_DOJ_EXPORT}|"
+    rf"{_DOJ_FORFEITURE}\b.{{0,120}}\b{_DOJ_ASSET}|{_DOJ_ASSET}\b.{{0,120}}\b{_DOJ_FORFEITURE})\b",
+    re.I,
+)
+_FCC_ACTION = re.compile(
+    r"\b(?:covered list|secure and trusted communications networks act)\b", re.I,
+)
+_FCC_SECTION = re.compile(r"(?:\bsection|§)\s*214\b", re.I)
+_FCC_RESTRICTION = re.compile(
+    r"\b(?:revok(?:e[ds]?|ing)|revocation|terminat(?:e[ds]?|ing|ion)|ban(?:s|ned|ning)?|"
+    r"prohibit(?:s|ed|ing|ion)?|den(?:y|ies|ied|ial))\b", re.I,
 )
 _DHS_UFLPA_ACTION = re.compile(
     r"\b(?:uflpa|uyghur forced labor prevention act|forced labor enforcement task force|"
@@ -253,13 +298,20 @@ class RulesEngine:
             # 先按原始字符截取，再折叠 PDF 和预格式法案的行内换行。
             return article.title, article.title + "\n" + " ".join(body[:end].split())
         headline = article.title + "\n" + article.raw_category
-        text = headline + "\n" + " ".join(body.split())
+        body = " ".join(body.split())
+        if article.agency_group == "FINCEN":
+            # 只剥离检索副本中的文末使命说明，原文仍完整保留。
+            body = _FINCEN_MISSION.split(body, maxsplit=1)[0]
+        text = headline + "\n" + body
         if categories := article.source_metadata.get("categories"):
             text += "\n" + "\n".join(categories)
         if article.source == "bis_news":
             text += "\n" + "\n".join(article.source_metadata.get("country_tags") or [])
         if article.source == "federal_register":
-            text += "\n" + " ".join((article.source_metadata.get("abstract") or "").split())
+            abstract = " ".join((article.source_metadata.get("abstract") or "").split())
+            if article.agency_group == "FINCEN":
+                abstract = _FINCEN_MISSION.split(abstract, maxsplit=1)[0]
+            text += "\n" + abstract
         return headline, text
 
     def classify(self, article: Article) -> RuleResult:
@@ -274,8 +326,8 @@ class RulesEngine:
     def _external(self, article: Article, text: str) -> RuleResult:
         masked = self.china.mask(text)
         china = _hits(self.china.precise + self.china.standard, masked)
-        media = article.agency_group in ("FT", "NYT")
-        named = _hits([_CHINESE_COMPANY, _CHINESE_BANK], masked) if media else []
+        osint = article.agency_group in OSINT_AGENCIES
+        named = _hits([_CHINESE_COMPANY, _CHINESE_BANK], masked)
         if not (china or named):
             return RuleResult([], [], False, False)
         strict = _hits(self.external_sanctions, text)
@@ -285,14 +337,14 @@ class RulesEngine:
             return RuleResult([], [], False, False)
         evidence = (_evidence("china", china + named) + _evidence("sanctions", strict)
                     + _evidence("category", tags))
-        if media:
+        if not osint:
             banks = _hits(self.external_banks, text)
             entities = _hits(self.external_entities, text)
             if not (banks or entities or named):
                 return RuleResult([], [], False, False)
             evidence += _evidence("bank", banks) + _evidence("entity", entities)
         return RuleResult(["CHINA_SANCTIONS"], list(dict.fromkeys(evidence)),
-                          high_confidence=not media, gray_zone=media)
+                          high_confidence=osint, gray_zone=not osint)
 
     def _evaluate(self, article: Article) -> RuleResult:
         source = article.source
@@ -352,6 +404,27 @@ class RulesEngine:
         china_text = self.china.mask(full_text)
         precise = _hits(self.china.precise, china_text)
         china = precise + _hits(self.china.standard, china_text)
+        supporting = _hits(self.supporting, text) if china else []
+        if article.agency_group == "WHITEHOUSE":
+            if match := _WHITEHOUSE_ACTION.search(text):
+                strong.append(match[0])
+            elif _WHITEHOUSE_EMERGENCY.search(text) and (match := _WHITEHOUSE_FOREIGN_THREAT.search(text)):
+                strong.append(match[0])
+            if not (strong or supporting):
+                return RuleResult([], [], False, False)
+        if article.agency_group == "DOJ":
+            if match := _DOJ_ACTION.search(text):
+                strong.append(match[0])
+            if not strong:
+                return RuleResult([], [], False, False)
+        if article.agency_group == "FCC":
+            action = _FCC_ACTION.search(text)
+            if not action and (china or re.search(r"\bnational security\b", text, re.I)):
+                if _FCC_RESTRICTION.search(text):
+                    action = _FCC_SECTION.search(text)
+            if not action:
+                return RuleResult([], [], False, False)
+            strong.append(action[0])
         markers = _hits(self.guidance, headline)
         advisory = source == "fincen_advisories"
         context = _hits(self.context, signal_text) if advisory or markers or fincen else []
@@ -376,7 +449,6 @@ class RulesEngine:
         guidance = bool(auto or (markers and (control or context))
                         or (fincen and statute and re.search(r"\bwhistleblower", text, re.I))
                         or (advisory and (context or strong or china)))
-        supporting = _hits(self.supporting, text) if china else []
         if investment and not (strong or china or statute):
             return RuleResult([], [], False, False)
         if not (control or guidance or (china and (supporting or trade or investment))):

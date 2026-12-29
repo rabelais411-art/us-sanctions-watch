@@ -1,35 +1,54 @@
-# US Sanctions & Legislation Watch（美国制裁动态监测与安卓客户端 v2.4.0）
+# US Sanctions & Legislation Watch（美国制裁动态监测 v2.5.0）
 
-系统覆盖十个来源。监测美国七个官方渠道的制裁、出口管制、涉华限制与合规提示，追踪国会五个立法里程碑。另从 [WikIran](https://wikiran.org/)、金融时报（FT）和纽约时报（NYT）筛选具体中国主体涉制裁、中资银行参与涉制裁交易的报道。通过钉钉、飞书、QQ 邮箱推送双语导读和译文，并发布 GitHub Pages 归档、`feed.xml` 订阅源，供 SanctionsWatch 客户端离线阅读与检索。
+系统按 **14 个来源分组**归档。10 个美国官方来源覆盖全球制裁、出口管制、限制措施与合规提示。2 个开源调查平台和 2 家外媒只收录涉华制裁线索。钉钉、飞书、QQ 邮箱推送双语导读和译文，GitHub Pages 提供归档页和 Atom 订阅源 `feed.xml`。SanctionsWatch 客户端读取同一份 Feed。
 
-## 监测范围与三轨筛选逻辑
+## 监测范围
 
-- **七个官方来源**
-  1. **美国国会**：GovInfo `bills.xml` / `plaw.xml`全文及可选`api.congress.gov`（跳过`IH`/`IS`初稿引入，仅追踪委员会报告→众议院通过→参议院通过→呈交签署→总统签署生效5大实质里程碑，推进至新环节自动复推）。常规信号查标题和正文前 18,000 字符，未命中时对已采集全文补查 Section 1260H、UFLPA、实体清单、对外投资等专项条款，覆盖 NDAA 等长法案。
-  2. **美国财政部 OFAC & 投资安全**：OFAC `recent-actions/index.json` + 财政部新闻通稿 + Federal Register（含`foreign-assets-control-office`与E.O. 14105对外投资审查`investment-security-office`）；
-  3. **美国财政部 FinCEN**：Advisories/Alerts/Bulletins/Fact Sheets（含PDF正文提取）、Press Releases、Enforcement Actions + Federal Register（自动滤除BOI、FBAR及纯本土非制裁反欺诈例行通告）；
-  4. **美国国务院（STATE）** 从新闻通稿 RSS 直接提取全文和 PDF，短文按需补抓详情。同步采集联邦公报，关注 ITAR、DDTC、CAATSA、军品出口和防扩散措施。
-  5. **美国国防部（DoD）**：国防部官方RSS（`defense.gov` / `war.gov`，自动提取Section 1260H涉军清单随附PDF全文）+ Federal Register `defense-department`；
-  6. **美国商务部 / BIS**：BIS `news-updates`结构化公告 + Federal Register（聚焦BIS出口管制/实体清单/ICTS，默认排除普通ITA反倾销/反补贴税例行复审）。
-  7. **美国国土安全部（DHS）** 仅收录国土部与海关的 UFLPA、强迫劳动执法工作组、暂扣令等相关公报，排除移民、救灾与海岸警卫队例行公告。
-- **联邦公报** 依次查询核心机构、国土安全部、商务部父级，每组先查正式稿再查提前公示，每轮合计上限 80 条。长假期间，预计刊登日仍在窗口内或更晚的公示可往前多查 14 天。钉钉、飞书、邮件和网页显示预计刊登日期。正式稿按同一文号更新原链接、英文内容和 PDF，保留归档地址、中文内容、涉华标注和收藏，不重复复核或推送。
-- **外部信源**仅收录具体中国大陆、香港、澳门主体涉及制裁、规避或清单的材料，以及中资银行或明确的中国银行群体为涉制裁交易对手办理结算、融资等业务或因此面临风险的报道。
-  8. **WikIran** 采集公开调查与泄密档案全文。涉华且有严格制裁或规避信号时按高置信度处理，模型可否决泛泛提及。
-  9. **FT** 采集 6 个频道的公开 RSS 导语，按 `guid` 跨频道去重。
-  10. **NYT** 采集 5 个频道的公开 RSS 导语和分类，可选配 `NYT_API_KEY` 增强检索。
+| 分组 | 来源 | 采集入口与筛选范围 |
+| --- | --- | --- |
+| CONGRESS | 美国国会 | GovInfo 的 `bills.xml`、`plaw.xml` 及可选 Congress.gov API。跳过提案引入，跟踪委员会报告、众议院通过、参议院通过、呈送总统和签署生效五个里程碑。 |
+| WHITEHOUSE | 白宫 / 总统令 | [总统行动 RSS](https://www.whitehouse.gov/presidential-actions/feed/) 与联邦公报。关注 IEEPA、涉外制裁紧急状态、出口管制、对外投资和大宗敏感个人数据限制。 |
+| OFAC | 财政部 OFAC | Recent Actions、财政部新闻通稿和联邦公报，含投资安全局的 E.O. 14105 对外投资审查。 |
+| FINCEN | 财政部 FinCEN | 提示、执法公告、新闻和联邦公报。排除纯本土身份、支票、医疗和养老欺诈等例行报告。检索时忽略文末机构使命介绍，归档保留原文。 |
+| STATE | 美国国务院 | 新闻通稿 RSS 与联邦公报，关注 ITAR、DDTC、CAATSA、军品出口和防扩散措施。 |
+| DOD | 美国国防部 | 国防部 RSS、详情、Section 1260H 随附 PDF 和联邦公报，跟踪涉军企业与供应链禁令。 |
+| COMMERCE | 商务部 / BIS | BIS 结构化新闻和联邦公报，覆盖出口管制、实体清单、ICTS 与执法。默认排除普通反倾销和反补贴复审。 |
+| DOJ | 美国司法部 / NSD | [国家安全司新闻](https://www.justice.gov/nsd/nsd-news)、司法部新闻 RSS 与联邦公报。关注 IEEPA、ECRA、AECA、ITAR、芯片与军品走私、制裁规避和没收、E.O. 14117 数据规则。 |
+| DHS | 国土安全部 / UFLPA | 国土部与海关公报中的 UFLPA 实体清单、强迫劳动执法工作组和暂扣令等措施。 |
+| FCC | 联邦通信委员会 | 仅通过联邦公报收录 Covered List、《安全可信通信网络法》及涉国家安全或涉华的 Section 214 撤销与禁令。 |
+| WIKIRAN | [WikIran 调查](https://wikiran.org/) | 公开调查与泄密档案全文。 |
+| KHARON | [Kharon 制裁情报](https://www.kharon.com/brief/rss.xml) | Kharon Brief 的 RSS 分类、调查全文与附件，详情抓取失败时保留导语。 |
+| FT | 金融时报 FT | 6 个频道的公开 RSS 导语，按 `guid` 跨频道去重。 |
+| NYT | 纽约时报 NYT | 5 个频道的公开 RSS 导语与分类标签，可选 NYT Article Search API。 |
 
-  FT、NYT 必须通过模型复核，未配置或复核失败时不推送。仅谈出口管制、芯片禁令、关税或宏观贸易的报道不收录。 向俄、伊、朝输送受限芯片、无人机等物项及规避出口限制的报道可进入复核。`--repair-feed` 会复核已有译文的灰区外媒，模型明确否决才清退，复核故障保留原归档。
-- **三轨精准覆盖与双语复核**（词典见`config/rules.yaml`）：
-  - **涉华焦点轨（`CHINA_SANCTIONS`）**：涉及中国大陆、香港、澳门主体或条款的制裁、出口管制、1260H或对外投资限制，全链路置顶`🔴【涉华】`标识与具体涉华主体专项标注；
-  - **全球制裁·管制轨（`GLOBAL_SANCTIONS_CONTROL`）**：全球范围内的OFAC制裁行动、BIS出口管制与执法、FinCEN 311条/制裁规避执法、DoD军工禁令及国会实质立法里程碑；
-  - **合规提示·分析轨（`GLOBAL_SANCTIONS_GUIDANCE`）**：制裁与出口管制相关的Alert、Guidance、Advisory、Analysis、FAQ及合规指引；
-  - **AI 语义复核与翻译**生成中文标题、涉华标注、导读和译文。复核异常时仅高置信度命中可按规则放行。可用 `sanctions-watch --repair-feed` 清洗历史归档、回填缺译。 涉华条目缺少中文导读时，钉钉优先展示涉华原文证据。
+**联邦公报**是多个机构共用的入口。每轮按核心机构、执法与国安组（司法部、海关、国土部、FCC）、商务部父级的顺序查询，每组先查正式稿，再查提前公示，合计最多收录 80 条。预计刊登日仍在窗口内或更晚的公示，可向前多查 14 天。正式稿沿用公示 ID、归档路径、原时间和回执，更新标题、正文、链接和 PDF，记录正式刊登日期。公示期缺译或复核失败时可静默补译，转正本身不产生新通知。
 
-## 调度和公开站点请求
+国会法案先查标题与正文前 18,000 字符，再对已采集全文补查 Section 1260H、UFLPA、实体清单、对外投资等专项条款。法案进入下一里程碑时重新通知。
 
-GitHub Actions 使用 `13,43 * * * *`，每小时第 13、43 分钟错峰巡检。归档变更通过 `actions/upload-pages-artifact@v4` 发布到 Pages，单纯公示转正不触发通知。
+## 三轨筛选和复核
 
-BIS 列表及详情、国防部 RSS、国务院通稿使用 HTTPX，默认超时 12 秒。连接失败、读取超时或远端协议错误时，可通过 `curl_cffi` 模拟 Chrome 重试，超时 20 秒，保留 TLS 证书校验。注入传输或遇 HTTP 拒绝时不切换。
+- **涉华焦点**（`CHINA_SANCTIONS`）标记涉及中国大陆、香港、澳门主体或条款的制裁、出口管制和限制措施。
+- **全球制裁与管制**（`GLOBAL_SANCTIONS_CONTROL`）覆盖全球制裁行动、执法、出口管制及相关立法进展。
+- **合规提示与分析**（`GLOBAL_SANCTIONS_GUIDANCE`）要求实质关联经济制裁、出口管制、Section 311、涉恐或防扩散制裁融资、跨境管制规避。常规国内 BSA 反洗钱统计排除在外。
+
+四个外部来源只进入涉华焦点轨。收录范围限于具体中国主体涉及制裁、次级制裁、规避或清单，以及中资银行或明确的中国金融机构群体为涉制裁交易对手提供结算、融资等服务或因此面临风险。宏观芯片政策、关税和一般贸易报道排除。WikIran 和 Kharon 须同时命中涉华与严格制裁或规避信号，按高置信度处理，模型可否决。FT、NYT 必须通过模型复核，缺少配置或复核失败时暂缓推送。
+
+模型可生成中文标题、涉华专项标注、导读和正文译文。仅经校验并实际生效的模型否决写入去重状态，保存时清理超过 60 天的未推送否决记录。超时和无效响应不记作否决。高置信度条目可按规则保留英文原文。
+
+## 调度、采集和维护
+
+GitHub Actions 按 UTC `13,43 * * * *` 巡检。先运行 `--no-notify`，有归档变更时通过 `actions/upload-pages-artifact@v4` 部署 Pages，部署成功后再用 `--notify-only` 派发待推文章和自检告警。两个任务均缓存 pip 依赖。推送提交遇到并发冲突时，先备份本地状态，再取远端最新提交，合并通道回执与健康记录。采集任务还会合并归档变动并重建索引。
+
+白宫、国务院、国防部、BIS、司法部和 Kharon 的公开请求优先使用 HTTPX。连接失败、读取超时或远端协议错误时，可通过 `curl_cffi` 模拟 Chrome 重试并校验证书。HTTP 拒绝响应和注入的传输不切换。默认首次请求与重试分别限时 12 秒、20 秒，BIS 为 8 秒、10 秒。可在 `config/rules.yaml` 的 `sources.<name>` 下覆盖 `first_timeout_seconds`、`fallback_timeout_seconds` 和 `failure_alert_threshold`。PDF 单文件超过 25 MB 时保留附件链接并告警，解析最多 120 页，默认正文上限 200,000 字符。
+
+- `sanctions-watch --repair-feed` 清洗、补抓、重筛并补译既有归档，不发通知。灰区外媒和允许模型否决的待复核条目经有效否决后移出索引，保留底层归档。正文缺失时也可回填标题、导读和涉华标注。
+- `sanctions-watch --state-dir data --merge-state-from <DIR>` 仅合并两个状态目录的去重记录、法案阶段、通知回执和健康记录，不采集、不发通知。
+
+## 钉钉提醒
+
+默认策略 `direct_china_and_major_law` 对直接涉华、呈送总统和签署生效的法案触发强提醒。仅在 D:5 等国家组中附带提及中国的官方条目标为 `🔴【涉华】【附带提及】`，默认静默入群。开源调查与外媒默认也不触发提醒。其他策略可选 `china_and_major_law`、`china_only`、`all` 或 `none`。
+
+`quiet_hours_bj` 默认为空，可设为 `"22:00-07:00"` 等北京时间窗口，期间不触发 @。通知标题带机构短名，移除清单和提前公示另有标识。紧凑卡默认展示不超过 `inline_translation_max_chars`（650 字符）的完整译文，设为 0 可关闭。无中文导读时优先摘录涉华原文证据。
 
 ## GitHub Secrets 配置说明
 
@@ -51,8 +70,8 @@ BIS 列表及详情、国防部 RSS、国务院通稿使用 HTTPX，默认超时
 - **美国国会实时API（免费）**：在[api.data.gov/signup](https://api.data.gov/signup/)免费申请后填入`CONGRESS_API_KEY`。
 - **纽约时报检索API（免费，可选）**：在[developer.nytimes.com](https://developer.nytimes.com/)免费申请后填入`NYT_API_KEY`（不填默认使用NYT官方公开RSS）。
 
-## Web 双语归档站与安卓客户端（SanctionsWatch v2.4.0）
+## Web 双语归档站与客户端
 
-- **Web静态站与RSS**：部署于GitHub Pages，支持关键词即时搜索、`🔴仅看涉华`筛选、十个来源与三轨过滤、深色模式自适应、详情页「中文译文 / 英文原文 / 中英对照」三模切换，以及标准Atom/RSS订阅源`feed.xml`。
-- **原生Android客户端**：位于`android/`（包名`com.sanctionswatch.app`，`minSdk 26` / `targetSdk 35`），支持`ETag`省流同步、未读筛选与一键全部已读、「仅提醒涉华动态」按轨通知过滤、中文/英文/双语三模离线阅读、万字长文「文内查找（↑/↓段落跳转）」、双语简报一键分享、收藏与高亮词JSON备份导入导出及R8轻量Release安装包。
-- Android `versionCode = 6`，Room 仍为版本 3，Feed 仍为 `schema_version=1`。动态流、收藏和静音设置覆盖十个来源。详情页按来源区分官方、WikIran 和外媒链接及分享标签，提示外媒仅含公开导语、公示链接与附件将在正式刊登后更新。
+GitHub Pages 静态站使用纯 CSS，支持 14 个来源和三轨筛选、展开中文导读、深色模式以及详情页中英对照、仅看中文、仅看英文三种阅读模式。查找关键词可使用浏览器的页内查找。纯日期条目只显示年月日，公示期展示预计刊登日期，转正后展示正式刊登日期。
+
+Feed 保持 `schema_version=1`。SanctionsWatch 客户端可按 ETag 同步，支持离线阅读、关键词检索、收藏和通知筛选。客户端版本与构建单独管理。

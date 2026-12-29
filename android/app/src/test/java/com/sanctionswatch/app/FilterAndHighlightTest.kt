@@ -2,7 +2,10 @@ package com.sanctionswatch.app
 
 import com.sanctionswatch.app.data.AGENCIES
 import com.sanctionswatch.app.data.EXTERNAL_AGENCIES
+import com.sanctionswatch.app.data.MEDIA_AGENCIES
+import com.sanctionswatch.app.data.OSINT_AGENCIES
 import com.sanctionswatch.app.data.TRACKS
+import com.sanctionswatch.app.data.canonicalUrl
 import com.sanctionswatch.app.data.local.IndexUpdate
 import com.sanctionswatch.app.data.matchesTrack
 import com.sanctionswatch.app.data.notificationCandidates
@@ -11,16 +14,25 @@ import com.sanctionswatch.app.data.remote.FeedIndexItemDto
 import com.sanctionswatch.app.data.remote.isArticleId
 import com.sanctionswatch.app.data.remote.normalizeBaseUrl
 import com.sanctionswatch.app.data.remote.normalizeMirrorPrefix
+import com.sanctionswatch.app.data.repository.detailRefreshNeeded
 import com.sanctionswatch.app.data.repository.indexChanges
 import com.sanctionswatch.app.ui.agencyLabel
-import com.sanctionswatch.app.ui.isPublicInspection
-import com.sanctionswatch.app.ui.showsMediaLead
-import com.sanctionswatch.app.ui.sourceLabel
+import com.sanctionswatch.app.ui.chinaPrefixRes
 import com.sanctionswatch.app.ui.detail.SearchMatch
 import com.sanctionswatch.app.ui.detail.bilingualText
 import com.sanctionswatch.app.ui.detail.findMatchesInBlocks
 import com.sanctionswatch.app.ui.detail.highlightRanges
 import com.sanctionswatch.app.ui.detail.readingBlocks
+import com.sanctionswatch.app.ui.formatDate
+import com.sanctionswatch.app.ui.formatPublication
+import com.sanctionswatch.app.ui.isPublicInspection
+import com.sanctionswatch.app.ui.showsMediaLead
+import com.sanctionswatch.app.ui.sourceLabel
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
@@ -33,18 +45,30 @@ class FilterAndHighlightTest {
     private val guidance = "GLOBAL_SANCTIONS_GUIDANCE"
 
     @Test
-    fun tenAgenciesUseDistinctLabelsAndRespectMutes() {
+    fun fourteenAgenciesUseDistinctLabelsAndRespectMutes() {
         assertEquals(
-            listOf("CONGRESS", "OFAC", "FINCEN", "STATE", "DOD", "COMMERCE", "DHS", "WIKIRAN", "FT", "NYT"),
+            listOf(
+                "CONGRESS", "WHITEHOUSE", "OFAC", "FINCEN", "STATE", "DOD", "COMMERCE",
+                "DOJ", "DHS", "FCC", "WIKIRAN", "KHARON", "FT", "NYT",
+            ),
             AGENCIES,
         )
-        assertEquals(setOf("WIKIRAN", "FT", "NYT"), EXTERNAL_AGENCIES)
-        assertEquals(R.string.state, agencyLabel("STATE"))
-        assertEquals(R.string.short_state, agencyLabel("STATE", short = true))
-        assertEquals(R.string.dhs, agencyLabel("DHS"))
-        assertEquals(R.string.short_dhs, agencyLabel("DHS", short = true))
+        assertEquals(setOf("WIKIRAN", "KHARON"), OSINT_AGENCIES)
+        assertEquals(setOf("FT", "NYT"), MEDIA_AGENCIES)
+        assertEquals(setOf("WIKIRAN", "KHARON", "FT", "NYT"), EXTERNAL_AGENCIES)
+        for ((agency, full, short) in listOf(
+            Triple("WHITEHOUSE", R.string.whitehouse, R.string.short_whitehouse),
+            Triple("STATE", R.string.state, R.string.short_state),
+            Triple("DOJ", R.string.doj, R.string.short_doj),
+            Triple("DHS", R.string.dhs, R.string.short_dhs),
+            Triple("FCC", R.string.fcc, R.string.short_fcc),
+            Triple("KHARON", R.string.kharon, R.string.short_kharon),
+        )) {
+            assertEquals(full, agencyLabel(agency))
+            assertEquals(short, agencyLabel(agency, short = true))
+        }
         val rows = AGENCIES.map { item(it).copy(agencyGroup = it) }
-        val muted = setOf("STATE", "DHS")
+        val muted = setOf("WHITEHOUSE", "STATE", "DOJ", "DHS", "FCC", "KHARON")
         assertEquals(rows.filterNot { it.agencyGroup in muted },
             notificationCandidates(emptyList(), rows, true, muted))
     }
@@ -55,14 +79,21 @@ class FilterAndHighlightTest {
             assertEquals(R.string.detail_official, sourceLabel(agency))
             assertEquals(R.string.detail_share_source, sourceLabel(agency, share = true))
             assertFalse(showsMediaLead(agency))
+            assertEquals(R.string.notification_china, chinaPrefixRes(agency))
         }
         assertEquals(R.string.detail_wikiran, sourceLabel("WIKIRAN"))
         assertEquals(R.string.detail_share_wikiran, sourceLabel("WIKIRAN", share = true))
-        assertFalse(showsMediaLead("WIKIRAN"))
-        for (agency in listOf("FT", "NYT")) {
+        assertEquals(R.string.detail_kharon, sourceLabel("KHARON"))
+        assertEquals(R.string.detail_share_kharon, sourceLabel("KHARON", share = true))
+        for (agency in OSINT_AGENCIES) {
+            assertFalse(showsMediaLead(agency))
+            assertEquals(R.string.notification_china_osint, chinaPrefixRes(agency))
+        }
+        for (agency in MEDIA_AGENCIES) {
             assertEquals(R.string.detail_media, sourceLabel(agency))
             assertEquals(R.string.detail_share_media, sourceLabel(agency, share = true))
             assertTrue(showsMediaLead(agency))
+            assertEquals(R.string.notification_china_media, chinaPrefixRes(agency))
         }
     }
 
@@ -71,11 +102,69 @@ class FilterAndHighlightTest {
         val filing = item("fr-20261223-0123456789").copy(
             source = "federal_register", agencyGroup = "DHS", rawCategory = "Notice · 提前公示",
         )
-        val formal = filing.copy(title = "UFLPA notice", rawCategory = "Notice", url = "https://example.org/formal")
+        val formal = filing.copy(
+            title = "UFLPA notice", rawCategory = "Notice", url = "https://example.org/formal", contentLength = 1024,
+        )
         assertTrue(isPublicInspection(filing.rawCategory))
         assertFalse(isPublicInspection(formal.rawCategory))
+        assertTrue(detailRefreshNeeded(filing, formal))
         assertEquals(listOf(IndexUpdate(formal, 42L)), indexChanges(mapOf(filing.id to filing), listOf(formal), 42L))
         assertTrue(notificationCandidates(listOf(filing), listOf(formal), true, emptySet()).isEmpty())
+    }
+
+    @Test
+    fun onlyChangesToDetailFieldsInvalidateAnExistingArticle() {
+        val filing = item("fr-20261223-0123456789").copy(
+            source = "federal_register", agencyGroup = "FCC", rawCategory = "Notice · 提前公示", contentLength = 42,
+        )
+        assertFalse(detailRefreshNeeded(null, filing))
+        assertFalse(detailRefreshNeeded(filing, filing.copy()))
+        assertFalse(detailRefreshNeeded(filing, filing.copy(fetchedAt = "2026-12-28T12:00:00Z")))
+        listOf(
+            filing.copy(url = "https://example.org/formal"),
+            filing.copy(rawCategory = "Notice"),
+            filing.copy(title = "Covered List update"),
+            filing.copy(contentLength = 43),
+            filing.copy(contentTruncated = true),
+            filing.copy(aiTitleZh = "清单更新"),
+            filing.copy(aiSummaryZh = "正式刊登"),
+            filing.copy(chinaFocusZh = "涉及中国企业"),
+        ).forEach { changed ->
+            assertTrue(detailRefreshNeeded(filing, changed))
+        }
+    }
+
+    @Test
+    fun canonicalUrlSortsRepeatedParametersAndLimitsSyndicationStrippingToFt() {
+        for (host in listOf("ft.com", "www.ft.com")) {
+            val base = "https://$host/content/story"
+            assertEquals(
+                "$base?a=1&a=2&b=3",
+                canonicalUrl("$base/?b=3&syn-id=x&a=2&_ga=y&SyN-link=z&a=1&utm_source=rss#top"),
+            )
+        }
+        assertEquals(
+            "https://notft.com/news?flag=&id=42&syn-id=keep",
+            canonicalUrl("https://notft.com/news?syn-id=keep&_GA=x&id=42&flag"),
+        )
+        assertEquals("https://ft.com?q=a+b", canonicalUrl("https://ft.com/?q=a%20b&syn-ref=rss"))
+    }
+
+    @Test
+    fun publicationKeepsCalendarDatesAndFormatsRealTimesInTheLocalZone() {
+        val date = "2026-12-18"
+        for (iso in listOf(date, "${date}T00:00:00Z", "${date}T00:00:00.000+00:00")) {
+            assertEquals(formatDate(date), formatPublication(iso))
+        }
+        val local = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
+            .withLocale(Locale.getDefault()).withZone(ZoneId.systemDefault())
+        for (iso in listOf("2026-12-18T23:45:30Z", "2026-12-18T00:00:00.000000001Z")) {
+            assertEquals(local.format(Instant.parse(iso)), formatPublication(iso))
+        }
+        assertEquals(
+            local.format(Instant.parse("2026-12-18T22:00:00Z")),
+            formatPublication("2026-12-19T00:00:00+02:00"),
+        )
     }
 
     @Test

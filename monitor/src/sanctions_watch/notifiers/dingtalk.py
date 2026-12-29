@@ -7,14 +7,16 @@ import hmac
 import os
 import re
 import time
+from datetime import datetime, timedelta, timezone
 from threading import Lock
 from urllib.parse import parse_qsl, quote, urlencode, urlsplit
 
 import httpx
 
 from ..config import DINGTALK_DEFAULTS
-from ..models import EXTERNAL_AGENCIES, Article
-from .base import NotificationOutcome, WebhookNotifier, WebhookRejected, article_labels, tracks
+from ..models import AGENCY_SHORT_LABELS, EXTERNAL_AGENCIES, Article
+from .base import (NotificationOutcome, WebhookNotifier, WebhookRejected, article_labels,
+                   is_incidental_china, tracks)
 from .dingtalk_cards import (_LIMIT, _markdown, _shorten, _size, build_article_payload,
                              build_burst_digest_payload, build_ops_alert_payload,
                              build_weekly_digest_payload)
@@ -22,13 +24,22 @@ from .dingtalk_cards import (_LIMIT, _markdown, _shorten, _size, build_article_p
 
 _TRANSLATION_LABEL = "**中文译文**\n\n"
 _NOTICE = "译文较长，点击下方查看云端全文阅读完整中英对照。"
+_BEIJING = timezone(timedelta(hours=8))
+
+
+def _in_quiet_hours(window: str, now: datetime | None = None) -> bool:
+    if not window:
+        return False
+    local = (now.astimezone(_BEIJING) if now else datetime.now(_BEIJING)).strftime("%H:%M")
+    start, end = window.split("-")
+    return start <= local < end if start <= end else local >= start or local < end
 
 
 def _message(article: Article, links: list[tuple[str, str]]) -> dict:
     labels = article_labels(article)
     zh = " ".join(article.ai_title_zh.split())
     headline = f"{labels.prefix} {zh or article.title}"
-    title = headline[:240]
+    title = f"{labels.prefix} {AGENCY_SHORT_LABELS[article.agency_group]} · {zh or article.title}"[:240]
     parts = {"title": "### " + _markdown(headline)}
     if zh:
         parts["original"] = "原标题：" + _markdown(article.title)
@@ -44,9 +55,12 @@ def _message(article: Article, links: list[tuple[str, str]]) -> dict:
         parts["translation"] = _TRANSLATION_LABEL + translation
     if article.content_excerpt:
         parts["excerpt"] = "**英文原文摘录**\n\n" + _markdown(article.content_excerpt, multiline=True)
-    for index, (label, url) in enumerate(links):
+    footer = []
+    for label, url in links:
         link = quote(url, safe=":/?&=%+#@!$'*,;")
-        parts[f"link{index}"] = f"[{label}]({link})"
+        footer.append(f"[{label}]({link})")
+    if footer:
+        parts["links"] = " · ".join(footer)
 
     def payload() -> dict:
         return {"msgtype": "markdown", "markdown": {"title": title, "text": "\n\n".join(parts.values())}}
@@ -102,11 +116,13 @@ class DingTalkNotifier(WebhookNotifier):
     def should_mention(self, article: Article) -> bool:
         if article.agency_group in EXTERNAL_AGENCIES and not self.config.get("mention_external_sources", False):
             return False
-        if self.legacy or not (self.at_mobiles or self.at_all):
+        if self.legacy or not (self.at_mobiles or self.at_all) or _in_quiet_hours(self.config["quiet_hours_bj"]):
             return False
         policy = self.config["mention_policy"]
-        china = bool(article_labels(article).focus)
+        china = article.is_china_related or "CHINA_SANCTIONS" in article.match_tracks
         major = article.legislative_stage in ("ENROLLED", "SIGNED_INTO_LAW")
+        if policy == "direct_china_and_major_law":
+            return (china or major) and not is_incidental_china(article, self.settings)
         return (policy == "all" or (policy == "china_only" and china)
                 or (policy == "china_and_major_law" and (china or major)))
 
@@ -136,6 +152,7 @@ class DingTalkNotifier(WebhookNotifier):
             payload = _message(article, self.links(article))
         else:
             payload = build_article_payload(article, self.base_web_url, card_mode=self.config["card_mode"],
+                                            inline_translation_max_chars=self.config["inline_translation_max_chars"],
                                             settings=self.settings, **self._options(article))
         self._post_payload(payload)
 
@@ -188,14 +205,14 @@ class DingTalkNotifier(WebhookNotifier):
     def send_batch(self, articles) -> list[tuple[list[str], NotificationOutcome]]:
         articles = list(articles)
         threshold = self.config["burst_digest_threshold"]
-        regular = [a for a in articles if not article_labels(a).focus and not a.legislative_stage]
+        regular = [a for a in articles if not article_labels(a, self.settings).focus and not a.legislative_stage]
         if self.legacy or not threshold or len(regular) < threshold:
             return [([a.id], self.send(a)) for a in articles]
         groups = []
         payloads = build_burst_digest_payload(regular, self.base_web_url, id_groups=groups,
                                               **self._options(regular[0]))
         results = [([a.id], self.send(a)) for a in articles
-                   if article_labels(a).focus or a.legislative_stage]
+                   if article_labels(a, self.settings).focus or a.legislative_stage]
         results.extend((ids, self._send_card(payload)) for ids, payload in zip(groups, payloads))
         return results
 
@@ -208,8 +225,9 @@ class DingTalkNotifier(WebhookNotifier):
             health_failures=health_failures, heartbeat_when_empty=heartbeat_when_empty,
             use_action_card=self.config["message_type"] == "smart"))
 
-    def send_ops_alerts(self, alerts) -> NotificationOutcome:
+    def send_ops_alerts(self, alerts, *, federal_register_down=False) -> NotificationOutcome:
         if not alerts or not self.config["ops_alerts_enabled"]:
             return NotificationOutcome(self.channel)
         return self._send_card(build_ops_alert_payload(
-            alerts, self.base_web_url, use_action_card=self.config["message_type"] == "smart"))
+            alerts, self.base_web_url, use_action_card=self.config["message_type"] == "smart",
+            federal_register_down=federal_register_down))

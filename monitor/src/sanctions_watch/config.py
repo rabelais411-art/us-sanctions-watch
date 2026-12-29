@@ -17,7 +17,8 @@ from .models import FR_AGENCIES, SOURCE_CONFIG
 DEFAULT_RULES_PATH = Path(__file__).resolve().parents[3] / "config" / "rules.yaml"
 
 DINGTALK_DEFAULTS = {
-    "card_mode": "compact", "message_type": "smart", "mention_policy": "china_and_major_law",
+    "card_mode": "compact", "message_type": "smart", "mention_policy": "direct_china_and_major_law",
+    "inline_translation_max_chars": 650, "quiet_hours_bj": "",
     "at_all_on_mention": True, "burst_digest_threshold": 4, "min_interval_seconds": 3.1,
     "max_retries": 2, "retry_backoff_seconds": 4.0, "ops_alerts_enabled": True,
     "ops_alert_cooldown_hours": 24, "weekly_digest_days": 7,
@@ -74,14 +75,18 @@ def validate_rules(doc: dict) -> None:
     ding = _require(doc, "dingtalk", dict)
     for key, choices in {
         "card_mode": ("compact", "full"), "message_type": ("smart", "markdown"),
-        "mention_policy": ("china_and_major_law", "china_only", "all", "none"),
+        "mention_policy": ("direct_china_and_major_law", "china_and_major_law", "china_only", "all", "none"),
     }.items():
         if _require(doc, f"dingtalk.{key}", str) not in choices:
             raise ValueError(f"Invalid dingtalk.{key}")
     for key in ("at_all_on_mention", "ops_alerts_enabled", "weekly_heartbeat_when_empty",
                 "mention_external_sources"):
         _require(doc, f"dingtalk.{key}", bool)
-    for key in ("burst_digest_threshold", "max_retries"):
+    quiet = _require(doc, "dingtalk.quiet_hours_bj", str)
+    clock = r"(?:[01][0-9]|2[0-3]):[0-5][0-9]"
+    if quiet and not re.fullmatch(f"{clock}-{clock}", quiet):
+        raise ValueError("Invalid dingtalk.quiet_hours_bj")
+    for key in ("burst_digest_threshold", "max_retries", "inline_translation_max_chars"):
         _limit(doc, f"dingtalk.{key}", 0)
     for key in ("ops_alert_cooldown_hours", "weekly_digest_days"):
         _limit(doc, f"dingtalk.{key}")
@@ -120,9 +125,19 @@ def validate_rules(doc: dict) -> None:
     for name in sorted(set(SOURCE_CONFIG.values())):
         _require(doc, f"sources.{name}.enabled", bool)
         _limit(doc, f"sources.{name}.max_items_per_run")
+        source = doc["sources"][name]
+        if "failure_alert_threshold" in source:
+            _limit(doc, f"sources.{name}.failure_alert_threshold")
+        for key in ("first_timeout_seconds", "fallback_timeout_seconds"):
+            if key in source:
+                value = source[key]
+                if (type(value) not in (int, float) or value <= 0
+                        or (type(value) is float and not math.isfinite(value))):
+                    raise ValueError(f"sources.{name}.{key} must be a finite positive number")
     _require(doc, "sources.ofac_recent.auto_guidance_categories", list)
     for path in ("sources.congress.govinfo_rss_url", "sources.congress.govinfo_plaw_rss_url",
-                 "sources.dod_rss.rss_url", "sources.state_rss.rss_url"):
+                 "sources.dod_rss.rss_url", "sources.state_rss.rss_url", "sources.whitehouse_rss.rss_url",
+                 "sources.doj_news.nsd_url", "sources.doj_news.rss_url", "sources.kharon_rss.rss_url"):
         _validate_url(_require(doc, path, str), path)
     for path in ("sources.wikiran.listing_urls", "sources.ft_rss.feed_urls", "sources.nyt_rss.feed_urls"):
         urls = _require(doc, path, list)
@@ -154,6 +169,9 @@ def load_config(
     path: str | Path | None = None, *, environ: Mapping[str, str] | None = None,
 ) -> Settings:
     rules_path = Path(path) if path is not None else DEFAULT_RULES_PATH
+    # A wheel installed in Actions does not have the checkout above site-packages.
+    if path is None and not rules_path.is_file():
+        rules_path = Path("config/rules.yaml")
     try:
         doc = yaml.safe_load(rules_path.read_text(encoding="utf-8-sig"))
     except yaml.YAMLError as exc:

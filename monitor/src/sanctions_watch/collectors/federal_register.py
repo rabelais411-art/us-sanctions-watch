@@ -3,23 +3,29 @@
 import re
 from collections.abc import Iterable
 from datetime import datetime, timedelta
-from io import BytesIO
-
-from pypdf import PdfReader
 
 from ..models import FR_AGENCIES, Article, parse_date
-from .base import BaseCollector, absolute_url, clean_text
+from .base import BaseCollector, absolute_url, clean_text, extract_pdf_text
 
 
 API_URL = "https://www.federalregister.gov/api/v1/documents.json"
 PI_API_URL = "https://www.federalregister.gov/api/v1/public-inspection-documents.json"
 COMMERCE = "commerce-department"
 NOAA = "national-oceanic-and-atmospheric-administration"
-DHS_GROUP = ("u-s-customs-and-border-protection", "homeland-security-department")
-CORE = set(FR_AGENCIES) - {COMMERCE, *DHS_GROUP}
+CBP = "u-s-customs-and-border-protection"
+DOJ = "justice-department"
+DHS = "homeland-security-department"
+FCC = "federal-communications-commission"
+SECURITY_GROUP = (DOJ, CBP, DHS, FCC)
+CORE = set(FR_AGENCIES) - {COMMERCE, *SECURITY_GROUP}
 DHS_ROUTINE = {
     "federal-emergency-management-agency", "coast-guard", "transportation-security-administration",
     "u-s-citizenship-and-immigration-services", "secret-service",
+}
+DOJ_ROUTINE = {
+    "drug-enforcement-administration", "alcohol-tobacco-firearms-and-explosives-bureau",
+    "prisons-bureau", "justice-programs-office", "juvenile-justice-and-delinquency-prevention-office",
+    "parole-commission", "violence-against-women-office",
 }
 FIELDS = (
     "document_number", "title", "publication_date", "type", "abstract",
@@ -36,15 +42,16 @@ def strip_fr_boilerplate(text: str) -> str:
 
 def primary_agency(slugs: list[str], enabled: list[str]) -> str | None:
     primary = next((s for s in slugs if s in enabled and s in CORE), None)
-    return primary or next((s for s in (*DHS_GROUP, COMMERCE) if s in slugs and s in enabled), None)
+    return primary or next((s for s in (CBP, DOJ, DHS, FCC, COMMERCE) if s in slugs and s in enabled), None)
 
 
 def _primary(doc: dict, enabled: list[str]) -> str | None:
     slugs = [a.get("slug") if isinstance(a, dict) else a for a in doc.get("agencies") or []]
-    if NOAA in slugs and CORE.isdisjoint(slugs):
-        return None
-    if not DHS_ROUTINE.isdisjoint(slugs) and CORE.isdisjoint(slugs) and DHS_GROUP[0] not in slugs:
-        return None
+    if CORE.isdisjoint(slugs):
+        if NOAA in slugs or not DOJ_ROUTINE.isdisjoint(slugs):
+            return None
+        if not DHS_ROUTINE.isdisjoint(slugs) and CBP not in slugs:
+            return None
     return primary_agency(slugs, enabled)
 
 
@@ -60,8 +67,8 @@ class FederalRegisterCollector(BaseCollector):
             "order": "newest",
             "per_page": config["max_items_per_run"],
         }
-        # Reserve priority for core filings before DHS and routine Commerce notices.
-        groups = ([s for s in enabled if s in group] for group in (CORE, DHS_GROUP, (COMMERCE,)))
+        # Reserve priority for core filings before security and routine Commerce notices.
+        groups = ([s for s in enabled if s in group] for group in (CORE, SECURITY_GROUP, (COMMERCE,)))
         indexes = [(API_URL, params, self._document)]
         if config.get("include_public_inspection", True):
             indexes.append((PI_API_URL, {"per_page": params["per_page"]}, self._pi_document))
@@ -159,17 +166,9 @@ class FederalRegisterCollector(BaseCollector):
                 self.warn("federal_register", exc)
         if pdf_url:
             try:
-                reader = PdfReader(BytesIO(self.get(pdf_url).content))
                 limit = self.settings.rules["general"]["max_content_chars"]
-                parts = []
-                length = 0
-                for page in reader.pages:
-                    text = page.extract_text() or ""
-                    parts.append(text)
-                    length += len(text)
-                    if length >= limit:
-                        break
-                return strip_fr_boilerplate(clean_text("\n".join(parts)))
+                text = extract_pdf_text(self.get(pdf_url).content, max_chars=limit)
+                return strip_fr_boilerplate(clean_text(text))
             except Exception as exc:
                 self.warn("federal_register", exc)
         return ""

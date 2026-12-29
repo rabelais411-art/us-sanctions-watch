@@ -2,14 +2,12 @@
 
 import re
 from collections.abc import Iterable
-from io import BytesIO
 from urllib.parse import urlsplit
 
 import httpx
-from pypdf import PdfReader
 
 from ..models import Article
-from .base import BaseCollector, absolute_url, clean_text, pdf_links, rss_items, soup
+from .base import BaseCollector, absolute_url, clean_text, extract_pdf_text, pdf_links, rss_items, soup
 
 
 class DoDCollector(BaseCollector):
@@ -21,7 +19,7 @@ class DoDCollector(BaseCollector):
         self._consecutive_403 = 0
 
     def _feed(self, url: str) -> tuple[str, bytes]:
-        return self.get_public(url)
+        return self.get_public(url, **self.source_timeouts("dod_rss"))
 
     def collect_source(self, source: str) -> Iterable[Article]:
         self._consecutive_403 = 0
@@ -64,15 +62,15 @@ class DoDCollector(BaseCollector):
         content = description
         if self.fetch_details and self._consecutive_403 < 2:
             try:
-                response = self.get(url)
+                final_url, html = self.get_public(url, **self.source_timeouts(source))
                 self._consecutive_403 = 0
-                page = soup(response.content)
+                page = soup(html)
                 body = page.select_one(
                     '[itemprop="articleBody"], .article-body, .article-view__body, '
                     '.article-content, .art-body, #article-body, [id$="lblContent"]'
                 ) or page.select_one("article, main")
                 if body:
-                    links.extend(pdf_links(body, str(response.url)))
+                    links.extend(pdf_links(body, final_url))
                     detail = clean_text(body)
                     if len(detail) > len(description):
                         content = detail
@@ -90,8 +88,8 @@ class DoDCollector(BaseCollector):
             parts = [content]
             for pdf_url in files:
                 try:
-                    reader = PdfReader(BytesIO(self.get(pdf_url).content))
-                    parts.extend((page.extract_text() or "").strip() for page in reader.pages)
+                    _, data = self.get_public(pdf_url, **self.source_timeouts(source))
+                    parts.append(extract_pdf_text(data, max_chars=self.settings.rules["general"]["max_content_chars"]))
                 except Exception as exc:
                     self.warn(source, exc)
             content = "\n\n".join(filter(None, parts))

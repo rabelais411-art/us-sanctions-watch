@@ -153,7 +153,7 @@ def test_dod_enclosure_description_and_detail_pdfs(monkeypatch, details, caplog)
         assert stream.read() == b"test fixture"
         return SimpleNamespace(pages=[SimpleNamespace(extract_text=lambda: "Shanghai Sample Co.")])
 
-    monkeypatch.setattr("sanctions_watch.collectors.dod.PdfReader", reader)
+    monkeypatch.setattr("sanctions_watch.collectors.base.PdfReader", reader)
     item, = DoDCollector(now=NOW, fetch=fetch, fetch_details=details).collect()
     assert len(item.attachments) == (3 if details else 2)
     if details:

@@ -10,11 +10,12 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from ..models import (LEGISLATIVE_STAGES, Article, canonical_url, iso_utc,
+from ..models import (LEGISLATIVE_STAGES, SOURCE_CONFIG, Article, canonical_url, iso_utc,
                       normalized_title_key, parse_date, treasury_key)
 from .feed_builder import write_json_atomic
 
 RETRY_WINDOW = timedelta(hours=48)
+VETO_RETENTION = timedelta(days=60)
 
 
 def _title_key(article: Article) -> str:
@@ -62,6 +63,15 @@ class StateStore:
                 raise ValueError("Invalid bill_stages")
         self.bill_stages = history
         self.seen_ids = data["seen_ids"]
+        self._reindex(data["seen_urls"])
+
+    def _reindex(self, aliases: dict[str, str]) -> None:
+        """Reconstruct derived indexes after loading, merging or expiring vetoes."""
+        self._stage_ids.clear()
+        self._titles.clear()
+        self._fr_docs.clear()
+        self._fr_hashes.clear()
+        self.seen_urls = {}
         for key, record in self.seen_ids.items():
             parse_date(record["first_seen_at"])
             channels = record["pushed_channels"]
@@ -72,7 +82,9 @@ class StateStore:
             if stage := record.get("legislative_stage"):
                 bills = record.get("bill_ids")
                 if (not isinstance(bills, list) or not bills
-                        or any(not isinstance(b, str) or stage not in history.get(b, ()) for b in bills)):
+                        or stage not in LEGISLATIVE_STAGES or any(not isinstance(b, str) for b in bills)
+                        or (not record.get("vetoed")
+                            and any(stage not in self.bill_stages.get(b, ()) for b in bills))):
                     raise ValueError("Inconsistent bill_stages")
                 for bill in bills:
                     if not record.get("retired") or (bill, stage) not in self._stage_ids:
@@ -81,7 +93,7 @@ class StateStore:
                 self._titles[record["title_hash"]] = key
             self.seen_urls[canonical_url(record["url"])] = key
             self._index_fr(key)
-        for url, key in data["seen_urls"].items():
+        for url, key in aliases.items():
             normalized = canonical_url(url)
             if (key not in self.seen_ids
                     or (normalized in self.seen_urls and canonical_url(self.seen_ids[key]["url"]) != normalized)):
@@ -118,9 +130,11 @@ class StateStore:
         previous = self.seen_urls.get(canonical_url(article.url))
         if stage:
             for bill in article.bill_ids:
+                if key := self._stage_ids.get((bill, stage)):
+                    return key
                 if stage in self.bill_stages.get(bill, ()):
                     # A schema-1 store may have a stage list without per-ID metadata.
-                    return self._stage_ids.get((bill, stage), article.id)
+                    return article.id
             # Congress.gov keeps one URL across stages. Preserve normal URL
             # deduplication for legacy entries without a known milestone.
             if previous:
@@ -146,7 +160,12 @@ class StateStore:
 
     def update_fr_url(self, article: Article) -> None:
         """Keep the inspection URL as an alias and leave all receipts untouched."""
-        self.seen_ids[article.id]["url"] = article.url
+        record = self.seen_ids[article.id]
+        prior = record["title_hash"]
+        if self._titles.get(prior) == article.id:
+            self._titles.pop(prior)
+        record.update(url=article.url, title_hash=_title_key(article))
+        self._titles[record["title_hash"]] = article.id
         self.seen_urls[article.url] = article.id
         self._index_fr(article.id, article.fr_document_number)
         self._dirty = True
@@ -168,6 +187,13 @@ class StateStore:
 
     def record(self, article: Article, *, now: datetime | None = None) -> str:
         """Register an archived hit once. Repeated sightings never extend its window."""
+        return self._register(article, now, vetoed=False)
+
+    def record_veto(self, article: Article, *, now: datetime | None = None) -> str:
+        """Cache a model veto without adding a published legislative milestone."""
+        return self._register(article, now, vetoed=True)
+
+    def _register(self, article: Article, now: datetime | None, *, vetoed: bool) -> str:
         existing = self.find_id(article)
         if existing is not None:
             return existing
@@ -180,7 +206,14 @@ class StateStore:
             "notified": False,
             "pushed_channels": [],
         }
-        if article.legislative_stage:
+        if vetoed:
+            record = self.seen_ids[article.id]
+            record.update(retired=True, vetoed=True)
+            if article.legislative_stage and article.bill_ids:
+                record.update(legislative_stage=article.legislative_stage, bill_ids=list(article.bill_ids))
+                for bill in article.bill_ids:
+                    self._stage_ids[bill, article.legislative_stage] = article.id
+        elif article.legislative_stage:
             article.is_stage_update = any(self.bill_stages.get(bill) for bill in article.bill_ids)
             self.index_bill(article)
         self.seen_urls[url] = self._titles[fingerprint] = article.id
@@ -259,12 +292,62 @@ class StateStore:
             record["notified"] = True
             self._dirty = True
 
+    def merge_from(self, other_dir: str | Path) -> bool:
+        """Join delivery histories without reverting a formal FR URL to its filing."""
+        other = StateStore(other_dir)
+        changed = False
+        for key, incoming in other.seen_ids.items():
+            current = self.seen_ids.get(key)
+            if current is None:
+                self.seen_ids[key] = incoming
+                changed = True
+                continue
+            merged = {**incoming, **current}
+            merged["first_seen_at"] = min(current["first_seen_at"], incoming["first_seen_at"], key=parse_date)
+            for field in ("pushed_channels", "bill_ids"):
+                if field in merged:
+                    merged[field] = list(dict.fromkeys([*current.get(field, []), *incoming.get(field, [])]))
+            for field in ("notified", "retired", "vetoed"):
+                if incoming.get(field):
+                    merged[field] = True
+            # Only the upgraded side knows both the old and new URL.
+            if (key.startswith("fr-") and current["url"] != incoming["url"]
+                    and other.seen_urls.get(current["url"]) == key
+                    and self.seen_urls.get(incoming["url"]) != key):
+                merged.update(url=incoming["url"], title_hash=incoming["title_hash"])
+            if merged != current:
+                self.seen_ids[key] = merged
+                changed = True
+        for bill, stages in other.bill_stages.items():
+            if bill not in self.bill_stages:
+                changed = True
+            existing = self.bill_stages.setdefault(bill, [])
+            for stage in stages:
+                if stage not in existing:
+                    existing.append(stage)
+                    changed = True
+        aliases = other.seen_urls | self.seen_urls
+        if not changed and aliases == self.seen_urls:
+            return False
+        self._reindex(aliases)
+        self._dirty = True
+        return True
+
     def save(self, *, now: datetime | None = None) -> None:
+        current = parse_date(now or datetime.now(timezone.utc))
+        expired = {key for key, row in self.seen_ids.items()
+                   if row.get("vetoed") and not row["notified"]
+                   and current - parse_date(row["first_seen_at"]) > VETO_RETENTION}
+        if expired:
+            for key in expired:
+                self.seen_ids.pop(key)
+            self._reindex({url: key for url, key in self.seen_urls.items() if key not in expired})
+            self._dirty = True
         if not self._dirty and self.path.exists():
             return
         write_json_atomic(self.path, {
             "schema_version": 1,
-            "updated_at": iso_utc(now or datetime.now(timezone.utc)),
+            "updated_at": iso_utc(current),
             "seen_ids": self.seen_ids,
             "seen_urls": self.seen_urls,
             "bill_stages": self.bill_stages,
@@ -292,8 +375,41 @@ class SourceHealthStore:
     def update(self, sources: Iterable[str], errors: dict[str, str]) -> None:
         self.evaluate(sources, errors)
 
+    def save(self) -> None:
+        write_json_atomic(self.path, self.failures)
+
+    def merge_from(self, other_dir: str | Path) -> bool:
+        """Preserve delivered alerts, including recoveries removed since the CI base."""
+        other = SourceHealthStore(other_dir)
+        base_path = Path(other_dir) / "health_base.json"
+        base = json.loads(base_path.read_text("utf-8")) if base_path.exists() else {}
+        before = self.failures.copy()
+        for source in sorted(base.keys() | other.failures.keys()):
+            local = other.failures.get(source)
+            remote = self.failures.get(source)
+            if local == base.get(source) or local == remote:
+                continue
+            if local is None:
+                if remote == base[source]:
+                    self.failures.pop(source)
+                continue
+            if not remote or remote == base.get(source):
+                self.failures[source] = local
+                continue
+            # An acknowledged alert supersedes a stale pending copy. Preserve
+            # any additional consecutive failures observed by either worker.
+            newest = max((remote, local), key=lambda row: (
+                parse_date(row.get("last_alerted_at") or "1970-01-01"),
+                row.get("consecutive_failures", 0), bool(row.get("pending_alert"))))
+            merged = newest.copy()
+            streak = max((remote, local), key=lambda row: row.get("consecutive_failures", 0))
+            if newest.get("consecutive_failures") and newest["consecutive_failures"] < streak["consecutive_failures"]:
+                merged.update(consecutive_failures=streak["consecutive_failures"], last_error=streak.get("last_error", ""))
+            self.failures[source] = merged
+        return self.failures != before
+
     def evaluate(self, sources, errors, *, review=None, threshold: int | None = None,
-                 cooldown_hours: int = 24, now: datetime | None = None) -> None:
+                 cooldown_hours: int = 24, now: datetime | None = None, source_configs=None) -> None:
         """No LLM calls means no evidence of either an outage or a recovery."""
         before = self.failures.copy()
         checked = set(sources)
@@ -317,7 +433,9 @@ class SourceHealthStore:
                 row.update(consecutive_failures=count, last_error=error)
                 llm = source == "_llm_review"
                 due = not last or current - parse_date(last) >= timedelta(hours=cooldown_hours)
-                reached = (hard or count >= 2) if llm else (threshold is not None and count >= threshold)
+                config = (source_configs or {}).get(SOURCE_CONFIG.get(source, source), {})
+                limit = config.get("failure_alert_threshold", threshold)
+                reached = (hard or count >= 2) if llm else (limit is not None and count >= limit)
                 if old.get("pending_alert", "").endswith("_down") or (threshold is not None and reached and due):
                     row["pending_alert"] = "llm_down" if llm else "source_down"
             elif last:
@@ -328,7 +446,7 @@ class SourceHealthStore:
                 continue
             self.failures[source] = row
         if self.failures != before:
-            write_json_atomic(self.path, self.failures)
+            self.save()
 
     def pending_alerts(self, *, sources: set[str] | None = None) -> list[OpsAlert]:
         # Only a new observation can start a reminder after cooldown. The
@@ -352,4 +470,4 @@ class SourceHealthStore:
                 row["last_alerted_at"] = iso_utc(now)
             changed = True
         if changed:
-            write_json_atomic(self.path, self.failures)
+            self.save()

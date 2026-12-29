@@ -117,6 +117,7 @@ def test_fr_cross_day_delivery_once(run, tmp_path, legacy, monkeypatch):
     for field in ("title", "url", "raw_category", "content_text", "content_truncated", "attachments"):
         assert getattr(updated, field) == getattr(official, field)
     assert updated.source_metadata == {**pi.source_metadata, **official.source_metadata,
+                                       "formal_publication_date": official.published_at[:10],
                                        "previously_public_inspection": True}
     assert feed.read_index()["items"] == [updated.to_index_item()]
     html = (tmp_path / "feed" / pi.web_archive_path).read_text("utf-8")
@@ -546,7 +547,16 @@ def test_ci_triggers_notifier_env_and_artifacts():
     delivery = next(s for s in notify["steps"] if "--notify-only" in s.get("run", ""))
     assert delivery["name"] == "Deliver pending notifications"
     assert "--weekly-digest" not in delivery["run"]
-    assert "git pull --rebase -X theirs" in notify["steps"][-1]["run"]
+    for job in (jobs["monitor"], notify):
+        setup = next(step for step in job["steps"] if step.get("uses") == "actions/setup-python@v5")
+        assert setup["with"]["cache"] == "pip"
+        assert setup["with"]["cache-dependency-path"] == "monitor/pyproject.toml"
+    for retry in (commit["run"], notify["steps"][-1]["run"]):
+        assert "git pull --rebase -X theirs" not in retry
+        assert "health_base.json" in retry
+        assert (retry.index("mktemp -d") < retry.index("git fetch origin")
+                < retry.index("git reset --hard FETCH_HEAD") < retry.index("--merge-state-from"))
+    assert "merge_archives" in commit["run"]
     env = delivery["env"]
     for name in ("SMTP_USER", "SMTP_PASS", "SMTP_HOST", "SMTP_PORT", "SMTP_TO", "FEISHU_WEBHOOK_URL",
                  "FEISHU_WEBHOOK_SECRET", "DINGTALK_WEBHOOK_URL", "DINGTALK_WEBHOOK_SECRET",

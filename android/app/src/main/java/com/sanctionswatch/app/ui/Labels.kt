@@ -7,9 +7,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import com.sanctionswatch.app.R
-import com.sanctionswatch.app.data.EXTERNAL_AGENCIES
+import com.sanctionswatch.app.data.MEDIA_AGENCIES
+import com.sanctionswatch.app.data.OSINT_AGENCIES
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.OffsetDateTime
+import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
@@ -19,13 +22,17 @@ import java.util.Locale
 @StringRes
 fun agencyLabel(code: String, short: Boolean = false): Int = when (code) {
     "CONGRESS" -> if (short) R.string.short_congress else R.string.congress
+    "WHITEHOUSE" -> if (short) R.string.short_whitehouse else R.string.whitehouse
     "OFAC" -> if (short) R.string.short_ofac else R.string.ofac
     "FINCEN" -> if (short) R.string.short_fincen else R.string.fincen
     "STATE" -> if (short) R.string.short_state else R.string.state
     "DOD" -> if (short) R.string.short_dod else R.string.dod
     "COMMERCE" -> if (short) R.string.short_commerce else R.string.commerce
+    "DOJ" -> if (short) R.string.short_doj else R.string.doj
     "DHS" -> if (short) R.string.short_dhs else R.string.dhs
+    "FCC" -> if (short) R.string.short_fcc else R.string.fcc
     "WIKIRAN" -> if (short) R.string.short_wikiran else R.string.wikiran
+    "KHARON" -> if (short) R.string.short_kharon else R.string.kharon
     "FT" -> if (short) R.string.short_ft else R.string.ft
     "NYT" -> if (short) R.string.short_nyt else R.string.nyt
     else -> R.string.agency_other
@@ -34,11 +41,19 @@ fun agencyLabel(code: String, short: Boolean = false): Int = when (code) {
 @StringRes
 internal fun sourceLabel(agency: String, share: Boolean = false): Int = when (agency) {
     "WIKIRAN" -> if (share) R.string.detail_share_wikiran else R.string.detail_wikiran
-    in EXTERNAL_AGENCIES -> if (share) R.string.detail_share_media else R.string.detail_media
+    "KHARON" -> if (share) R.string.detail_share_kharon else R.string.detail_kharon
+    in MEDIA_AGENCIES -> if (share) R.string.detail_share_media else R.string.detail_media
     else -> if (share) R.string.detail_share_source else R.string.detail_official
 }
 
-internal fun showsMediaLead(agency: String) = agency in EXTERNAL_AGENCIES && agency != "WIKIRAN"
+internal fun showsMediaLead(agency: String) = agency in MEDIA_AGENCIES
+
+@StringRes
+internal fun chinaPrefixRes(agency: String): Int = when (agency) {
+    in OSINT_AGENCIES -> R.string.notification_china_osint
+    in MEDIA_AGENCIES -> R.string.notification_china_media
+    else -> R.string.notification_china
+}
 
 internal fun isPublicInspection(category: String) = "提前公示" in category
 
@@ -88,12 +103,15 @@ fun formatDate(iso: String): String = try {
     iso
 }
 
-fun formatPublication(iso: String): String = try {
-    val value = OffsetDateTime.parse(iso)
+fun formatPublication(iso: String): String {
+    if (iso.length == 10 || iso.endsWith("T00:00:00Z")) return formatDate(iso)
+    val value = try {
+        OffsetDateTime.parse(iso)
+    } catch (_: DateTimeParseException) {
+        return formatDate(iso)
+    }
+    if (value.offset == ZoneOffset.UTC && value.toLocalTime() == LocalTime.MIDNIGHT) return formatDate(iso)
     val formatter = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
         .withLocale(Locale.getDefault())
-    val zone = if (value.offset == ZoneOffset.UTC) "UTC" else "UTC${value.offset.id}"
-    "${value.format(formatter)} $zone"
-} catch (_: DateTimeParseException) {
-    formatDate(iso)
+    return value.atZoneSameInstant(ZoneId.systemDefault()).format(formatter)
 }

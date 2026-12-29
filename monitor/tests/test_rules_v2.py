@@ -79,7 +79,7 @@ def test_fincen_domestic_notice_beats_guidance_label(engine, kind, notice):
     ("Section 311", [CONTROL, GUIDANCE]),
     ("Sanctions", [CONTROL, GUIDANCE]),
     ("Export controls", [CONTROL, GUIDANCE]),
-    ("Evasion networks", [CONTROL, GUIDANCE]),
+    ("Sanctions evasion networks", [CONTROL, GUIDANCE]),
     ("SHENZHEN TRADING LTD.", [CHINA, GUIDANCE]),
     ("PRC bank evading sanctions", [CHINA, CONTROL, GUIDANCE]),
 ])

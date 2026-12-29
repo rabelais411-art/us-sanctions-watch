@@ -10,10 +10,13 @@ from urllib.parse import quote
 
 from ..classifier.rules_engine import extract_china_excerpts
 from ..config import Settings, load_config
-from ..models import AGENCY_LABELS, EXTERNAL_AGENCIES, OFFICIAL_AGENCIES, Article, parse_date
-from .base import article_labels, inspection_notice, tracks, web_url
+from ..models import (AGENCY_LABELS, AGENCY_SHORT_LABELS, EXTERNAL_AGENCIES, MEDIA_AGENCIES,
+                      OFFICIAL_AGENCIES, OSINT_AGENCIES, Article, parse_date)
+from .base import article_labels, inspection_notice, original_label, tracks, web_url
 
 _LIMIT = 16_000
+_LIST_ITEM = re.compile(r"^[ \t]*(?:[-•]|\d+\.)[ \t]+")
+_BLOCK_MARKER = re.compile(r"^([ \t]*)(#+|={2,}|-{3,})")
 
 
 def _markdown(value: str, *, multiline: bool = False) -> str:
@@ -51,8 +54,20 @@ def format_beijing_time(iso_str: str) -> str:
 
 def safe_structured_markdown(text: str) -> str:
     text = text.replace("\r\n", "\n").replace("\r", "\n")
-    text = re.sub(r"([\\*_{}\[\]()<>!|~`])", r"\\\1", text)
-    return re.sub(r"(?m)^([ \t]*)(#+|={2,}|-{3,})", r"\1\\\2", text)
+    text = re.sub(r"([\\*_{}\[\]<>!|~`])", r"\\\1", text)
+    lines = []
+    previous_text = previous_plain = False
+    for line in text.split("\n"):
+        listed = bool(_LIST_ITEM.match(line))
+        prose = bool(line.strip()) and not listed
+        plain = prose and not _BLOCK_MARKER.match(line)
+        if previous_text and listed:
+            lines.append("")
+        elif previous_plain and plain:
+            lines[-1] = lines[-1].rstrip() + "  "
+        lines.append(_BLOCK_MARKER.sub(r"\1\\\2", line))
+        previous_text, previous_plain = prose, plain
+    return "\n".join(lines)
 
 
 def _root(base_web_url: str | None) -> str:
@@ -65,13 +80,9 @@ def article_action_links(article: Article, base_web_url: str) -> list[tuple[str,
     if base := _root(base_web_url):
         links.append(("📖 查看云端中英全文", f"{base}/{article.web_archive_path}"))
     if url := web_url(article.url):
-        if article.agency_group == "WIKIRAN":
-            label = "🕵️ 打开 WikIran 调查原文"
-        elif article.agency_group in EXTERNAL_AGENCIES:
-            label = "📰 打开外媒原文"
-        else:
-            label = "🏛️ 打开美国官方原文"
-        links.append((label, url))
+        icon = ("🕵️" if article.agency_group in OSINT_AGENCIES else
+                "📰" if article.agency_group in MEDIA_AGENCIES else "🏛️")
+        links.append((f"{icon} {original_label(article)}", url))
     count = 0
     for attachment in article.attachments:
         url = web_url(attachment.get("url") or "")
@@ -99,7 +110,7 @@ def _card(title, text, links, action=True, mobiles=(), at_all=False):
         ])
         return {"msgtype": "actionCard", "actionCard": content}
     if links:
-        content["text"] += "\n\n---\n\n" + "\n\n".join(_link(*link) for link in links)
+        content["text"] += "\n\n---\n\n" + " · ".join(_link(*link) for link in links)
     payload = {"msgtype": "markdown", "markdown": content}
     if mobiles:
         payload["at"] = {"atMobiles": list(mobiles), "isAtAll": False}
@@ -110,11 +121,12 @@ def _card(title, text, links, action=True, mobiles=(), at_all=False):
 
 
 def build_article_payload(article: Article, base_web_url: str = "", *, card_mode="compact",
-                          use_action_card=True, at_mobiles=(), at_all=False, settings: Settings | None = None) -> dict:
-    labels = article_labels(article)
+                          use_action_card=True, at_mobiles=(), at_all=False, inline_translation_max_chars=0,
+                          settings: Settings | None = None) -> dict:
+    labels = article_labels(article, settings)
     zh = " ".join(article.ai_title_zh.split())
-    title = f"{labels.prefix} {zh or article.title}"
-    parts = {"title": "### " + _markdown(title)}
+    title = f"{labels.prefix} {AGENCY_SHORT_LABELS[article.agency_group]} · {zh or article.title}"
+    parts = {"title": "### " + _markdown(f"{labels.prefix} {zh or article.title}")}
     if zh:
         parts["original"] = "> 原标题：" + _markdown(article.title)
     meta = f"**{article.agency_label}** · {format_beijing_time(article.published_at)} · {tracks(article)}"
@@ -126,14 +138,15 @@ def build_article_payload(article: Article, base_web_url: str = "", *, card_mode
     guide = article.ai_summary_zh.strip()
     if guide:
         parts["guide"] = "**核心导读**\n\n" + safe_structured_markdown(guide)
-    if card_mode == "full" and article.ai_translation_zh.strip():
-        parts["body"] = "**中文译文**\n\n" + safe_structured_markdown(article.ai_translation_zh)
+    translation = article.ai_translation_zh.strip()
+    if translation and (card_mode == "full" or len(translation) <= inline_translation_max_chars):
+        parts["body"] = "**中文译文**\n\n" + safe_structured_markdown(translation)
     elif (not guide or card_mode == "full") and article.content_excerpt:
         excerpt = article.content_excerpt
         if not guide and article.is_china_related:
             excerpt = extract_china_excerpts(article, settings or load_config())[:500] or excerpt
         parts["body"] = "**英文原文摘录**\n\n" + _markdown(excerpt, multiline=True)
-    if article.source_metadata.get("paywalled") is True:
+    if article.agency_group in MEDIA_AGENCIES and article.source_metadata.get("paywalled") is True:
         parts["notice"] = "> 注：外媒报道仅收录官方RSS公开导语，完整正文请打开原文链接。"
 
     links = article_action_links(article, base_web_url)
@@ -261,15 +274,49 @@ def build_weekly_digest_payload(articles, *, start_dt, end_dt, base_web_url, hea
     return render()
 
 
-def build_ops_alert_payload(alerts, base_web_url="", *, use_action_card=True) -> dict:
+_SOURCE_NAMES = {
+    "whitehouse_rss": "白宫总统行动",
+    "ofac_recent": "财政部 OFAC 最新行动",
+    "treasury_press": "财政部新闻通稿",
+    "fincen_advisories": "财政部 FinCEN 提示与警报",
+    "fincen_press": "财政部 FinCEN 新闻通稿",
+    "fincen_enforcement": "财政部 FinCEN 执法公告",
+    "state_rss": "美国国务院新闻通稿",
+    "dod_rss": "美国国防部新闻通稿",
+    "bis_news": "商务部 BIS 新闻",
+    "doj_news": "美国司法部与国家安全司新闻",
+    "federal_register": "美国联邦公报",
+    "govinfo_bills": "美国国会法案（GovInfo）",
+    "govinfo_plaw": "美国国会公法（GovInfo）",
+    "congress_api": "美国国会立法接口",
+    "wikiran": "WikIran 调查",
+    "kharon_rss": "Kharon 制裁情报",
+    "ft_rss": "金融时报 FT",
+    "nyt_rss": "纽约时报 NYT",
+    "nyt_api": "纽约时报检索接口",
+    "_llm_review": "LLM 复核",
+}
+_FR_BACKED = {
+    "whitehouse_rss", "ofac_recent", "treasury_press", "fincen_advisories", "fincen_press",
+    "fincen_enforcement", "state_rss", "dod_rss", "bis_news", "doj_news",
+}
+
+
+def build_ops_alert_payload(alerts, base_web_url="", *, use_action_card=True, federal_register_down=False) -> dict:
+    alerts = list(alerts)
+    federal_register_down = federal_register_down or any(
+        a.source == "federal_register" and a.kind.endswith("_down") for a in alerts
+    )
     recovered = all(a.kind.endswith("_recovered") for a in alerts)
     title = "✅【系统巡检恢复】" if recovered else "⚠️【系统巡检告警】"
     parts = ["### " + title]
     links = _home(base_web_url)
     for alert in alerts:
-        name = "LLM 复核" if alert.source == "_llm_review" else _markdown(alert.source[:100])
+        name = _markdown(_SOURCE_NAMES.get(alert.source, alert.source[:100]))
         status = ("已恢复" if alert.kind.endswith("_recovered") else
                   f"连续失败 {alert.consecutive_failures} 次 · {_markdown(alert.last_error[:64])}")
+        if alert.kind.endswith("_down") and alert.source in _FR_BACKED and not federal_register_down:
+            status += "（联邦公报对应通道正常兜底）"
         parts.append(f"**{name}** {status}")
         if _size(_card(title, "\n\n".join(parts), links, use_action_card)) > _LIMIT:
             parts.pop()

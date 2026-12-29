@@ -199,25 +199,47 @@ class FeedParserAndClientTest {
     @Test
     fun schemaOneSupportsStateReleasesAndDhsInspectionFilings() {
         for ((agency, source, category) in listOf(
+            Triple("WHITEHOUSE", "whitehouse_rss", "Presidential Actions"),
             Triple("STATE", "state_rss", "Press Release"),
             Triple("STATE", "federal_register", "Notice"),
+            Triple("DOJ", "doj_news", "Press Release"),
             Triple("DHS", "federal_register", "Notice · 提前公示"),
+            Triple("FCC", "federal_register", "Covered List"),
+            Triple("KHARON", "kharon_rss", "Investigation"),
         )) {
-            val prefix = if (source == "state_rss") "state" else "fr"
-            val row = fields.replace(id, "$prefix-20261218-a1b2c3d4e5")
-                .replace("ofac_recent", source)
-                .replace("\"OFAC\"", "\"$agency\"")
-                .replace("\"raw_category\": \"Sanctions List Updates\"", "\"raw_category\": \"$category\"")
+            val prefix = if (source == "federal_register") "fr" else agency.lowercase()
+            val articleId = "$prefix-20261218-a1b2c3d4e5"
+            val row = """
+                "id": "$articleId",
+                "source": "$source",
+                "agency_group": "$agency",
+                "title": "$agency update",
+                "published_at": "2026-12-18T00:00:00Z",
+                "fetched_at": "2026-12-27T12:00:00Z",
+                "url": "https://example.org/$articleId",
+                "article_path": "articles/$articleId.json",
+                "match_tracks": ["CHINA_SANCTIONS"],
+                "is_china_related": true,
+                "raw_category": "$category"
+            """.trimIndent()
             val feed = FeedJson.decodeFromString<FeedIndexDto>(index.replace(fields, row))
-            val detail = FeedJson.decodeFromString<ArticleDetailDto>(article.replace(fields, row))
+            val detail = FeedJson.decodeFromString<ArticleDetailDto>(
+                """{$row, "content_text": "$agency text",
+                    "attachments": [{"label":"PDF","url":"https://example.org/notice.pdf"}]}"""
+            )
             val item = feed.items.single()
             assertEquals(1, feed.schemaVersion)
             assertEquals(agency, item.agencyGroup)
             assertEquals(agency, detail.agencyGroup)
+            assertEquals(articleId, item.id)
             assertEquals(item.id, detail.id)
+            assertEquals("articles/$articleId.json", item.articlePath)
+            assertEquals(item.articlePath, detail.articlePath)
+            assertEquals(source, item.source)
             assertEquals(source, detail.source)
             assertEquals(category, item.rawCategory)
             assertEquals(category, detail.rawCategory)
+            assertEquals("$agency text", detail.contentText)
             assertEquals("PDF", detail.attachments.single().label)
         }
     }

@@ -15,7 +15,7 @@ from urllib.parse import urlsplit
 from uuid import NAMESPACE_URL, uuid5
 from xml.etree import ElementTree as ET
 
-from ..models import AGENCY_LABELS, EXTERNAL_AGENCIES, Article, canonical_url, iso_utc, parse_date
+from ..models import AGENCY_LABELS, EXTERNAL_AGENCIES, MEDIA_AGENCIES, Article, canonical_url, iso_utc, parse_date
 from ..notifiers.base import TRACK_LABELS as TRACK_NAMES, article_labels
 
 FEED_TITLE = "US Sanctions & Legislation Watch"
@@ -148,7 +148,8 @@ def _meta(item: dict, stage: str) -> str:
     for track in item["match_tracks"]:
         css = "china" if track == "CHINA_SANCTIONS" else "global"
         badges += f'<span class="{css}">{escape(TRACK_NAMES.get(track, track))}</span>'
-    date = parse_date(item["published_at"]).strftime("%Y-%m-%d %H:%M UTC")
+    stamp = item["published_at"]
+    date = stamp[:10] if stamp.endswith("T00:00:00Z") else parse_date(stamp).strftime("%Y-%m-%d %H:%M UTC")
     return f"{badges} <time>{date}</time>"
 
 
@@ -167,6 +168,8 @@ def _article_html(item: dict) -> str:
     metadata = item.get("source_metadata", {})
     if metadata.get("public_inspection") is True and (date := metadata.get("scheduled_publication_date")):
         heading += f"<p>联邦公报提前公示，预计正式刊登日期 {escape(date)}</p>"
+    elif metadata.get("previously_public_inspection") and (date := metadata.get("formal_publication_date")):
+        heading += f"<p>联邦公报正式刊登日期 {escape(date)}</p>"
     guide = "".join(
         f"<h2>{label}</h2><p>{escape(item[key])}</p>"
         for key, label in (("ai_summary_zh", "中文导读"), ("ai_reason_zh", "研判依据"))
@@ -187,13 +190,12 @@ def _article_html(item: dict) -> str:
             continue
         files += f'<p><a href="{escape(url)}">{escape(attachment["label"] or url)}</a></p>'
     external = item["agency_group"] in EXTERNAL_AGENCIES
-    original = "官方原文"
-    if external:
-        original = "WikIran 调查原文" if item["agency_group"] == "WIKIRAN" else "外媒原文"
+    original = {"WIKIRAN": "WikIran 调查原文", "KHARON": "Kharon 调查原文"}.get(
+        item["agency_group"], "外媒原文" if external else "官方原文")
     link = f'<a class="button" href="{escape(item["url"])}">打开{original} ↗</a>'
     heading_en = original
     notice = f"<p>此处收录节选，全文请查看{original}。</p>" if item["content_truncated"] else ""
-    if item.get("source_metadata", {}).get("paywalled") is True:
+    if item["agency_group"] in MEDIA_AGENCIES and metadata.get("paywalled") is True:
         heading_en = "外媒公开导语"
         notice = "<p>此处收录外媒官方RSS公开导语摘要，完整报道请打开原文链接。</p>"
     body = escape(item["content_text"]) or f"未获取到正文，请查看{original}或附件。"
@@ -298,7 +300,7 @@ class FeedBuilder:
         return old
 
     def publish(self, articles: Iterable[Article], *, now: datetime | None = None,
-                replace_index: bool = False) -> dict:
+                replace_index: bool = False, exclude_from_index: Iterable[str] = ()) -> dict:
         path = self.feed_dir / "index.json"
         old = self.read_index()
         by_id = {} if replace_index else {item["id"]: item for item in old.get("items", [])}
@@ -312,6 +314,8 @@ class FeedBuilder:
             changed |= _write_atomic(self.feed_dir / data["web_archive_path"], _article_html(data))
             by_id[article.id] = article.to_index_item()
 
+        for key in exclude_from_index:
+            by_id.pop(key, None)
         items = sorted(by_id.values(), key=lambda i: parse_date(i["published_at"]), reverse=True)[:INDEX_LIMIT]
         index = {
             "schema_version": 1,
@@ -329,3 +333,38 @@ class FeedBuilder:
         if index != old:
             write_json_atomic(path, index)
         return index
+
+    def merge_archives(self, base_dir: Path, local_dir: Path, changed_ids: Iterable[str]) -> dict:
+        """Replay a rejected CI commit onto the remote feed without reviving retired rows."""
+        base, local = FeedBuilder(base_dir), FeedBuilder(local_dir)
+        remote_index, local_index = self.read_index(), local.read_index()
+        before = {row["id"] for row in base.read_index().get("items", [])}
+        remote = {row["id"] for row in remote_index.get("items", [])}
+        incoming = {row["id"] for row in local_index["items"]}
+        removed = before - (remote & incoming)
+        if not self.base_web_url and not remote_index:
+            self.base_web_url = _web_root(local_index["base_web_url"])
+
+        updates = []
+        for key in sorted(set(changed_ids) | (incoming - before)):
+            item = local.load_article(key)
+            if key not in remote and key not in incoming:
+                removed.add(key)  # Permanently archive older hits outside the capped index.
+            if (self.feed_dir / item.article_path).is_file():
+                current = self.load_article(key)
+                old = base.load_article(key) if (base_dir / item.article_path).is_file() else None
+                # Prefer the formal text on either side. For other simultaneous edits
+                # keep the remote article, then carry over independent Chinese edits.
+                promote = (current.source_metadata.get("public_inspection") is True
+                           and item.source_metadata.get("previously_public_inspection") is True)
+                other = current
+                if current != old and not promote:
+                    item, other = current, item
+                for field in ("ai_title_zh", "ai_translation_zh", "ai_summary_zh",
+                              "ai_reason_zh", "china_focus_zh"):
+                    text = getattr(other, field)
+                    existing = getattr(item, field)
+                    if text and (not existing or (old and existing == getattr(old, field))):
+                        setattr(item, field, text)
+            updates.append(item)
+        return self.publish(updates, exclude_from_index=removed)

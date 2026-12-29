@@ -1,15 +1,13 @@
 """FinCEN advisories, enforcement actions and newsroom."""
 
 from collections.abc import Iterator
-from io import BytesIO
 import re
 from urllib.parse import urlsplit
 
 from bs4 import Tag
-from pypdf import PdfReader
 
 from ..models import Article
-from .base import BaseCollector, absolute_url, clean_text, pdf_links, soup
+from .base import BaseCollector, ROW_DATE, absolute_url, clean_text, extract_pdf_text, pdf_links, row_date, soup
 
 URLS = {
     "fincen_advisories": "https://www.fincen.gov/resources/advisoriesbulletinsfact-sheets",
@@ -17,6 +15,9 @@ URLS = {
     "fincen_press": "https://www.fincen.gov/news",
 }
 NEWS_BYTES = 300 * 1024
+# A 1.47 MB preamble can precede the first news article. Allow 4 × 384 KiB
+# for locating it, but still stop after 300 KiB of the actual listing.
+NEWS_PREFIX_BYTES = 384 * 1024
 GENERIC_LINK = re.compile(r"(?:(?:view|download) )?(?:\[?pdf\]?|document)", re.I)
 LANGUAGE = (
     r"Spanish|Español|French|Français|Portuguese|Português|Arabic|Russian|"
@@ -29,22 +30,6 @@ TRANSLATION = re.compile(
     rf"(?:^|[\(\[:-]\s*|\bin\s+)(?:{LANGUAGE})(?:\s*[\]\)]|$)|"
     rf"\b(?:{LANGUAGE}) (?:Version|Translation|Language)\b", re.I,
 )
-DATE = re.compile(
-    r"\b(?:\d{4}-\d{2}-\d{2}|\d{1,2}/\d{1,2}/\d{4}|"
-    r"(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.? \d{1,2},? \d{4})\b",
-    re.I,
-)
-
-
-def _date(row: Tag) -> str:
-    stamp = row.select_one("time[datetime], [content][property*='date']")
-    if stamp:
-        return stamp.get("datetime") or stamp.get("content")
-    text = " ".join(row.stripped_strings)
-    match = DATE.search(" ".join(text.split()))
-    if not match:
-        return ""
-    return re.sub(r"(\d) (\d{4})$", r"\1, \2", match[0].replace(".", ""))
 
 
 def _advisory_title(row: Tag, link: Tag, title: str) -> str:
@@ -60,7 +45,7 @@ def _advisory_title(row: Tag, link: Tag, title: str) -> str:
         if cell is own_cell or cell.select_one("time"):
             continue
         text = cell.get_text(" ", strip=True)
-        if (text and not DATE.fullmatch(text) and not GENERIC_LINK.fullmatch(text)
+        if (text and not ROW_DATE.fullmatch(text) and not GENERIC_LINK.fullmatch(text)
                 and not TRANSLATION.search(text)):
             descriptions.append(text)
     description = max(descriptions, key=len, default="")
@@ -85,7 +70,7 @@ def _title_link(row: Tag, base: str) -> tuple[str, str]:
     title = title_node.get_text(" ", strip=True)
     if not title or GENERIC_LINK.fullmatch(title):
         cells = [cell.get_text(" ", strip=True) for cell in row.select("td")]
-        title = max((s for s in cells if not DATE.fullmatch(s)), key=len, default=title)
+        title = max((s for s in cells if not ROW_DATE.fullmatch(s)), key=len, default=title)
     if base == URLS["fincen_advisories"]:
         title = _advisory_title(row, link, title)
     return title, absolute_url(base, link["href"])
@@ -97,14 +82,15 @@ class FinCENCollector(BaseCollector):
     def collect_source(self, source: str) -> Iterator[Article]:
         base = URLS[source]
         if source == "fincen_press":
-            prefix = self.get_prefix(base, NEWS_BYTES, marker=b"fincen-news-article")
+            prefix = self.get_prefix(base, NEWS_PREFIX_BYTES, marker=b"fincen-news-article",
+                                     content_limit=NEWS_BYTES)
             rows = soup(prefix.decode("utf-8", "ignore")).select(".fincen-news-article")
         else:
             rows = soup(self.get(base).text).select("tbody tr")
 
         for row in rows:
             try:
-                date = _date(row)
+                date = row_date(row)
                 if not self.in_window(date):
                     continue
                 title, url = _title_link(row, base)
@@ -146,8 +132,7 @@ class FinCENCollector(BaseCollector):
         for pdf_url in files:
             try:
                 data = downloaded[pdf_url] if pdf_url in downloaded else self.get(pdf_url).content
-                pdf = PdfReader(BytesIO(data))
-                parts.extend(page.extract_text().strip() for page in pdf.pages)
+                parts.append(extract_pdf_text(data, max_chars=self.settings.rules["general"]["max_content_chars"]))
             except Exception as exc:
                 # Retain the official link even for inaccessible or scanned documents.
                 self.warn(source, exc)

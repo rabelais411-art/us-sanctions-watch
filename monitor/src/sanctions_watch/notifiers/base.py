@@ -3,14 +3,18 @@
 from __future__ import annotations
 
 import os
+import re
 from abc import ABC, abstractmethod
 from collections.abc import Mapping
 from dataclasses import dataclass, field
+from functools import lru_cache
 from urllib.parse import urlsplit
 
 import httpx
 
-from ..models import EXTERNAL_AGENCIES, Article
+from ..classifier.rules_engine import _CHINESE_BANK, _CHINESE_COMPANY, _ChinaSignals
+from ..config import Settings, load_config
+from ..models import EXTERNAL_AGENCIES, MEDIA_AGENCIES, OFFICIAL_AGENCIES, OSINT_AGENCIES, Article
 
 TRACK_LABELS = {
     "CHINA_SANCTIONS": "涉华焦点",
@@ -26,7 +30,45 @@ class ArticleLabels:
     focus: str
 
 
-def article_labels(article: Article | Mapping) -> ArticleLabels:
+@lru_cache(maxsize=1)
+def _default_signals() -> _ChinaSignals:
+    return _ChinaSignals(load_config(environ={}).rules)
+
+
+def is_incidental_china(article: Article | Mapping, settings: Settings | None = None) -> bool:
+    """Only suppress mentions when the review explicitly describes a group reference."""
+    item = vars(article) if isinstance(article, Article) else article
+    if item.get("agency_group") not in OFFICIAL_AGENCIES or not (
+        item.get("is_china_related") or "CHINA_SANCTIONS" in item.get("match_tracks", ())
+    ):
+        return False
+    focus = item.get("china_focus_zh") or ""
+    if not (re.search(r"未载明具体中国|未点名任何中国", focus)
+            and re.search(r"D\s*[:：]\s*5(?!\d)|国家组|并列", focus, re.I)):
+        return False
+    signals = _ChinaSignals(settings.rules) if settings else _default_signals()
+    headline = signals.mask(f"{item.get('title', '')}\n{item.get('ai_title_zh', '')}")
+    if re.search(r"中国|涉华|对华|中资|中企|香港|澳门|新疆|北京|上海|深圳|广州", headline):
+        return False
+    if any(pattern.search(headline) for pattern in signals.standard):
+        return False
+    # Full articles and older index rows expose different amounts of evidence.
+    evidence = "\n".join((headline, item.get("raw_category", ""),
+                          item.get("content_text") or item.get("content_excerpt", ""),
+                          *item.get("matched_rules", ())))
+    return not any(pattern.search(evidence)
+                   for pattern in (*signals.precise, _CHINESE_COMPANY, _CHINESE_BANK))
+
+
+def _is_removal(item: Mapping) -> bool:
+    en = item.get("title", "")
+    zh = item.get("ai_title_zh", "")
+    return bool((re.search(r"\b(?:removal of|removed from|delist(?:s|ed|ings?)?|unblocking)\b", en, re.I)
+                 and not re.search(r"\b(?:additions?|designations? and)\b", en, re.I))
+                or (re.search(r"移出|移除|解除封锁", zh) and not re.search(r"列入|增列", zh)))
+
+
+def article_labels(article: Article | Mapping, settings: Settings | None = None) -> ArticleLabels:
     """Use the same badges for notifications, full articles and legacy index rows."""
     item = vars(article) if isinstance(article, Article) else article
     matched = item["match_tracks"]
@@ -37,9 +79,9 @@ def article_labels(article: Article | Mapping) -> ArticleLabels:
     focus = ""
     if item.get("is_china_related") or "CHINA_SANCTIONS" in matched:
         group = item.get("agency_group")
-        if group == "WIKIRAN":
+        if group in OSINT_AGENCIES:
             prefix = "🕵️【开源调查·涉华】"
-        elif group in EXTERNAL_AGENCIES:
+        elif group in MEDIA_AGENCIES:
             prefix = "📰【外媒·涉华】"
         else:
             prefix = "🔴【涉华】"
@@ -49,13 +91,21 @@ def article_labels(article: Article | Mapping) -> ArticleLabels:
         prefix = "🌐【全球制裁·管制】"
     else:
         prefix = "📌【合规提示】"
+    if _is_removal(item):
+        prefix += "【清单移除】"
+    if is_incidental_china(item, settings):
+        prefix += "【附带提及】"
+    if item.get("source_metadata", {}).get("public_inspection") or "提前公示" in item.get("raw_category", ""):
+        prefix += "【提前公示】"
     return ArticleLabels(prefix + stage, stage, focus)
 
 
 def original_label(article: Article) -> str:
     if article.agency_group == "WIKIRAN":
         return "打开 WikIran 调查原文"
-    if article.agency_group in EXTERNAL_AGENCIES:
+    if article.agency_group == "KHARON":
+        return "打开 Kharon 调查原文"
+    if article.agency_group in MEDIA_AGENCIES:
         return "打开外媒原文"
     return "打开官方原文"
 

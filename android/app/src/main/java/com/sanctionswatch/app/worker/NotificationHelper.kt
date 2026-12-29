@@ -16,6 +16,7 @@ import com.sanctionswatch.app.R
 import com.sanctionswatch.app.data.remote.FeedIndexItemDto
 import com.sanctionswatch.app.ui.MainActivity
 import com.sanctionswatch.app.ui.agencyLabel
+import com.sanctionswatch.app.ui.chinaPrefixRes
 import com.sanctionswatch.app.ui.legislativeStageName
 import com.sanctionswatch.app.ui.trackLabel
 
@@ -62,7 +63,7 @@ object NotificationHelper {
             item.agencyGroup, item.legislativeStage, item.legislativeStageLabel,
         )
         val staged = if (stage == null) headline else context.getString(R.string.notification_stage, stage, headline)
-        return if (item.isChinaRelated) context.getString(R.string.notification_china, staged) else staged
+        return if (item.isChinaRelated) context.getString(chinaPrefixRes(item.agencyGroup), staged) else staged
     }
 
     private fun body(item: FeedIndexItemDto): String =

@@ -10,7 +10,7 @@ from email.message import EmailMessage
 from email.utils import formatdate, make_msgid
 from html import escape
 
-from ..models import Article, canonical_url
+from ..models import EXTERNAL_AGENCIES, Article, canonical_url
 from .base import Notifier, TRACK_LABELS, article_labels, inspection_notice, original_label, web_url
 
 
@@ -88,8 +88,9 @@ def _bodies(article: Article, text: str, attached: bool, base_web_url: str = "")
     html.append(f'<h3>{heading}</h3><div lang="en" style="white-space:pre-wrap">{escape(body)}</div>')
     files = [(f["label"] or "附件", f["url"]) for f in article.attachments if web_url(f["url"])]
     if files:
-        plain.append("官方附件")
-        html.append("<h3>官方附件</h3><ul>")
+        heading = "原文附件" if article.agency_group in EXTERNAL_AGENCIES else "官方附件"
+        plain.append(heading)
+        html.append(f"<h3>{heading}</h3><ul>")
         for label, url in files:
             plain.append(f"{label}\n{url}")
             html.append(f'<li><a href="{escape(url)}">{escape(label)}</a></li>')

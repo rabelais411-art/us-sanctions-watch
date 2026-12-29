@@ -12,31 +12,47 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 AGENCY_LABELS = {
     "CONGRESS": "美国国会",
+    "WHITEHOUSE": "白宫 / 总统令",
     "OFAC": "财政部 OFAC",
     "FINCEN": "财政部 FinCEN",
     "STATE": "美国国务院",
     "DOD": "美国国防部",
     "COMMERCE": "商务部 / BIS",
+    "DOJ": "美国司法部 / NSD",
     "DHS": "国土安全部 / UFLPA",
+    "FCC": "联邦通信委员会",
     "WIKIRAN": "WikIran 调查",
+    "KHARON": "Kharon 制裁情报",
     "FT": "金融时报 FT",
     "NYT": "纽约时报 NYT",
 }
-OFFICIAL_AGENCIES = frozenset({"CONGRESS", "OFAC", "FINCEN", "STATE", "DOD", "COMMERCE", "DHS"})
-EXTERNAL_AGENCIES = frozenset({"WIKIRAN", "FT", "NYT"})
+AGENCY_SHORT_LABELS = {
+    "CONGRESS": "国会", "WHITEHOUSE": "白宫", "OFAC": "OFAC", "FINCEN": "FinCEN",
+    "STATE": "国务院", "DOD": "国防部", "COMMERCE": "BIS", "DOJ": "司法部",
+    "DHS": "国土部", "FCC": "FCC", "WIKIRAN": "WikIran", "KHARON": "Kharon",
+    "FT": "FT", "NYT": "NYT",
+}
+OSINT_AGENCIES = frozenset({"WIKIRAN", "KHARON"})
+MEDIA_AGENCIES = frozenset({"FT", "NYT"})
+EXTERNAL_AGENCIES = OSINT_AGENCIES | MEDIA_AGENCIES
+OFFICIAL_AGENCIES = frozenset(AGENCY_LABELS) - EXTERNAL_AGENCIES
 FR_AGENCIES = {
+    "executive-office-of-the-president": "WHITEHOUSE",
     "foreign-assets-control-office": "OFAC",
     "investment-security-office": "OFAC",
     "financial-crimes-enforcement-network": "FINCEN",
     "state-department": "STATE",
     "defense-department": "DOD",
     "industry-and-security-bureau": "COMMERCE",
+    "justice-department": "DOJ",
     "u-s-customs-and-border-protection": "DHS",
     "homeland-security-department": "DHS",
+    "federal-communications-commission": "FCC",
     "commerce-department": "COMMERCE",
 }
 # source -> (rules.yaml key, agency, stable filename prefix)
 _SOURCES = {
+    "whitehouse_rss": ("whitehouse_rss", "WHITEHOUSE", "whitehouse"),
     "ofac_recent": ("ofac_recent", "OFAC", "ofac"),
     "treasury_press": ("treasury_press", "OFAC", "treasury"),
     "fincen_advisories": ("fincen", "FINCEN", "fincen-advisories"),
@@ -45,11 +61,13 @@ _SOURCES = {
     "state_rss": ("state_rss", "STATE", "state"),
     "dod_rss": ("dod_rss", "DOD", "dod"),
     "bis_news": ("bis_news", "COMMERCE", "bis"),
+    "doj_news": ("doj_news", "DOJ", "doj"),
     "federal_register": ("federal_register", None, "fr"),
     "govinfo_bills": ("congress", "CONGRESS", "govinfo"),
     "govinfo_plaw": ("congress", "CONGRESS", "govinfo-plaw"),
     "congress_api": ("congress", "CONGRESS", "congress"),
     "wikiran": ("wikiran", "WIKIRAN", "wikiran"),
+    "kharon_rss": ("kharon_rss", "KHARON", "kharon"),
     "ft_rss": ("ft_rss", "FT", "ft"),
     "nyt_rss": ("nyt_rss", "NYT", "nyt"),
     "nyt_api": ("nyt_rss", "NYT", "nyt-api"),

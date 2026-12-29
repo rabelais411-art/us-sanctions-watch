@@ -41,6 +41,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: monitor/pyproject.toml
       - name: Install monitor package
         run: python -m pip install "./monitor[tls]" || python -m pip install ./monitor
       - uses: actions/configure-pages@v5
@@ -93,16 +95,45 @@ jobs:
           if git diff --cached --quiet -- data/ feed/; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Update sanctions feed and delivery state"
           for attempt in 1 2 3; do
-            if git push origin "HEAD:$GITHUB_REF"; then
-              break
-            fi
-            if [[ "$attempt" -eq 3 ]]; then
-              exit 1
-            fi
+            git commit -m "Update sanctions feed and delivery state"
+            if git push origin "HEAD:$GITHUB_REF"; then exit 0; fi
+            if [[ "$attempt" -eq 3 ]]; then exit 1; fi
             sleep $((attempt * 2))
-            git pull --rebase -X theirs origin "${GITHUB_REF#refs/heads/}"
+            backup=$(mktemp -d)
+            mkdir -p "$backup/data"
+            if [[ -d data ]]; then cp -a data/. "$backup/data/"; fi
+            if git cat-file -e HEAD^:data/health.json 2>/dev/null; then
+              git show HEAD^:data/health.json > "$backup/data/health_base.json"
+            fi
+            git fetch origin "$GITHUB_REF"
+            # Keep the rejected feed delta and its base for a three-way merge.
+            if ! git diff --quiet HEAD^ HEAD -- feed/; then
+              cp -a feed "$backup/feed"
+              if git cat-file -e HEAD^:feed 2>/dev/null; then
+                mkdir "$backup/base"
+                git archive HEAD^ feed/ | tar -x -C "$backup/base"
+              fi
+              git diff --name-only --diff-filter=AM HEAD^ HEAD -- 'feed/articles/*.json' 'feed/web/*.html' > "$backup/changes"
+            fi
+            git reset --hard FETCH_HEAD
+            sanctions-watch --state-dir data --merge-state-from "$backup/data"
+            if [[ -f "$backup/changes" ]]; then
+              python - "$backup" <<'PY'
+          import sys
+          from pathlib import Path
+          from sanctions_watch.publisher.feed_builder import FeedBuilder
+
+          backup = Path(sys.argv[1])
+          changed = (backup / "changes").read_text().splitlines()
+          FeedBuilder("feed").merge_archives(backup / "base/feed", backup / "feed",
+                                              {Path(path).stem for path in changed})
+          PY
+            fi
+            for directory in data feed; do
+              if [[ -d "$directory" ]]; then git add -A -- "$directory/"; fi
+            done
+            if git diff --cached --quiet -- data/ feed/; then exit 0; fi
           done
       - uses: actions/upload-pages-artifact@v4
         if: steps.commit.outputs.publish == 'true'
@@ -139,6 +170,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: monitor/pyproject.toml
       - run: python -m pip install ./monitor
       - name: Deliver pending notifications
         shell: bash
@@ -167,10 +200,19 @@ jobs:
           if git diff --cached --quiet -- data/; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Record sanctions delivery receipts"
           for attempt in 1 2 3; do
+            git commit -m "Record sanctions delivery receipts"
             if git push origin "HEAD:$GITHUB_REF"; then exit 0; fi
+            if [[ "$attempt" -eq 3 ]]; then exit 1; fi
             sleep $((attempt * 2))
-            git pull --rebase -X theirs origin "${GITHUB_REF#refs/heads/}"
+            backup=$(mktemp -d)
+            cp -a data "$backup/data"
+            if git cat-file -e HEAD^:data/health.json 2>/dev/null; then
+              git show HEAD^:data/health.json > "$backup/data/health_base.json"
+            fi
+            git fetch origin "$GITHUB_REF"
+            git reset --hard FETCH_HEAD
+            sanctions-watch --state-dir data --merge-state-from "$backup/data"
+            if [[ -d data ]]; then git add -A -- data/; fi
+            if git diff --cached --quiet -- data/; then exit 0; fi
           done
-          git push origin "HEAD:$GITHUB_REF"

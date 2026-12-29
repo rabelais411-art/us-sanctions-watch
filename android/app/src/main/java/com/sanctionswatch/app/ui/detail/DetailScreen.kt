@@ -96,6 +96,7 @@ import com.sanctionswatch.app.data.local.ArticleEntity
 import com.sanctionswatch.app.data.prefs.SettingsRepository
 import com.sanctionswatch.app.data.repository.SanctionsRepository
 import com.sanctionswatch.app.ui.agencyLabel
+import com.sanctionswatch.app.ui.chinaPrefixRes
 import com.sanctionswatch.app.ui.feed.ArticleBadges
 import com.sanctionswatch.app.ui.formatPublication
 import com.sanctionswatch.app.ui.isPublicInspection
@@ -690,7 +691,7 @@ private fun Context.shareArticle(article: ArticleEntity, baseUrl: String) {
     val url = webUrl(article.url) ?: return message(R.string.detail_link_error)
     val title = article.aiTitleZh.ifBlank { article.title }
     val headline = if (article.isChinaRelated || CHINA_SANCTIONS in article.matchTracks) {
-        getString(R.string.notification_china, title)
+        getString(chinaPrefixRes(article.agencyGroup), title)
     } else title
     val stage = legislativeStageName(article.agencyGroup, article.legislativeStage, article.legislativeStageLabel)
         ?: article.legislativeStageLabel.ifBlank { article.legislativeStage }

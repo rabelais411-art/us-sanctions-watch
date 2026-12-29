@@ -405,13 +405,13 @@ def test_default_silent_cards_official_mentions_and_opt_in(settings):
         engine.classify(official)
         assert channel.send(official).sent and requests[-1]["at"] == {"isAtAll": True}
         assert requests[-1]["markdown"]["title"].startswith("🔴【涉华】")
-        assert "🏛️ 打开美国官方原文" in requests[-1]["markdown"]["text"]
+        assert "🏛️ 打开官方原文" in requests[-1]["markdown"]["text"]
         override = DingTalkNotifier(environ=env, client=client,
                                     dingtalk_config=dict(config, mention_external_sources=True))
         assert override.send(item).sent and requests[-1]["at"]["isAtAll"]
 
 
-def test_weekly_sections_and_eleven_web_filters(settings, tmp_path):
+def test_weekly_sections_and_agency_web_filters(settings, tmp_path):
     assert OFFICIAL_AGENCIES.isdisjoint(EXTERNAL_AGENCIES)
     assert set(AGENCY_LABELS) == OFFICIAL_AGENCIES | EXTERNAL_AGENCIES
     items = [story("ofac_recent", "China sanctions bulletin"), story("wikiran", "China shadow fleet"),
@@ -429,7 +429,7 @@ def test_weekly_sections_and_eleven_web_filters(settings, tmp_path):
     assert all(item.title in reports and item.title not in official for item in items[1:])
     FeedBuilder(tmp_path, BASE).publish(items, now=NOW)
     page = BeautifulSoup((tmp_path / "index.html").read_text("utf-8"), "html.parser")
-    assert len(page.select('input[type=radio][name=agency]')) == 11
+    assert len(page.select('input[type=radio][name=agency]')) == 15
     for item in items:
         page = BeautifulSoup((tmp_path / item.web_archive_path).read_text("utf-8"), "html.parser")
         link = page.select_one("a.button")

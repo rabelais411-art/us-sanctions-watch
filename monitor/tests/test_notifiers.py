@@ -226,7 +226,7 @@ def test_dingtalk_bilingual_layout_and_multiline_escaping(entry):
     entry.ai_title_zh = "涉华制裁 H.R. 42"
     entry.ai_translation_zh = "第一条：*受限* & <实体>。\r\n\r\n# 第二条\n1. [链接](https://bad.test)"
     message = json.loads(webhook_request(DingTalkNotifier, entry))["markdown"]
-    assert message["title"] == f"🔴【涉华】 {entry.ai_title_zh}"
+    assert message["title"] == f"🔴【涉华】 OFAC · {entry.ai_title_zh}"
     body = message["text"]
     assert body.startswith(f"### 🔴【涉华】 {entry.ai_title_zh}\n\n")
     order = [r"原标题：PRC sanctions \<alert\>", entry.agency_label, entry.published_at,
@@ -247,7 +247,7 @@ def test_dingtalk_budget_includes_json_escapes_and_complete_links(entry, unit):
     raw = webhook_request(DingTalkNotifier, entry)
     assert len(raw) <= 16_000
     message = json.loads(raw)["markdown"]
-    assert message["title"] == ("🔴【涉华】 " + entry.ai_title_zh)[:240]
+    assert message["title"] == ("🔴【涉华】 OFAC · " + entry.ai_title_zh)[:240]
     body = message["text"]
     assert entry.ai_title_zh in body and entry.ai_summary_zh in body
     assert "首段。\n\n第二段。" in body and "末段。" not in body and "�" not in body

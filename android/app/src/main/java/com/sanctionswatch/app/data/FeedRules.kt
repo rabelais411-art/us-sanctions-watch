@@ -1,11 +1,17 @@
 package com.sanctionswatch.app.data
 
 import com.sanctionswatch.app.data.remote.FeedIndexItemDto
+import java.net.URLEncoder
 import java.util.Locale
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
-val AGENCIES = listOf("CONGRESS", "OFAC", "FINCEN", "STATE", "DOD", "COMMERCE", "DHS", "WIKIRAN", "FT", "NYT")
-val EXTERNAL_AGENCIES = setOf("WIKIRAN", "FT", "NYT")
+val AGENCIES = listOf(
+    "CONGRESS", "WHITEHOUSE", "OFAC", "FINCEN", "STATE", "DOD", "COMMERCE",
+    "DOJ", "DHS", "FCC", "WIKIRAN", "KHARON", "FT", "NYT",
+)
+val OSINT_AGENCIES = setOf("WIKIRAN", "KHARON")
+val MEDIA_AGENCIES = setOf("FT", "NYT")
+val EXTERNAL_AGENCIES = OSINT_AGENCIES + MEDIA_AGENCIES
 const val CHINA_SANCTIONS = "CHINA_SANCTIONS"
 val TRACKS = listOf(CHINA_SANCTIONS, "GLOBAL_SANCTIONS_CONTROL", "GLOBAL_SANCTIONS_GUIDANCE")
 
@@ -13,17 +19,30 @@ fun matchesTrack(tracks: List<String>, filter: String?, isChinaRelated: Boolean 
     filter == null || filter in tracks || (filter == "CHINA_SANCTIONS" && isChinaRelated)
 
 private val spaces = Regex("\\s+")
-private val trackingKeys = setOf("fbclid", "gclid", "msclkid", "mc_cid", "mc_eid")
+private val trackingKeys = setOf("fbclid", "gclid", "msclkid", "mc_cid", "mc_eid", "_ga")
 
-private fun canonicalUrl(value: String): String {
+// Match urllib.parse.urlencode, including spaces, asterisks and tildes.
+private fun encodeQueryPart(value: String): String =
+    URLEncoder.encode(value, "UTF-8").replace("*", "%2A").replace("%7E", "~")
+
+internal fun canonicalUrl(value: String): String {
     val url = value.toHttpUrlOrNull() ?: return value.trimEnd('/')
-    val builder = url.newBuilder().fragment(null).encodedPath(url.encodedPath.trimEnd('/').ifEmpty { "/" })
-    url.queryParameterNames.forEach { key ->
-        if (key.startsWith("utm_", ignoreCase = true) || key.lowercase(Locale.ROOT) in trackingKeys) {
-            builder.removeAllQueryParameters(key)
-        }
+    val ft = url.host == "ft.com" || url.host.endsWith(".ft.com")
+    val builder = url.newBuilder().fragment(null).query(null)
+        .encodedPath(url.encodedPath.trimEnd('/').ifEmpty { "/" })
+    val params = (0 until url.querySize).mapNotNull { index ->
+        val key = url.queryParameterName(index)
+        val lower = key.lowercase(Locale.ROOT)
+        val parameter = url.queryParameterValue(index)
+        if (lower in trackingKeys || lower.startsWith("utm_") || (ft && lower.startsWith("syn-")) ||
+            (key.isEmpty() && parameter == null)
+        ) null else key to parameter.orEmpty()
     }
-    return builder.build().toString()
+    for ((key, parameter) in params.sortedWith(compareBy({ it.first }, { it.second }))) {
+        builder.addEncodedQueryParameter(encodeQueryPart(key), encodeQueryPart(parameter))
+    }
+    // HttpUrl always inserts a slash for an empty path. Python strips it from the comparison key.
+    return builder.build().toString().removeSuffix("/").replaceFirst("/?", "?")
 }
 
 private fun FeedIndexItemDto.titleKey(): String =

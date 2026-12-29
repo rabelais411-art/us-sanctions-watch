@@ -13,6 +13,7 @@ from .models import SOURCE_CONFIG
 from .notifiers import NotificationOutcome, build_notifiers
 from .notifiers.base import TRACK_LABELS, article_labels
 from .pipeline import notify_pending, repair_feed, run_pipeline, run_weekly_digest, select_sources
+from .publisher.state_store import SourceHealthStore, StateStore
 
 
 def _nonnegative(value: str) -> int:
@@ -44,6 +45,8 @@ def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="sanctions-watch", description="美国制裁与立法动态监测")
     parser.add_argument("--config", type=Path, help="规则 YAML 文件，默认 config/rules.yaml")
     parser.add_argument("--state-dir", type=Path, default=Path("data"), help="去重及通道记录目录")
+    parser.add_argument("--merge-state-from", type=Path, metavar="DIR",
+                        help="仅合并另一目录的去重状态、通道回执和健康记录")
     parser.add_argument("--feed-dir", type=Path, default=Path("feed"), help="静态站点输出目录")
     parser.add_argument("--base-web-url", default=os.getenv("FEED_BASE_WEB_URL", ""),
                         help="云端阅读页所在的站点根地址")
@@ -92,6 +95,12 @@ def _deliveries(outcomes: list[NotificationOutcome]) -> int:
 def main(argv: Sequence[str] | None = None) -> int:
     parser = _parser()
     args = parser.parse_args(argv)
+    if args.merge_state_from is not None:
+        if any((args.notify_only, args.no_notify, args.dry_run, args.repair_feed,
+                args.weekly_digest, args.test_notify)):
+            parser.error("--merge-state-from 不能和其他运行模式同时使用")
+        if not args.merge_state_from.is_dir():
+            parser.error("--merge-state-from 需要一个已存在的状态目录")
     if args.notify_only and (args.dry_run or args.no_notify or args.repair_feed or args.test_notify
                              or args.weekly_digest):
         parser.error("--notify-only 不能和其他运行模式同时使用")
@@ -100,6 +109,17 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.test_notify and (args.no_notify or args.dry_run or args.repair_feed):
         parser.error("连通性测试需要发送消息，不能和禁止发送的选项同时使用")
     try:
+        if args.merge_state_from is not None:
+            state = StateStore(args.state_dir)
+            health = SourceHealthStore(args.state_dir)
+            changed_state = state.merge_from(args.merge_state_from)
+            changed_health = health.merge_from(args.merge_state_from)
+            if changed_state:
+                state.save()
+            if changed_health:
+                health.save()
+            print("状态合并完成")
+            return 0
         path = args.config
         if path is None and Path("config/rules.yaml").is_file():
             path = Path("config/rules.yaml")

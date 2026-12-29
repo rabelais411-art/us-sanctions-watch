@@ -1,4 +1,4 @@
-# 美国制裁动态监测：双通道分源筛选规则配置
+# 美国制裁动态监测 v2.5.0 分源三轨筛选规则
 # 修改本文件无需改动代码即可调整筛选词典与策略
 
 general:
@@ -27,6 +27,14 @@ fincen_domestic_routine_patterns:
   - "\\bhemp-related\\b"
   - "\\bwhistleblower award(?:s)?\\b"
   - "\\bgeographic targeting order(?:s)?\\b.*\\breal estate\\b"
+  - '\bidentity[ -]related suspicious activit(?:y|ies)\b'
+  - '\bcheck fraud\b'
+  - '\bmail theft\b'
+  - '\belder financial exploitation\b'
+  - '\bhealth[ -]?care fraud\b'
+  - '\bhuman trafficking\b'
+  - '\bhuman smuggling\b'
+  - '\bchild sexual exploitation\b'
 
 # 负向排除词（命中这些短语时不计作"China"涉华信号）
 negative_china_phrases:
@@ -211,7 +219,8 @@ guidance_alert_signals:
     - "\\bexport control(?:s)?\\b"
     - "\\bexport administration regulations\\b"
     - "\\bentity list\\b"
-    - "\\bevasion\\b"
+    - '\b(?:sanctions?|export(?: controls?)?|embargo|customs|tariff)\s+evasion\b'
+    - '\bevad(?:e[ds]?|ing)\s+(?:u\.?s\.?\s+|international\s+|economic\s+|financial\s+)?(?:sanctions?|export controls?|embargo(?:es)?)\b'
     - "\\bterrorist financing\\b"
     - "\\bproliferation\\b"
     - "\\bsection 311\\b"
@@ -220,6 +229,10 @@ guidance_alert_signals:
 
 # 分源行为微调
 sources:
+  whitehouse_rss:
+    enabled: true
+    rss_url: "https://www.whitehouse.gov/presidential-actions/feed/"
+    max_items_per_run: 25
   ofac_recent:
     enabled: true
     # OFAC本身即制裁机关：regulations-and-guidance栏目一律命中通道B；正文涉华即命中通道A
@@ -243,19 +256,29 @@ sources:
     max_items_per_run: 25
   bis_news:
     enabled: true
+    first_timeout_seconds: 8.0
+    fallback_timeout_seconds: 10.0
+    max_items_per_run: 30
+  doj_news:
+    enabled: true
+    nsd_url: "https://www.justice.gov/nsd/nsd-news"
+    rss_url: "https://www.justice.gov/news/rss?type[0]=press_release&m=1"
     max_items_per_run: 30
   federal_register:
     enabled: true
     include_public_inspection: true
     agencies:
+      - "executive-office-of-the-president"
       - "foreign-assets-control-office"
       - "investment-security-office"
       - "financial-crimes-enforcement-network"
       - "state-department"
       - "defense-department"
       - "industry-and-security-bureau"
+      - "justice-department"
       - "u-s-customs-and-border-protection"
       - "homeland-security-department"
+      - "federal-communications-commission"
       - "commerce-department"
     max_items_per_run: 80
   congress:
@@ -275,6 +298,10 @@ sources:
       - "https://wikiran.org/search?tabType=articles"
       - "https://wikiran.org/leaks"
     max_items_per_run: 15
+  kharon_rss:
+    enabled: true
+    rss_url: "https://www.kharon.com/brief/rss.xml"
+    max_items_per_run: 25
   ft_rss:
     enabled: true
     feed_urls:
@@ -312,6 +339,9 @@ llm_review:
   fail_open_on_high_confidence: true
   # 仅对需要复核的来源或灰区启用LLM过滤否决；高置信度OFAC/BIS/FinCEN提示始终保留并生成导读与译文
   allow_llm_drop_for_sources:
+    - "whitehouse_rss"
+    - "doj_news"
+    - "kharon_rss"
     - "govinfo_bills"
     - "govinfo_plaw"
     - "congress_api"
@@ -326,17 +356,20 @@ llm_review:
     - "nyt_rss"
     - "nyt_api"
 
-# 钉钉主力推送行为配置（v2.2）
+# 钉钉主力推送行为配置（v2.5.0）
 dingtalk:
   # 卡片详略：compact（决策速览卡，默认）或 full（完整译文长卡）
   card_mode: "compact"
   # 卡片载体：smart（默认：不@时用ActionCard独立底部按钮，触发@时自动切Markdown）或 markdown
   message_type: "smart"
-  # 强提醒范围：china_and_major_law（涉华+呈送总统/签署生效）| china_only | all | none
-  mention_policy: "china_and_major_law"
+  # 默认直接涉华或重大立法，另可选 china_and_major_law、china_only、all、none
+  mention_policy: "direct_china_and_major_law"
+  inline_translation_max_chars: 650
+  # 北京时间免打扰窗口，如 "22:00-07:00"，空字符串表示全天按策略提醒
+  quiet_hours_bj: ""
   # 未配置 DINGTALK_AT_MOBILES 时，命中强提醒策略是否自动 @所有人
   at_all_on_mention: true
-  # 外部开源调查与外媒渠道（WikIran / FT / NYT）默认用ActionCard按钮卡静默入群，不触发@所有人
+  # 外部开源调查与外媒渠道（WikIran / Kharon / FT / NYT）默认用ActionCard按钮卡静默入群，不触发@所有人
   mention_external_sources: false
   # 同轮非涉华且非国会立法的常规动态数 >= 此阈值时自动合并为1张合集卡（0表示关闭）
   burst_digest_threshold: 4

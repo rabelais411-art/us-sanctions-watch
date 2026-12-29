@@ -7,8 +7,10 @@
     <string name="detail_share">Share bilingual brief</string>
     <string name="detail_official">Open official source</string>
     <string name="detail_wikiran">Open WikIran investigation</string>
+    <string name="detail_kharon">Open Kharon investigation</string>
     <string name="detail_media">Open media source</string>
     <string name="detail_share_wikiran">WikIran investigation</string>
+    <string name="detail_share_kharon">Kharon investigation</string>
     <string name="detail_share_media">Media source</string>
     <string name="detail_media_lead">Only the public summary is included. Open the media source for the full report.</string>
     <string name="detail_inspection">Federal Register Public Inspection filing; links update upon formal publication</string>

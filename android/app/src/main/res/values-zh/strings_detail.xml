@@ -7,8 +7,10 @@
     <string name="detail_share">分享双语简报</string>
     <string name="detail_official">打开官方原文链接</string>
     <string name="detail_wikiran">打开 WikIran 调查原文</string>
+    <string name="detail_kharon">打开 Kharon 调查原文</string>
     <string name="detail_media">打开外媒原文链接</string>
     <string name="detail_share_wikiran">WikIran 调查原文</string>
+    <string name="detail_share_kharon">Kharon 调查原文</string>
     <string name="detail_share_media">外媒原文</string>
     <string name="detail_media_lead">仅收录外媒公开导语，完整报道请打开外媒原文链接。</string>
     <string name="detail_inspection">联邦公报提前公示文档，正式刊登后将自动更新为正式公报链接与附件</string>

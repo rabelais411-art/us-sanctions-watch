@@ -10,6 +10,7 @@ from collections.abc import Callable, Iterable, Iterator
 from contextlib import nullcontext
 from datetime import datetime, timedelta, timezone
 from html import unescape
+from io import BytesIO
 from itertools import islice
 from typing import Any
 from urllib.parse import urljoin, urlsplit
@@ -17,9 +18,10 @@ from xml.etree import ElementTree
 
 import httpx
 from bs4 import BeautifulSoup, Tag
+from pypdf import PdfReader
 
 from ..config import Settings, load_config
-from ..models import Article, SOURCE_CONFIG, deduplicate, iso_utc, parse_date, unique_articles
+from ..models import Article, SOURCE_CONFIG, canonical_url, deduplicate, iso_utc, parse_date, unique_articles
 
 logger = logging.getLogger(__name__)
 Fetch = Callable[..., httpx.Response | str | bytes | dict | list]
@@ -89,11 +91,52 @@ def pdf_links(root: Tag, base: str) -> list[dict[str, str]]:
     return list(links.values())
 
 
+def extract_pdf_text(data: bytes, *, max_bytes: int = 25_000_000, max_pages: int = 120,
+                     max_chars: int = 200_000) -> str:
+    """Bound parsing separately from the final article size, including page separators."""
+    if len(data) > max_bytes:
+        raise ValueError("PDF exceeds byte limit")
+    if max_pages <= 0 or max_chars <= 0:
+        return ""
+    parts = []
+    remaining = max_chars
+    for page in islice(PdfReader(BytesIO(data)).pages, max_pages):
+        text = (page.extract_text() or "").strip()
+        if not text:
+            continue
+        if parts:
+            remaining -= 2
+        parts.append(text[:remaining])
+        remaining -= len(text)
+        if remaining <= 2:
+            break
+    return "\n\n".join(parts)
+
+
+ROW_DATE = re.compile(
+    r"\b(?:\d{4}-\d{2}-\d{2}|\d{1,2}/\d{1,2}/\d{4}|"
+    r"(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.? \d{1,2},? \d{4})\b",
+    re.I,
+)
+
+
+def row_date(row: Tag) -> str:
+    """Read a dated FinCEN/DOJ listing row, preferring a machine-readable stamp."""
+    stamp = row.select_one("time[datetime], [content][property*='date']")
+    if stamp:
+        return stamp.get("datetime") or stamp.get("content")
+    text = " ".join(row.stripped_strings)
+    match = ROW_DATE.search(" ".join(text.split()))
+    if not match:
+        return ""
+    return re.sub(r"(\d) (\d{4})$", r"\1, \2", match[0].replace(".", ""))
+
+
 def clean_title(title: str) -> str:
     return " ".join(unescape(title).split())
 
 
-def rss_items(xml: bytes) -> Iterator[dict[str, str]]:
+def rss_items(xml: bytes) -> Iterator[dict[str, Any]]:
     try:
         root = ElementTree.fromstring(xml)
     except ElementTree.ParseError:
@@ -104,14 +147,16 @@ def rss_items(xml: bytes) -> Iterator[dict[str, str]]:
     for item in root.iter():
         if item.tag.rsplit("}", 1)[-1] != "item":
             continue
-        fields = {
-            node.tag.rsplit("}", 1)[-1]: "".join(node.itertext()).strip()
-            for node in item
-        }
-        if "title" in fields:
-            fields["title"] = clean_title(fields["title"])
+        fields: dict[str, Any] = {"categories": []}
         for node in item:
-            if node.tag.rsplit("}", 1)[-1] == "enclosure" and node.get("url"):
+            tag = node.tag.rsplit("}", 1)[-1]
+            value = "".join(node.itertext()).strip()
+            if tag == "categories":
+                continue
+            fields[tag] = clean_title(value) if tag == "title" else value
+            if tag == "category" and value:
+                fields["categories"].append(clean_title(value))
+            elif tag == "enclosure" and node.get("url"):
                 fields["enclosure"] = node.get("url")
                 fields["enclosure_type"] = node.get("type", "")
         yield fields
@@ -160,6 +205,11 @@ class BaseCollector(ABC):
     def source_config(self, source: str) -> dict:
         return self.settings.rules["sources"][SOURCE_CONFIG[source]]
 
+    def source_timeouts(self, source: str) -> dict[str, float]:
+        config = self.source_config(source)
+        return {key: config[key + "_seconds"] for key in ("first_timeout", "fallback_timeout")
+                if key + "_seconds" in config}
+
     def warn(self, source: str, exc: Exception) -> None:
         # URLs and response bodies can contain credentials.
         logger.warning("%s: %s", source, type(exc).__name__)
@@ -190,30 +240,52 @@ class BaseCollector(ABC):
             response.raise_for_status()
         return str(response.url), response.content
 
-    def get_prefix(self, url: str, byte_limit: int, *, marker: bytes = b"") -> bytes:
+    def get_prefix(self, url: str, byte_limit: int, *, marker: bytes = b"",
+                   content_limit: int | None = None) -> bytes:
         """Start at the opening tag containing marker, even if split across chunks."""
+        take = min(byte_limit, content_limit) if content_limit is not None else byte_limit
         stream = (nullcontext(self.get(url)) if self.fetch is not None
                   else self.client.stream("GET", url, follow_redirects=True))
         with stream as response:
             response.raise_for_status()
             buffer = bytearray()
             tail = b""
+            scan_remaining = max(4 * byte_limit, 1_048_576)
             # Use the incoming chunk boundaries. Rechunking may request data past the limit.
             for chunk in response.iter_bytes():
                 if marker:
+                    size = len(chunk)
                     chunk = tail + chunk
-                    pos = chunk.find(marker)
+                    pos = chunk.find(marker, 0, len(tail) + scan_remaining)
                     if pos < 0:
+                        scan_remaining -= size
+                        if scan_remaining <= 0:
+                            break
                         # Retain only a partial marker and room for its opening tag.
                         tail = chunk[-(len(marker) + 1024):]
                         continue
                     start = chunk.rfind(b"<", max(0, pos - 1024), pos)
                     chunk = chunk[start if start >= 0 else pos:]
                     marker = b""
-                buffer.extend(chunk[:byte_limit - len(buffer)])
-                if len(buffer) == byte_limit:
+                buffer.extend(chunk[:take - len(buffer)])
+                if len(buffer) == take:
                     break
             return bytes(buffer)
+
+    def public_detail(
+        self, url: str, selectors: tuple[str, ...], *, fallback_page: bool = False,
+    ) -> tuple[str, list[dict]]:
+        final_url, content = self.get_public(url, **self.source_timeouts(self.sources[0]))
+        page = soup(content)
+        for selector in selectors:
+            if body := page.select_one(selector):
+                break
+        else:
+            if not fallback_page:
+                return "", []
+            body = page
+        links = pdf_links(body, final_url)
+        return clean_text(body), links
 
     def in_window(self, value: Any) -> bool:
         try:
@@ -284,3 +356,60 @@ class BaseCollector(ABC):
         finally:
             self.client = original
         return deduplicate(articles)
+
+
+class FullTextRSSCollector(BaseCollector):
+    """Public articles with either inline WordPress content or a linked full text."""
+
+    native_prefix: str
+    detail_selectors: tuple[str, ...]
+    inline_content = True
+    fallback_page = False
+
+    def detail(self, url: str) -> tuple[str, list[dict]]:
+        return self.public_detail(url, self.detail_selectors, fallback_page=self.fallback_page)
+
+    def collect_source(self, source: str) -> Iterable[Article]:
+        feed_url, xml = self.get_public(self.source_config(source)["rss_url"], **self.source_timeouts(source))
+        for item in rss_items(xml):
+            try:
+                article = self._release(source, feed_url, item)
+            except Exception as exc:
+                self.warn(source, exc)
+                continue
+            if article is not None:
+                yield article
+
+    def _release(self, source: str, feed_url: str, item: dict) -> Article | None:
+        title = item.get("title")
+        date = item.get("pubDate") or item.get("date")
+        url = absolute_url(feed_url, item.get("link", ""))
+        if not title or not url or not self.in_window(date):
+            return None
+        embedded = item.get("encoded") if self.inline_content else None
+        body = soup(embedded or item.get("description", ""))
+        files = {link["url"]: link for link in pdf_links(body, url)}
+        enclosure = absolute_url(feed_url, item.get("enclosure", ""))
+        if enclosure and (urlsplit(enclosure).path.lower().endswith(".pdf")
+                          or item.get("enclosure_type", "").lower() == "application/pdf"):
+            files.setdefault(enclosure, {"url": enclosure, "label": "PDF"})
+        text = clean_text(body)
+        if not self.inline_content or 0 < len(text) < 240:
+            try:
+                detail, links = self.detail(url)
+                files.update((link["url"], link) for link in links)
+                if detail and (not self.inline_content or len(detail) > len(text)):
+                    text = detail
+            except Exception as exc:
+                self.warn(source, exc)
+        guid = item.get("guid", "")
+        metadata = {"guid": guid}
+        if self.inline_content:
+            metadata["creator"] = item.get("creator", "")
+        if item.get("categories") or not self.inline_content:
+            metadata["categories"] = item.get("categories", [])
+        return self.article(
+            source, title, url, date, content_text=text, attachments=list(files.values()),
+            native_id=f"{self.native_prefix}:{guid}" if guid else canonical_url(url),
+            raw_category=item.get("category", ""), source_metadata=metadata,
+        )

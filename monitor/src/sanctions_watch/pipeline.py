@@ -13,14 +13,15 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from .classifier import LLMReviewer, RulesEngine
-from .collectors import (BISCommerceCollector, CongressCollector, DoDCollector,
-                         FederalRegisterCollector, FinCENCollector, MediaCollector, OFACCollector,
-                         StateDepartmentCollector, WikIranCollector, collect_all)
+from .collectors import (BISCommerceCollector, CongressCollector, DoDCollector, DOJCollector,
+                         FederalRegisterCollector, FinCENCollector, KharonCollector, MediaCollector,
+                         OFACCollector, StateDepartmentCollector, WhiteHouseCollector, WikIranCollector,
+                         collect_all)
 from .collectors.base import clean_text, default_client, empty_or_social, soup
 from .collectors.congress import LAW_PACKAGE, PACKAGE, VERSION_STAGES, action_stage
 from .collectors.federal_register import primary_agency, strip_fr_boilerplate
 from .config import Settings
-from .models import (AGENCY_LABELS, FR_AGENCIES, Article, LEGISLATIVE_STAGES, SOURCE_CONFIG,
+from .models import (AGENCY_LABELS, FR_AGENCIES, MEDIA_AGENCIES, Article, LEGISLATIVE_STAGES, SOURCE_CONFIG,
                      RuleResult, deduplicate, parse_date)
 from .notifiers import DingTalkNotifier, NotificationOutcome, Notifier, build_notifiers
 from .publisher import FeedBuilder, SourceHealthStore, StateStore
@@ -160,7 +161,9 @@ def _send_pending(
             receipt("dingtalk", ids, outcome)
     if alerts:
         try:
-            outcome = ding.send_ops_alerts(alerts)
+            fr = health.failures.get("federal_register", {})
+            outcome = ding.send_ops_alerts(alerts, federal_register_down=bool(
+                fr.get("consecutive_failures") or not settings.rules["sources"]["federal_register"]["enabled"]))
         except Exception as exc:
             outcome = NotificationOutcome("dingtalk", failed=1, errors=[type(exc).__name__])
         result.outcomes.append(outcome)
@@ -219,9 +222,26 @@ def _upgrade_inspection(feed: FeedBuilder, store: StateStore, key: str, article:
     if article.attachments:
         old.attachments = article.attachments
     old.source_metadata.update(article.source_metadata)
-    old.source_metadata.update(public_inspection=False, previously_public_inspection=True)
+    old.source_metadata.update(public_inspection=False, previously_public_inspection=True,
+                               formal_publication_date=article.published_at[:10])
     store.update_fr_url(old)
     return old
+
+
+def _backfill_review(item: Article, reviewed: Article, decision: dict, *, promotion: bool = False) -> bool:
+    """Copy only useful new text, never a timeout fallback or an empty field."""
+    if decision["decision"] != "keep" or "未取得有效复核结果" in decision.get("reason_zh", ""):
+        return False
+    changed = False
+    for key in ("ai_title_zh", "ai_translation_zh", "ai_summary_zh", "ai_reason_zh", "china_focus_zh"):
+        value = getattr(reviewed, key)
+        previous = getattr(item, key)
+        if promotion and previous.strip() and key not in ("ai_reason_zh", "ai_translation_zh"):
+            continue
+        if value.strip() and value != previous:
+            setattr(item, key, value)
+            changed = True
+    return changed
 
 
 def run_pipeline(
@@ -263,7 +283,22 @@ def run_pipeline(
         if rules.matched:
             candidates.append((article, rules))
     result.candidates = len(candidates)
-    decisions, review = _review_batch(settings, candidates)
+    # Review copies of upgrades in the same batch for health accounting. They
+    # never enter hits or acquire new delivery records, even after a veto.
+    missing = [item for item in upgrades if settings.llm_api_key
+               and settings.rules["llm_review"]["enabled_when_api_key_present"]
+               and item.content_text.strip() and (not item.ai_translation_zh.strip()
+                                                   or "未取得有效复核结果" in item.ai_reason_zh)]
+    supplements = []
+    for item in missing:
+        copy = deepcopy(item)
+        rules = engine.classify(copy)
+        if not rules.matched and item.match_tracks:
+            rules = RuleResult(item.match_tracks, item.matched_rules, True, False)
+        supplements.append((copy, rules))
+    decisions, review = _review_batch(settings, candidates + supplements)
+    for item, (reviewed, _), decision in zip(missing, supplements, decisions[len(candidates):]):
+        _backfill_review(item, reviewed, decision, promotion=True)
     for (article, _), decision in zip(candidates, decisions):
         if decision["decision"] == "keep":
             if store.is_seen(article):
@@ -271,6 +306,9 @@ def run_pipeline(
                 continue
             store.record(article, now=now)
             result.hits.append(article)
+        elif (not dry_run and decision["decision"] == "drop" and review is not None
+              and article.id in review.llm_vetoed_ids):
+            store.record_veto(article, now=now)
 
     result.hits.sort(key=lambda a: a.published_at, reverse=True)
     if dry_run:
@@ -278,7 +316,7 @@ def run_pipeline(
 
     archive = result.hits + upgrades
     index = feed.publish(archive, now=now) if archive else feed.read_index()
-    if archive or store.path.exists():
+    if store.seen_ids or store.path.exists():
         store.save(now=now)
     if notifiers is None:
         notifiers = build_notifiers(settings, base_web_url=base_web_url or index.get("base_web_url", ""))
@@ -290,12 +328,15 @@ def run_pipeline(
     threshold = settings.rules["general"]["source_failure_alert_threshold"]
     ding = settings.rules["dingtalk"]
     alerts_enabled = ding["ops_alerts_enabled"] and "dingtalk" in active
+    source_configs = settings.rules["sources"]
     health.evaluate(checked, errors, review=review, threshold=threshold if alerts_enabled else None,
+                    source_configs=source_configs,
                     cooldown_hours=ding["ops_alert_cooldown_hours"], now=now)
     for source in sorted(checked.intersection(errors)):
         row = health.failures[source]
-        if row["consecutive_failures"] == threshold:
-            logger.warning("采集告警 %s 连续失败 %d 次，最近错误 %s", source, threshold, row["last_error"])
+        alert_at = source_configs[SOURCE_CONFIG[source]].get("failure_alert_threshold", threshold)
+        if row["consecutive_failures"] == alert_at:
+            logger.warning("采集告警 %s 连续失败 %d 次，最近错误 %s", source, alert_at, row["last_error"])
 
     _send_pending(result, store, feed, now, selected, active, limit, settings, health, no_notify=no_notify)
     return result
@@ -369,6 +410,14 @@ def _refetch(settings: Settings, article: Article, client) -> tuple[str, list[di
         return BISCommerceCollector(settings, client=client).detail(url)
     if source == "state_rss":
         return StateDepartmentCollector(settings, client=client).detail(url)
+    if source == "whitehouse_rss":
+        return WhiteHouseCollector(settings, client=client).detail(url)
+    if source == "doj_news":
+        if not DOJCollector.needs_detail(article.title, article.content_text):
+            return article.content_text, article.attachments
+        return DOJCollector(settings, client=client).detail(url)
+    if source == "kharon_rss":
+        return KharonCollector(settings, client=client).detail(url)
     if source == "dod_rss":
         return DoDCollector(settings, client=client).detail(
             source, article.title, url, meta.get("description", ""), list(article.attachments))
@@ -457,7 +506,8 @@ def repair_feed(
     if dry_run:
         return result
     if settings.llm_api_key and settings.rules["llm_review"]["enabled_when_api_key_present"]:
-        gray_media = {item.id for item in kept if item.agency_group in ("FT", "NYT")
+        allowed = settings.rules["llm_review"]["allow_llm_drop_for_sources"]
+        gray_media = {item.id for item in kept if item.agency_group in MEDIA_AGENCIES
                       and rules[item.id].gray_zone}
         missing = [item for item in kept if item.id in gray_media or not item.ai_translation_zh.strip()
                    or "未取得有效复核结果" in item.ai_reason_zh
@@ -466,18 +516,16 @@ def repair_feed(
                        or "未载明具体中国大陆或香港实体的完整名称" in item.china_focus_zh))]
         # Review copies so a failed request cannot erase earlier translations.
         candidates = [(deepcopy(item), rules[item.id]) for item in missing]
-        decisions, _ = _review_batch(settings, candidates)
+        decisions, review = _review_batch(settings, candidates)
         vetoed = set()
         for item, (reviewed, _), decision in zip(missing, candidates, decisions):
-            if (item.id in gray_media and decision["decision"] == "drop"
-                    and "未取得有效复核结果" not in decision.get("reason_zh", reviewed.ai_reason_zh)):
+            if ((item.id in gray_media or item.source in allowed)
+                    and review is not None and item.id in review.llm_vetoed_ids):
                 vetoed.add(item.id)
-            if decision["decision"] != "keep" or not reviewed.ai_translation_zh.strip():
-                continue
-            for key in ("ai_title_zh", "ai_translation_zh", "ai_summary_zh", "ai_reason_zh", "china_focus_zh"):
-                if value := getattr(reviewed, key):
-                    setattr(item, key, value)
-            result.translated += 1
+                if item.id not in store.seen_ids:
+                    store.record_veto(item, now=now)
+            elif _backfill_review(item, reviewed, decision):
+                result.translated += 1
         kept = [item for item in kept if item.id not in vetoed]
         result.removed += len(vetoed)
     ordered = sorted(kept, key=_ordered_key)

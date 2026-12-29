@@ -18,18 +18,21 @@ from sanctions_watch.publisher import FeedBuilder
 
 NOW = datetime(2026, 12, 27, 12, tzinfo=timezone.utc)
 MAPPING = {
+    "executive-office-of-the-president": "WHITEHOUSE",
     "foreign-assets-control-office": "OFAC",
     "investment-security-office": "OFAC",
     "financial-crimes-enforcement-network": "FINCEN",
     "state-department": "STATE",
     "defense-department": "DOD",
     "industry-and-security-bureau": "COMMERCE",
+    "justice-department": "DOJ",
     "u-s-customs-and-border-protection": "DHS",
     "homeland-security-department": "DHS",
+    "federal-communications-commission": "FCC",
     "commerce-department": "COMMERCE",
 }
-CORE_SLUGS = list(MAPPING)[:6]
-DHS_SLUGS = list(MAPPING)[6:8]
+CORE_SLUGS = list(MAPPING)[:7]
+SECURITY_SLUGS = list(MAPPING)[7:11]
 
 
 def document(number, *slugs, date="2026-12-26"):
@@ -73,7 +76,7 @@ def test_fields_agencies_cutoff_and_full_text():
         "html_url", "body_html_url", "agencies", "pdf_url",
     }
     assert params.get_list("conditions[agencies][]") == CORE_SLUGS
-    assert calls[2].params.get_list("conditions[agencies][]") == DHS_SLUGS
+    assert calls[2].params.get_list("conditions[agencies][]") == SECURITY_SLUGS
     assert calls[4].params.get_list("conditions[agencies][]") == ["commerce-department"]
     assert params["conditions[publication_date][gte]"] == "2026-12-24"
     assert params["order"] == "newest" and params["per_page"] == "80"
@@ -155,7 +158,7 @@ def test_reserved_core_page_noaa_screen_and_cross_query_overlap():
         return {"results": noise + [core, joint, plain]}
 
     articles = FederalRegisterCollector(fetch=fetch, now=NOW).collect()
-    assert pages == [CORE_SLUGS, CORE_SLUGS, DHS_SLUGS, DHS_SLUGS, [commerce], [commerce]]
+    assert pages == [CORE_SLUGS, CORE_SLUGS, SECURITY_SLUGS, SECURITY_SLUGS, [commerce], [commerce]]
     assert [a.source_metadata["document_number"] for a in articles] == ["bis", "joint", "plain"]
     assert [a.source_metadata["primary_slug"] for a in articles] == [bis, bis, commerce]
     assert details == [doc["body_html_url"] for doc in [core, joint, plain]]
@@ -286,7 +289,7 @@ def test_pi_blocked_text_falls_back_to_pdf_on_collect_and_refetch(blocked):
         assert article.content_text == "ChangXin Memory\nSection 1260H"
         assert pipeline._refetch(collector.settings, article, client) == (article.content_text, article.attachments)
         collector.settings.rules["general"]["max_content_chars"] = 10
-        assert collector.pi_text("", inspection()["pdf_url"]) == "ChangXin Memory"
+        assert collector.pi_text("", inspection()["pdf_url"]) == "ChangXin M"
 
 
 @pytest.mark.parametrize("filed,scheduled,accepted", [
@@ -313,7 +316,7 @@ def test_pi_holiday_window_survives_final_filter(filed, scheduled, accepted):
 
 
 def test_dhs_bureaus_screened_before_body_fetch_and_core_takes_priority():
-    cbp, dhs = DHS_SLUGS
+    cbp, dhs = SECURITY_SLUGS[1:3]
     noise = ["federal-emergency-management-agency", "coast-guard", "transportation-security-administration",
              "u-s-citizenship-and-immigration-services", "secret-service"]
     docs = [document(slug, dhs, slug) for slug in noise]
