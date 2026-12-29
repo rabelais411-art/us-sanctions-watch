@@ -1,10 +1,49 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-29T17:46:25Z",
+  "generated_at": "2026-12-29T20:49:09Z",
   "feed_title": "US Sanctions & Legislation Watch",
   "base_web_url": "https://rabelais411-art.github.io/us-sanctions-watch/",
-  "total_count": 16,
+  "total_count": 17,
   "items": [
+    {
+      "source": "kharon_rss",
+      "title": "The Iran War, an Army Deal, and Alice Huang: The Brief’s Top 10 Investigations of the Year",
+      "url": "https://www.kharon.com/brief/iran-war-alice-huang-china-stories-of-the-year",
+      "published_at": "2026-12-29T08:00:00Z",
+      "agency_group": "KHARON",
+      "raw_category": "Story collection",
+      "fetched_at": "2026-12-29T20:49:09Z",
+      "content_truncated": false,
+      "match_tracks": [
+        "CHINA_SANCTIONS"
+      ],
+      "matched_rules": [
+        "china:China",
+        "china:Chinese",
+        "china:Beijing",
+        "sanctions:sanctions",
+        "sanctions:evade sanctions",
+        "sanctions:sanctions evasion",
+        "sanctions:Blacklists"
+      ],
+      "ai_summary_zh": "Kharon 的 The Brief 编辑回顾 2026 年十大调查，涵盖乌克兰与伊朗战争、美国制裁重点调整以及与中国相关的竞争与丑闻。\n其中一项调查追踪欧洲 STM32 芯片如何可能经中国最大的国有背景无人机公司流入俄罗斯 Geran-2 无人机；另一项发现一家被美国强化出口管制的中国设备测试公司，其科罗拉多注册的关联公司获得了美国陆军未来作战合同的一部分。\n材料还涉及被指为中国间谍的科技高管 Alice Huang 及其与 Megaspeed 公司、加勒比离岸实体和与其姐妹有关联的中国公司的往来，以及东南亚“杀猪盘”网络中涉及的中国利益。\n其余条目涉及伊朗石油贸易、伊朗富豪 Babak Zanjani 被重新制裁、俄罗斯寡头信托以及加密货币腐败等议题。",
+      "ai_reason_zh": "该年度调查合集包含多项实质涉华内容：Kharon 调查指欧洲 STM32 芯片可能经中国国有背景无人机公司流向俄罗斯军用无人机，并披露一家与中国导弹计划有关联的设备测试公司被美国强化出口管制后其关联公司获得美国陆军合同。材料还涉及被指为中国间谍的科技高管 Alice Huang 及其与 Megaspeed 等实体的往来，以及东南亚诈骗网络中涉及的中国利益。",
+      "ai_title_zh": "伊朗战争、陆军合同与 Alice Huang：The Brief 年度十大调查",
+      "is_china_related": true,
+      "china_focus_zh": "材料为年度调查合集，涉及多个中国主体：\n1. Jingan Technology（中文名未载明）：被指声称拦截美军 B-2 轰炸机通信，材料仅称其为“中国 AI 初创企业”，未载明制裁或清单措施。\n2. 中国最大的国有背景无人机公司（未具名）：Kharon 依据 IPO 文件、贸易记录和政府行动，指其可能构成欧洲 STM32 芯片经中国流向俄罗斯 Geran-2 无人机的两条路径之一，属调查指控，非美方正式列名。\n3. 一家与中国导弹计划有关联的中国设备测试公司（未具名）：材料称美国已对其实施强化出口管制，其科罗拉多注册的关联公司随后获得美国陆军未来作战合同的一部分；未载明具体清单名称或条款。\n4. Alice Huang（黄姓中国科技高管，英文名 Alice Huang）：材料称其为 Nvidia 事件核心人物，被指为中国间谍，Kharon 追踪其与 Megaspeed 公司、加勒比离岸实体及与其姐妹有关联的中国公司的往来；未载明制裁或清单措施。\n5. 中国利益（Chinese interests）：在东南亚“杀猪盘”网络调查中被提及，材料称调查发表后美国、中国、柬埔寨各自针对被点名个人和实体采取行动；未载明具体主体名称或措施。",
+      "legislative_stage": "",
+      "legislative_stage_label": "",
+      "is_stage_update": false,
+      "story_parent_id": "",
+      "story_update_note_zh": "",
+      "id": "kharon-20261229-c5acdef609",
+      "agency_label": "Kharon 制裁情报",
+      "article_path": "articles/kharon-20261229-c5acdef609.json",
+      "web_archive_path": "web/kharon-20261229-c5acdef609.html",
+      "content_excerpt": "Kharon illustration\nYear in Review\nDec 29, 2026\nThe Iran War, an Army Deal, and Alice Huang: The Brief’s Top 10 Investigations of the Year\nBy Ryan Bacic\nIn my almost two years now editing The Brief, I’ve gotten to work on investigations — spanning issues of national security, sanctions evasion, illicit finance, and more — that unfold unlike investigations anywhere else.\nThat’s because Kharon’s glo",
+      "content_length": 6960,
+      "related_coverage_count": 0
+    },
     {
       "source": "scmp_rss",
       "title": "US removes CXMT from Pentagon’s list of Chinese military companies, notice shows",

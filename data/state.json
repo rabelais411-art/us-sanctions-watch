@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-29T17:47:47Z",
+  "updated_at": "2026-12-29T20:49:09Z",
   "seen_ids": {
     "fr-20261216-0a32e1a0f2": {
       "url": "https://www.federalregister.gov/documents/2026/12/16/2026-25537/notice-of-removal-of-designated-chinese-military-company",
@@ -362,6 +362,22 @@
         "dingtalk",
         "dingtalk_ops"
       ]
+    },
+    "scmp-20261229-512c0377c8": {
+      "url": "https://www.scmp.com/news/world/united-states-canada/article/3379725/world-powers-urge-us-halt-cuba-strikes-emergency-un-security-council-session",
+      "title_hash": "6b3ce3016ba85c835c9e5293aa24230db1582a84",
+      "first_seen_at": "2026-12-29T20:49:09Z",
+      "notified": false,
+      "pushed_channels": [],
+      "retired": true,
+      "vetoed": true
+    },
+    "kharon-20261229-c5acdef609": {
+      "url": "https://www.kharon.com/brief/iran-war-alice-huang-china-stories-of-the-year",
+      "title_hash": "85c66c93dabb12c761f0a46e651ce91cddc0438f",
+      "first_seen_at": "2026-12-29T20:49:09Z",
+      "notified": false,
+      "pushed_channels": []
     }
   },
   "seen_urls": {
@@ -401,7 +417,9 @@
     "https://www.federalregister.gov/documents/2026/12/28/2026-26337/united-states-et-al-v-general-technologies-inc-et-al-proposed-final-judgment-and-competitive-impact": "fr-20261228-f5b7375515",
     "https://www.federalregister.gov/documents/2026/12/28/2026-26331/promoting-the-integrity-and-security-of-telecommunications-certification-bodies-measurement": "fr-20261228-c2aec1905b",
     "https://www.federalregister.gov/documents/2026/12/28/2026-26326/information-collection-being-reviewed-by-the-federal-communications-commission": "fr-20261228-5f32072509",
-    "https://www.scmp.com/news/world/united-states-canada/article/3379605/us-removes-cxmt-pentagons-list-chinese-military-companies-notice-shows": "scmp-20261228-d5c72d69b2"
+    "https://www.scmp.com/news/world/united-states-canada/article/3379605/us-removes-cxmt-pentagons-list-chinese-military-companies-notice-shows": "scmp-20261228-d5c72d69b2",
+    "https://www.scmp.com/news/world/united-states-canada/article/3379725/world-powers-urge-us-halt-cuba-strikes-emergency-un-security-council-session": "scmp-20261229-512c0377c8",
+    "https://www.kharon.com/brief/iran-war-alice-huang-china-stories-of-the-year": "kharon-20261229-c5acdef609"
   },
   "bill_stages": {
     "119-s-6088": [

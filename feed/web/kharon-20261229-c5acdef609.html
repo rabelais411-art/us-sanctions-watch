@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>🕵️【开源调查·涉华】 伊朗战争、陆军合同与 Alice Huang：The Brief 年度十大调查 · 美国制裁动态</title><style>
+*{box-sizing:border-box}
+body{margin:0;background:#edf4f8;color:#102e48;
+font:17px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+word-break:normal;overflow-wrap:break-word;line-break:strict;text-autospace:normal}
+main,header div{max-width:810px;margin:auto;padding:0 clamp(16px,5vw,42px)}
+header{background:#082f4f;border-bottom:4px solid #12aba6;padding:16px 0;font-weight:700}
+header a{color:white;text-decoration:none;letter-spacing:.08em}
+main{padding-block:26px 60px}
+h1,h2{line-height:1.35;margin:12px 0}h1{font-size:clamp(24px,4.5vw,34px)}h2{font-size:20px}
+a{color:#075f91;text-underline-offset:.2em}
+article a:not(.button){overflow-wrap:anywhere}
+[lang="en"]{word-break:normal;overflow-wrap:break-word;hyphens:none}
+small,time{color:#476577;font-size:14px}
+article,li{background:white;border:1px solid #dae5eb;border-radius:12px;padding:clamp(15px,4vw,32px)}
+span{display:inline-block;background:#dcf2f3;color:#075f62;padding:2px 9px;border-radius:5px;
+font-size:14px;margin:2px 6px 2px 0;font-weight:600}
+.china{background:#ffebe5;color:#962c21}
+.stage{background:#f0eafa;color:#50357d}
+.coverage-badge{background:#e7eef6;color:#274c6b}
+.focus{background:#fff1ef;color:#962c21;border-color:#b02a20}
+.update{background:#eef7f1;color:#185538;border-color:#2b7a52}
+.coverage-list{margin-top:22px;padding-top:14px;border-top:1px solid #dae5eb}
+.coverage-item{margin:10px 0;padding:12px 14px;border:1px solid #dae5eb;border-radius:8px;background:#f7fbfd}
+.coverage-item a{font-weight:650;text-decoration:none}
+.coverage-item a:hover{text-decoration:underline}
+.coverage-item p{margin:6px 0 0;font-size:15.5px;line-height:1.65}
+.button{display:block;text-align:center;color:white;background:#075985;border-radius:8px;
+font-weight:700;text-decoration:none;padding:12px;margin:20px 0}
+aside{background:#eff7fc;border-left:4px solid #147c96;border-radius:0 8px 8px 0;padding:14px 18px;margin:20px 0}
+aside h2{font-size:17px;margin:14px 0 6px}
+aside h2:first-child{margin-top:0}
+aside p{margin:0 0 .6em;white-space:pre-line;line-height:1.78}
+.translation{font-size:17.5px;line-height:1.85}
+.original{color:#476577;margin:0 0 16px;line-height:1.5}
+.body{font-size:17px;line-height:1.78;color:#162f43}
+.body p,.translation p{margin:0 0 .85em;white-space:pre-line}
+.body p:last-child,.translation p:last-child,aside p:last-child{margin-bottom:0}
+ul{padding:0;list-style:none}li{margin:12px 0}li a{display:block;font-size:19px;font-weight:650;
+text-decoration:none;margin:10px 0 4px;line-height:1.48}li a:hover{text-decoration:underline}
+li small{display:block;line-height:1.45;margin:2px 0 8px}
+details{margin-top:10px}
+details summary{cursor:pointer;font-weight:600;color:#075985}
+details p{margin:8px 0 0;white-space:pre-line}
+fieldset{border:0;padding:0;margin:12px 0;display:flex;gap:6px;flex-wrap:wrap}
+label{cursor:pointer;padding:4px 10px;border:1px solid #7895a8;border-radius:8px;font-size:15px}
+label:has(:checked){background:#075985;color:#fff;border-color:#075985}
+input{accent-color:#12aba6;margin:0 6px 0 0}
+label:focus-within{outline:3px solid #e49025;outline-offset:2px}
+.subscribe{float:right;letter-spacing:normal}
+article:has(#read-zh:checked) .english,article:has(#read-en:checked) .chinese{display:none}
+@media(prefers-color-scheme: dark){
+  body{background:#101923;color:#e1ebf2;color-scheme:dark}
+  article,li{background:#192936;border-color:#3d5162}
+  a{color:#8cd5ff}small,time,.original{color:#b4c9d8}.body{color:#e1ebf2}
+  details summary{color:#8cd5ff}
+  aside{background:#20394c}.focus,.china{background:#502c32;color:#ffc7bd}
+  .update{background:#183829;color:#a8e5c3;border-color:#4aa374}
+  .coverage-badge{background:#22384c;color:#b8d7f0}
+  .coverage-list{border-color:#3d5162}
+  .coverage-item{background:#162430;border-color:#3d5162}
+  span{background:#103f46;color:#9aefeb}.stage{background:#392d58;color:#e4d6ff}
+}
+main:has(#track-china:checked) li:not([data-track-china="1"]){display:none}
+main:has(#track-control:checked) li:not([data-track-control="1"]){display:none}
+main:has(#track-guidance:checked) li:not([data-track-guidance="1"]){display:none}
+main:has(#agency-CONGRESS:checked) li:not([data-agency="CONGRESS"]){display:none}
+main:has(#agency-WHITEHOUSE:checked) li:not([data-agency="WHITEHOUSE"]){display:none}
+main:has(#agency-OFAC:checked) li:not([data-agency="OFAC"]){display:none}
+main:has(#agency-FINCEN:checked) li:not([data-agency="FINCEN"]){display:none}
+main:has(#agency-STATE:checked) li:not([data-agency="STATE"]){display:none}
+main:has(#agency-DOD:checked) li:not([data-agency="DOD"]){display:none}
+main:has(#agency-COMMERCE:checked) li:not([data-agency="COMMERCE"]){display:none}
+main:has(#agency-DOJ:checked) li:not([data-agency="DOJ"]){display:none}
+main:has(#agency-DHS:checked) li:not([data-agency="DHS"]){display:none}
+main:has(#agency-FCC:checked) li:not([data-agency="FCC"]){display:none}
+main:has(#agency-WIKIRAN:checked) li:not([data-agency="WIKIRAN"]){display:none}
+main:has(#agency-KHARON:checked) li:not([data-agency="KHARON"]){display:none}
+main:has(#agency-IRANWATCH:checked) li:not([data-agency="IRANWATCH"]){display:none}
+main:has(#agency-C4ADS:checked) li:not([data-agency="C4ADS"]){display:none}
+main:has(#agency-OCCRP:checked) li:not([data-agency="OCCRP"]){display:none}
+main:has(#agency-FT:checked) li:not([data-agency="FT"]){display:none}
+main:has(#agency-NYT:checked) li:not([data-agency="NYT"]){display:none}
+main:has(#agency-BLOOMBERG:checked) li:not([data-agency="BLOOMBERG"]){display:none}
+main:has(#agency-SCMP:checked) li:not([data-agency="SCMP"]){display:none}
+</style></head>
+<body><header><div><a href="../index.html">美国制裁动态</a></div></header>
+<main><p><a href="../index.html">← 最新动态</a></p>
+<article><span>Kharon 制裁情报</span><span class="china">涉华焦点</span> <time>2026-12-29 08:00 UTC</time><h1>🕵️【开源调查·涉华】 伊朗战争、陆军合同与 Alice Huang：The Brief 年度十大调查</h1><p class="original" lang="en">The Iran War, an Army Deal, and Alice Huang: The Brief’s Top 10 Investigations of the Year</p><a class="button" href="https://www.kharon.com/brief/iran-war-alice-huang-china-stories-of-the-year">打开Kharon 调查原文 ↗</a>
+
+<aside class="focus"><h2>涉华专项标注</h2><p>材料为年度调查合集，涉及多个中国主体：
+1. Jingan Technology（中文名未载明）：被指声称拦截美军 B-2 轰炸机通信，材料仅称其为“中国 AI 初创企业”，未载明制裁或清单措施。
+2. 中国最大的国有背景无人机公司（未具名）：Kharon 依据 IPO 文件、贸易记录和政府行动，指其可能构成欧洲 STM32 芯片经中国流向俄罗斯 Geran-2 无人机的两条路径之一，属调查指控，非美方正式列名。
+3. 一家与中国导弹计划有关联的中国设备测试公司（未具名）：材料称美国已对其实施强化出口管制，其科罗拉多注册的关联公司随后获得美国陆军未来作战合同的一部分；未载明具体清单名称或条款。
+4. Alice Huang（黄姓中国科技高管，英文名 Alice Huang）：材料称其为 Nvidia 事件核心人物，被指为中国间谍，Kharon 追踪其与 Megaspeed 公司、加勒比离岸实体及与其姐妹有关联的中国公司的往来；未载明制裁或清单措施。
+5. 中国利益（Chinese interests）：在东南亚“杀猪盘”网络调查中被提及，材料称调查发表后美国、中国、柬埔寨各自针对被点名个人和实体采取行动；未载明具体主体名称或措施。</p></aside>
+<aside><h2>中文导读</h2><p>Kharon 的 The Brief 编辑回顾 2026 年十大调查，涵盖乌克兰与伊朗战争、美国制裁重点调整以及与中国相关的竞争与丑闻。
+其中一项调查追踪欧洲 STM32 芯片如何可能经中国最大的国有背景无人机公司流入俄罗斯 Geran-2 无人机；另一项发现一家被美国强化出口管制的中国设备测试公司，其科罗拉多注册的关联公司获得了美国陆军未来作战合同的一部分。
+材料还涉及被指为中国间谍的科技高管 Alice Huang 及其与 Megaspeed 公司、加勒比离岸实体和与其姐妹有关联的中国公司的往来，以及东南亚“杀猪盘”网络中涉及的中国利益。
+其余条目涉及伊朗石油贸易、伊朗富豪 Babak Zanjani 被重新制裁、俄罗斯寡头信托以及加密货币腐败等议题。</p><h2>研判依据</h2><p>该年度调查合集包含多项实质涉华内容：Kharon 调查指欧洲 STM32 芯片可能经中国国有背景无人机公司流向俄罗斯军用无人机，并披露一家与中国导弹计划有关联的设备测试公司被美国强化出口管制后其关联公司获得美国陆军合同。材料还涉及被指为中国间谍的科技高管 Alice Huang 及其与 Megaspeed 等实体的往来，以及东南亚诈骗网络中涉及的中国利益。</p></aside>
+<fieldset aria-label="阅读模式"><label><input type="radio" name="read" id="read-both" value="both" checked>中英对照</label><label><input type="radio" name="read" id="read-zh" value="zh">仅看中文</label><label><input type="radio" name="read" id="read-en" value="en">仅看英文</label></fieldset><section class="chinese"><h2>中文译文</h2><div class="translation"><p>Kharon 插图</p>
+<!---->
+<p>年度回顾</p>
+<!---->
+<p>2026 年 12 月 29 日</p>
+<!---->
+<p>伊朗战争、陆军合同与 Alice Huang：The Brief 年度十大调查</p>
+<!---->
+<p>作者：Ryan Bacic</p>
+<!---->
+<p>在我编辑 The Brief 的近两年里，我参与过一些调查——涵盖国家安全、制裁规避、非法金融等诸多议题——它们的展开方式与其他任何地方的调查都不同。</p>
+<!---->
+<p>这是因为 Kharon 的全球商业数据和遍布全球的研究人员是我们的引擎，为我们生成可追查的线索、补充报道的洞见，并串联起其他媒体看不到的更大趋势。The Brief 2026 年的顶级调查，以这样或那样的方式，都源自这种以研究为驱动的模式。</p>
+<!---->
+<p>以下由我们团队选出的 10 篇报道，回应了乌克兰和伊朗战争的一年、美国制裁重点的转变，以及与中国的竞争、缓和与丑闻。它们也包括我在近两年里制作的一些最喜爱的新闻作品。</p>
+<!---->
+<p>浏览 2026 年的亮点与深度报道——我们希望在我们于 2027 年继续成长的同时，您能继续阅读。</p>
+<!---->
+<p>“杀猪盘”诈骗背后据称的权力人物：让美国人损失数十亿美元（1 月 15 日）</p>
+<!---->
+<p>作者：Jane Tang 和 Peter Maroulis</p>
+<!---->
+<p>当局称，自 2020 年以来，东南亚网络诈骗行动已从全球受害者手中榨取超过 600 亿美元。记者 Jane Tang 和研究分析师 Peter Maroulis 追踪了据称参与其中的网络，揭示出一张交织着柬埔寨政治精英、赌场经营者和中国利益的网。</p>
+<!---->
+<p>调查发表后的数日乃至数月内，美国、中国和柬埔寨各自针对其点名的个人和实体采取了行动。</p>
+<!---->
+<p>[阅读报道]</p>
+<!---->
+<p>一位伊朗大亨的过山车：石油帝国、死刑判决、获释以及如今的西方制裁（2 月 2 日）</p>
+<!---->
+<p>作者：Ryan Bacic</p>
+<!---->
+<p>美国财政部在 1 月重新制裁了一个不同寻常的目标：直言不讳、曾被判死刑的伊朗亿万富翁 Babak Zanjani。</p>
+<!---->
+<p>Kharon 研究发现，Zanjani 在前一年离开死囚牢房后，迅速建立了一个庞大的新国际帝国——扩张至铁路、加密货币交易、网约车、手机、黄金和印刷业。</p>
+<!---->
+<p>[阅读报道]</p>
+<!---->
+<p>伊朗战争资金背后，来自中国的石油“生命线”（3 月 11 日）</p>
+<!---->
+<p>作者：Jane Tang 和 Kharon Research</p>
+<!---->
+<p>伊朗战争的爆发使中国成为焦点，中国是这个受严厉制裁政权最重要的剩余贸易伙伴。在此，Jane 逐步拆解了两国用于资助战争的石油贸易如何运作。</p>
+<!---->
+<p>[阅读报道]</p>
+<!---->
+<p>一家中国 AI 初创公司称其追踪了伊朗上空的美国隐形轰炸机。事实并非如此。（3 月 25 日）</p>
+<!---->
+<p>作者：Jane Tang 和 Yu-Jie Liao</p>
+<!---->
+<p>鲜为人知的 Jingan Technology 声称，在战争首日四架 B-2 轰炸伊朗导弹阵地时，它“拦截了语音通信”。专家告诉 Jane，这为了解中国企业竞相打造下一场战争的情报工具提供了一个窗口。</p>
+<!---->
+<p>[阅读报道]</p>
+<!---->
+<p>一枚欧洲芯片不断出现在俄罗斯无人机中。一条经由中国的链条可能是原因。（7 月 2 日）</p>
+<!---->
+<p>作者：Jane Tang 和 Edmund Xu</p>
+<!---->
+<p>多年来，乌克兰军方在俄罗斯大量生产的 Geran-2 自杀式无人机中发现了由总部位于日内瓦的 STMicroelectronics 制造的 STM32 芯片。</p>
+<!---->
+<p>Kharon 对 IPO 文件、贸易记录和政府行动的审查，识别出这些欧洲芯片可能通往俄罗斯军方的两条路径。两条路径都经过中国最大的国有背景无人机公司。</p>
+<!---->
+<p>[阅读报道]</p>
+<!---->
+<p>一家与中国导弹计划有关联的公司赢得 200 万美元合同，测试美国陆军重大项目（8 月 5 日）</p>
+<!---->
+<p>作者：Ian Talley 和 Jane Tang</p>
+<!---->
+<p>美国将一家中国设备测试公司置于强化出口管制之下。我们的调查发现，两个月后，同一家公司在科罗拉多注册的关联公司赢得了一份 20 亿美元美国陆军未来作战合同的敏感部分。</p>
+<!---->
+<p>[阅读报道]</p>
+<!---->
+<p>“非常方便的掩护”：近 2 亿美元黄金通过一个卖蔬菜的网络进入伊朗（9 月 10 日）</p>
+<!---->
+<p>作者：Ian Talley 与 Kharon Research</p>
+<!---->
+<p>伊朗农业部门在很大程度上不受西方制裁约束。正如记者 Ian Talley 所记录的那样，一个据称的农产品网络似乎利用了这一漏洞来规避制裁——并向这个饱受战争蹂躏的国家进口了约八倍于其出口实际价值的黄金。</p>
+<!---->
+<p>[阅读报道]</p>
+<!---->
+<p>受制裁寡头的帝国现在归谁所有？俄罗斯信托的激增正在隐藏答案。（10 月 8 日）</p>
+<!---->
+<p>作者：Ryan Bacic、Guillaume Rombaut-Enriquez 和 Ian </p>
+<!---->
+<p>Alice Huang 的隐秘世界：这名被指为中国间谍者的网络及其利用的漏洞（11 月 12 日）</p>
+<!---->
+<p>作者：Ian Talley、Edmund Xu 和 Ryan Bacic</p>
+<!---->
+<p>Alice Huang，这位处于 Nvidia 丑闻中心的中国科技高管，一夜之间从默默无闻变成了一个具有重大国家安全——以及经济——紧迫性的人物。</p>
+<!---->
+<p>通过贸易和公司记录，Ian、研究总监 Edmund Xu 和我追踪了 Huang 不透明的国际交易，不仅包括 Megaspeed 公司，还包括加勒比离岸据点以及（至少在纸面上）与其姐妹有关联的中国公司。</p>
+<!---->
+<p>[阅读报道]</p>
+<!---->
+<p>一个国家热门加密货币背后：俄罗斯关联与腐败红灯（11 月 23 日）</p>
+<!---->
+<p>作者：Ian Talley 与 Kharon Research</p>
+<!---->
+<p>是什么将 Binance 被赦免的创始人、吉尔吉斯斯坦</p>
+<!---->
+<p>一份有分量的读物。</p>
+<!---->
+<p>[阅读报道]</p>
+<!---->
+<p>2026 年回顾</p>
+<!---->
+<p>2026 年回顾：17 位行业领袖剖析这一年及他们在 2027 年关注什么</p>
+<!---->
+<p>美国财政部 2026 年的“经济诺曼底登陆日”行动将伊朗的东道主变成了执法者</p>
+<!---->
+<p>中国科技政策堤坝决口的一年</p>
+<!---->
+<p>对特朗普外交政策持怀疑态度？看看这些结果。</p>
+<!---->
+<p>西方在 2026 年针对更广泛的规避生态系统——并迫使行业跟进</p>
+<!---->
+<p>华盛顿推动新的芯片限制无法独自解决问题</p>
+<!---->
+<p>欧洲在 2026 年扣押了影子船队船只，但错失了一个机会</p>
+<!---->
+<p>Nvidia 事件的余波与北京的反击</p>
+<!---->
+<p>返回 The Brief</p>
+<!---->
+<p>Kharon 最新动态</p>
+<!---->
+<p>国会刚刚通过了“重大”的新出口管制立法。以下是它将做什么。</p>
+<!---->
+<p>美国在 Lutnick 参议院质询次日将 Megaspeed 一家单位及另外 46 个实体列入黑名单</p>
+<!---->
+<p>2026 年回顾：17 位行业</p>
+<!---->
+<p>【节译说明】仅翻译英文正文前 4500 个字符，余文请查阅官方原文。</p></div></section>
+<section class="english"><h2>Kharon 调查原文</h2><div class="body" lang="en"><p>Kharon illustration</p>
+<!---->
+<p>Year in Review</p>
+<!---->
+<p>Dec 29, 2026</p>
+<!---->
+<p>The Iran War, an Army Deal, and Alice Huang: The Brief’s Top 10 Investigations of the Year By Ryan Bacic</p>
+<!---->
+<p>In my almost two years now editing The Brief, I’ve gotten to work on investigations — spanning issues of national security, sanctions evasion, illicit finance, and more — that unfold unlike investigations anywhere else.</p>
+<!---->
+<p>That’s because Kharon’s global-commerce data and globe-covering researchers are our engine, generating story leads to pursue, insights to supplement our reporting, and threads to connect bigger-picture trends that other outlets don’t see. The Brief’s top investigations of 2026, in one way or another, all flowed out of that research-powered model.</p>
+<!---->
+<p>The list of 10 stories below, as selected by our team, responded to a year of war in Ukraine and Iran, shifting U.S. sanctions priorities, and competition and detente and scandal with China. And they include some of my favorite journalism we’ve produced in those almost two years I’ve been here.</p>
+<!---->
+<p>Explore 2026’s highlights and deep dives below — and we hope to keep you reading as we keep growing in 2027.</p>
+<!---->
+<p>The Alleged Power Players Behind the ‘Pig-Butchering’ Scams Costing Americans Billions (Jan. 15) By Jane Tang and Peter Maroulis</p>
+<!---->
+<p>Southeast Asian cyberscam operations have drained more than $60 billion from victims around the world since 2020, authorities say. Reporter Jane Tang and research analyst Peter Maroulis traced the networks of those alleged to be involved, revealing a web enfolding Cambodia’s political elite, casino operators, and Chinese interests.</p>
+<!---->
+<p>In the days and months after the investigation published, the U.S., China, and Cambodia each targeted individuals and entities it had named.</p>
+<!---->
+<p>[Read the story]</p>
+<!---->
+<p>One Iranian Tycoon’s Roller Coaster: An Oil Empire, a Death Sentence, Freedom and Now Western Sanctions (Feb. 2) By Ryan Bacic</p>
+<!---->
+<p>Treasury in January re-sanctioned a target like no other: the outspoken, once-condemned Iranian billionaire Babak Zanjani.</p>
+<!---->
+<p>After Zanjani’s release from death row the year before, Kharon research found, he had rapidly built a sprawling new international empire — expanding into rail, crypto trading, ride-sharing, cellphones, gold, and printing.</p>
+<!---->
+<p>[Read the story]</p>
+<!---->
+<p>Behind Iran’s War Chest, an Oil ‘Lifeline’ from China (March 11) By Jane Tang and Kharon Research</p>
+<!---->
+<p>The launch of the Iran war put a focus on China, the heavily sanctioned regime’s most important remaining trade partner. Here, Jane broke down how the two nations’ war-funding oil trade works, step by step.</p>
+<!---->
+<p>[Read the story]</p>
+<!---->
+<p>A Chinese AI Startup Said It Tracked U.S. Stealth Bombers Over Iran. It Wasn’t What It Seemed. (March 25) By Jane Tang and Yu-Jie Liao</p>
+<!---->
+<p>Little-known Jingan Technology claimed it had “intercepted voice communications” of four B-2s as they bombed Iranian missile sites on the first day of the war. It offered a window, experts told Jane, into Chinese companies’ race to build the intelligence tools of the next war.</p>
+<!---->
+<p>[Read the story]</p>
+<!---->
+<p>One European Chip Keeps Turning Up in Russian Drones. A Chain Through China Could Be How. (July 2) By Jane Tang and Edmund Xu</p>
+<!---->
+<p>Ukraine’s military for years has recovered STM32 chips, made by Geneva-headquartered STMicroelectronics, inside Russia’s prolific Geran-2 kamikaze drones.</p>
+<!---->
+<p>A Kharon review of IPO filings, trade records, and government actions identified two possible routes those European chips could be taking to Russia’s military. Both pass through China’s largest state-backed drone companies.</p>
+<!---->
+<p>[Read the story]</p>
+<!---->
+<p>A Firm Linked to China’s Missile Program Won a $2M Deal to Test a Major U.S. Army Project (Aug. 5) By Ian Talley and Jane Tang</p>
+<!---->
+<p>The U.S. put a Chinese equipment-testing firm under heightened export controls. Two months later, our investigation found, that same company’s Colorado-registered spinoff won a sensitive piece of a $2 billion Army future-warfare contract.</p>
+<!---->
+<p>[Read the story]</p>
+<!---->
+<p>‘A Very Convenient Cover’: Nearly $200M in Gold Entered Iran Through a Network Selling Vegetables (Sept. 10) By Ian Talley with Kharon Research</p>
+<!---->
+<p>Iran’s agriculture sector is largely exempt from Western sanctions. As reporter Ian Talley documented, one purported produce network appears to have used that loophole to evade sanctions — and import about eight times as much gold into the embattled country as its exports were actually worth.</p>
+<!---->
+<p>[Read the story]</p>
+<!---->
+<p>Who Owns Sanctioned Oligarchs’ Empires Now? A Boom in Russian Trusts Is Hiding the Answer. (Oct. 8) By Ryan Bacic, Guillaume Rombaut-Enriquez, and Ian Talley The number of “personal foundations” registered in Russia has exploded since the country waived their ownership-transparency requirements two years ago. Among those funds, Kharon found, are many that popped up right before taking over sanctioned billionaires’ assets and whose listed managers link back to them.</p>
+<!---->
+<p>That fits into a larger wartime trend of oligarchs’ “trying to find ways to control their funds without actually formally appearing as controlling their funds,” Ruslan Stefanov, program director at the Bulgaria-based Center for the Study of Democracy, told me.</p>
+<!---->
+<p>[Read the story]</p>
+<!---->
+<p>Alice Huang’s Hidden World: The Alleged Chinese Spy’s Network and the Loophole It Exploited (Nov. 12) By Ian Talley, Edmund Xu, and Ryan Bacic</p>
+<!---->
+<p>Alice Huang, the Chinese tech executive at the center of the Nvidia scandal, went from obscurity to a figure of great national-security — and economic — urgency overnight.</p>
+<!---->
+<p>Through trade and corporate records, Ian, research director Edmund Xu, and I traced Huang’s opaque international dealings, including not only the Megaspeed companies but Caribbean outposts and Chinese companies linked (at least on paper) to her sister.</p>
+<!---->
+<p>[Read the story]</p>
+<!---->
+<p>Behind a Country’s Buzzy Crypto Coin, Russia Links and Red Lights for Corruption (Nov. 23) By Ian Talley and Kharon Research</p>
+<!---->
+<p>What connects Binance’s pardoned founder, Kyrgyzstan’s state crypto regulator, and Russia’s A7 sanctions-evasion network?</p>
+<!---->
+<p>A national stablecoin showing “blaring red lights” for state capture. Ian had the wild, weighty read.</p>
+<!---->
+<p>[Read the story]</p>
+<!---->
+<p>The 2026 Debrief</p>
+<!---->
+<p>The 2026 Debrief: 17 Industry Leaders Dissect the Year and What They’re Watching for in 2027 Treasury’s ‘Economic D-Day’ Campaign in 2026 Turned Iran’s Hosts into Enforcers The Year the Dam Broke on China Tech Policy</p>
+<!---->
+<p>Skeptical of Trump’s Foreign Policy? Consider These Results.</p>
+<!---->
+<p>The West Targeted Wider Evasion Ecosystems in 2026 — and Forced Industry To Follow Washington’s Push for New Chip Curbs Won’t Solve the Problem Alone Europe Seized Shadow-Fleet Ships in 2026 but Missed an Opportunity The Nvidia Fallout and Beijing’s Counterpunch</p>
+<!---->
+<p>Back to The Brief</p>
+<!---->
+<p>Latest on Kharon</p>
+<!---->
+<p>Congress Just Passed ‘Significant’ New Export-Control Legislation. Here’s What It Would Do.</p>
+<!---->
+<p>U.S. Blacklists Megaspeed Unit, 46 Others a Day after Lutnick Senate Grilling The 2026 Debrief: 17 Industry Leaders Dissect the Year and What They’re Watching for in 2027 Kharon Readbook</p>
+<!---->
+<p>Weekly insights delivered to your inbox.</p></div></section>
+
+<a class="button" href="https://www.kharon.com/brief/iran-war-alice-huang-china-stories-of-the-year">打开Kharon 调查原文 ↗</a></article></main></body></html>
