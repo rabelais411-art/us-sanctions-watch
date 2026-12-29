@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-29T03:37:14Z",
+  "generated_at": "2026-12-29T07:52:07Z",
   "feed_title": "US Sanctions & Legislation Watch",
   "base_web_url": "https://rabelais411-art.github.io/us-sanctions-watch/",
   "total_count": 16,
@@ -57,6 +57,7 @@
         "china:Section 1260H",
         "china:1260H",
         "china:Chinese",
+        "china:Hesai",
         "sanctions:Chinese Military Company",
         "sanctions:1260H",
         "sanctions:Military Company",
@@ -530,6 +531,7 @@
         "china:Section 1260H",
         "china:1260H",
         "china:Chinese",
+        "china:Hesai",
         "sanctions:Chinese Military Company",
         "sanctions:1260H",
         "sanctions:Military Company",
