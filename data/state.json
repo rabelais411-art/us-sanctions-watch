@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-28T15:53:06Z",
+  "updated_at": "2026-12-29T03:35:52Z",
   "seen_ids": {
     "fr-20261216-0a32e1a0f2": {
       "url": "https://www.federalregister.gov/documents/2026/12/16/2026-25537/notice-of-removal-of-designated-chinese-military-company",
@@ -9,7 +9,8 @@
       "notified": true,
       "pushed_channels": [
         "dingtalk"
-      ]
+      ],
+      "document_number": "2026-25537"
     },
     "fr-20261215-374e23f8fe": {
       "url": "https://www.federalregister.gov/documents/2026/12/15/2026-25447/implementation-of-certain-controls-on-critical-quantum-and-semiconductor-technologies",
@@ -18,7 +19,8 @@
       "notified": true,
       "pushed_channels": [
         "dingtalk"
-      ]
+      ],
+      "document_number": "2026-25447"
     },
     "ofac-20261214-17c2a26602": {
       "url": "https://ofac.treasury.gov/recent-actions/20261214",
@@ -172,7 +174,8 @@
       "notified": true,
       "pushed_channels": [
         "dingtalk"
-      ]
+      ],
+      "document_number": "2026-25903"
     },
     "fr-20261221-0c0616d907": {
       "url": "https://www.federalregister.gov/documents/2026/12/21/2026-25859/notice-of-ofac-sanctions-action",
@@ -181,7 +184,8 @@
       "notified": true,
       "pushed_channels": [
         "dingtalk"
-      ]
+      ],
+      "document_number": "2026-25859"
     },
     "fincen-press-20261221-2d085355bc": {
       "url": "https://www.fincen.gov/news/news-releases/treasury-press-release-treasury-takes-final-step-begin-whistleblower-awards",
@@ -199,7 +203,8 @@
       "notified": true,
       "pushed_channels": [
         "dingtalk"
-      ]
+      ],
+      "document_number": "2026-26077"
     },
     "fr-20261222-c679e7a9cf": {
       "url": "https://www.federalregister.gov/documents/2026/12/22/2026-26073/dpas-directive-allocation-order-and-additional-requirements-for-recoverable-critical-minerals-and",
@@ -208,7 +213,8 @@
       "notified": true,
       "pushed_channels": [
         "dingtalk"
-      ]
+      ],
+      "document_number": "2026-26073"
     },
     "fr-20261222-c9e723f449": {
       "url": "https://www.federalregister.gov/documents/2026/12/22/2026-26009/additions-and-revisions-to-the-entity-list",
@@ -217,7 +223,8 @@
       "notified": true,
       "pushed_channels": [
         "dingtalk"
-      ]
+      ],
+      "document_number": "2026-26009"
     },
     "fr-20261223-5d25881a2c": {
       "url": "https://www.federalregister.gov/documents/2026/12/23/2026-26205/whistleblower-incentives-and-protections",
@@ -226,7 +233,8 @@
       "notified": true,
       "pushed_channels": [
         "dingtalk"
-      ]
+      ],
+      "document_number": "2026-26205"
     },
     "govinfo-20261224-fbcb9d18b5": {
       "url": "https://www.govinfo.gov/content/pkg/BILLS-119s6088cps/html/BILLS-119s6088cps.htm",
@@ -248,7 +256,8 @@
       "notified": true,
       "pushed_channels": [
         "dingtalk"
-      ]
+      ],
+      "document_number": "2026-26296"
     },
     "fr-20261228-9fdda8b7dd": {
       "url": "https://www.federalregister.gov/documents/2026/12/28/2026-26341/crystalline-silicon-photovoltaic-cells-whether-or-not-assembled-into-modules-from-the-peoples",
@@ -276,7 +285,8 @@
       "notified": true,
       "pushed_channels": [
         "dingtalk"
-      ]
+      ],
+      "retired": true
     },
     "ft-20261227-fcc45a41c4": {
       "url": "https://www.ft.com/content/120bf049-ffde-40fb-bb4c-41c19b6a989d",

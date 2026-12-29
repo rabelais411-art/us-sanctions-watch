@@ -3,7 +3,6 @@ name: Monitor US sanctions
 "on":
   schedule:
     - cron: "*/30 * * * *"
-    - cron: "0 1 * * 1"
   workflow_dispatch:
     inputs:
       since_days:
@@ -16,10 +15,6 @@ name: Monitor US sanctions
         default: false
       repair_feed:
         description: 修复清洗历史归档并补译缺译条目（不发送通知）
-        type: boolean
-        default: false
-      weekly_digest:
-        description: 巡检后发送钉钉周报（仅归档或修复时跳过）
         type: boolean
         default: false
 
@@ -37,7 +32,6 @@ jobs:
     outputs:
       publish: ${{ steps.commit.outputs.publish }}
       notify: ${{ steps.commit.outputs.notify }}
-      weekly: ${{ steps.commit.outputs.weekly }}
       base_url: ${{ steps.pages.outputs.base_url }}
     steps:
       - uses: actions/checkout@v4
@@ -85,13 +79,9 @@ jobs:
         env:
           PENDING: ${{ steps.collect.outputs.has_pending_notify }}
           ALLOW_SEND: ${{ !inputs.no_notify && !inputs.repair_feed }}
-          WEEKLY: ${{ github.event.schedule == '0 1 * * 1' || inputs.weekly_digest }}
         run: |
           if [[ "$ALLOW_SEND" == true && "$PENDING" == true ]]; then
             echo "notify=true" >> "$GITHUB_OUTPUT"
-          fi
-          if [[ "$ALLOW_SEND" == true && "$WEEKLY" == true ]]; then
-            echo "weekly=true" >> "$GITHUB_OUTPUT"
           fi
           for directory in data feed; do
             if [[ -d "$directory" ]]; then git add -A -- "$directory/"; fi
@@ -137,7 +127,7 @@ jobs:
     needs: [monitor, deploy]
     if: >-
       always() && !cancelled() && needs.monitor.result == 'success' &&
-      (needs.monitor.outputs.notify == 'true' || needs.monitor.outputs.weekly == 'true') &&
+      needs.monitor.outputs.notify == 'true' &&
       (needs.monitor.outputs.publish != 'true' || needs.deploy.result == 'success')
     runs-on: ubuntu-latest
     permissions:
@@ -150,7 +140,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install ./monitor
-      - name: Deliver pending notifications and weekly digest
+      - name: Deliver pending notifications
         shell: bash
         env:
           SMTP_HOST: ${{ secrets.SMTP_HOST }}
@@ -165,15 +155,9 @@ jobs:
           DINGTALK_AT_MOBILES: ${{ secrets.DINGTALK_AT_MOBILES }}
           DINGTALK_AT_ALL: ${{ secrets.DINGTALK_AT_ALL }}
           FEED_BASE_WEB_URL: ${{ needs.monitor.outputs.base_url || format('https://{0}.github.io/{1}/', github.repository_owner, github.event.repository.name) }}
-          NOTIFY: ${{ needs.monitor.outputs.notify }}
-          WEEKLY: ${{ needs.monitor.outputs.weekly }}
         run: |
           export FEED_BASE_WEB_URL="${FEED_BASE_WEB_URL%/}/"
-          args=(--config config/rules.yaml --state-dir data --feed-dir feed)
-          status=0
-          if [[ "$NOTIFY" == true ]]; then sanctions-watch "${args[@]}" --notify-only || status=1; fi
-          if [[ "$WEEKLY" == true ]]; then sanctions-watch "${args[@]}" --weekly-digest || status=1; fi
-          exit "$status"
+          sanctions-watch --config config/rules.yaml --state-dir data --feed-dir feed --notify-only
       - name: Commit successful delivery receipts
         if: ${{ !cancelled() && needs.monitor.outputs.notify == 'true' }}
         shell: bash

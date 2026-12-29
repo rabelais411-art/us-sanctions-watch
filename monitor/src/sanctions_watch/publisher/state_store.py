@@ -38,6 +38,8 @@ class StateStore:
         self.bill_stages: dict[str, list[str]] = {}
         self._stage_ids: dict[tuple[str, str], str] = {}
         self._titles: dict[str, str] = {}
+        self._fr_docs: dict[str, str] = {}
+        self._fr_hashes: dict[str, str] = {}
         self._dirty = False
         if self.path.exists():
             self._load()
@@ -78,6 +80,7 @@ class StateStore:
             if not record.get("retired") or record["title_hash"] not in self._titles:
                 self._titles[record["title_hash"]] = key
             self.seen_urls[canonical_url(record["url"])] = key
+            self._index_fr(key)
         for url, key in data["seen_urls"].items():
             normalized = canonical_url(url)
             if (key not in self.seen_ids
@@ -85,7 +88,30 @@ class StateStore:
                 raise ValueError("Inconsistent state URL index")
             self.seen_urls[normalized] = key
 
+    def _index_fr(self, key: str, number: str = "", *, survivor: bool = False) -> None:
+        if not key.startswith("fr-"):
+            return
+        record = self.seen_ids[key]
+        if number and record.get("document_number") != number:
+            record["document_number"] = number
+            self._dirty = True
+        number = str(record.get("document_number") or "")
+        suffix = key.rsplit("-", 1)[-1]
+        # Older schema-1 records have only the native ID digest in the key.
+        prefer = survivor or not record.get("retired")
+        if number and (prefer or number not in self._fr_docs):
+            self._fr_docs[number] = key
+        if re.fullmatch(r"[a-f0-9]{10}", suffix) and (prefer or suffix not in self._fr_hashes):
+            self._fr_hashes[suffix] = key
+
     def find_id(self, article: Article) -> str | None:
+        if number := article.fr_document_number:
+            if previous := self._fr_docs.get(number):
+                return previous
+            digest = hashlib.sha1(number.encode("utf-8"), usedforsecurity=False).hexdigest()[:10]
+            if previous := self._fr_hashes.get(digest):
+                if not self.seen_ids[previous].get("document_number"):
+                    return previous
         if article.id in self.seen_ids:
             return article.id
         stage = article.legislative_stage
@@ -151,6 +177,7 @@ class StateStore:
             article.is_stage_update = any(self.bill_stages.get(bill) for bill in article.bill_ids)
             self.index_bill(article)
         self.seen_urls[url] = self._titles[fingerprint] = article.id
+        self._index_fr(article.id, article.fr_document_number)
         self._dirty = True
         return article.id
 
@@ -189,6 +216,7 @@ class StateStore:
                 record["title_hash"] = digest
                 self._dirty = True
             self._titles[digest] = item.id
+            self._index_fr(item.id, item.fr_document_number, survivor=True)
             if item.bill_ids and (record.get("legislative_stage") != item.legislative_stage
                                   or record.get("bill_ids") != list(item.bill_ids)):
                 self.index_bill(item)
@@ -199,8 +227,15 @@ class StateStore:
                 self.seen_urls[url] = key
                 self._dirty = True
         # A removed copy may have already reached some of the survivor's channels.
+        fr_survivors = {a.fr_document_number: a.id for a in kept if a.fr_document_number}
         for old in original:
             if old.id in remaining or old.id not in self.seen_ids:
+                continue
+            old_record = self.seen_ids[old.id]
+            number = old.fr_document_number or old_record.get("document_number")
+            if target := fr_survivors.get(number):
+                for channel in old_record["pushed_channels"]:
+                    self.mark_pushed(target, channel)
                 continue
             for item in kept:
                 if (old.legislative_stage == item.legislative_stage and

@@ -117,6 +117,9 @@ def build_article_payload(article: Article, base_web_url: str = "", *, card_mode
         parts["original"] = "> 原标题：" + _markdown(article.title)
     meta = f"**{article.agency_label}** · {format_beijing_time(article.published_at)} · {tracks(article)}"
     parts["meta"] = meta + (f" · **{labels.stage}**" if labels.stage else "") + "\n\n---"
+    scheduled = article.source_metadata.get("scheduled_publication_date")
+    if article.source_metadata.get("public_inspection") is True and scheduled:
+        parts["inspection"] = "> 联邦公报提前公示，预计正式刊登日期 " + _markdown(scheduled)
     if labels.focus:
         parts["focus"] = "**涉华专项标注**\n\n" + safe_structured_markdown(labels.focus)
     guide = article.ai_summary_zh.strip()

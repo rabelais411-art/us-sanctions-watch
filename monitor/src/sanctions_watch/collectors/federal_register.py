@@ -2,12 +2,16 @@
 
 import re
 from collections.abc import Iterable
+from io import BytesIO
 
-from ..models import FR_AGENCIES, Article
+from pypdf import PdfReader
+
+from ..models import FR_AGENCIES, Article, parse_date
 from .base import BaseCollector, absolute_url, clean_text
 
 
 API_URL = "https://www.federalregister.gov/api/v1/documents.json"
+PI_API_URL = "https://www.federalregister.gov/api/v1/public-inspection-documents.json"
 COMMERCE = "commerce-department"
 NOAA = "national-oceanic-and-atmospheric-administration"
 CORE = set(FR_AGENCIES) - {COMMERCE}
@@ -31,6 +35,13 @@ def primary_agency(slugs: list[str], enabled: list[str]) -> str | None:
     return primary
 
 
+def _primary(doc: dict, enabled: list[str]) -> str | None:
+    slugs = [a.get("slug") if isinstance(a, dict) else a for a in doc.get("agencies") or []]
+    if NOAA in slugs and CORE.isdisjoint(slugs):
+        return None
+    return primary_agency(slugs, enabled)
+
+
 class FederalRegisterCollector(BaseCollector):
     sources = ("federal_register",)
 
@@ -43,37 +54,50 @@ class FederalRegisterCollector(BaseCollector):
             "order": "newest",
             "per_page": config["max_items_per_run"],
         }
-        # Reserve a full page for core agencies before requesting Commerce.
-        # Fetch both indexes before the shared per-run item limit takes effect.
-        documents = []
+        # Read core agencies (published, then public inspection) before Commerce so
+        # routine ITA notices cannot push core public-inspection filings past the cap.
+        groups = ([s for s in enabled if s in CORE], [s for s in enabled if s == COMMERCE])
+        indexes = [(API_URL, params, self._document)]
+        if config.get("include_public_inspection", True):
+            indexes.append((PI_API_URL, {"per_page": params["per_page"]}, self._pi_document))
+        pages = []
         failures = []
-        succeeded = False
-        for agencies in ([s for s in enabled if s in CORE], [s for s in enabled if s == COMMERCE]):
+        for agencies in groups:
             if not agencies:
                 continue
-            try:
-                query = {**params, "conditions[agencies][]": agencies}
-                documents.extend(self.get(API_URL, params=query).json()["results"])
-                succeeded = True
-            except Exception as exc:
-                failures.append(exc)
-        if failures and not succeeded:
+            for url, options, parse in indexes:
+                try:
+                    query = {**options, "conditions[agencies][]": agencies}
+                    payload = self.get(url, params=query).json()
+                    if not isinstance(payload, dict):
+                        raise ValueError("Invalid Federal Register response")
+                    results = payload.get("results")
+                    if results is None and payload.get("count") == 0:
+                        results = []
+                    if not isinstance(results, list):
+                        raise ValueError("Invalid Federal Register results")
+                    pages.append((parse, results))
+                except Exception as exc:
+                    failures.append(exc)
+        if failures and not pages:
             raise failures[-1]
         for exc in failures:
             self.warn(source, exc)
 
         seen = set()
-        for doc in documents:
-            try:
-                if doc["document_number"] in seen:
+        for parse, results in pages:
+            for doc in results:
+                try:
+                    number = doc["document_number"]
+                    if not number or number in seen:
+                        continue
+                    article = parse(source, doc, enabled)
+                except Exception as exc:
+                    self.warn(source, exc)
                     continue
-                article = self._document(source, doc, enabled)
-            except Exception as exc:
-                self.warn(source, exc)
-                continue
-            if article is not None:
-                seen.add(doc["document_number"])
-                yield article
+                if article is not None:
+                    seen.add(number)
+                    yield article
 
     def _document(self, source: str, doc: dict, enabled: list[str]) -> Article | None:
         date = doc["publication_date"]
@@ -81,10 +105,7 @@ class FederalRegisterCollector(BaseCollector):
             return None
         # Keep all agencies (including ITA) for screening, preferring a core bureau.
         agencies = doc.get("agencies") or []
-        slugs = [a.get("slug") if isinstance(a, dict) else a for a in agencies]
-        if NOAA in slugs and CORE.isdisjoint(slugs):
-            return None
-        primary = primary_agency(slugs, enabled)
+        primary = _primary(doc, enabled)
         if primary is None:
             return None
 
@@ -115,5 +136,69 @@ class FederalRegisterCollector(BaseCollector):
                 "primary_slug": primary,
                 "abstract": abstract,
                 "body_html_url": body_url,
+            },
+        )
+
+    def pi_text(self, raw_url: str, pdf_url: str) -> str:
+        """Use the same fallback order for the initial fetch and archive repair."""
+        if raw_url:
+            try:
+                response = self.get(raw_url)
+                text = response.text.lstrip("\ufeff \t\r\n")
+                if (response.url.host == "unblock.federalregister.gov"
+                        or re.match(r"<(?:!doctype|html)", text, re.I)):
+                    raise ValueError("Blocked Federal Register text")
+                if body := strip_fr_boilerplate(clean_text(text)):
+                    return body
+            except Exception as exc:
+                self.warn("federal_register", exc)
+        if pdf_url:
+            try:
+                reader = PdfReader(BytesIO(self.get(pdf_url).content))
+                limit = self.settings.rules["general"]["max_content_chars"]
+                parts = []
+                length = 0
+                for page in reader.pages:
+                    text = page.extract_text() or ""
+                    parts.append(text)
+                    length += len(text)
+                    if length >= limit:
+                        break
+                return strip_fr_boilerplate(clean_text("\n".join(parts)))
+            except Exception as exc:
+                self.warn("federal_register", exc)
+        return ""
+
+    def _pi_document(self, source: str, doc: dict, enabled: list[str]) -> Article | None:
+        date = parse_date(doc.get("filed_at") or doc.get("publication_date"))
+        if date.date() > self.now.date():
+            date = self.now
+        if not self.in_window(date):
+            return None
+        primary = _primary(doc, enabled)
+        if primary is None:
+            return None
+        title = (doc.get("title") or doc.get("toc_doc") or doc.get("toc_subject")
+                 or doc.get("subject_1") or "").strip()
+        pdf = absolute_url(PI_API_URL, doc.get("pdf_url") or "")
+        raw = absolute_url(PI_API_URL, doc.get("raw_text_url") or "")
+        url = absolute_url(PI_API_URL, doc.get("html_url") or "") or pdf or raw
+        if not url or not title:
+            return None
+        fields = ("toc_subject", "toc_doc", "subject_1", "subject_2", "subject_3", "excerpts")
+        abstract = clean_text("\n".join(str(doc[k]) for k in fields if doc.get(k)))
+        fr_type = doc.get("type") or ""
+        return self.article(
+            source, title, url, date, agency_group=FR_AGENCIES[primary],
+            content_text=self.pi_text(raw, pdf) or abstract,
+            raw_category=f"{fr_type} · 提前公示" if fr_type else "提前公示",
+            native_id=doc["document_number"],
+            attachments=[{"label": "提前公示 PDF", "url": pdf}] if pdf else [],
+            source_metadata={
+                "document_number": doc["document_number"], "fr_type": fr_type,
+                "agencies": doc.get("agencies") or [], "primary_slug": primary,
+                "abstract": abstract, "public_inspection": True, "filed_at": doc.get("filed_at"),
+                "filing_type": doc.get("filing_type"),
+                "scheduled_publication_date": doc.get("publication_date"), "raw_text_url": raw,
             },
         )

@@ -20,7 +20,9 @@ DINGTALK_DEFAULTS = {
     "card_mode": "compact", "message_type": "smart", "mention_policy": "china_and_major_law",
     "at_all_on_mention": True, "burst_digest_threshold": 4, "min_interval_seconds": 3.1,
     "max_retries": 2, "retry_backoff_seconds": 4.0, "ops_alerts_enabled": True,
-    "ops_alert_cooldown_hours": 24, "weekly_digest_days": 7, "weekly_heartbeat_when_empty": True,
+    "ops_alert_cooldown_hours": 24, "weekly_digest_days": 7,
+    # CI 已关闭钉钉每周汇总，仅保留 CLI --weekly-digest 供手动选用。
+    "weekly_heartbeat_when_empty": False,
     "mention_external_sources": False,
 }
 
@@ -93,18 +95,20 @@ def validate_rules(doc: dict) -> None:
     for key in ("max_notify_per_run", "max_content_chars", "email_attachment_threshold_bytes"):
         _limit(doc, f"general.{key}")
     for path in ("general.include_trade_remedies", "general.include_non_china_general_license",
+                 "sources.federal_register.include_public_inspection",
                  "sources.congress.include_introduced_stage",
                  "llm_review.enabled_when_api_key_present", "llm_review.fail_open_on_high_confidence"):
         _require(doc, path, bool)
     for path in (
         "fincen_domestic_routine_patterns", "external_media_sanctions_signals",
+        "external_media_bank_signals", "external_media_counterparty_or_entity_signals",
         "trade_remedy_patterns", "china_signals.high_precision", "china_signals.standard",
         "sanctions_restriction_signals.strong", "sanctions_restriction_signals.supporting",
         "guidance_alert_signals.title_or_category",
         "guidance_alert_signals.sanctions_context_for_general_agencies",
     ):
         patterns = _require(doc, path, list)
-        if path == "external_media_sanctions_signals" and not patterns:
+        if path.startswith("external_media_") and not patterns:
             raise ValueError(f"{path} must not be empty")
         for index, pattern in enumerate(patterns):
             try:

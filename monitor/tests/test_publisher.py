@@ -204,7 +204,7 @@ def test_state_cold_start_schema_and_stable_noop(tmp_path):
         "schema_version": 1, "updated_at": "2026-12-27T11:30:00Z",
         "seen_ids": {article.id: {
             "url": article.url, "title_hash": digest, "first_seen_at": "2026-12-27T11:30:00Z",
-            "notified": False, "pushed_channels": [],
+            "notified": False, "pushed_channels": [], "document_number": "1",
         }},
         "seen_urls": {article.url: article.id}, "bill_stages": {},
     }
@@ -224,9 +224,12 @@ def test_state_id_canonical_url_and_scoped_title_across_restarts(tmp_path):
     same_id = replace(item, title="Updated", url="https://example.gov/moved")
     same_url = replace(_release(2), url=item.url + "/?utm_source=test&fbclid=ad#top")
     same_title = replace(_release(3), title=item.title.upper().replace(" ", "  "))
+    same_number = replace(item, title="Published notice", url="https://example.gov/published",
+                          published_at=NOW + timedelta(days=1), native_id="new-native-id")
+    assert same_number.id[-10:] != item.id[-10:]
     assert same_id.id == item.id and same_url.id != item.id and same_title.id != item.id
     for current in (store, StateStore(tmp_path)):
-        for duplicate in (same_id, same_url, same_title):
+        for duplicate in (same_id, same_url, same_title, same_number):
             assert current.find_id(duplicate) == item.id
             assert current.record(duplicate, now=NOW + timedelta(days=1)) == item.id
         assert list(current.seen_ids) == [item.id]

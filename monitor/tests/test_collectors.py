@@ -55,6 +55,8 @@ def test_collect_all_isolates_failed_feed_and_deduplicates_sources(caplog):
             return "<div class='region-content'>First.</div>"
         if url.endswith("/press-releases"):
             raise httpx.ConnectError("private detail")
+        if "/api/v1/public-inspection-documents.json?" in url:
+            return {"results": []}
         if "/api/v1/documents.json?" in url:
             return {"results": [{
                 "title": "FR title", "document_number": "2026-1", "publication_date": "2026-12-26",
@@ -65,8 +67,11 @@ def test_collect_all_isolates_failed_feed_and_deduplicates_sources(caplog):
 
     items = collect_all(fetch=fetch, now=NOW, sources=["treasury_press", "ofac_recent", "federal_register"])
     assert len(items) == 1 and items[0].content_text == "First."
-    assert len(served) == 5 and "treasury_press" in caplog.text and "private detail" not in caplog.text
-    assert "document_number" in parse_qs(urlsplit(served[-1]).query)["fields[]"]
+    assert len(served) == 7 and "treasury_press" in caplog.text and "private detail" not in caplog.text
+    published_urls = [url for url in served if "/api/v1/documents.json?" in url]
+    pi_urls = [url for url in served if "/api/v1/public-inspection-documents.json?" in url]
+    assert len(published_urls) == 2 and len(pi_urls) == 2
+    assert all("document_number" in parse_qs(urlsplit(url).query)["fields[]"] for url in published_urls)
 
 
 def test_client_not_closed_and_fetch_mutually_exclusive():

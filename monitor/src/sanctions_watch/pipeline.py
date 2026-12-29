@@ -342,7 +342,12 @@ def _refetch(settings: Settings, article: Article, client) -> tuple[str, list[di
         return DoDCollector(settings, client=client).detail(
             source, article.title, url, meta.get("description", ""), list(article.attachments))
     if source == "federal_register":
-        response = FederalRegisterCollector(settings, client=client).get(meta.get("body_html_url") or url)
+        collector = FederalRegisterCollector(settings, client=client)
+        if meta.get("public_inspection") is True:
+            pdf = next((a["url"] for a in article.attachments
+                        if "pdf" in a.get("label", "").lower() or ".pdf" in a["url"].lower()), "")
+            return collector.pi_text(meta.get("raw_text_url"), pdf), article.attachments
+        response = collector.get(meta.get("body_html_url") or url)
         page = soup(response.text)
         return strip_fr_boilerplate(clean_text(page.select_one("article, main") or page)), []
     collector = CongressCollector(settings, client=client)

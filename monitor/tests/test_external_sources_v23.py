@@ -32,7 +32,7 @@ def settings():
     return load_config(environ={})
 
 
-def story(source, title="China export controls", **metadata):
+def story(source, title="Chinese firm under sanctions", **metadata):
     return Article(source, title, f"https://example.test/{source}", NOW, "Public lead.",
                    source_metadata=metadata, fetched_at=NOW)
 
@@ -181,11 +181,11 @@ def test_nyt_namespaces_and_all_categories(settings):
         <dc:creator>Author Name</dc:creator><category>Business</category>
         <category>Economy</category><category>Technology</category><category>Asia</category>
         <category>Politics</category><category>China</category><category>Embargoes and Sanctions</category>"""
-    xml = rss(rss_item(NYT, "Policy&nbsp;news", extra=extra, lead="Public <b>lead</b>."),
+    xml = rss(rss_item(NYT, "Policy&nbsp;news", extra=extra, lead="Public <b>lead</b> on Iranian banks."),
               "<media:item><title>Ignore this</title></media:item>")
     fields, = rich_rss_items(xml)
     assert fields["title"] == "Policy news" and fields["link"] == NYT
-    assert fields["creator"] == "Author Name" and fields["description"] == "Public lead."
+    assert fields["creator"] == "Author Name" and fields["description"] == "Public lead on Iranian banks."
     assert len(fields["categories"]) == 7
     calls = []
     def fetch(url):
@@ -195,7 +195,8 @@ def test_nyt_namespaces_and_all_categories(settings):
     assert calls == settings.rules["sources"]["nyt_rss"]["feed_urls"] and len(calls) == 5
     assert row.source == "nyt_rss" and row.url == NYT and row.content_text == fields["description"]
     assert row.source_metadata["categories"] == fields["categories"] and "Business" in row.raw_category
-    assert RulesEngine(settings).classify(row).match_tracks == [CHINA]
+    result = RulesEngine(settings).classify(row)
+    assert result.match_tracks == [CHINA] and result.gray_zone and not result.high_confidence
 
 
 def test_nyt_api_query_and_longer_copy_with_merged_categories(settings):
@@ -217,11 +218,15 @@ def test_nyt_api_query_and_longer_copy_with_merged_categories(settings):
     params, = calls
     assert params["api-key"] == ["fixture"] and params["begin_date"] == ["20261225"]
     assert params["sort"] == ["newest"] and all(s in params["fq"][0] for s in ("China", "sanctions", "AND"))
+    query = params["fq"][0]
+    assert "export controls" not in query.lower() and "chip ban" not in query.lower()
+    assert query.count(" AND ") == 2
+    assert all(word in query for word in ("Iran", "banks", "company", "OFAC", "SDN", "1260H", "UFLPA"))
     assert merged.source == "nyt_api" and merged.id.startswith("nyt-api-")
     assert merged.content_text == "Public abstract\n\n" + lead.strip()
     assert merged.source_metadata == {"paywalled": True, "content_scope": "api_summary",
                                       "categories": ["China", "Asia", "Export Controls"]}
-    assert RulesEngine(settings).classify(merged).match_tracks == [CHINA]
+    assert not RulesEngine(settings).classify(merged).matched
     longer = Article("nyt_rss", "Other title", NYT, NOW, "X" * 500,
                      source_metadata={"categories": ["Business"]})
     copy, = deduplicate([merged, longer])
@@ -240,7 +245,7 @@ def test_nyt_rss_surviving_channels_merge_before_cap(settings):
     errors = {}
     row, = collect_all(settings, fetch=fetch, now=NOW, sources=["nyt_rss"], errors_out=errors)
     assert not errors and row.url == NYT and row.source_metadata["categories"] == ["China", "Export Controls"]
-    assert RulesEngine(settings).classify(row).match_tracks == [CHINA]
+    assert not RulesEngine(settings).classify(row).matched
 
 
 @pytest.mark.parametrize("source", EXTERNAL)
@@ -248,6 +253,8 @@ def test_nyt_rss_surviving_channels_merge_before_cap(settings):
     "Tariffs on Chinese goods rise in trade war", "China trade deficit grows",
     "China restricts competition in semiconductors", "Russia faces secondary sanctions",
     "Cuba sanctions extended", "Sanctions on imports of fine china",
+    "China chip ban", "Beijing and the EAR", "Macao export restrictions",
+    "Chinese firms face export controls", "Chip curbs hit Huawei",
 ])
 def test_intersection_rejects_one_sided_reports_before_llm(settings, source, title):
     item = story(source, title)
@@ -261,7 +268,7 @@ def test_intersection_rejects_one_sided_reports_before_llm(settings, source, tit
 
 @pytest.mark.parametrize("title", [
     "Chinese teapot refineries", "Hong Kong front company", "Macau shadow fleet",
-    "China chip ban", "Beijing and the EAR", "Shenzhen entity list", "Macao export restrictions",
+    "China shell companies", "Shenzhen entity list", "Macao sanctions evasion",
 ])
 def test_strong_intersection_only_uses_china_track(settings, title):
     item = story("wikiran", title)
@@ -271,7 +278,7 @@ def test_strong_intersection_only_uses_china_track(settings, title):
 
 
 @pytest.mark.parametrize("source", EXTERNAL)
-@pytest.mark.parametrize("title", ["Chinese tariffs and trade deficit", "Sanctions on Cuba and Russia"])
+@pytest.mark.parametrize("title", ["Chinese tariffs on sanctioned goods from Iran", "Sanctions on Cuba and Russia"])
 def test_llm_can_veto_incidental_mentions_even_on_strong_matches(settings, source, title):
     settings.llm_api_base, settings.llm_api_key, settings.llm_model = "https://review.test", "fixture", "mock"
     metadata = {"categories": ["China", "Embargoes and Sanctions"]}
@@ -279,7 +286,8 @@ def test_llm_can_veto_incidental_mentions_even_on_strong_matches(settings, sourc
         metadata.update(paywalled=True, content_scope="api_summary" if source == "nyt_api" else "rss_summary")
     item = story(source, title, **metadata)
     rule = RulesEngine(settings).classify(item)
-    assert rule.high_confidence and rule.match_tracks == [CHINA]
+    assert rule.match_tracks == [CHINA]
+    assert rule.high_confidence == (source == "wikiran") and rule.gray_zone == (source != "wikiran")
     observed = []
     def respond(request):
         observed.extend(json.loads(request.content)["messages"])
@@ -290,10 +298,80 @@ def test_llm_can_veto_incidental_mentions_even_on_strong_matches(settings, sourc
         assert reviewer.review(item, rule)["decision"] == "drop"
         assert reviewer.succeeded_calls == 1 and not item.is_china_related
     prompt, material = observed
-    assert all(word in prompt["content"] for word in (*EXTERNAL, "Tariffs", "付费墙", "顺带提及中国"))
+    assert all(word in prompt["content"] for word in (
+        *EXTERNAL, "CHINA_SANCTIONS", "两类情形之一", "具体中国主体", "中国大陆", "香港", "澳门",
+        "具名企业", "炼厂", "港口", "航运实体", "船舶", "科研机构", "个人", "次级制裁", "制裁规避",
+        "受制裁清单", "具名中资银行", "国有银行", "商业银行", "中小银行", "香港银行", "涉制裁交易对手",
+        "资金结算", "清算", "融资", "账户往来", "贸易便利", "制裁风险", "审查", "警告", "业务收缩",
+        "出口管制政策", "芯片禁令", "立法报道", "外交表态", "供应链警告", "电子市场", "地区商业特写",
+        "俄伊石油", "中俄贸易增长", "Tariffs", "一般商业竞争", "不得编造付费墙", "顺带提及中国",
+    ))
     data = json.loads(material["content"])
     assert data["match_tracks"] == [CHINA] and data["source"] == source
     assert all(data[key] == value for key, value in metadata.items())
+
+
+def test_three_media_false_positives_only_bazaar_needs_review(settings):
+    settings.llm_api_base, settings.llm_api_key, settings.llm_model = "https://review.test", "fixture", "mock"
+    engine = RulesEngine(settings)
+    def respond(request):
+        decision = {"decision": "drop", "match_tracks": [], "reason_zh": "电子市场特写，未指明涉制裁主体。"}
+        return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps(decision)}}]})
+    with httpx.Client(transport=httpx.MockTransport(respond)) as client:
+        reviewer = LLMReviewer(settings, client=client)
+        for title in ("Trump will not sign China export controls bill",
+                      "US chip controls would cause massive shocks warns China"):
+            item = story("ft_rss", title)
+            result = engine.classify(item)
+            assert not result.matched and reviewer.review(item, result)["decision"] == "drop"
+        assert reviewer.total_calls == 0
+        item = story("nyt_rss", "In Shenzhen Electronics Bazaar, Parts for Russia’s War Machine",
+                     categories=["Embargoes and Sanctions", "Export Controls"])
+        result = engine.classify(item)
+        assert result.gray_zone and not result.high_confidence
+        assert reviewer.review(item, result)["decision"] == "drop" and reviewer.succeeded_calls == 1
+
+
+@pytest.mark.parametrize("source", ["ft_rss", "nyt_rss", "nyt_api"])
+@pytest.mark.parametrize("title", [
+    "US sanctions Shenzhen Alpha Ltd for supplying Russia",
+    "Hong Kong firm Delta Shipping blacklisted over Iranian oil",
+    "Macau company Gamma faces sanctions for helping North Korea",
+    "Small Chinese banks stop clearing payments for sanctioned Russian entities",
+    "Bank of China reviews financing for sanctioned Iranian counterparties",
+    "ICBC limits accounts of sanctioned Russian banks",
+    "Chinese lenders face secondary sanctions over Iran",
+    "Huawei added to the Entity List",
+])
+def test_specific_media_hits_require_review(settings, source, title):
+    item = story(source, title)
+    engine = RulesEngine(settings)
+    rule = engine.classify(item)
+    assert rule.match_tracks == [CHINA] and not rule.high_confidence and rule.gray_zone
+    with LLMReviewer(settings) as reviewer:
+        assert reviewer.review(item, rule)["decision"] == "drop" and reviewer.total_calls == 0
+    settings.llm_api_base, settings.llm_api_key, settings.llm_model = "https://review.test", "fixture", "mock"
+    settings.rules["llm_review"]["max_retries"] = 0
+    def respond(request):
+        decision = {"decision": "keep", "match_tracks": [CHINA], "reason_zh": "主体与制裁行动明确。"}
+        return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps(decision)}}]})
+    with httpx.Client(transport=httpx.MockTransport(respond)) as client:
+        reviewer = LLMReviewer(settings, client=client)
+        assert reviewer.review(item, rule)["decision"] == "keep" and reviewer.succeeded_calls == 1
+    with httpx.Client(transport=httpx.MockTransport(lambda request: httpx.Response(503))) as client:
+        reviewer = LLMReviewer(settings, client=client)
+        assert reviewer.review(item, rule)["decision"] == "drop" and reviewer.failed_calls == 1
+        assert not item.match_tracks and not item.is_china_related
+
+
+def test_media_requires_subject_and_strict_signal_but_wikiran_keeps_two_conditions(settings):
+    engine = RulesEngine(settings)
+    for source in ("ft_rss", "nyt_rss", "nyt_api"):
+        assert not engine.classify(story(source, "Beijing comments on sanctions")).matched
+        assert not engine.classify(story(source, "China and the Entity List")).matched
+        assert not engine.classify(story(source, "Chinese banks in Russia", categories=["Export Controls"])).matched
+    rule = engine.classify(story("wikiran", "Beijing comments on sanctions"))
+    assert rule.high_confidence and not rule.gray_zone and rule.match_tracks == [CHINA]
 
 
 def test_default_silent_cards_official_mentions_and_opt_in(settings):
@@ -337,8 +415,8 @@ def test_weekly_sections_and_nine_web_filters(settings, tmp_path):
     assert OFFICIAL_AGENCIES.isdisjoint(EXTERNAL_AGENCIES)
     assert set(AGENCY_LABELS) == OFFICIAL_AGENCIES | EXTERNAL_AGENCIES
     items = [story("ofac_recent", "China sanctions bulletin"), story("wikiran", "China shadow fleet"),
-             story("ft_rss", "China export controls", paywalled=True),
-             story("nyt_rss", "China chip curbs", paywalled=True)]
+             story("ft_rss", "China sanctions Iranian firms", paywalled=True),
+             story("nyt_rss", "Chinese banks face secondary sanctions", paywalled=True)]
     engine = RulesEngine(settings)
     for item in items:
         assert engine.classify(item).matched

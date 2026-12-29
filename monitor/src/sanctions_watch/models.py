@@ -180,6 +180,12 @@ class Article:
         self.web_archive_path = f"web/{self.id}.html"
 
     @property
+    def fr_document_number(self) -> str:
+        if self.source != "federal_register":
+            return ""
+        return str(self.source_metadata.get("document_number") or "").strip()
+
+    @property
     def bill_ids(self) -> tuple[str, ...]:
         """Use an explicit bill ↔ public-law reference only for the signing milestone."""
         if self.agency_group != "CONGRESS":
@@ -235,6 +241,8 @@ def _unique(articles: Iterable[Article], batch: list[Article] | None) -> Iterato
     for item in articles:
         stage = item.legislative_stage
         keys = [("stage", bill, stage) for bill in item.bill_ids if stage]
+        if number := item.fr_document_number:
+            keys.append(("fr_doc", number))
         keys.extend([("id", item.id), ("url", item.url, stage),
                      ("title", item.published_at[:10], item.agency_group, item.title_hash, stage)])
         if key := treasury_key(item):
@@ -251,6 +259,10 @@ def _unique(articles: Iterable[Article], batch: list[Article] | None) -> Iterato
             nyt = previous.agency_group == item.agency_group == "NYT" and previous.url == item.url
             replace = (batch is not None and (nyt or previous.content_length < 80)
                        and previous.content_length < item.content_length and not summary)
+            if batch is not None and previous.source == item.source == "federal_register":
+                was_pi = previous.source_metadata.get("public_inspection") is True
+                if was_pi != (item.source_metadata.get("public_inspection") is True):
+                    replace = was_pi
             winner, other = (item, previous) if replace else (previous, item)
             if nyt:
                 categories = list(dict.fromkeys(

@@ -164,6 +164,9 @@ def _article_html(item: dict) -> str:
         heading = f'<h1>{escape(title)}</h1><p class="original" lang="en">{escape(item["title"])}</p>'
     else:
         heading = f'<h1 lang="en">{escape(title)}</h1>'
+    metadata = item.get("source_metadata", {})
+    if metadata.get("public_inspection") is True and (date := metadata.get("scheduled_publication_date")):
+        heading += f"<p>联邦公报提前公示，预计正式刊登日期 {escape(date)}</p>"
     guide = "".join(
         f"<h2>{label}</h2><p>{escape(item[key])}</p>"
         for key, label in (("ai_summary_zh", "中文导读"), ("ai_reason_zh", "研判依据"))

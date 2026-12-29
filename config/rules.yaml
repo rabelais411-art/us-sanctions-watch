@@ -151,22 +151,25 @@ sanctions_restriction_signals:
     - "\\bforeign adversary\\b"
     - "\\bcountry of concern\\b"
 
-# 外部调查与外媒渠道（WikIran / FT / NYT）补充的实质制裁规避、影子网络与出口禁令强信号
+# 外部调查与媒体只识别制裁、清单及规避网络，不以宏观出口管制为据。
 external_media_sanctions_signals:
-  - "\\bsanctions? evasion\\b"
-  - "\\bevad(?:e|ed|es|ing) (?:us |u\\.s\\. |western |international )?sanctions?\\b"
-  - "\\bcircumvent(?:s|ed|ing|ion)? (?:us |u\\.s\\. |western |international )?sanctions?\\b"
-  - "\\bfront compan(?:y|ies)\\b"
-  - "\\bshadow fleet\\b"
-  - "\\bdark fleet\\b"
-  - "\\bghost fleet\\b"
-  - "\\bshadow banking\\b"
-  - "\\bteapot refiner(?:y|ies)\\b"
-  - "\\bchip (?:ban|bans|curb|curbs|controls?|restrictions?)\\b"
-  - "\\bexport (?:ban|bans|curb|curbs|restrictions?)\\b"
-  - "\\btech(?:nology)? (?:curb|curbs|export restrictions?|blacklist)\\b"
-  - "\\btrade blacklist\\b"
-  - "\\bblacklist(?:ed|ing)?\\b"
+  - '\b(?:secondary |economic |financial )sanctions?\b'
+  - '\b(?:evad(?:e|es|ed|ing)|circumvent(?:s|ed|ing)?) (?:US |U\.S\. |western |international )?sanctions?\b'
+  - '\bsanctions?[- ](?:evasion|avoidance|busting|circumvention)\b'
+  - '\b(?:front|shell) compan(?:y|ies)\b'
+  - '\b(?:shadow|dark|ghost) fleets?\b'
+  - '\bteapot refiner(?:s|y|ies)?\b'
+  - '\bblacklist(?:s|ed|ing)?\b'
+  - '\bsanctioned (?:russian|iranian|north korean|entities|banks?|counterparties)\b'
+
+external_media_bank_signals:
+  - '\b(?:banks?|banking|lenders?|financial institutions?|payments?|settlements?|clearing|correspondent banking)\b'
+  - '\b(?:ICBC|Bank of China|CCB|China Construction Bank|Agricultural Bank of China|BoCom|Bank of Communications|China Merchants Bank|Postal Savings Bank|CITIC Bank|Ping An Bank|SPDB|Kunlun Bank|Bank of Kunlun|UnionPay|CIPS)\b'
+
+external_media_counterparty_or_entity_signals:
+  - '\b(?:russian?|moscow|wagner|iran(?:ian)?|tehran|IRGC|north korean?|DPRK|pyongyang|houthis?|venezuelan?|belarus(?:ian)?|syrian?|cuban?)\b'
+  - '\b(?:compan(?:y|ies)|firms?|corp(?:orations?)?|entities|entity(?! lists?\b)|limited|ltd|inc|refiner(?:s|y|ies)?|tankers?|vessels?|ships?|shipping|ports?|terminals?)\b'
+  - '\b(?:makers?|manufacturers?|suppliers?|traders?|brokers?|intermediar(?:y|ies)|executives?|individuals?|institutes?|universit(?:y|ies)|counterpart(?:y|ies))\b'
 
 # 通道B：全局制裁合规提示、指引与分析信号（无论是否涉华）
 guidance_alert_signals:
@@ -234,6 +237,7 @@ sources:
     max_items_per_run: 30
   federal_register:
     enabled: true
+    include_public_inspection: true
     agencies:
       - "industry-and-security-bureau"
       - "foreign-assets-control-office"
@@ -331,6 +335,6 @@ dingtalk:
   # 系统自检告警（信源连续失败/恢复、LLM鉴权或连续失败/恢复）开关与冷却小时数
   ops_alerts_enabled: true
   ops_alert_cooldown_hours: 24
-  # 每周态势汇总简报回溯天数与零新增存活心跳开关
+  # CI 已关闭钉钉每周汇总，仅保留 CLI --weekly-digest 供手动选用。
   weekly_digest_days: 7
-  weekly_heartbeat_when_empty: true
+  weekly_heartbeat_when_empty: false

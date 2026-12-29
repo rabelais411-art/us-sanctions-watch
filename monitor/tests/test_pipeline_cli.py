@@ -66,6 +66,50 @@ def _bill(stage, source="congress_api", *, day=0, title="Export Controls Act", *
     )
 
 
+def fr_notice(inspection):
+    number = "2026-26493"
+    return Article("federal_register", "Chinese military company removal under 1260H" if inspection
+                   else "Section 1260H list revision", f"https://example.gov/{'pi' if inspection else 'fr'}",
+                   NOW + timedelta(days=1 if inspection else 2), "ChangXin Memory Technologies",
+                   native_id=number, agency_group="DOD", source_metadata={
+                       "document_number": number, "public_inspection": inspection,
+                   })
+
+
+@pytest.mark.parametrize("legacy", [False, True])
+def test_fr_cross_day_delivery_once(run, tmp_path, legacy):
+    bot = notifier("dingtalk")
+    pi, official = fr_notice(True), fr_notice(False)
+    assert pi.id != official.id and pi.url != official.url
+    assert run([pi], hours=24, notifiers=[bot]).attempted == 1
+    state = tmp_path / "data" / "state.json"
+    data = json.loads(state.read_text("utf-8"))
+    assert data["schema_version"] == 1
+    record = data["seen_ids"][pi.id]
+    assert record["pushed_channels"] == ["dingtalk"] and record["document_number"] == "2026-26493"
+    if legacy:
+        del record["document_number"]
+        state.write_text(json.dumps(data), encoding="utf-8")
+    store = StateStore(state.parent)
+    assert store.find_id(official) == store.record(official) == pi.id
+    result = run([official], hours=48, notifiers=[bot])
+    assert result.duplicates == 1 and not result.hits and result.candidates == result.attempted == 0
+    bot.send.assert_called_once()
+
+
+def test_fr_reconcile_transfers_receipts_by_number(tmp_path):
+    pi, official = fr_notice(True), fr_notice(False)
+    store = StateStore(tmp_path)
+    store.mark_pushed(store.record(pi, now=NOW), "dingtalk")
+    store.reconcile([pi, official], [official])
+    store.save(now=NOW)
+    restored = StateStore(tmp_path)
+    assert restored.seen_ids[pi.id]["retired"]
+    assert restored.seen_ids[official.id]["document_number"] == "2026-26493"
+    assert restored.seen_ids[official.id]["pushed_channels"] == ["dingtalk"]
+    assert not list(restored.pending(["dingtalk"], now=NOW))
+
+
 def test_same_url_and_title_advance_five_times_across_restarts(run, tmp_path):
     bot = notifier("email")
     stages = list(LEGISLATIVE_STAGES)
@@ -442,15 +486,16 @@ def test_mirror_build_commands_only_run_in_target(sync, tmp_path, monkeypatch):
 
 def test_ci_triggers_notifier_env_and_artifacts():
     folder = ROOT / "ci_workflows"
-    monitor = yaml.safe_load((folder / "monitor.yml").read_text("utf-8"))
-    assert monitor["on"]["schedule"] == [{"cron": "*/30 * * * *"}, {"cron": "0 1 * * 1"}]
+    workflow = (folder / "monitor.yml").read_text("utf-8")
+    assert "weekly" not in workflow.lower() and "0 1 * * 1" not in workflow
+    monitor = yaml.safe_load(workflow)
+    assert monitor["on"]["schedule"] == [{"cron": "*/30 * * * *"}]
     inputs = monitor["on"]["workflow_dispatch"]["inputs"]
-    assert set(inputs) == {"since_days", "no_notify", "repair_feed", "weekly_digest"}
-    assert inputs["weekly_digest"]["type"] == "boolean" and inputs["weekly_digest"]["default"] is False
+    assert set(inputs) == {"since_days", "no_notify", "repair_feed"}
     assert monitor["concurrency"]["cancel-in-progress"] is False
     jobs = monitor["jobs"]
     assert set(jobs) == {"monitor", "deploy", "notify"}
-    assert {"publish", "notify", "weekly"} <= jobs["monitor"]["outputs"].keys()
+    assert {"publish", "notify"} <= jobs["monitor"]["outputs"].keys()
     steps = jobs["monitor"]["steps"]
     collect = next(s for s in steps if s.get("id") == "collect")
     assert all(flag in collect["run"] for flag in ("--repair-feed", "--no-notify", "--github-output"))
@@ -458,17 +503,17 @@ def test_ci_triggers_notifier_env_and_artifacts():
         assert collect["env"][name] == "$" + "{{ secrets." + name + " }}"
     commit = next(s for s in steps if s.get("id") == "commit")
     assert "has_pending_notify" in commit["env"]["PENDING"]
-    assert "inputs.weekly_digest" in commit["env"]["WEEKLY"]
     assert "inputs.no_notify" in commit["env"]["ALLOW_SEND"]
     assert jobs["deploy"]["needs"] == "monitor"
     assert jobs["deploy"]["if"] == "needs.monitor.outputs.publish == 'true'"
     notify = jobs["notify"]
     assert notify["needs"] == ["monitor", "deploy"]
     for condition in ("always()", "needs.monitor.result == 'success'", "needs.deploy.result == 'success'",
-                      "outputs.publish != 'true'", "outputs.notify == 'true'", "outputs.weekly == 'true'"):
+                      "outputs.publish != 'true'", "outputs.notify == 'true'"):
         assert condition in notify["if"]
     delivery = next(s for s in notify["steps"] if "--notify-only" in s.get("run", ""))
-    assert "--weekly-digest" in delivery["run"]
+    assert delivery["name"] == "Deliver pending notifications"
+    assert "--weekly-digest" not in delivery["run"]
     assert "git pull --rebase -X theirs" in notify["steps"][-1]["run"]
     env = delivery["env"]
     for name in ("SMTP_USER", "SMTP_PASS", "SMTP_HOST", "SMTP_PORT", "SMTP_TO", "FEISHU_WEBHOOK_URL",

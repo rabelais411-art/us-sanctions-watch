@@ -68,6 +68,8 @@ def body(payload):
 
 def test_config_defaults_and_required_keys(settings):
     doc = settings.rules
+    assert DINGTALK_DEFAULTS["weekly_heartbeat_when_empty"] is False
+    assert doc["dingtalk"]["ops_alerts_enabled"] is True
     assert doc.pop("dingtalk") == DINGTALK_DEFAULTS
     validate_rules(doc)
     assert doc["dingtalk"] == DINGTALK_DEFAULTS and doc["dingtalk"] is not DINGTALK_DEFAULTS
@@ -268,6 +270,8 @@ def test_weekly_active_index_and_inclusive_boundaries(tmp_path, settings):
     assert pipeline.run_weekly_digest(settings, **opts).sent
     assert [r.url in body(requests[-1]) for r in records] == [True, True, False, False, True, False]
     opts["now"] += timedelta(days=30)
+    assert not pipeline.run_weekly_digest(settings, days=1, **opts).sent
+    settings.rules["dingtalk"]["weekly_heartbeat_when_empty"] = True
     assert pipeline.run_weekly_digest(settings, days=1, **opts).sent
     assert "心跳" in body(requests[-1])
     settings.rules["dingtalk"]["weekly_heartbeat_when_empty"] = False

@@ -10,11 +10,15 @@ from .base import BaseCollector, clean_text, clean_title
 
 NYT_SEARCH_URL = "https://api.nytimes.com/svc/search/v2/articlesearch.json"
 _NYT_FILTER = (
-    '(body:("China" OR "Chinese" OR "Hong Kong" OR "Macau" OR "Macao" OR "PRC") '
-    'OR glocations:("China" OR "Hong Kong" OR "Macau")) AND '
-    '(body:("sanctions" OR "export controls" OR "sanctions evasion" OR "entity list" '
-    'OR "chip ban" OR "shadow fleet" OR "OFAC" OR "UFLPA") '
-    'OR subject:("Embargoes and Sanctions" OR "Export Controls"))'
+    '(body:("China" OR "Chinese" OR "Hong Kong" OR "Macau" OR "Macao" OR "PRC" OR "ICBC" '
+    'OR "BoCom" OR "CIPS" OR "Huawei" OR "SMIC") OR glocations:("China" OR "Hong Kong" OR "Macau")) AND '
+    '(body:("sanctions" OR "sanctioned" OR "sanctions evasion" OR "entity list" OR "blacklist" '
+    'OR "shadow fleet" OR "front company" OR "OFAC" OR "SDN" OR "1260H" OR "UFLPA") '
+    'OR subject:("Embargoes and Sanctions")) AND '
+    'body:("Russia" OR "Russian" OR "Iran" OR "Iranian" OR "North Korea" OR "DPRK" OR "bank" '
+    'OR "banks" OR "banking" OR "lender" OR "payments" OR "ICBC" OR "BoCom" OR "CIPS" '
+    'OR "company" OR "companies" OR "firm" OR "entities" OR "refinery" OR "shipping" OR "tanker" '
+    'OR "supplier" OR "manufacturer" OR "Huawei" OR "SMIC")'
 )
 
 

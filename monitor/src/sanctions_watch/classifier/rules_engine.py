@@ -191,6 +191,21 @@ def _is_bis(article: Article) -> bool:
     return "industry-and-security-bureau" in slugs and "international-trade-administration" not in slugs
 
 
+_EXTERNAL_CORE = re.compile(
+    r"\b(?:sanction(?:s|ed|ing)?|OFAC|SDNs?|specially designated nationals?|entity list|"
+    r"unverified list|military end[ -]users?|denied persons|temporary denial|section 311|"
+    r"primary money laundering|special measures?|chinese military compan(?:y|ies)|1260H|"
+    r"NS-CMIC|UFLPA|blocked property|asset freezes?|secondary sanctions?)\b", re.I,
+)
+_CHINESE_BANK = re.compile(
+    r"\b(?:ICBC|CCB|BoCom|CIPS|Kunlun Bank|Bank of Kunlun|China Construction Bank|"
+    r"Bank of Communications|China Merchants Bank)\b", re.I,
+)
+_CHINESE_COMPANY = re.compile(
+    r"\b(?:Huawei|SMIC|YMTC|DJI|Hikvision|COSCO|CATL|Byte\s?Dance|TikTok|CXMT|ChangXin)\b", re.I,
+)
+
+
 class RulesEngine:
     """强信号和机构固有语境确定全球轨道。仅涉华且只有辅助限制词时可进入复核。"""
 
@@ -202,7 +217,9 @@ class RulesEngine:
         self.trade = _compile(rules["trade_remedy_patterns"])
         self.domestic = _compile(rules["fincen_domestic_routine_patterns"])
         self.strong = _compile(rules["sanctions_restriction_signals"]["strong"])
-        self.external_sanctions = _compile(rules.get("external_media_sanctions_signals", []))
+        self.external_sanctions = [_EXTERNAL_CORE, *_compile(rules["external_media_sanctions_signals"])]
+        self.external_banks = _compile(rules["external_media_bank_signals"])
+        self.external_entities = _compile(rules["external_media_counterparty_or_entity_signals"])
         self.supporting = _compile(rules["sanctions_restriction_signals"]["supporting"])
         guidance = rules["guidance_alert_signals"]
         self.guidance = _compile(guidance["title_or_category"])
@@ -234,6 +251,29 @@ class RulesEngine:
             article.china_focus_zh = ""
         return result
 
+    def _external(self, article: Article, text: str) -> RuleResult:
+        masked = self.china.mask(text)
+        china = _hits(self.china.precise + self.china.standard, masked)
+        media = article.agency_group in ("FT", "NYT")
+        named = _hits([_CHINESE_COMPANY, _CHINESE_BANK], masked) if media else []
+        if not (china or named):
+            return RuleResult([], [], False, False)
+        strict = _hits(self.external_sanctions, text)
+        tags = [tag for tag in article.source_metadata.get("categories", [])
+                if article.agency_group == "NYT" and tag.casefold() == "embargoes and sanctions"]
+        if not (strict or tags):
+            return RuleResult([], [], False, False)
+        evidence = (_evidence("china", china + named) + _evidence("sanctions", strict)
+                    + _evidence("category", tags))
+        if media:
+            banks = _hits(self.external_banks, text)
+            entities = _hits(self.external_entities, text)
+            if not (banks or entities or named):
+                return RuleResult([], [], False, False)
+            evidence += _evidence("bank", banks) + _evidence("entity", entities)
+        return RuleResult(["CHINA_SANCTIONS"], list(dict.fromkeys(evidence)),
+                          high_confidence=not media, gray_zone=media)
+
     def _evaluate(self, article: Article) -> RuleResult:
         source = article.source
         config = self.sources[SOURCE_CONFIG[source]]
@@ -254,6 +294,8 @@ class RulesEngine:
         bis = _is_bis(article)
         fincen = article.agency_group == "FINCEN"
         signal_text = _APO_SANCTION.sub(lambda m: " " * len(m[0]), text)
+        if article.agency_group in EXTERNAL_AGENCIES:
+            return self._external(article, signal_text)
         strong = _hits(self.strong, signal_text)
         if _EAR.search(text):
             strong.append("EAR")
@@ -278,17 +320,6 @@ class RulesEngine:
         china_text = self.china.mask(china_text)
         precise = _hits(self.china.precise, china_text)
         china = precise + _hits(self.china.standard, china_text)
-        if article.agency_group in EXTERNAL_AGENCIES:
-            if not china:
-                return RuleResult([], [], False, False)
-            external = _hits(self.external_sanctions, signal_text)
-            tags = [tag for tag in article.source_metadata.get("categories", [])
-                    if tag.casefold() in {"embargoes and sanctions", "export controls"}]
-            if not (strong or external or tags):
-                return RuleResult([], [], False, False)
-            evidence = (_evidence("china", china) + _evidence("sanctions", strong + external)
-                        + _evidence("category", tags))
-            return RuleResult(["CHINA_SANCTIONS"], list(dict.fromkeys(evidence)), True, False)
         markers = _hits(self.guidance, headline)
         advisory = source == "fincen_advisories"
         context = _hits(self.context, signal_text) if advisory or markers or fincen else []

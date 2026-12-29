@@ -80,8 +80,12 @@
 - `DOD`：美国国防部（显示名：`美国国防部`）
 - `COMMERCE`：美国商务部及BIS（显示名：`商务部 / BIS`）
 - `WIKIRAN`：WikIran开源泄密与制裁规避调查平台（显示名：`WikIran 调查`，仅收涉制裁/规避制裁且涉华/港澳主体条目）
-- `FT`：英国《金融时报》英文主站官方公开RSS（显示名：`金融时报 FT`，仅收涉制裁/出口管制且涉华/港澳主体条目）
-- `NYT`：《纽约时报》英文主站官方公开RSS及可选官方Article Search API（显示名：`纽约时报 NYT`，仅收涉制裁/出口管制且涉华/港澳主体条目）
+- `FT` 英国《金融时报》公开 RSS，显示名为「金融时报 FT」。
+- `NYT` 《纽约时报》公开 RSS 及可选 Article Search API，显示名为「纽约时报 NYT」。
+
+外部来源仅进入 `CHINA_SANCTIONS`。复核只保留具名中国大陆、香港、澳门主体实质涉及制裁、次级制裁、规避或清单的材料，或中国金融机构（含明确的银行群体）为涉制裁交易对手提供结算、清算、融资等服务或因此面临风险的报道。宏观出口管制、芯片禁令、关税及一般贸易报道排除。
+
+FT、NYT 同时要求涉华、严格制裁或清单信号，以及银行、交易对手或具体主体线索。仅凭公开材料复核，模型不可用时不推送。WikIran 保留涉华与严格制裁或规避信号双重命中的高置信度规则，允许模型否决。
 
 ### 2.2 `source` 细分采集器标识
 - `ofac_recent`、`treasury_press` -> `agency_group = "OFAC"`
@@ -89,6 +93,7 @@
 - `dod_rss` -> `agency_group = "DOD"`
 - `bis_news` -> `agency_group = "COMMERCE"`
 - `federal_register` -> 按主机构slug动态映射（子局优先于父部委）：`foreign-assets-control-office`->`OFAC`、`investment-security-office`->`OFAC`（E.O. 14105对外投资审查与CFIUS）、`financial-crimes-enforcement-network`->`FINCEN`、`defense-department`->`DOD`、`industry-and-security-bureau`/`commerce-department`->`COMMERCE`
+  - 默认启用 `sources.federal_register.include_public_inspection`。核心机构与商务部分组，先查正式刊登，再查 Public Inspection。公示采用 `filed_at`，缺失时取刊登日期，未来日期按本轮时间处理。正文依次取纯文本、PDF、目录摘要，卡片及归档页标注预计刊登日期。
 - `govinfo_bills`、`govinfo_plaw`、`congress_api` -> `agency_group = "CONGRESS"`
 - `wikiran` -> `agency_group = "WIKIRAN"`（ID前缀`wikiran`）
 - `ft_rss` -> `agency_group = "FT"`（ID前缀`ft`，自动剔除`?syn-*`动态分发参数并以`guid`去重）
@@ -180,7 +185,9 @@
 }
 ```
 幂等红线：同一URL（规范化去尾斜杠与跟踪参数）或同一`id`或同日同机构同标题指纹（财政部系`OFAC`与`FINCEN`之间额外对剥离转发前缀后的规范化标题做跨源合并，同批优先保留正文更完整者；国会条目另附`legislative_stage`）已记录在`state.json`中时，绝不重复推送；国会同一`bill_id`首次进入新里程碑时将`is_stage_update`置为`true`并追加进`bill_stages[bill_id]`；若本次推送部分通道失败，记录已成功通道，下次仅对未成功且处于有效窗口（48小时内）的条目补推，或在全部通道均未开启时仅记`notified: false`。采集器连续失败健康计数与自检告警冷却时间戳独立记录于`data/health.json`（含采集源故障键与可选`_llm_review`故障键，记录`consecutive_failures`、`last_error`及可选`last_alerted_at`；仅在失败计数或告警状态变化时更新，正常无故障空跑零文件写入，避免污染`state.json`与`index.json`）。
-两阶段零404推送契约：CI定时巡检先以`sanctions-watch --no-notify`完成采集、归档与`state.json`待推入队，待GitHub Pages部署成功后再运行`sanctions-watch --notify-only`统一派发待推文章与系统自检告警并回写回执，确保钉钉卡片中的云端双语全文链接在消息送达瞬间100%可访问。此外支持`sanctions-watch --weekly-digest`生成过去N天的每周制裁与立法态势周报（零新增时按配置发送巡检存活心跳卡）。
+联邦公报同批优先正式稿。跨日以 `seen_ids` 中可选的 `document_number` 合并回执，旧记录按 `fr-*` 末尾的 10 位文号摘要识别。公示已推送后，正式稿不重复通知，保持 `schema_version=1`。
+
+CI 每 30 分钟以 `--no-notify` 采集归档，需要部署时待 Pages 成功后再用 `--notify-only` 发送待推文章和自检告警，回写通道回执。CI 关闭钉钉周报，CLI 保留手动 `--weekly-digest`，空周心跳默认关闭。
 归档维护契约：`sanctions-watch --repair-feed`支持在不重发任何外部通知的前提下，对既有`feed/`执行正文浮层清洗、残缺正文重抓、按现行规则重筛清退历史残留误报/跨版本重复项（保留底层归档文件不物理删除，仅移出`index.json`/`index.html`/`feed.xml`），以及对Fail-Open缺译或涉华标注残缺（如规则兜底线索或未抓全混合清单主体名称）条目调用LLM回填中文标题、涉华专项标注、导读与译文。
 
 ---

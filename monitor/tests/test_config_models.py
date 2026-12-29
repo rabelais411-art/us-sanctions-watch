@@ -12,6 +12,7 @@ from sanctions_watch.models import LEGISLATIVE_STAGES, TRACKS, Article, canonica
 def test_defaults_environment_and_secret_redaction(monkeypatch):
     defaults = load_config()
     assert defaults.rules["general"]["default_lookback_days"] == 3
+    assert defaults.rules["sources"]["federal_register"]["include_public_inspection"] is True
     assert defaults.rules["sources"]["congress"]["bill_scan_chars"] == 18000
     assert defaults.rules["sources"]["congress"]["min_congress"] == 119
     assert not defaults.rules["sources"]["congress"]["include_introduced_stage"]
@@ -33,6 +34,12 @@ def test_defaults_environment_and_secret_redaction(monkeypatch):
     ("general.source_failure_alert_threshold", 0),
     ("external_media_sanctions_signals", []),
     ("external_media_sanctions_signals", ["("]),
+    ("external_media_bank_signals", []),
+    ("external_media_bank_signals", ["("]),
+    ("external_media_counterparty_or_entity_signals", []),
+    ("external_media_counterparty_or_entity_signals", ["["]),
+    ("sources.federal_register.include_public_inspection", "true"),
+    ("sources.federal_register.include_public_inspection", 1),
     ("sources.wikiran.listing_urls", []),
     ("sources.wikiran.listing_urls", ["file:///local"]),
     ("sources.ft_rss.feed_urls", ["https://user@ft.com/"]),
