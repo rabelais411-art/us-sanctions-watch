@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-29T20:49:09Z",
+  "updated_at": "2026-12-29T20:50:37Z",
   "seen_ids": {
     "fr-20261216-0a32e1a0f2": {
       "url": "https://www.federalregister.gov/documents/2026/12/16/2026-25537/notice-of-removal-of-designated-chinese-military-company",
@@ -376,8 +376,11 @@
       "url": "https://www.kharon.com/brief/iran-war-alice-huang-china-stories-of-the-year",
       "title_hash": "85c66c93dabb12c761f0a46e651ce91cddc0438f",
       "first_seen_at": "2026-12-29T20:49:09Z",
-      "notified": false,
-      "pushed_channels": []
+      "notified": true,
+      "pushed_channels": [
+        "dingtalk",
+        "dingtalk_ops"
+      ]
     }
   },
   "seen_urls": {
