@@ -22,7 +22,6 @@
   "matched_rules": [
     "sanctions:sanctions",
     "sanctions:OFAC",
-    "sanctions:Circumventing",
     "guidance:Analysis",
     "context:sanctions",
     "context:OFAC"

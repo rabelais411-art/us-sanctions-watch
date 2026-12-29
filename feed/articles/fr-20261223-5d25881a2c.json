@@ -52,12 +52,12 @@
     "sanctions:SDN List",
     "sanctions:Outbound Investment",
     "sanctions:blocked property",
-    "sanctions:evades",
     "context:sanctions",
     "context:OFAC",
     "context:IEEPA",
     "context:International Emergency Economic Powers Act",
     "context:Trading With the Enemy Act",
+    "context:evades U.S. sanctions",
     "context:terrorist financing",
     "context:proliferation"
   ],

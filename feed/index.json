@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-29T07:52:07Z",
+  "generated_at": "2026-12-29T09:41:23Z",
   "feed_title": "US Sanctions & Legislation Watch",
   "base_web_url": "https://rabelais411-art.github.io/us-sanctions-watch/",
   "total_count": 16,
@@ -182,12 +182,12 @@
         "sanctions:SDN List",
         "sanctions:Outbound Investment",
         "sanctions:blocked property",
-        "sanctions:evades",
         "context:sanctions",
         "context:OFAC",
         "context:IEEPA",
         "context:International Emergency Economic Powers Act",
         "context:Trading With the Enemy Act",
+        "context:evades U.S. sanctions",
         "context:terrorist financing",
         "context:proliferation"
       ],
@@ -451,7 +451,6 @@
       "matched_rules": [
         "sanctions:sanctions",
         "sanctions:OFAC",
-        "sanctions:Circumventing",
         "guidance:Analysis",
         "context:sanctions",
         "context:OFAC"
