@@ -167,7 +167,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             with args.github_output.open("a", encoding="utf-8") as output:
                 print(f"has_pending_notify={str(result.pending_notifications).lower()}", file=output)
         print(f"美国制裁动态 · {mode}")
-        print(f"采集 {result.collected} 条，重复 {result.duplicates} 条，"
+        merged_note = f"，跨源挂靠 {result.merged} 条" if result.merged else ""
+        print(f"采集 {result.collected} 条，重复 {result.duplicates} 条{merged_note}，"
               f"规则候选 {result.candidates} 条，新增命中 {len(result.hits)} 条")
         if not args.dry_run and not args.no_notify:
             print(f"尝试推送 {result.attempted} 条，限额顺延 {result.deferred} 条，"

@@ -204,7 +204,13 @@ class StateStore:
         """Cache a model veto without adding a published legislative milestone."""
         return self._register(article, now, vetoed=True)
 
-    def _register(self, article: Article, now: datetime | None, *, vetoed: bool) -> str:
+    def record_merged(self, article: Article, parent_id: str, *, now: datetime | None = None) -> str:
+        """Persist a cross-source duplicate attached to parent_id without enqueuing delivery."""
+        return self._register(article, now, vetoed=False, merged_into=parent_id)
+
+    def _register(
+        self, article: Article, now: datetime | None, *, vetoed: bool, merged_into: str = "",
+    ) -> str:
         existing = self.find_id(article)
         if existing is not None:
             return existing
@@ -217,7 +223,9 @@ class StateStore:
             "notified": False,
             "pushed_channels": [],
         }
-        if vetoed:
+        if merged_into:
+            self.seen_ids[article.id].update(retired=True, merged_into=merged_into)
+        elif vetoed:
             record = self.seen_ids[article.id]
             record.update(retired=True, vetoed=True)
             if article.legislative_stage and article.bill_ids:
@@ -335,6 +343,8 @@ class StateStore:
             for field in ("notified", "retired", "vetoed"):
                 if incoming.get(field):
                     merged[field] = True
+            if incoming.get("merged_into") and not current.get("merged_into"):
+                merged["merged_into"] = incoming["merged_into"]
             # Only the upgraded side knows both the old and new URL.
             if (key.startswith("fr-") and current["url"] != incoming["url"]
                     and other.seen_urls.get(current["url"]) == key

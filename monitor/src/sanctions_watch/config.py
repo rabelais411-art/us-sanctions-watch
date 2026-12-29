@@ -29,6 +29,18 @@ DINGTALK_DEFAULTS = {
     "mention_external_sources": False,
 }
 
+STORY_DEDUP_DEFAULTS = {
+    "enabled": True,
+    "window_hours": 72,
+    "max_candidates": 40,
+    "timeout_seconds": 45,
+    "max_retries": 2,
+    "retry_backoff_seconds": 2.0,
+    "dedup_media_sources": True,
+    "dedup_osint_sources": True,
+    "max_related_coverage": 15,
+}
+
 
 @dataclass
 class Settings:
@@ -171,6 +183,20 @@ def validate_rules(doc: dict) -> None:
     _limit(doc, "llm_review.max_china_excerpt_chars")
     if set(_require(doc, "llm_review.allow_llm_drop_for_sources", list)).difference(SOURCE_CONFIG):
         raise ValueError("Invalid llm_review.allow_llm_drop_for_sources")
+    if "story_dedup" not in doc:
+        doc["story_dedup"] = STORY_DEDUP_DEFAULTS.copy()
+    dedup = _require(doc, "story_dedup", dict)
+    for key, value in STORY_DEDUP_DEFAULTS.items():
+        dedup.setdefault(key, value)
+    for key in ("enabled", "dedup_media_sources", "dedup_osint_sources"):
+        _require(doc, f"story_dedup.{key}", bool)
+    for key in ("window_hours", "max_candidates", "timeout_seconds", "max_related_coverage"):
+        _limit(doc, f"story_dedup.{key}")
+    _limit(doc, "story_dedup.max_retries", 0)
+    dedup_delay = dedup.get("retry_backoff_seconds")
+    if (type(dedup_delay) not in (int, float) or dedup_delay < 0
+            or (type(dedup_delay) is float and not math.isfinite(dedup_delay))):
+        raise ValueError("story_dedup.retry_backoff_seconds must be a finite nonnegative number")
 
 
 def load_config(

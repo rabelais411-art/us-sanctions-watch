@@ -1,6 +1,6 @@
 # SPEC.md：美国制裁动态监测系统与安卓客户端技术契约
 
-版本 v2.6.0（2026-12-30）。Python 与 Android 共用 `schema_version=1`，Room 保持版本 3。
+版本 v2.7.0（2026-12-30）。Python 云端引擎升级至 v2.7.0，Android 客户端保持 v2.6.0（`ignoreUnknownKeys=true` 完全向后兼容），共用 `schema_version=1`，Room 保持版本 3。
 适用范围：`软件开发/美国制裁监测/`全栈工程（Python云端监测引擎 + GitHub Actions发布 + 交互式双语Web站/RSS + 原生Android客户端`SanctionsWatch`）
 
 ---
@@ -47,7 +47,8 @@
 │   │   ├── classifier/
 │   │   │   ├── __init__.py
 │   │   │   ├── rules_engine.py
-│   │   │   └── llm_reviewer.py
+│   │   │   ├── llm_reviewer.py
+│   │   │   └── story_dedup.py    # 72小时窗口跨源事件聚并与延伸报道挂靠（单向权威原则）
 │   │   ├── notifiers/
 │   │   │   ├── __init__.py
 │   │   │   ├── base.py
@@ -205,18 +206,30 @@ DOJ 在应用条数上限前检查标题和正文的 `needs_detail` 信号，或
       "ai_reason_zh": "",
       "content_excerpt": "前400字符官方原文摘录...",
       "content_length": 4820,
-      "content_truncated": false
+      "content_truncated": false,
+      "story_parent_id": "",
+      "story_update_note_zh": "",
+      "related_coverage_count": 0
     }
   ]
 }
 ```
 
 ### 2.6 `feed/articles/<id>.json` 契约
-在`items[]`单条全部字段基础上，追加：
+在`items[]`单条全部字段基础上，追加（`related_coverage_count`仅写入索引项，完整列表写入文章详情JSON）：
 - `ai_translation_zh`（string，默认`""`）：可选LLM生成的忠实中文译文（中短篇公告完整译出，超长法案译出前段核心条款；不写入`index.json`以保持索引轻量）
 - `content_text`（string）：完整清洗后的英文官方原文（保留自然段换行，严禁删改原意；若原法案超200,000字符可截断至200,000字符并置`content_truncated = true`且在文末附官方全文直链提示）
 - `attachments`（array of `{"label": string, "url": string}`）：如FinCEN PDF原文或法案XML/PDF直链
 - `source_metadata`（object）：如`document_number`、`bill_id`、`congress`、`fr_type`、`agencies`
+- `related_coverage`（array of object，默认`[]`）：挂靠至本主条目的同期延伸报道或此前预告报道（每条含`id`/`source`/`agency_group`/`agency_label`/`title`/`ai_title_zh`/`url`/`published_at`/`ai_summary_zh`/`relation`，`relation`取`"coverage"`或`"prior_report"`，默认上限15条，按`id`与规范化`url`去重）；CI三方合并时自动并集合并双方挂靠项
+
+### 2.6.1 跨源事件聚并与延伸报道挂靠契约（v2.7.0）
+- **配置与窗口**：由`config/rules.yaml`的`story_dedup`节控制，默认`enabled: true`、`window_hours: 72`、`max_candidates: 40`、`dedup_media_sources: true`、`dedup_osint_sources: true`、`max_related_coverage: 15`。
+- **单向权威层级**：T1官方一手源（`OFFICIAL_AGENCIES`不含`house_ccp_rss`）> T2开源调查与国会调查函（`OSINT_AGENCIES`与`house_ccp_rss`）> T3商业外媒（`MEDIA_AGENCIES`）。同轮通过复核的候选按`(tier, published_at, stage_order, -content_length, id)`升序入库，确保官方优先站稳主位。
+- **三类判定与兜底**：
+  1. **T1官方源永不被压制**：对涉华官方条目，仅在72小时内存在外部报道时反向关联此前预告/调查（以`relation="prior_report"`写入官方条目的`related_coverage`），官方自身照常独立归档并按原策略通知。`house_ccp_rss`豁免压制。
+  2. **T3商业外媒与T2开源调查**：T3外媒无新增具名实体/处罚/法律阶段反转时判`SAME_EVENT_NO_NEW_INFO`，挂靠至主条目`related_coverage`并由`StateStore.record_merged()`记为`retired: true, merged_into: <parent_id>`（永久防重抓、永不进推送队列、不受60天否决清理影响）；T2开源调查默认独立推送，仅在纯复述已有报道且无任何新实体/穿透证据时挂靠。若后发报道有实质新进展，判`SAME_EVENT_MATERIAL_UPDATE`，写入`story_parent_id`与`story_update_note_zh`并独立推送（前缀自动加`【进展更新】`）。
+  3. **Fail-Open与重绘克制**：任何LLM异常、超时、无效JSON、越级匹配或主条目读取失败均降级为`NEW_EVENT`独立放行；历史主条目追加`related_coverage`时仅重绘归档与Pages（列表显示`+N 家同期报道`、详情页渲染“同期与其他信源报道”区块），绝不改动主条目推送回执，绝不重推历史主条目。
 
 ### 2.7 去重状态文件 `data/state.json` 契约
 

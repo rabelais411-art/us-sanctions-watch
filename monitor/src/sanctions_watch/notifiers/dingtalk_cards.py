@@ -13,7 +13,8 @@ from ..config import Settings, load_config
 from ..models import (AGENCY_LABELS, AGENCY_SHORT_LABELS, EXTERNAL_AGENCIES, MEDIA_AGENCIES,
                       OFFICIAL_AGENCIES, OSINT_AGENCIES, Article, parse_date)
 from ..text_format import clean_english_punctuation_in_zh, format_english_paragraphs, strip_invisible
-from .base import article_labels, inspection_notice, is_congress_investigation, original_label, web_url
+from .base import (article_labels, inspection_notice, is_congress_investigation, original_label,
+                   related_coverage_summary, story_update_notice, web_url)
 
 _LIMIT = 16_000
 _LIST_ITEM = re.compile(r"^[ \t]*(?:[-•]|\d+\.)[ \t]+")
@@ -137,6 +138,8 @@ def build_article_payload(article: Article, base_web_url: str = "", *, card_mode
     parts["meta"] = meta + (f" · **{labels.stage}**" if labels.stage else "") + "\n\n---"
     if notice := inspection_notice(article):
         parts["inspection"] = "> " + _markdown(notice)
+    if update := story_update_notice(article):
+        parts["update"] = "**进展更新**\n\n> " + safe_structured_markdown(update)
     if labels.focus:
         parts["focus"] = "**涉华专项标注**\n\n" + safe_structured_markdown(labels.focus)
     guide = article.ai_summary_zh.strip()
@@ -151,6 +154,8 @@ def build_article_payload(article: Article, base_web_url: str = "", *, card_mode
             excerpt = extract_china_excerpts(article, settings or load_config())[:500] or excerpt
         excerpt = "\n\n".join(format_english_paragraphs(excerpt)) or excerpt
         parts["body"] = "**英文原文摘录**\n\n" + _markdown(excerpt, multiline=True)
+    if coverage := related_coverage_summary(article):
+        parts["coverage"] = "> " + _markdown(coverage)
     if article.agency_group in MEDIA_AGENCIES and article.source_metadata.get("paywalled") is True:
         parts["notice"] = "> 注：外媒报道仅收录官方RSS公开导语，完整正文请打开原文链接。"
 
@@ -161,7 +166,7 @@ def build_article_payload(article: Article, base_web_url: str = "", *, card_mode
 
     # Preserve headings, links and mentions. Never cut a signed URL in half.
     payload = render()
-    for key in ("body", "guide", "original", "title", "focus"):
+    for key in ("body", "guide", "coverage", "original", "title", "update", "focus"):
         excess = _size(payload) - _LIMIT
         if excess <= 0:
             return payload

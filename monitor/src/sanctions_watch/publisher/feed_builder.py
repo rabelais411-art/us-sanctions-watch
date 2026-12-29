@@ -15,7 +15,8 @@ from urllib.parse import urlsplit
 from uuid import NAMESPACE_URL, uuid5
 from xml.etree import ElementTree as ET
 
-from ..models import AGENCY_LABELS, EXTERNAL_AGENCIES, MEDIA_AGENCIES, Article, canonical_url, iso_utc, parse_date
+from ..models import (AGENCY_LABELS, EXTERNAL_AGENCIES, MEDIA_AGENCIES, Article, canonical_url,
+                      iso_utc, merge_related_coverage, parse_date)
 from ..notifiers.base import TRACK_LABELS as TRACK_NAMES, article_labels
 from ..text_format import (clean_english_punctuation_in_zh, clean_reason_zh, format_chinese_paragraphs,
                            format_english_paragraphs, strip_invisible)
@@ -92,7 +93,14 @@ span{display:inline-block;background:#dcf2f3;color:#075f62;padding:2px 9px;borde
 font-size:14px;margin:2px 6px 2px 0;font-weight:600}
 .china{background:#ffebe5;color:#962c21}
 .stage{background:#f0eafa;color:#50357d}
+.coverage-badge{background:#e7eef6;color:#274c6b}
 .focus{background:#fff1ef;color:#962c21;border-color:#b02a20}
+.update{background:#eef7f1;color:#185538;border-color:#2b7a52}
+.coverage-list{margin-top:22px;padding-top:14px;border-top:1px solid #dae5eb}
+.coverage-item{margin:10px 0;padding:12px 14px;border:1px solid #dae5eb;border-radius:8px;background:#f7fbfd}
+.coverage-item a{font-weight:650;text-decoration:none}
+.coverage-item a:hover{text-decoration:underline}
+.coverage-item p{margin:6px 0 0;font-size:15.5px;line-height:1.65}
 .button{display:block;text-align:center;color:white;background:#075985;border-radius:8px;
 font-weight:700;text-decoration:none;padding:12px;margin:20px 0}
 aside{background:#eff7fc;border-left:4px solid #147c96;border-radius:0 8px 8px 0;padding:14px 18px;margin:20px 0}
@@ -123,6 +131,10 @@ article:has(#read-zh:checked) .english,article:has(#read-en:checked) .chinese{di
   a{color:#8cd5ff}small,time,.original{color:#b4c9d8}.body{color:#e1ebf2}
   details summary{color:#8cd5ff}
   aside{background:#20394c}.focus,.china{background:#502c32;color:#ffc7bd}
+  .update{background:#183829;color:#a8e5c3;border-color:#4aa374}
+  .coverage-badge{background:#22384c;color:#b8d7f0}
+  .coverage-list{border-color:#3d5162}
+  .coverage-item{background:#162430;border-color:#3d5162}
   span{background:#103f46;color:#9aefeb}.stage{background:#392d58;color:#e4d6ff}
 }
 """
@@ -163,6 +175,11 @@ def _meta(item: dict, stage: str) -> str:
     for track in item["match_tracks"]:
         css = "china" if track == "CHINA_SANCTIONS" else "global"
         badges += f'<span class="{css}">{escape(TRACK_NAMES.get(track, track))}</span>'
+    coverage_count = item.get("related_coverage_count")
+    if coverage_count is None:
+        coverage_count = len(item.get("related_coverage") or ())
+    if coverage_count > 0:
+        badges += f'<span class="coverage-badge">+{int(coverage_count)} 家同期报道</span>'
     stamp = item["published_at"]
     date = stamp[:10] if stamp.endswith("T00:00:00Z") else parse_date(stamp).strftime("%Y-%m-%d %H:%M UTC")
     return f"{badges} <time>{date}</time>"
@@ -171,6 +188,56 @@ def _meta(item: dict, stage: str) -> str:
 def _focus(text: str) -> str:
     text = clean_english_punctuation_in_zh(strip_invisible(text))
     return f'<aside class="focus"><h2>涉华专项标注</h2><p>{escape(text)}</p></aside>' if text else ""
+
+
+def _story_update(item: dict) -> str:
+    note = clean_english_punctuation_in_zh(strip_invisible(item.get("story_update_note_zh") or "")).strip()
+    if not note:
+        return ""
+    parent_link = ""
+    parent_id = (item.get("story_parent_id") or "").strip()
+    if parent_id:
+        try:
+            _check_id(parent_id)
+            parent_link = f'<p><a href="{escape(parent_id)}.html">查看前情主报道 →</a></p>'
+        except ValueError:
+            pass
+    return f'<aside class="update"><h2>进展更新</h2><p>{escape(note)}</p>{parent_link}</aside>'
+
+
+def _related_coverage_html(item: dict) -> str:
+    rows = item.get("related_coverage") or []
+    if not rows:
+        return ""
+    blocks = []
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        url = row.get("url") or ""
+        try:
+            url = canonical_url(url)
+        except ValueError:
+            continue
+        agency = escape(str(row.get("agency_label") or row.get("agency_group") or ""))
+        stamp = str(row.get("published_at") or "")
+        date = stamp[:10] if stamp.endswith("T00:00:00Z") else (
+            parse_date(stamp).strftime("%Y-%m-%d %H:%M UTC") if stamp else "")
+        tag = '<span class="coverage-badge">此前报道</span>' if row.get("relation") == "prior_report" else ""
+        title_zh = clean_english_punctuation_in_zh(strip_invisible(str(row.get("ai_title_zh") or ""))).strip()
+        title_en = str(row.get("title") or "").strip()
+        headline = title_zh or title_en
+        if not headline:
+            continue
+        sub = f'<small lang="en">{escape(title_en)}</small>' if title_zh and title_en else ""
+        brief = clean_english_punctuation_in_zh(strip_invisible(str(row.get("ai_summary_zh") or ""))).strip()
+        summary_html = f"<p>{escape(brief)}</p>" if brief else ""
+        blocks.append(
+            f'<div class="coverage-item"><div><span>{agency}</span>{tag}<time>{escape(date)}</time></div>'
+            f'<div><a href="{escape(url)}">{escape(headline)} ↗</a>{sub}</div>{summary_html}</div>'
+        )
+    if not blocks:
+        return ""
+    return f'<section class="coverage-list"><h2>同期与其他信源报道（{len(blocks)}）</h2>' + "".join(blocks) + "</section>"
 
 
 def _paragraphs(paragraphs: list[str]) -> str:
@@ -224,12 +291,15 @@ def _article_html(item: dict) -> str:
     if not body:
         body = f"<p>未获取到正文，请查看{original}或附件。</p>"
     attachments = "<h2>原文附件</h2>" if external else "<h2>官方附件</h2>"
+    coverage_html = _related_coverage_html(item)
     return _page(title, f"""<p><a href="../index.html">← 最新动态</a></p>
 <article>{_meta(item, labels.stage)}{heading}{link}
+{_story_update(item)}
 {_focus(labels.focus)}
 {'<aside>' + guide + '</aside>' if guide else ''}
 {translated}
 <section class="english"><h2>{heading_en}</h2>{notice}<div class="body" lang="en">{body}</div></section>
+{coverage_html}
 {attachments + files if files else ''}{link}</article>""", "../index.html")
 
 
@@ -305,6 +375,9 @@ class FeedBuilder:
         data.setdefault("legislative_stage", "")
         data.setdefault("legislative_stage_label", "")
         data.setdefault("is_stage_update", False)
+        data.setdefault("related_coverage", [])
+        data.setdefault("story_parent_id", "")
+        data.setdefault("story_update_note_zh", "")
         article = Article(**{f.name: data[f.name] for f in fields(Article) if f.init and f.name != "native_id"})
         # Native IDs are hashed, never serialized. Use the archived identity for retries.
         article.id = article_id
@@ -385,10 +458,13 @@ class FeedBuilder:
                 if current != old and not promote:
                     item, other = current, item
                 for field in ("ai_title_zh", "ai_translation_zh", "ai_summary_zh",
-                              "ai_reason_zh", "china_focus_zh"):
+                              "ai_reason_zh", "china_focus_zh", "story_parent_id", "story_update_note_zh"):
                     text = getattr(other, field)
                     existing = getattr(item, field)
                     if text and (not existing or (old and existing == getattr(old, field))):
                         setattr(item, field, text)
+                if item.related_coverage or other.related_coverage:
+                    item.related_coverage = merge_related_coverage(
+                        item.related_coverage, other.related_coverage, limit=50)
             updates.append(item)
         return self.publish(updates, exclude_from_index=removed)

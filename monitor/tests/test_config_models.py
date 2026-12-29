@@ -118,13 +118,19 @@ def test_safe_ids_and_article_schema():
         "url", "article_path", "web_archive_path", "match_tracks", "matched_rules", "raw_category",
         "ai_title_zh", "ai_summary_zh", "ai_reason_zh", "content_excerpt", "content_length",
         "content_truncated", "is_china_related", "china_focus_zh", "legislative_stage",
-        "legislative_stage_label", "is_stage_update",
+        "legislative_stage_label", "is_stage_update", "story_parent_id", "story_update_note_zh",
+        "related_coverage_count",
     }
     assert index["is_china_related"] is index["is_stage_update"] is False
     assert index["legislative_stage"] == index["legislative_stage_label"] == index["china_focus_zh"] == ""
+    assert index["story_parent_id"] == index["story_update_note_zh"] == ""
+    assert index["related_coverage_count"] == 0
     assert index["content_excerpt"] == "X" * 400 and index["content_length"] == 401
     full = json.loads(json.dumps(entry.to_dict()))
-    assert set(full) - set(index) == {"content_text", "attachments", "source_metadata", "ai_translation_zh"}
+    assert set(full) - set(index) == {
+        "content_text", "attachments", "source_metadata", "ai_translation_zh", "related_coverage",
+    }
+    assert full["related_coverage"] == []
     assert index["ai_title_zh"] == full["ai_title_zh"] == full["ai_translation_zh"] == ""
     assert full["content_text"] == entry.content_text
 

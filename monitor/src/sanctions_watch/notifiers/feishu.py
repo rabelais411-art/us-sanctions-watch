@@ -8,7 +8,8 @@ import json
 import time
 
 from ..models import Article
-from .base import WebhookNotifier, article_labels, inspection_notice, tracks
+from .base import (WebhookNotifier, article_labels, inspection_notice, related_coverage_summary,
+                   story_update_notice, tracks)
 
 
 def _plain(content: str) -> dict:
@@ -44,6 +45,10 @@ class FeishuNotifier(WebhookNotifier):
         blocks.append(info)
         if notice := inspection_notice(article):
             blocks.append(notice)
+        if update := story_update_notice(article):
+            blocks.append("进展更新\n" + _preview(update, preview_limit))
+        if coverage := related_coverage_summary(article):
+            blocks.append(coverage)
         sections = (("涉华专项标注", _preview(labels.focus, preview_limit)),
                     ("中文导读", _preview(article.ai_summary_zh, preview_limit)),
                     ("中文译文节选", _preview(article.ai_translation_zh, preview_limit)),

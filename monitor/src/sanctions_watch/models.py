@@ -42,6 +42,88 @@ OSINT_AGENCIES = frozenset({"WIKIRAN", "KHARON", "IRANWATCH", "C4ADS", "OCCRP"})
 MEDIA_AGENCIES = frozenset({"FT", "NYT", "BLOOMBERG", "SCMP"})
 EXTERNAL_AGENCIES = OSINT_AGENCIES | MEDIA_AGENCIES
 OFFICIAL_AGENCIES = frozenset(AGENCY_LABELS) - EXTERNAL_AGENCIES
+_ARTICLE_ID_RE = re.compile(r"^[a-z0-9-]+-\d{8}-[a-f0-9]{10}$", re.ASCII)
+_COVERAGE_RELATIONS = frozenset({"coverage", "prior_report"})
+
+
+def source_authority_tier(item: Any) -> int:
+    """1=official primary release, 2=congress investigation / OSINT, 3=commercial media."""
+    source = item.source if isinstance(item, Article) else item.get("source", "")
+    group = item.agency_group if isinstance(item, Article) else item.get("agency_group", "")
+    if group in MEDIA_AGENCIES:
+        return 3
+    if group in OSINT_AGENCIES or source == "house_ccp_rss":
+        return 2
+    return 1
+
+
+def normalize_coverage_entry(entry: dict[str, Any]) -> dict[str, str]:
+    """Validate and normalize a single attached coverage record."""
+    if not isinstance(entry, dict):
+        raise ValueError("Invalid related_coverage entry")
+    entry_id = str(entry.get("id") or "").strip()
+    if not _ARTICLE_ID_RE.fullmatch(entry_id):
+        raise ValueError("Invalid related_coverage id")
+    url = canonical_url(str(entry.get("url") or ""))
+    source = str(entry.get("source") or "").strip()
+    group = str(entry.get("agency_group") or "").strip()
+    if group not in AGENCY_LABELS:
+        raise ValueError("Invalid related_coverage agency_group")
+    relation = str(entry.get("relation") or "coverage").strip()
+    if relation not in _COVERAGE_RELATIONS:
+        raise ValueError("Invalid related_coverage relation")
+    title = " ".join(str(entry.get("title") or "").split())
+    if not title:
+        raise ValueError("Empty related_coverage title")
+    return {
+        "id": entry_id,
+        "source": source,
+        "agency_group": group,
+        "agency_label": str(entry.get("agency_label") or AGENCY_LABELS[group]).strip(),
+        "title": title[:300],
+        "ai_title_zh": " ".join(str(entry.get("ai_title_zh") or "").split())[:240],
+        "url": url,
+        "published_at": iso_utc(entry.get("published_at") or datetime.now(timezone.utc)),
+        "ai_summary_zh": " ".join(str(entry.get("ai_summary_zh") or "").split())[:320],
+        "relation": relation,
+    }
+
+
+def make_related_coverage_entry(article: Article, *, relation: str = "coverage") -> dict[str, str]:
+    summary = article.ai_summary_zh.strip() or article.content_excerpt[:240]
+    return normalize_coverage_entry({
+        "id": article.id,
+        "source": article.source,
+        "agency_group": article.agency_group,
+        "agency_label": article.agency_label,
+        "title": article.title,
+        "ai_title_zh": article.ai_title_zh,
+        "url": article.url,
+        "published_at": article.published_at,
+        "ai_summary_zh": summary,
+        "relation": relation,
+    })
+
+
+def merge_related_coverage(
+    existing: Iterable[dict[str, Any]], incoming: Iterable[dict[str, Any]], *, limit: int = 15,
+) -> list[dict[str, str]]:
+    merged: list[dict[str, str]] = []
+    seen_ids: set[str] = set()
+    seen_urls: set[str] = set()
+    for raw in (*existing, *incoming):
+        try:
+            item = normalize_coverage_entry(raw)
+        except ValueError:
+            continue
+        if item["id"] in seen_ids or item["url"] in seen_urls:
+            continue
+        seen_ids.add(item["id"])
+        seen_urls.add(item["url"])
+        merged.append(item)
+        if len(merged) >= limit:
+            break
+    return merged
 FR_AGENCIES = {
     "executive-office-of-the-president": "WHITEHOUSE",
     "foreign-assets-control-office": "OFAC",
@@ -182,6 +264,9 @@ class Article:
     legislative_stage: str = ""
     legislative_stage_label: str = ""
     is_stage_update: bool = False
+    related_coverage: list[dict[str, str]] = field(default_factory=list)
+    story_parent_id: str = ""
+    story_update_note_zh: str = ""
     id: str = field(init=False)
     agency_label: str = field(init=False)
     article_path: str = field(init=False)
@@ -215,6 +300,12 @@ class Article:
         self.id = f"{prefix}-{stamp}-{_fingerprint(key or self.url)[:10]}"
         self.article_path = f"articles/{self.id}.json"
         self.web_archive_path = f"web/{self.id}.html"
+        if self.story_parent_id:
+            self.story_parent_id = self.story_parent_id.strip()
+            if not _ARTICLE_ID_RE.fullmatch(self.story_parent_id):
+                raise ValueError("Invalid story_parent_id")
+        if self.related_coverage:
+            self.related_coverage = merge_related_coverage([], self.related_coverage, limit=50)
 
     @property
     def fr_document_number(self) -> str:
@@ -255,8 +346,11 @@ class Article:
         return dict(data, content_excerpt=self.content_excerpt, content_length=self.content_length)
 
     def to_index_item(self) -> dict[str, Any]:
-        return {k: v for k, v in self.to_dict().items()
-                if k not in {"source_metadata", "attachments", "content_text", "ai_translation_zh"}}
+        item = {k: v for k, v in self.to_dict().items()
+                if k not in {"source_metadata", "attachments", "content_text", "ai_translation_zh",
+                             "related_coverage"}}
+        item["related_coverage_count"] = len(self.related_coverage)
+        return item
 
 
 _FORWARD = re.compile(r"^(?:(?:(?:treasury|fincen|ofac) )?press release|fincen|ofac|treasury)\s*[:：]\s*")

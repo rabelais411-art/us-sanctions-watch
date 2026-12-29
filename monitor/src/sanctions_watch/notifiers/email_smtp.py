@@ -12,7 +12,8 @@ from html import escape
 
 from ..models import EXTERNAL_AGENCIES, Article, canonical_url
 from ..text_format import clean_reason_zh
-from .base import Notifier, TRACK_LABELS, article_labels, inspection_notice, original_label, web_url
+from .base import (Notifier, TRACK_LABELS, article_labels, inspection_notice, original_label,
+                   related_coverage_summary, story_update_notice, web_url)
 
 
 def _prose(text: str) -> str:
@@ -52,6 +53,13 @@ def _bodies(article: Article, text: str, attached: bool, base_web_url: str = "")
     if notice := inspection_notice(article):
         plain.append(notice)
         html.append(f"<p>{escape(notice)}</p>")
+    if update := story_update_notice(article):
+        plain.append(f"进展更新\n{update}")
+        html.append('<div style="background:#eef7f1;color:#185538;border-left:4px solid #2b7a52;'
+                    f'padding:12px"><strong>进展更新</strong><br>{_prose(update)}</div>')
+    if coverage := related_coverage_summary(article):
+        plain.append(coverage)
+        html.append(f'<p style="color:#274c6b">{escape(coverage)}</p>')
     if display.focus:
         plain.append(f"涉华专项标注\n{display.focus}")
         html.append('<div style="background:#fff1ef;color:#962c21;border-left:4px solid #b02a20;'

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sanctions-watch"
-version = "2.6.0"
+version = "2.7.0"
 description = "Collect and classify official US sanctions and legislative updates"
 requires-python = ">=3.10"
 dependencies = [

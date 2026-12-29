@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from .classifier import LLMReviewer, RulesEngine
+from .classifier import LLMReviewer, RulesEngine, StoryDeduplicator
 from .collectors import (BISCommerceCollector, C4ADSCollector, CongressCollector, DoDCollector,
                          DOJCollector, FederalRegisterCollector, FinCENCollector, HouseCCPCollector,
                          IranWatchCollector, KharonCollector, MediaCollector, OCCRPCollector, OFACCollector,
@@ -22,7 +22,8 @@ from .collectors.congress import LAW_PACKAGE, PACKAGE, VERSION_STAGES, action_st
 from .collectors.federal_register import primary_agency, strip_fr_boilerplate
 from .config import Settings
 from .models import (AGENCY_LABELS, FR_AGENCIES, MEDIA_AGENCIES, Article, LEGISLATIVE_STAGES, SOURCE_CONFIG,
-                     RuleResult, deduplicate, parse_date)
+                     RuleResult, deduplicate, make_related_coverage_entry, merge_related_coverage,
+                     parse_date, source_authority_tier)
 from .notifiers import DingTalkNotifier, NotificationOutcome, Notifier, build_notifiers
 from .publisher import FeedBuilder, SourceHealthStore, StateStore
 from .text_format import clean_english_punctuation_in_zh, clean_reason_zh, strip_invisible
@@ -34,6 +35,7 @@ logger = logging.getLogger(__name__)
 class RunResult:
     collected: int = 0
     duplicates: int = 0
+    merged: int = 0
     candidates: int = 0
     hits: list[Article] = field(default_factory=list)
     attempted: int = 0
@@ -194,6 +196,82 @@ def _ordered_key(article: Article) -> tuple[str, int]:
     return article.published_at, _STAGE_ORDER.get(article.legislative_stage, -1)
 
 
+def _authority_key(article: Article) -> tuple[int, datetime, int, int, str]:
+    return (
+        source_authority_tier(article),
+        parse_date(article.published_at),
+        _STAGE_ORDER.get(article.legislative_stage, -1),
+        -article.content_length,
+        article.id,
+    )
+
+
+def _dedup_stories(
+    settings: Settings, store: StateStore, feed: FeedBuilder, accepted: list[Article],
+    *, dry_run: bool, now: datetime, result: RunResult,
+) -> list[Article]:
+    """Resolve cross-source duplicates in authority order and return modified parent archives."""
+    if not accepted:
+        return []
+    ordered = sorted(accepted, key=_authority_key)
+    max_related = settings.rules["story_dedup"]["max_related_coverage"]
+    hits_by_id: dict[str, Article] = {}
+    related_updates: dict[str, Article] = {}
+    pool: dict[str, Article | dict] = {}
+    with StoryDeduplicator(settings) as deduper:
+        if deduper.enabled:
+            for row in feed.read_index().get("items", []):
+                pool[row["id"]] = row
+        for article in ordered:
+            if store.is_seen(article):
+                result.duplicates += 1
+                continue
+            decision = deduper.evaluate(article, pool.values()) if deduper.enabled else None
+            if decision and decision["relation"] == "SAME_EVENT_NO_NEW_INFO" and decision["matched_id"]:
+                parent_id = decision["matched_id"]
+                parent = hits_by_id.get(parent_id) or related_updates.get(parent_id)
+                if parent is None:
+                    try:
+                        parent = feed.load_article(parent_id)
+                    except (OSError, KeyError, ValueError, TypeError, AttributeError):
+                        logger.warning("主条目读取失败，跨源报道降级为独立收录 %s -> %s", article.id, parent_id)
+                        parent = None
+                if parent is not None:
+                    parent.related_coverage = merge_related_coverage(
+                        parent.related_coverage,
+                        [make_related_coverage_entry(article, relation="coverage")],
+                        limit=max_related,
+                    )
+                    if parent.id not in hits_by_id:
+                        related_updates[parent.id] = parent
+                        pool[parent.id] = parent
+                    if not dry_run:
+                        store.record_merged(article, parent.id, now=now)
+                    result.merged += 1
+                    continue
+            if decision and decision["relation"] == "SAME_EVENT_MATERIAL_UPDATE" and decision["matched_id"]:
+                article.story_parent_id = decision["matched_id"]
+                article.story_update_note_zh = decision["update_note_zh"]
+            elif decision and decision["prior_report_ids"]:
+                priors = []
+                for prior_id in decision["prior_report_ids"]:
+                    prior = hits_by_id.get(prior_id) or related_updates.get(prior_id)
+                    if prior is None:
+                        try:
+                            prior = feed.load_article(prior_id)
+                        except (OSError, KeyError, ValueError, TypeError, AttributeError):
+                            continue
+                    priors.append(make_related_coverage_entry(prior, relation="prior_report"))
+                if priors:
+                    article.related_coverage = merge_related_coverage(
+                        article.related_coverage, priors, limit=max_related)
+            store.record(article, now=now)
+            result.hits.append(article)
+            hits_by_id[article.id] = article
+            pool[article.id] = article
+    return list(related_updates.values())
+
+
 def _review_batch(settings: Settings, candidates: list[tuple[Article, RuleResult]]
                   ) -> tuple[list[dict], LLMReviewer | None]:
     if not candidates:
@@ -337,22 +415,31 @@ def run_pipeline(
     decisions, review = _review_batch(settings, candidates + supplements)
     for item, (reviewed, _), decision in zip(missing, supplements, decisions[len(candidates):]):
         _backfill_review(item, reviewed, decision, promotion=True)
+    accepted = []
     for (article, _), decision in zip(candidates, decisions):
         if decision["decision"] == "keep":
-            if store.is_seen(article):
-                result.duplicates += 1
-                continue
-            store.record(article, now=now)
-            result.hits.append(article)
+            accepted.append(article)
         elif (not dry_run and decision["decision"] == "drop" and review is not None
               and article.id in review.llm_vetoed_ids):
             store.record_veto(article, now=now)
+
+    related_updates = _dedup_stories(settings, store, feed, accepted, dry_run=dry_run, now=now, result=result)
 
     result.hits.sort(key=lambda a: a.published_at, reverse=True)
     if dry_run:
         return result
 
-    archive = result.hits + upgrades
+    archive_by_id: dict[str, Article] = {item.id: item for item in upgrades}
+    for parent in related_updates:
+        if existing := archive_by_id.get(parent.id):
+            existing.related_coverage = merge_related_coverage(
+                existing.related_coverage, parent.related_coverage,
+                limit=settings.rules["story_dedup"]["max_related_coverage"])
+        else:
+            archive_by_id[parent.id] = parent
+    for hit in result.hits:
+        archive_by_id[hit.id] = hit
+    archive = list(archive_by_id.values())
     index = feed.publish(archive, now=now) if archive else feed.read_index()
     if store.seen_ids or store.source_polled_at or store.path.exists():
         store.save(now=now)

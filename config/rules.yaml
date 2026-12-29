@@ -1,4 +1,4 @@
-# 美国制裁动态监测 v2.6.0 分源三轨筛选规则
+# 美国制裁动态监测 v2.7.0 分源三轨筛选规则
 # 修改本文件无需改动代码即可调整筛选词典与策略
 
 general:
@@ -449,3 +449,20 @@ dingtalk:
   # CI 已关闭钉钉每周汇总，仅保留 CLI --weekly-digest 供手动选用。
   weekly_digest_days: 7
   weekly_heartbeat_when_empty: false
+
+# 跨源事件聚并与延伸报道挂靠（v2.7.0）
+story_dedup:
+  enabled: true
+  # 跨源事件比对时间窗口（小时）
+  window_hours: 72
+  # 单次事件比对最多纳入的近期候选条目数
+  max_candidates: 40
+  timeout_seconds: 45
+  max_retries: 2
+  retry_backoff_seconds: 2.0
+  # 外媒（T3）：同事件无实质新事实即挂靠主条目并静默不推
+  dedup_media_sources: true
+  # OSINT（T2）：默认独立推送，仅在纯复述已有报道且无新证据/实体穿透时挂靠
+  dedup_osint_sources: true
+  # 同一事件主条目最多保留的挂靠延伸报道数
+  max_related_coverage: 15

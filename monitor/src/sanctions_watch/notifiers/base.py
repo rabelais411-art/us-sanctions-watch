@@ -15,6 +15,7 @@ import httpx
 from ..classifier.rules_engine import _CHINESE_BANK, _CHINESE_COMPANY, _ChinaSignals
 from ..config import Settings, load_config
 from ..models import EXTERNAL_AGENCIES, MEDIA_AGENCIES, OFFICIAL_AGENCIES, OSINT_AGENCIES, Article
+from ..text_format import clean_english_punctuation_in_zh, strip_invisible
 
 TRACK_LABELS = {
     "CHINA_SANCTIONS": "涉华焦点",
@@ -98,6 +99,8 @@ def article_labels(article: Article | Mapping, settings: Settings | None = None)
         prefix = "📌【合规提示】"
     if is_congress_investigation(item):
         prefix += "【国会调查函】"
+    if (item.get("story_update_note_zh") or "").strip():
+        prefix += "【进展更新】"
     if _is_removal(item):
         prefix += "【清单移除】"
     if is_incidental_china(item, settings):
@@ -125,6 +128,35 @@ def inspection_notice(article: Article) -> str:
     if meta.get("public_inspection") is True and meta.get("scheduled_publication_date"):
         return f"联邦公报提前公示，预计正式刊登日期 {meta['scheduled_publication_date']}"
     return ""
+
+
+def story_update_notice(article: Article | Mapping) -> str:
+    item = vars(article) if isinstance(article, Article) else article
+    note = (item.get("story_update_note_zh") or "").strip()
+    return clean_english_punctuation_in_zh(strip_invisible(note)).strip() if note else ""
+
+
+def related_coverage_summary(article: Article | Mapping) -> str:
+    item = vars(article) if isinstance(article, Article) else article
+    coverage = item.get("related_coverage") or ()
+    if not coverage:
+        return ""
+    labels = list(dict.fromkeys(
+        str(row.get("agency_label") or row.get("agency_group") or "").strip()
+        for row in coverage if isinstance(row, Mapping) and (row.get("agency_label") or row.get("agency_group"))
+    ))
+    if not labels:
+        return ""
+    relations = {row.get("relation", "coverage") for row in coverage if isinstance(row, Mapping)}
+    if relations == {"prior_report"}:
+        head = "此前媒体/调查相关报道"
+    elif "prior_report" in relations:
+        head = "同期及此前其他信源"
+    else:
+        head = "同期其他信源"
+    shown = "、".join(labels[:5])
+    extra = f"等 {len(labels)} 家" if len(labels) > 5 else ""
+    return f"{head}：{shown}{extra}（详见云端全文）"
 
 
 def tracks(article: Article) -> str:
