@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-29T03:35:52Z",
+  "generated_at": "2026-12-29T03:36:26Z",
   "feed_title": "US Sanctions & Legislation Watch",
   "base_web_url": "https://rabelais411-art.github.io/us-sanctions-watch/",
-  "total_count": 16,
+  "total_count": 14,
   "items": [
     {
       "source": "federal_register",
@@ -39,69 +39,6 @@
       "web_archive_path": "web/fr-20261228-cc6b2efb2f.html",
       "content_excerpt": "Department of the Treasury\nOffice of Foreign Assets Control\nAGENCY:\nOffice of Foreign Assets Control, Treasury.\nACTION:\nNotice.\nSUMMARY:\nThe U.S. Department of the Treasury's Office of Foreign Assets Control (OFAC) is publishing the names of one or more persons whose property and interests in property have been unblocked and who have been removed from the Specially Designated Nationals and Blocked",
       "content_length": 3675
-    },
-    {
-      "source": "ft_rss",
-      "title": "Trump will not sign China export controls bill but says it will become law",
-      "url": "https://www.ft.com/content/120bf049-ffde-40fb-bb4c-41c19b6a989d",
-      "published_at": "2026-12-27T23:35:47Z",
-      "agency_group": "FT",
-      "raw_category": "",
-      "fetched_at": "2026-12-28T15:52:15Z",
-      "content_truncated": false,
-      "match_tracks": [
-        "CHINA_SANCTIONS"
-      ],
-      "matched_rules": [
-        "china:China",
-        "sanctions:export controls"
-      ],
-      "ai_summary_zh": "特朗普表示不会签署一项对华出口管制法案，但称该法案将成为法律。他推翻了此前签署该立法的承诺，并称该法案对美国“糟糕且危险”。报道为付费墙摘要，未披露法案号、具体管制措施或涉及的中国实体。",
-      "ai_reason_zh": "标题与导语实质涉及对华出口管制立法，属于经济制裁与出口管制范畴，且直接指向中国，符合 ft_rss 的保留标准；摘要未提供法案号、具体实体或条款，故仅依据标题与导语提炼。",
-      "ai_title_zh": "特朗普称不会签署对华出口管制法案，但表示其将成为法律",
-      "is_china_related": true,
-      "china_focus_zh": "报道涉及美国对华出口管制立法（标题称“China export controls bill”），但所给摘要未载明具体中国实体或个人名称、清单或条款，无法逐项列明。",
-      "legislative_stage": "",
-      "legislative_stage_label": "",
-      "is_stage_update": false,
-      "id": "ft-20261227-fcc45a41c4",
-      "agency_label": "金融时报 FT",
-      "article_path": "articles/ft-20261227-fcc45a41c4.json",
-      "web_archive_path": "web/ft-20261227-fcc45a41c4.html",
-      "content_excerpt": "President reverses pledge to sign legislation, saying it is ‘bad and dangerous’ for the US",
-      "content_length": 90
-    },
-    {
-      "source": "ft_rss",
-      "title": "US chip controls would cause ‘massive shocks’ to supply chains, warns China",
-      "url": "https://www.ft.com/content/a1c420b6-a0a0-48f5-8b28-5b22ade35aa2",
-      "published_at": "2026-12-25T18:18:55Z",
-      "agency_group": "FT",
-      "raw_category": "",
-      "fetched_at": "2026-12-28T15:52:15Z",
-      "content_truncated": false,
-      "match_tracks": [
-        "CHINA_SANCTIONS"
-      ],
-      "matched_rules": [
-        "china:China",
-        "china:Beijing",
-        "sanctions:chip controls"
-      ],
-      "ai_summary_zh": "中国商务部回应唐纳德·特朗普决定签署芯片出口管制措施。中方警告称，该管制将对供应链造成“巨大冲击”。报道指出，此举发生在贸易休战背景下。",
-      "ai_reason_zh": "该报道实质涉及美国对华芯片出口管制（chip controls），且中国商务部（Beijing’s commerce ministry）作为中国主体作出回应，符合 CHINA_SANCTIONS 的涉华制裁与出口管制焦点；仅依据所给标题、导语和分类标签提炼，未涉及付费墙内正文。",
-      "ai_title_zh": "中国警告：美国芯片管制将对供应链造成“巨大冲击”",
-      "is_china_related": true,
-      "china_focus_zh": "中国商务部（Beijing’s commerce ministry）就唐纳德·特朗普（Donald Trump）决定签署芯片出口管制措施作出回应，警告该管制将对供应链造成“巨大冲击”。材料未载明具体实体、个人、清单名称或条款。",
-      "legislative_stage": "",
-      "legislative_stage_label": "",
-      "is_stage_update": false,
-      "id": "ft-20261225-83a209df2e",
-      "agency_label": "金融时报 FT",
-      "article_path": "articles/ft-20261225-83a209df2e.json",
-      "web_archive_path": "web/ft-20261225-83a209df2e.html",
-      "content_excerpt": "Beijing’s commerce ministry responds to Donald Trump’s decision to sign curbs despite trade truce",
-      "content_length": 97
     },
     {
       "source": "govinfo_bills",
