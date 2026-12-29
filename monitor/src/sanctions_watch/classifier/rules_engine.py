@@ -238,6 +238,17 @@ _DOJ_ANTITRUST_ROUTINE = re.compile(
     r"\bproposed final judgment and competitive impact statement\b",
     re.IGNORECASE,
 )
+_BARE_SANCTION = re.compile(r"^sanction(?:s|ed|ing)?$", re.IGNORECASE)
+_DOJ_SANCTIONS_CONTEXT = re.compile(
+    r"\b(?:(?:economic|financial|secondary|trade|u\.?s\.?|united states|international|treasury|ofac) sanctions?|"
+    r"sanctions? (?:evasion|violations?|violat(?:e[ds]?|ing)|busting|circumvention|regime|program|enforcement|list)|"
+    r"(?:violat(?:e[ds]?|ing)|evad(?:e[ds]?|ing)|circumvent(?:s|ed|ing)?)\b[^.\n]{0,80}\bsanctions?|"
+    r"sanctioned (?:entit(?:y|ies)|individuals?|persons?|compan(?:y|ies)|banks?|vessels?|tankers?|oil|regime|"
+    r"countr(?:y|ies)|russian?|iran(?:ian)?|north korean?|dprk|venezuelan?)|"
+    r"national security division|iran(?:ian)?|irgc|russia(?:n)?|north korea(?:n)?|dprk|venezuela(?:n)?|"
+    r"belarus(?:ian)?|cuba(?:n)?|syria(?:n)?|houthi)\b",
+    re.IGNORECASE,
+)
 
 
 def _is_ita(article: Article) -> bool:
@@ -298,7 +309,7 @@ class RulesEngine:
     def _fields(self, article: Article) -> tuple[str, str]:
         """分别返回标题与类别检索区、完整检索区。法案不扫描附件和元数据。"""
         body = article.content_text
-        if article.agency_group == "CONGRESS":
+        if article.is_congress_bill:
             end = self.sources["congress"]["bill_scan_chars"]
             # 先按原始字符截取，再折叠 PDF 和预格式法案的行内换行。
             return article.title, article.title + "\n" + " ".join(body[:end].split())
@@ -354,8 +365,8 @@ class RulesEngine:
     def _evaluate(self, article: Article) -> RuleResult:
         source = article.source
         config = self.sources[SOURCE_CONFIG[source]]
-        congress = article.agency_group == "CONGRESS"
-        if not config["enabled"] or (congress and article.legislative_stage not in LEGISLATIVE_STAGES):
+        congress_bill = article.is_congress_bill
+        if not config["enabled"] or (congress_bill and article.legislative_stage not in LEGISLATIVE_STAGES):
             return RuleResult([], [], False, False)
 
         headline, text = self._fields(article)
@@ -391,11 +402,14 @@ class RulesEngine:
             strong.append(action[0])
 
         # 综合法案的目录可能占满前段。全文仅补查专项法条、名单和制度名。
-        full_text = article.title + "\n" + " ".join(article.content_text.split()) if congress else text
-        if congress and not strong:
-            if not (match := _CONGRESS_DEEP_SIGNALS.search(full_text)):
+        full_text = article.title + "\n" + " ".join(article.content_text.split()) if congress_bill else text
+        if (congress_bill or source == "house_ccp_rss") and not strong:
+            if match := _CONGRESS_DEEP_SIGNALS.search(full_text):
+                strong.append(match[0])
+            elif source == "house_ccp_rss":
+                strong.extend(_hits(self.external_sanctions, signal_text))
+            if not strong:
                 return RuleResult([], [], False, False)
-            strong.append(match[0])
 
         trade: list[str] = []
         exception = None
@@ -423,6 +437,9 @@ class RulesEngine:
                 strong.append(action[0])
             if _DOJ_ANTITRUST_ROUTINE.search(headline) and not (china or action):
                 return RuleResult([], [], False, False)
+            if strong and all(_BARE_SANCTION.fullmatch(term) for term in strong):
+                if not (china or _DOJ_SANCTIONS_CONTEXT.search(text)):
+                    strong.clear()
             if not strong:
                 return RuleResult([], [], False, False)
         if article.agency_group == "FCC":

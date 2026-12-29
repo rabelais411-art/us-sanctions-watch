@@ -130,7 +130,7 @@ def validate_rules(doc: dict) -> None:
         source = doc["sources"][name]
         if "failure_alert_threshold" in source:
             _limit(doc, f"sources.{name}.failure_alert_threshold")
-        for key in ("first_timeout_seconds", "fallback_timeout_seconds"):
+        for key in ("first_timeout_seconds", "fallback_timeout_seconds", "poll_interval_hours"):
             if key in source:
                 value = source[key]
                 if (type(value) not in (int, float) or value <= 0
@@ -139,9 +139,15 @@ def validate_rules(doc: dict) -> None:
     _require(doc, "sources.ofac_recent.auto_guidance_categories", list)
     for path in ("sources.congress.govinfo_rss_url", "sources.congress.govinfo_plaw_rss_url",
                  "sources.dod_rss.rss_url", "sources.state_rss.rss_url", "sources.whitehouse_rss.rss_url",
-                 "sources.doj_news.nsd_url", "sources.doj_news.rss_url", "sources.kharon_rss.rss_url"):
+                 "sources.doj_news.nsd_url", "sources.doj_news.rss_url", "sources.kharon_rss.rss_url",
+                 "sources.doj_api.api_url", "sources.house_ccp_rss.rss_url", "sources.iranwatch_rss.rss_url"):
         _validate_url(_require(doc, path, str), path)
-    for path in ("sources.wikiran.listing_urls", "sources.ft_rss.feed_urls", "sources.nyt_rss.feed_urls"):
+    for key in ("page_size", "max_pages"):
+        if key in doc["sources"]["doj_api"]:
+            _limit(doc, f"sources.doj_api.{key}")
+    for path in ("sources.wikiran.listing_urls", "sources.ft_rss.feed_urls", "sources.nyt_rss.feed_urls",
+                 "sources.c4ads_rss.feed_urls", "sources.occrp_rss.feed_urls",
+                 "sources.bloomberg_rss.feed_urls", "sources.scmp_rss.feed_urls"):
         urls = _require(doc, path, list)
         if not urls:
             raise ValueError(f"{path} must not be empty")

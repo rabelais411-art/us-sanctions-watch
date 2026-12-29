@@ -1,8 +1,10 @@
-"""Public FT/NYT feeds and optional NYT Article Search summaries."""
+"""Public media feeds and optional NYT Article Search summaries."""
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterator
+from urllib.parse import urlsplit
 from xml.etree import ElementTree
 
 from ..models import Article, canonical_url, deduplicate
@@ -44,7 +46,7 @@ def rich_rss_items(xml: bytes) -> Iterator[dict]:
 
 
 class MediaCollector(BaseCollector):
-    sources = ("ft_rss", "nyt_rss", "nyt_api")
+    sources = ("ft_rss", "nyt_rss", "nyt_api", "bloomberg_rss", "scmp_rss")
 
     def _rss(self, source: str) -> list[Article]:
         articles = []
@@ -66,10 +68,14 @@ class MediaCollector(BaseCollector):
                     continue
                 metadata = {"paywalled": True, "content_scope": "rss_summary"}
                 native_id = None
-                if source == "ft_rss":
+                if source in {"ft_rss", "bloomberg_rss"}:
                     guid = row.get("guid", "")
                     metadata["guid"] = guid
-                    native_id = f"ft:{guid}" if guid else link
+                    native_id = f"{source.removesuffix('_rss')}:{guid}" if guid else link
+                elif source == "scmp_rss":
+                    match = re.search(r"/article/(\d+)(?:/|$)", urlsplit(link).path)
+                    metadata["article_id"] = match[1] if match else ""
+                    native_id = f"scmp:{match[1]}" if match else link
                 else:
                     metadata["categories"] = row["categories"]
                 articles.append(self.article(

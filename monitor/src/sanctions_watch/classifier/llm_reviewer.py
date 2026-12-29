@@ -52,7 +52,11 @@ GLOBAL_SANCTIONS_GUIDANCE 指合规提示、指引、分析或常见问题，须
 Section 311、涉恐或防扩散制裁融资、跨境管制规避。全球两轨均不限涉华。
 纯美国本土身份欺诈、支票欺诈、医疗欺诈、养老欺诈与常规国内 BSA 反洗钱统计必须判为 drop。
 不得以机构使命介绍或孤立的 evasion 一词认定存在制裁语境。
-对 wikiran、kharon_rss、ft_rss、nyt_rss、nyt_api，只在材料实质满足以下两类情形之一时判 keep，
+对 house_ccp_rss，仅保留涉及具体制裁、出口管制、实体清单、OFAC、1260H、UFLPA、Section 311
+或点名具体企业、银行、船舶的调查函与报告。泛泛产业或外交表态判 drop。标题和导读须按原文
+标明国会委员会调查函、报告或建议，不得写成已生效的制裁或法律。
+对 wikiran、kharon_rss、iranwatch_rss、c4ads_rss、occrp_rss、ft_rss、nyt_rss、nyt_api、
+bloomberg_rss、scmp_rss，只在材料实质满足以下两类情形之一时判 keep，
 match_tracks 仅含 CHINA_SANCTIONS。证据不足或不属于以下两类的，一律判 drop。
 一、具体中国主体实质涉及制裁、次级制裁、制裁规避或受制裁清单（如 OFAC、SDN、实体清单、
 1260H、UFLPA）。须明确指向中国大陆、香港、澳门的具名企业、公司、金融机构、炼厂、港口、
@@ -64,6 +68,8 @@ match_tracks 仅含 CHINA_SANCTIONS。证据不足或不属于以下两类的，
 泛泛的中美出口管制政策、芯片禁令或立法报道、外交表态与供应链警告、一般电子市场或地区商业特写
 （即使顺带提及俄罗斯或伊朗）、泛称中国购买俄伊石油或中俄贸易增长的宏观评论、普通关税（Tariffs）、
 一般商业竞争或仅顺带提及中国的报道，全部判 drop。
+所有开源调查和外媒报道中，中国企业、港口或银行主动拒绝或终止与受制裁对象合作的，
+须准确写为合规行动，不得误写为参与规避制裁。调查指控须保留来源与证据限定语，不得夸大为美方正式列名。
 外媒仅依据所给标题、公开导语和分类标签提炼与忠实翻译，不得编造付费墙内未提供的正文细节。
 美国商务部国际贸易管理局（ITA）的常规反倾销（Antidumping）、反补贴（Countervailing Duty）、
 行政复审、日落复审、范围裁定等普通贸易救济关税案件，若不涉及经济制裁、出口管制、实体清单、
@@ -194,7 +200,7 @@ class LLMReviewer:
 
     def _request(self, client: httpx.Client, article: Article, result: RuleResult) -> ReviewDecision:
         cap = self.config["max_input_chars"]
-        if article.agency_group == "CONGRESS":
+        if article.is_congress_bill:
             cap = min(cap, self.settings.rules["sources"]["congress"]["bill_scan_chars"])
         material = {
             "source": article.source, "title": article.title, "content": article.content_text[:cap],

@@ -429,7 +429,7 @@ def test_weekly_sections_and_agency_web_filters(settings, tmp_path):
     assert all(item.title in reports and item.title not in official for item in items[1:])
     FeedBuilder(tmp_path, BASE).publish(items, now=NOW)
     page = BeautifulSoup((tmp_path / "index.html").read_text("utf-8"), "html.parser")
-    assert len(page.select('input[type=radio][name=agency]')) == 15
+    assert len(page.select('input[type=radio][name=agency]')) == len(AGENCY_LABELS) + 1
     for item in items:
         page = BeautifulSoup((tmp_path / item.web_archive_path).read_text("utf-8"), "html.parser")
         link = page.select_one("a.button")

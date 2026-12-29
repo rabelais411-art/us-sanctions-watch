@@ -45,17 +45,18 @@ class FilterAndHighlightTest {
     private val guidance = "GLOBAL_SANCTIONS_GUIDANCE"
 
     @Test
-    fun fourteenAgenciesUseDistinctLabelsAndRespectMutes() {
+    fun nineteenAgenciesUseDistinctLabelsAndRespectMutes() {
         assertEquals(
             listOf(
                 "CONGRESS", "WHITEHOUSE", "OFAC", "FINCEN", "STATE", "DOD", "COMMERCE",
-                "DOJ", "DHS", "FCC", "WIKIRAN", "KHARON", "FT", "NYT",
+                "DOJ", "DHS", "FCC", "WIKIRAN", "KHARON", "IRANWATCH", "C4ADS", "OCCRP",
+                "FT", "NYT", "BLOOMBERG", "SCMP",
             ),
             AGENCIES,
         )
-        assertEquals(setOf("WIKIRAN", "KHARON"), OSINT_AGENCIES)
-        assertEquals(setOf("FT", "NYT"), MEDIA_AGENCIES)
-        assertEquals(setOf("WIKIRAN", "KHARON", "FT", "NYT"), EXTERNAL_AGENCIES)
+        assertEquals(setOf("WIKIRAN", "KHARON", "IRANWATCH", "C4ADS", "OCCRP"), OSINT_AGENCIES)
+        assertEquals(setOf("FT", "NYT", "BLOOMBERG", "SCMP"), MEDIA_AGENCIES)
+        assertEquals(AGENCIES.drop(10).toSet(), EXTERNAL_AGENCIES)
         for ((agency, full, short) in listOf(
             Triple("WHITEHOUSE", R.string.whitehouse, R.string.short_whitehouse),
             Triple("STATE", R.string.state, R.string.short_state),
@@ -63,14 +64,28 @@ class FilterAndHighlightTest {
             Triple("DHS", R.string.dhs, R.string.short_dhs),
             Triple("FCC", R.string.fcc, R.string.short_fcc),
             Triple("KHARON", R.string.kharon, R.string.short_kharon),
+            Triple("CONGRESS", R.string.congress, R.string.short_congress),
+            Triple("OFAC", R.string.ofac, R.string.short_ofac),
+            Triple("FINCEN", R.string.fincen, R.string.short_fincen),
+            Triple("DOD", R.string.dod, R.string.short_dod),
+            Triple("COMMERCE", R.string.commerce, R.string.short_commerce),
+            Triple("WIKIRAN", R.string.wikiran, R.string.short_wikiran),
+            Triple("FT", R.string.ft, R.string.short_ft),
+            Triple("NYT", R.string.nyt, R.string.short_nyt),
+            Triple("IRANWATCH", R.string.iranwatch, R.string.short_iranwatch),
+            Triple("C4ADS", R.string.c4ads, R.string.short_c4ads),
+            Triple("OCCRP", R.string.occrp, R.string.short_occrp),
+            Triple("BLOOMBERG", R.string.bloomberg, R.string.short_bloomberg),
+            Triple("SCMP", R.string.scmp, R.string.short_scmp),
         )) {
             assertEquals(full, agencyLabel(agency))
             assertEquals(short, agencyLabel(agency, short = true))
         }
         val rows = AGENCIES.map { item(it).copy(agencyGroup = it) }
-        val muted = setOf("WHITEHOUSE", "STATE", "DOJ", "DHS", "FCC", "KHARON")
-        assertEquals(rows.filterNot { it.agencyGroup in muted },
-            notificationCandidates(emptyList(), rows, true, muted))
+        for (muted in AGENCIES) {
+            assertEquals(rows.filterNot { it.agencyGroup == muted },
+                notificationCandidates(emptyList(), rows, true, setOf(muted)))
+        }
     }
 
     @Test
@@ -89,9 +104,21 @@ class FilterAndHighlightTest {
             assertFalse(showsMediaLead(agency))
             assertEquals(R.string.notification_china_osint, chinaPrefixRes(agency))
         }
-        for (agency in MEDIA_AGENCIES) {
+        for ((agency, button, share) in listOf(
+            Triple("IRANWATCH", R.string.detail_iranwatch, R.string.detail_share_iranwatch),
+            Triple("C4ADS", R.string.detail_c4ads, R.string.detail_share_c4ads),
+            Triple("OCCRP", R.string.detail_occrp, R.string.detail_share_occrp),
+            Triple("BLOOMBERG", R.string.detail_bloomberg, R.string.detail_share_bloomberg),
+            Triple("SCMP", R.string.detail_scmp, R.string.detail_share_scmp),
+        )) {
+            assertEquals(button, sourceLabel(agency))
+            assertEquals(share, sourceLabel(agency, share = true))
+        }
+        for (agency in listOf("FT", "NYT")) {
             assertEquals(R.string.detail_media, sourceLabel(agency))
             assertEquals(R.string.detail_share_media, sourceLabel(agency, share = true))
+        }
+        for (agency in MEDIA_AGENCIES) {
             assertTrue(showsMediaLead(agency))
             assertEquals(R.string.notification_china_media, chinaPrefixRes(agency))
         }

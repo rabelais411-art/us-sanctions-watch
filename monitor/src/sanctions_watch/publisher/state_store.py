@@ -37,6 +37,7 @@ class StateStore:
         self.seen_ids: dict[str, dict] = {}
         self.seen_urls: dict[str, str] = {}
         self.bill_stages: dict[str, list[str]] = {}
+        self.source_polled_at: dict[str, str] = {}
         self._stage_ids: dict[tuple[str, str], str] = {}
         self._titles: dict[str, str] = {}
         self._fr_docs: dict[str, str] = {}
@@ -53,6 +54,16 @@ class StateStore:
                 or not isinstance(data.get("seen_urls"), dict)):
             raise ValueError("Invalid state schema")
         parse_date(data["updated_at"])
+        polled = data.get("source_polled_at", {})
+        if not isinstance(polled, dict):
+            raise ValueError("Invalid source_polled_at")
+        for source, stamp in polled.items():
+            if not source or not isinstance(stamp, str):
+                raise ValueError("Invalid source_polled_at entry")
+            try:
+                self.source_polled_at[source] = iso_utc(stamp)
+            except (ValueError, OverflowError, OSError) as exc:
+                raise ValueError("Invalid source_polled_at timestamp") from exc
         history = data.get("bill_stages", {})
         if not isinstance(history, dict):
             raise ValueError("Invalid bill_stages")
@@ -292,10 +303,24 @@ class StateStore:
             record["notified"] = True
             self._dirty = True
 
+    def is_poll_due(self, source: str, interval_hours: float | int, now: datetime) -> bool:
+        stamp = self.source_polled_at.get(source)
+        return stamp is None or (parse_date(now) - parse_date(stamp)).total_seconds() >= interval_hours * 3600
+
+    def mark_polled(self, source: str, now: datetime) -> None:
+        stamp = iso_utc(now)
+        if stamp > self.source_polled_at.get(source, ""):
+            self.source_polled_at[source] = stamp
+            self._dirty = True
+
     def merge_from(self, other_dir: str | Path) -> bool:
         """Join delivery histories without reverting a formal FR URL to its filing."""
         other = StateStore(other_dir)
         changed = False
+        for source, stamp in other.source_polled_at.items():
+            if stamp > self.source_polled_at.get(source, ""):
+                self.source_polled_at[source] = stamp
+                changed = True
         for key, incoming in other.seen_ids.items():
             current = self.seen_ids.get(key)
             if current is None:
@@ -351,6 +376,7 @@ class StateStore:
             "seen_ids": self.seen_ids,
             "seen_urls": self.seen_urls,
             "bill_stages": self.bill_stages,
+            **({"source_polled_at": self.source_polled_at} if self.source_polled_at else {}),
         })
         self._dirty = False
 

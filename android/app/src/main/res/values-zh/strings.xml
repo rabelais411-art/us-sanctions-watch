@@ -18,6 +18,11 @@
     <string name="kharon">Kharon 制裁情报</string>
     <string name="ft">金融时报 FT</string>
     <string name="nyt">纽约时报 NYT</string>
+    <string name="iranwatch">Iran Watch 调查</string>
+    <string name="c4ads">C4ADS 开源调查</string>
+    <string name="occrp">OCCRP 跨国调查</string>
+    <string name="bloomberg">彭博 Bloomberg</string>
+    <string name="scmp">南华早报 SCMP</string>
     <string name="short_congress">国会</string>
     <string name="short_whitehouse">白宫</string>
     <string name="short_ofac">OFAC</string>
@@ -32,6 +37,11 @@
     <string name="short_kharon">Kharon</string>
     <string name="short_ft">FT</string>
     <string name="short_nyt">NYT</string>
+    <string name="short_iranwatch">IranWatch</string>
+    <string name="short_c4ads">C4ADS</string>
+    <string name="short_occrp">OCCRP</string>
+    <string name="short_bloomberg">彭博</string>
+    <string name="short_scmp">SCMP</string>
     <string name="track_china">涉华焦点</string>
     <string name="track_control">全球制裁·管制</string>
     <string name="track_guidance">合规提示·分析</string>

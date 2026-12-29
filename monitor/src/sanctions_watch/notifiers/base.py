@@ -68,6 +68,11 @@ def _is_removal(item: Mapping) -> bool:
                 or (re.search(r"移出|移除|解除封锁", zh) and not re.search(r"列入|增列", zh)))
 
 
+def is_congress_investigation(article: Article | Mapping) -> bool:
+    item = vars(article) if isinstance(article, Article) else article
+    return item.get("source") == "house_ccp_rss" or bool(item.get("source_metadata", {}).get("congress_investigation"))
+
+
 def article_labels(article: Article | Mapping, settings: Settings | None = None) -> ArticleLabels:
     """Use the same badges for notifications, full articles and legacy index rows."""
     item = vars(article) if isinstance(article, Article) else article
@@ -91,6 +96,8 @@ def article_labels(article: Article | Mapping, settings: Settings | None = None)
         prefix = "🌐【全球制裁·管制】"
     else:
         prefix = "📌【合规提示】"
+    if is_congress_investigation(item):
+        prefix += "【国会调查函】"
     if _is_removal(item):
         prefix += "【清单移除】"
     if is_incidental_china(item, settings):
@@ -105,6 +112,9 @@ def original_label(article: Article) -> str:
         return "打开 WikIran 调查原文"
     if article.agency_group == "KHARON":
         return "打开 Kharon 调查原文"
+    if article.agency_group in {"IRANWATCH", "C4ADS", "OCCRP"}:
+        name = "Iran Watch" if article.agency_group == "IRANWATCH" else article.agency_group
+        return f"打开 {name} 调查原文"
     if article.agency_group in MEDIA_AGENCIES:
         return "打开外媒原文"
     return "打开官方原文"

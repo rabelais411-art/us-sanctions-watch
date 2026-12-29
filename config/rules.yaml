@@ -1,4 +1,4 @@
-# 美国制裁动态监测 v2.5.0 分源三轨筛选规则
+# 美国制裁动态监测 v2.6.0 分源三轨筛选规则
 # 修改本文件无需改动代码即可调整筛选词典与策略
 
 general:
@@ -265,6 +265,12 @@ sources:
     nsd_url: "https://www.justice.gov/nsd/nsd-news"
     rss_url: "https://www.justice.gov/news/rss?type[0]=press_release&m=1"
     max_items_per_run: 30
+  doj_api:
+    enabled: true
+    api_url: "https://www.justice.gov/api/v1/press_releases.json"
+    page_size: 50
+    max_pages: 6
+    max_items_per_run: 40
   federal_register:
     enabled: true
     include_public_inspection: true
@@ -293,6 +299,12 @@ sources:
     # 常规信号仅查标题和前 N 字符，未命中时仅以专项清单和法条查全文
     bill_scan_chars: 18000
     max_items_per_run: 40
+  house_ccp_rss:
+    enabled: true
+    rss_url: "https://chinaselectcommittee.house.gov/rss.xml"
+    poll_interval_hours: 6
+    failure_alert_threshold: 3
+    max_items_per_run: 15
   wikiran:
     enabled: true
     listing_urls:
@@ -302,6 +314,28 @@ sources:
   kharon_rss:
     enabled: true
     rss_url: "https://www.kharon.com/brief/rss.xml"
+    max_items_per_run: 25
+  iranwatch_rss:
+    enabled: true
+    rss_url: "https://www.iranwatch.org/rss.xml"
+    poll_interval_hours: 6
+    failure_alert_threshold: 3
+    max_items_per_run: 15
+  c4ads_rss:
+    enabled: true
+    feed_urls:
+      - "https://c4ads.org/feed/"
+      - "https://c4ads.org/category/reports/feed/"
+    poll_interval_hours: 6
+    failure_alert_threshold: 3
+    max_items_per_run: 15
+  occrp_rss:
+    enabled: true
+    feed_urls:
+      - "https://www.occrp.org/en/investigations/feed"
+      - "https://www.occrp.org/en/feed"
+    poll_interval_hours: 6
+    failure_alert_threshold: 3
     max_items_per_run: 25
   ft_rss:
     enabled: true
@@ -322,6 +356,26 @@ sources:
       - "https://rss.nytimes.com/services/xml/rss/nyt/Economy.xml"
       - "https://rss.nytimes.com/services/xml/rss/nyt/Politics.xml"
     max_items_per_run: 40
+
+  bloomberg_rss:
+    enabled: true
+    feed_urls:
+      - "https://feeds.bloomberg.com/markets/news.rss"
+      - "https://feeds.bloomberg.com/politics/news.rss"
+      - "https://feeds.bloomberg.com/technology/news.rss"
+      - "https://feeds.bloomberg.com/economics/news.rss"
+      - "https://feeds.bloomberg.com/industries/news.rss"
+    max_items_per_run: 40
+  scmp_rss:
+    enabled: true
+    feed_urls:
+      - "https://www.scmp.com/rss/4/feed"
+      - "https://www.scmp.com/rss/2/feed"
+      - "https://www.scmp.com/rss/318199/feed"
+      - "https://www.scmp.com/rss/322262/feed"
+      - "https://www.scmp.com/rss/92/feed"
+      - "https://www.scmp.com/rss/36/feed"
+    max_items_per_run: 50
 
 # Layer 2：可选LLM二次语义研判、涉华专项标注、中文标题与正文忠实中译
 llm_review:
@@ -356,8 +410,15 @@ llm_review:
     - "ft_rss"
     - "nyt_rss"
     - "nyt_api"
+    - "doj_api"
+    - "house_ccp_rss"
+    - "iranwatch_rss"
+    - "c4ads_rss"
+    - "occrp_rss"
+    - "bloomberg_rss"
+    - "scmp_rss"
 
-# 钉钉主力推送行为配置（v2.5.0）
+# 钉钉主力推送行为配置（v2.6.0）
 dingtalk:
   # 卡片详略：compact（决策速览卡，默认）或 full（完整译文长卡）
   card_mode: "compact"

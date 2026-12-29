@@ -1,25 +1,30 @@
-# US Sanctions & Legislation Watch（美国制裁动态监测 v2.5.0）
+# US Sanctions & Legislation Watch（美国制裁动态监测 v2.6.0）
 
-系统按 **14 个来源分组**归档。10 个美国官方来源覆盖全球制裁、出口管制、限制措施与合规提示。2 个开源调查平台和 2 家外媒只收录涉华制裁线索。钉钉、飞书、QQ 邮箱推送双语导读和译文，GitHub Pages 提供归档页和 Atom 订阅源 `feed.xml`。SanctionsWatch 客户端读取同一份 Feed。
+系统按 **19 个来源分组**归档。10 个美国官方来源覆盖全球制裁、出口管制、限制措施、国会涉华调查与合规提示。5 个开源调查平台和 4 家外媒只收录涉华制裁线索。钉钉、飞书、QQ 邮箱推送双语导读和译文，GitHub Pages 提供归档页和 Atom 订阅源 `feed.xml`。SanctionsWatch 客户端读取同一份 Feed。
 
 ## 监测范围
 
 | 分组 | 来源 | 采集入口与筛选范围 |
 | --- | --- | --- |
-| CONGRESS | 美国国会 | GovInfo 的 `bills.xml`、`plaw.xml` 及可选 Congress.gov API。跳过提案引入，跟踪委员会报告、众议院通过、参议院通过、呈送总统和签署生效五个里程碑。 |
+| CONGRESS | 美国国会 | GovInfo 的 `bills.xml`、`plaw.xml`、可选 Congress.gov API 及[众议院涉华特设委员会 RSS](https://chinaselectcommittee.house.gov/rss.xml)。正式法案跳过提案引入，跟踪委员会报告至总统签署生效五个里程碑；涉华特设委调查函与报告以 6 小时低频巡检并标为 `【国会调查函】` 静默入群。 |
 | WHITEHOUSE | 白宫 / 总统令 | [总统行动 RSS](https://www.whitehouse.gov/presidential-actions/feed/) 与联邦公报。关注 IEEPA、涉外制裁紧急状态、出口管制、对外投资和大宗敏感个人数据限制。 |
 | OFAC | 财政部 OFAC | Recent Actions、财政部新闻通稿和联邦公报，含投资安全局的 E.O. 14105 对外投资审查。 |
 | FINCEN | 财政部 FinCEN | 提示、执法公告、新闻和联邦公报。排除纯本土身份、支票、医疗和养老欺诈等例行报告。检索时忽略文末机构使命介绍，归档保留原文。 |
 | STATE | 美国国务院 | 新闻通稿 RSS 与联邦公报，关注 ITAR、DDTC、CAATSA、军品出口和防扩散措施。 |
 | DOD | 美国国防部 | 国防部 RSS、详情、Section 1260H 随附 PDF 和联邦公报，跟踪涉军企业与供应链禁令。 |
 | COMMERCE | 商务部 / BIS | 联邦公报（`industry-and-security-bureau` 与 `commerce-department` 正式稿及提前公示）与可选 BIS 结构化新闻（`bis.gov` 源站挂起期间默认 `enabled: false`），覆盖出口管制、实体清单、ICTS 与执法，默认排除普通反倾销和反补贴复审。 |
-| DOJ | 美国司法部 / NSD | [国家安全司新闻](https://www.justice.gov/nsd/nsd-news)、司法部新闻 RSS 与联邦公报。关注 IEEPA、ECRA、AECA、ITAR、芯片与军品走私、制裁规避和没收、E.O. 14117 数据规则。 |
+| DOJ | 美国司法部 / NSD | [国家安全司新闻](https://www.justice.gov/nsd/nsd-news)、司法部新闻 RSS、全美 94 个联邦检察官办公室 JSON API v1（`doj_api`）与联邦公报。关注 IEEPA、ECRA、AECA、ITAR、芯片与军品走私、制裁规避和没收、E.O. 14117 数据规则，排除普通国内刑案与常规反垄断。 |
 | DHS | 国土安全部 / UFLPA | 国土部与海关公报中的 UFLPA 实体清单、强迫劳动执法工作组和暂扣令等措施。 |
 | FCC | 联邦通信委员会 | 仅通过联邦公报收录 Covered List、《安全可信通信网络法》及涉国家安全或涉华的 Section 214 撤销与禁令。 |
 | WIKIRAN | [WikIran 调查](https://wikiran.org/) | 公开调查与泄密档案全文。 |
 | KHARON | [Kharon 制裁情报](https://www.kharon.com/brief/rss.xml) | Kharon Brief 的 RSS 分类、调查全文与附件，详情抓取失败时保留导语。 |
+| IRANWATCH | [Iran Watch 调查](https://www.iranwatch.org/rss.xml) | 政策简报与中国供应商档案全文（跳过纯播客，每 6 小时巡检）。 |
+| C4ADS | [C4ADS 开源调查](https://c4ads.org/feed/) | 主站与 Reports 双 RSS 完整调查正文（每 6 小时巡检）。 |
+| OCCRP | [OCCRP 跨国调查](https://www.occrp.org/en/investigations/feed) | 深度调查与主站双 RSS 完整正文（每 6 小时巡检）。 |
 | FT | 金融时报 FT | 6 个频道的公开 RSS 导语，按 `guid` 跨频道去重。 |
 | NYT | 纽约时报 NYT | 5 个频道的公开 RSS 导语与分类标签，可选 NYT Article Search API。 |
+| BLOOMBERG | 彭博 Bloomberg | 5 个频道的公开 RSS 导语，按 `guid` 跨频道去重。 |
+| SCMP | 南华早报 SCMP | 6 个频道（含中国、香港、外交、美国、商金、科技）公开 RSS 导语，按文章号跨频道去重。 |
 
 **联邦公报**是多个机构共用的入口。每轮按核心机构、执法与国安组（司法部、海关、国土部、FCC）、商务部父级的顺序查询，每组先查正式稿，再查提前公示，合计最多收录 80 条。预计刊登日仍在窗口内或更晚的公示，可向前多查 14 天。正式稿沿用公示 ID、归档路径、原时间和回执，更新标题、正文、链接和 PDF，记录正式刊登日期。公示期缺译或复核失败时可静默补译，转正本身不产生新通知。
 
@@ -31,7 +36,7 @@
 - **全球制裁与管制**（`GLOBAL_SANCTIONS_CONTROL`）覆盖全球制裁行动、执法、出口管制及相关立法进展。
 - **合规提示与分析**（`GLOBAL_SANCTIONS_GUIDANCE`）要求实质关联经济制裁、出口管制、Section 311、涉恐或防扩散制裁融资、跨境管制规避。常规国内 BSA 反洗钱统计排除在外。
 
-四个外部来源只进入涉华焦点轨。收录范围限于具体中国主体涉及制裁、次级制裁、规避或清单，以及中资银行或明确的中国金融机构群体为涉制裁交易对手提供结算、融资等服务或因此面临风险。宏观芯片政策、关税和一般贸易报道排除。WikIran 和 Kharon 须同时命中涉华与严格制裁或规避信号，按高置信度处理，模型可否决。FT、NYT 必须通过模型复核，缺少配置或复核失败时暂缓推送。
+九个外部来源（五家开源调查与四家外媒）只进入涉华焦点轨。收录范围限于具体中国主体涉及制裁、次级制裁、规避或清单，以及中资银行或明确的中国金融机构群体为涉制裁交易对手提供结算、融资等服务或因此面临风险。宏观芯片政策、关税和一般贸易报道排除。开源调查平台须同时命中涉华与严格制裁或规避信号，按高置信度处理，模型可否决。四家外媒必须通过模型复核，缺少配置或复核失败时暂缓推送。
 
 模型可生成中文标题、涉华专项标注、导读和正文译文。仅经校验并实际生效的模型否决写入去重状态，保存时清理超过 60 天的未推送否决记录。超时和无效响应不记作否决。高置信度条目可按规则保留英文原文。
 
@@ -90,6 +95,6 @@ sanctions-watch --config config/rules.yaml --state-dir data --feed-dir feed --te
 
 ## Web 双语归档站与客户端
 
-GitHub Pages 静态站使用纯 CSS，支持 14 个来源和三轨筛选、展开中文导读、深色模式以及详情页中英对照、仅看中文、仅看英文三种阅读模式。查找关键词可使用浏览器的页内查找。纯日期条目只显示年月日，公示期展示预计刊登日期，转正后展示正式刊登日期。
+GitHub Pages 静态站使用纯 CSS，支持 19 个来源和三轨筛选、展开中文导读、深色模式以及详情页中英对照、仅看中文、仅看英文三种阅读模式。查找关键词可使用浏览器的页内查找。纯日期条目只显示年月日，公示期展示预计刊登日期，转正后展示正式刊登日期。
 
 Feed 保持 `schema_version=1`。SanctionsWatch 客户端可按 ETag 同步，支持离线阅读、关键词检索、收藏和通知筛选。客户端版本与构建单独管理。

@@ -45,8 +45,9 @@ def test_agency_and_default_source_contract(settings):
     assert list(AGENCY_SHORT_LABELS) == list(AGENCY_LABELS)
     assert list(AGENCY_SHORT_LABELS.values()) == [
         "国会", "白宫", "OFAC", "FinCEN", "国务院", "国防部", "BIS", "司法部", "国土部", "FCC",
-        "WikIran", "Kharon", "FT", "NYT"]
-    assert OSINT_AGENCIES == {"WIKIRAN", "KHARON"} and MEDIA_AGENCIES == {"FT", "NYT"}
+        "WikIran", "Kharon", "IranWatch", "C4ADS", "OCCRP", "FT", "NYT", "彭博", "SCMP"]
+    assert OSINT_AGENCIES == {"WIKIRAN", "KHARON", "IRANWATCH", "C4ADS", "OCCRP"}
+    assert MEDIA_AGENCIES == {"FT", "NYT", "BLOOMBERG", "SCMP"}
     assert EXTERNAL_AGENCIES == OSINT_AGENCIES | MEDIA_AGENCIES
     assert OFFICIAL_AGENCIES == set(list(AGENCY_LABELS)[:10])
     assert set(FR_AGENCIES.values()) == OFFICIAL_AGENCIES - {"CONGRESS"}

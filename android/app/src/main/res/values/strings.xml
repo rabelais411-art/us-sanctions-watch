@@ -18,6 +18,11 @@
     <string name="kharon">Kharon Brief</string>
     <string name="ft">Financial Times</string>
     <string name="nyt">New York Times</string>
+    <string name="iranwatch">Iran Watch</string>
+    <string name="c4ads">C4ADS Investigations</string>
+    <string name="occrp">OCCRP Investigations</string>
+    <string name="bloomberg">Bloomberg</string>
+    <string name="scmp">South China Morning Post</string>
     <string name="short_congress">Congress</string>
     <string name="short_whitehouse">White House</string>
     <string name="short_ofac">OFAC</string>
@@ -32,6 +37,11 @@
     <string name="short_kharon">Kharon</string>
     <string name="short_ft">FT</string>
     <string name="short_nyt">NYT</string>
+    <string name="short_iranwatch">IranWatch</string>
+    <string name="short_c4ads">C4ADS</string>
+    <string name="short_occrp">OCCRP</string>
+    <string name="short_bloomberg">Bloomberg</string>
+    <string name="short_scmp">SCMP</string>
     <string name="track_china">China focus</string>
     <string name="track_control">Global sanctions &amp; controls</string>
     <string name="track_guidance">Compliance &amp; analysis</string>

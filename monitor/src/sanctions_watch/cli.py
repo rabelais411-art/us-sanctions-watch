@@ -52,6 +52,7 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--base-web-url", default=os.getenv("FEED_BASE_WEB_URL", ""),
                         help="云端阅读页所在的站点根地址")
     parser.add_argument("--sources", type=_sources, help="采集源或分组，以英文逗号分隔")
+    parser.add_argument("--force-poll", action="store_true", help="本轮忽略信源巡检间隔")
     parser.add_argument("--since-days", type=_nonnegative, help="回溯天数，0 表示仅今天（UTC）")
     parser.add_argument("--max-notify-per-run", type=_nonnegative, help="本轮最多推送的文章数")
     parser.add_argument("--dry-run", action="store_true", help="仅采集和筛选，不写入、不通知")
@@ -160,7 +161,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             mode = "待推派发完成"
         else:
             result = run_pipeline(settings, **options, since_days=args.since_days, dry_run=args.dry_run,
-                                  no_notify=args.no_notify)
+                                  no_notify=args.no_notify, force_poll=args.force_poll)
             mode = "试运行，未写入或推送" if args.dry_run else ("仅归档" if args.no_notify else "监测完成")
         if args.github_output:
             with args.github_output.open("a", encoding="utf-8") as output:

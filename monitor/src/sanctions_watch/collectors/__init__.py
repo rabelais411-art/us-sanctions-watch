@@ -15,16 +15,19 @@ from .dod import DoDCollector
 from .doj import DOJCollector
 from .federal_register import FederalRegisterCollector
 from .fincen import FinCENCollector
+from .house_ccp import HouseCCPCollector
 from .kharon import KharonCollector
 from .media_rss import MediaCollector
 from .ofac import OFACCollector
+from .osint_rss import C4ADSCollector, IranWatchCollector, OCCRPCollector
 from .state_dept import StateDepartmentCollector
 from .whitehouse import WhiteHouseCollector
 from .wikiran import WikIranCollector
 
 COLLECTORS = (WhiteHouseCollector, OFACCollector, FinCENCollector, StateDepartmentCollector, DoDCollector,
               BISCommerceCollector, DOJCollector, FederalRegisterCollector, CongressCollector,
-              WikIranCollector, KharonCollector, MediaCollector)
+              HouseCCPCollector, WikIranCollector, KharonCollector, IranWatchCollector,
+              C4ADSCollector, OCCRPCollector, MediaCollector)
 
 
 def collect_all(
@@ -61,5 +64,6 @@ __all__ = [
     "BaseCollector", "BISCommerceCollector", "CongressCollector", "DoDCollector",
     "FederalRegisterCollector", "FinCENCollector", "OFACCollector", "WikIranCollector",
     "MediaCollector", "StateDepartmentCollector", "WhiteHouseCollector", "DOJCollector",
-    "KharonCollector", "collect_all",
+    "HouseCCPCollector", "KharonCollector", "IranWatchCollector", "C4ADSCollector",
+    "OCCRPCollector", "collect_all",
 ]

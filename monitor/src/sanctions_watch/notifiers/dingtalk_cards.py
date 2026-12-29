@@ -13,7 +13,7 @@ from ..config import Settings, load_config
 from ..models import (AGENCY_LABELS, AGENCY_SHORT_LABELS, EXTERNAL_AGENCIES, MEDIA_AGENCIES,
                       OFFICIAL_AGENCIES, OSINT_AGENCIES, Article, parse_date)
 from ..text_format import clean_english_punctuation_in_zh, format_english_paragraphs, strip_invisible
-from .base import article_labels, inspection_notice, original_label, web_url
+from .base import article_labels, inspection_notice, is_congress_investigation, original_label, web_url
 
 _LIMIT = 16_000
 _LIST_ITEM = re.compile(r"^[ \t]*(?:[-•]|\d+\.)[ \t]+")
@@ -183,6 +183,8 @@ def _home(base_web_url):
 
 def _entry(i, article, base, *, summary=False):
     title = _markdown((article.ai_title_zh.strip() or article.title)[:160])
+    if is_congress_investigation(article):
+        title = "【国会调查函】" + title
     line = f"{i}. **{title}**\n\n{article.agency_label} · {article.published_at[:10]}"
     if article.legislative_stage_label:
         line += " · " + article.legislative_stage_label
@@ -242,8 +244,8 @@ def build_weekly_digest_payload(articles, *, start_dt, end_dt, base_web_url, hea
     china = [a for a in articles if article_labels(a).focus]
     official = [a for a in china if a.agency_group in OFFICIAL_AGENCIES]
     external = [a for a in china if a.agency_group in EXTERNAL_AGENCIES]
-    congress = [a for a in articles if a.agency_group == "CONGRESS"]
-    other = [a for a in articles if not article_labels(a).focus and a.agency_group != "CONGRESS"]
+    congress = [a for a in articles if a.is_congress_bill]
+    other = [a for a in articles if not article_labels(a).focus and not a.is_congress_bill]
     counts = Counter(a.agency_group for a in articles)
     distribution = " · ".join(f"{label} {counts[key]}" for key, label in AGENCY_LABELS.items())
     failures = [key for key, row in health_failures.items() if row.get("consecutive_failures", 0)]
@@ -290,12 +292,19 @@ _SOURCE_NAMES = {
     "dod_rss": "美国国防部新闻通稿",
     "bis_news": "商务部 BIS 新闻",
     "doj_news": "美国司法部与国家安全司新闻",
+    "doj_api": "美国司法部全美检方接口",
+    "house_ccp_rss": "众议院涉华特设委员会",
     "federal_register": "美国联邦公报",
     "govinfo_bills": "美国国会法案（GovInfo）",
     "govinfo_plaw": "美国国会公法（GovInfo）",
     "congress_api": "美国国会立法接口",
     "wikiran": "WikIran 调查",
     "kharon_rss": "Kharon 制裁情报",
+    "iranwatch_rss": "Iran Watch 调查",
+    "c4ads_rss": "C4ADS 开源调查",
+    "occrp_rss": "OCCRP 跨国调查",
+    "bloomberg_rss": "彭博 Bloomberg",
+    "scmp_rss": "南华早报 SCMP",
     "ft_rss": "金融时报 FT",
     "nyt_rss": "纽约时报 NYT",
     "nyt_api": "纽约时报检索接口",

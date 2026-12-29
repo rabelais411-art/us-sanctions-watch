@@ -2,8 +2,9 @@
 
 import re
 from collections.abc import Iterable
+from datetime import datetime, timezone
 
-from ..models import Article, canonical_url
+from ..models import Article, canonical_url, parse_date
 from .base import BaseCollector, absolute_url, clean_text, pdf_links, row_date, rss_items, soup
 
 
@@ -14,6 +15,55 @@ _DETAIL = re.compile(
     re.I | re.S,
 )
 _RELEASE_LINK = 'a[href*="/opa/pr/"]'
+_API_CATEGORY = re.compile(r"National Security|Export|Sanctions|Foreign|Counterintelligence", re.I)
+_API_SIGNAL = re.compile(
+    r"\b(?:IEEPA|international emergency economic powers act|ECRA|export control reform act|"
+    r"export controls?|export administration regulations|export enforcement|"
+    r"AECA|arms export control act|ITAR|international traffic in arms|"
+    r"OFAC|SDN list|specially designated nationals?|entity list|unverified list|"
+    r"disruptive technology strike force|FARA|foreign agents registration act|"
+    r"14117|bulk (?:U\.?S\.? )?sensitive personal data|"
+    r"(?:economic|financial|secondary|trade|u\.?s\.?|united states|international|treasury|ofac) sanctions?|"
+    r"sanctions? (?:evasion|violations?|violat(?:e[ds]?|ing)|busting|circumvention|regime|program|enforcement)|"
+    r"(?:violat(?:e[ds]?|ing)|evad(?:e[ds]?|ing)|circumvent(?:s|ed|ing)?|conspir(?:e[ds]?|ing|acy) to (?:violate|evade))"
+    r"\b[^.\n]{0,80}\bsanctions?|"
+    r"sanctioned (?:entit(?:y|ies)|individuals?|persons?|compan(?:y|ies)|banks?|vessels?|tankers?|oil|regime|"
+    r"countr(?:y|ies)|russian?|iran(?:ian)?|north korean?|dprk|venezuelan?)|"
+    r"(?:smuggl(?:e[ds]?|ing)|(?:unlawful|illegal)(?:ly)? export(?:s|ed|ing|ation)?)\b[^.\n]{0,120}\b"
+    r"(?:microchips?|chips?|semiconductors?|processors?|GPUs?|drones?|"
+    r"military[ -](?:grade|equipment|components?|technology|items?|aircraft)|defense articles?|missiles?|munitions?)|"
+    r"(?:forfeit(?:ure|ed|s|ing)?|seiz(?:ure|ed|es|ing))\b[^.\n]{0,120}\b"
+    r"(?:Iranian|IRGC|Russian|North Korean|DPRK|Venezuelan)\b[^.\n]{0,60}\b(?:oil|tankers?|vessels?|assets?))\b",
+    re.I,
+)
+
+
+def _api_date(row: dict) -> datetime:
+    created = row.get("created")
+    stamp = soup(created).select_one("time[datetime]") if isinstance(created, str) else None
+    if stamp:
+        try:
+            return parse_date(stamp["datetime"])
+        except ValueError:
+            pass
+    return datetime.fromtimestamp(float(row.get("date")), timezone.utc)
+
+
+def _names(values) -> list[str]:
+    return [entry["name"] for entry in values or [] if isinstance(entry, dict) and entry.get("name")]
+
+
+def _attachments(value, url: str) -> Iterable[dict]:
+    for entry in value if isinstance(value, list) else [value]:
+        if isinstance(entry, str):
+            entry = {"url": entry}
+        if not isinstance(entry, dict):
+            continue
+        link = absolute_url(url, entry.get("url") or entry.get("uri") or entry.get("href") or entry.get("file_url"))
+        if link:
+            label = (entry.get("description") or entry.get("title") or entry.get("filename")
+                     or entry.get("name") or "PDF")
+            yield {"url": link, "label": label}
 
 
 def _nsd_items(html: bytes) -> Iterable[dict]:
@@ -34,7 +84,12 @@ def _nsd_items(html: bytes) -> Iterable[dict]:
 
 
 class DOJCollector(BaseCollector):
-    sources = ("doj_news",)
+    sources = ("doj_news", "doj_api")
+
+    def collect(self, since_days: int | None = None, *, sources: Iterable[str] | None = ("doj_news",),
+                errors_out: dict[str, str] | None = None) -> list[Article]:
+        """Keep standalone news-only callers stable. collect_all passes the enabled source set."""
+        return super().collect(since_days, sources=sources, errors_out=errors_out)
 
     @staticmethod
     def needs_detail(title: str, summary: str) -> bool:
@@ -45,8 +100,59 @@ class DOJCollector(BaseCollector):
             ".field--name-field-body", ".field_body", '[property="content:encoded"]', "article", "main",
         ))
 
+    def _api(self, config: dict) -> Iterable[Article]:
+        for page in range(config.get("max_pages", 6)):
+            response = self.get(
+                config["api_url"],
+                params={
+                    "pagesize": config.get("page_size", 50), "sort": "date",
+                    "direction": "DESC", "page": page,
+                },
+                headers={"Accept": "application/json"},
+            )
+            rows = response.json()["results"]
+            if not isinstance(rows, list):
+                raise ValueError("Expected DOJ results list")
+            if not rows:
+                break
+            newest = None
+            for row in rows:
+                try:
+                    date = _api_date(row)
+                except (TypeError, ValueError, OverflowError, OSError) as exc:
+                    self.warn("doj_api", exc)
+                    continue
+                newest = max(newest or date, date)
+                title = clean_text(row.get("title") or "")
+                link = absolute_url(config["api_url"], row.get("url") or row.get("link"))
+                if not title or not link or not self.in_window(date):
+                    continue
+                url = canonical_url(link)
+                body = soup(row.get("body") or row.get("teaser") or "")
+                text = clean_text(body)
+                components, topics = _names(row.get("component")), _names(row.get("topic"))
+                categories = list(dict.fromkeys(components + topics))
+                if not (_API_SIGNAL.search(title) or _API_SIGNAL.search(text)
+                        or any(map(_API_CATEGORY.search, categories))):
+                    continue
+                files = {file["url"]: file for file in _attachments(row.get("attachment"), url)}
+                for file in pdf_links(body, url):
+                    files.setdefault(file["url"], file)
+                uuid = row.get("uuid") or ""
+                yield self.article(
+                    "doj_api", title, url, date, content_text=text, raw_category=" · ".join(categories),
+                    attachments=list(files.values()), native_id=f"doj-api:{uuid}" if uuid else url,
+                    source_metadata={"uuid": uuid, "components": components,
+                                     "topics": topics, "categories": categories},
+                )
+            if newest is not None and newest.date() < self.cutoff.date():
+                break
+
     def collect_source(self, source: str) -> Iterable[Article]:
         config = self.source_config(source)
+        if source == "doj_api":
+            yield from self._api(config)
+            return
         releases = {}
         failures = []
         for key, parse in (("nsd_url", _nsd_items), ("rss_url", rss_items)):

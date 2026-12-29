@@ -315,7 +315,10 @@ def test_noop_and_two_phase_outage_retry_cooldown_recovery(settings, monkeypatch
         errors_out.update(errors)
         return []
     monkeypatch.setattr(pipeline, "collect_all", collect)
-    opts = dict(**paths(tmp_path), notifiers=[bot(sent, [400, {"errcode": 0}, {"errcode": 0}, 400])])
+    # Keep this no-write check on the unthrottled source under test. Scheduled
+    # sources persist their first attempt even when there are no new articles.
+    opts = dict(**paths(tmp_path), sources=["bis_news"],
+                notifiers=[bot(sent, [400, {"errcode": 0}, {"errcode": 0}, 400])])
     def poll():
         return pipeline.run_pipeline(settings, no_notify=True, **opts).pending_notifications
     def dispatch():

@@ -13,10 +13,10 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from .classifier import LLMReviewer, RulesEngine
-from .collectors import (BISCommerceCollector, CongressCollector, DoDCollector, DOJCollector,
-                         FederalRegisterCollector, FinCENCollector, KharonCollector, MediaCollector,
-                         OFACCollector, StateDepartmentCollector, WhiteHouseCollector, WikIranCollector,
-                         collect_all)
+from .collectors import (BISCommerceCollector, C4ADSCollector, CongressCollector, DoDCollector,
+                         DOJCollector, FederalRegisterCollector, FinCENCollector, HouseCCPCollector,
+                         IranWatchCollector, KharonCollector, MediaCollector, OCCRPCollector, OFACCollector,
+                         StateDepartmentCollector, WhiteHouseCollector, WikIranCollector, collect_all)
 from .collectors.base import clean_text, default_client, empty_or_social, soup
 from .collectors.congress import LAW_PACKAGE, PACKAGE, VERSION_STAGES, action_stage
 from .collectors.federal_register import primary_agency, strip_fr_boilerplate
@@ -124,7 +124,7 @@ def _send_pending(
             article = fresh.get(key) or feed.load_article(key)
             if article.source not in selected:
                 continue
-            if article.agency_group == "CONGRESS":
+            if article.is_congress_bill:
                 _restore_stage(article)
                 if (not article.legislative_stage
                         or int(article.source_metadata.get("congress", min_congress)) < min_congress):
@@ -273,7 +273,7 @@ def run_pipeline(
     base_web_url: str | None = None, sources: Iterable[str] | None = None,
     since_days: int | None = None, max_notify_per_run: int | None = None,
     dry_run: bool = False, no_notify: bool = False, now: datetime | None = None,
-    notifiers: Iterable[Notifier] | None = None,
+    notifiers: Iterable[Notifier] | None = None, force_poll: bool = False,
 ) -> RunResult:
     """Dry runs only collect and screen. No-notify runs archive without sending this run."""
     now = parse_date(now or datetime.now(timezone.utc))
@@ -284,7 +284,21 @@ def run_pipeline(
     feed = FeedBuilder(feed_dir, base_web_url)
     engine = RulesEngine(settings)
     errors = {}
-    collected = collect_all(settings, sources=selected, since_days=since_days, now=now, errors_out=errors)
+    source_configs = settings.rules["sources"]
+    due_sources = selected.copy()
+    throttled = set()
+    if sources is None and not dry_run and not force_poll:
+        for source in selected:
+            interval = source_configs[SOURCE_CONFIG[source]].get("poll_interval_hours")
+            if interval is None:
+                continue
+            if store.is_poll_due(source, interval, now):
+                throttled.add(source)
+            else:
+                due_sources.remove(source)
+    collected = collect_all(settings, sources=due_sources, since_days=since_days, now=now, errors_out=errors)
+    for source in throttled:
+        store.mark_polled(source, now=now)
     result = RunResult(collected=len(collected))
     distinct = deduplicate(collected)
     result.duplicates = len(collected) - len(distinct)
@@ -340,7 +354,7 @@ def run_pipeline(
 
     archive = result.hits + upgrades
     index = feed.publish(archive, now=now) if archive else feed.read_index()
-    if store.seen_ids or store.path.exists():
+    if store.seen_ids or store.source_polled_at or store.path.exists():
         store.save(now=now)
     if notifiers is None:
         notifiers = build_notifiers(settings, base_web_url=base_web_url or index.get("base_web_url", ""))
@@ -348,13 +362,12 @@ def run_pipeline(
     ding_ops = _dingtalk_notifier(notifiers)
     active = {n.channel: n for n in notifiers if n.enabled}
     health = SourceHealthStore(state_dir)
-    checked = selected if settings.congress_api_key else selected - {"congress_api"}
+    checked = due_sources if settings.congress_api_key else due_sources - {"congress_api"}
     if not settings.nyt_api_key:
         checked = checked - {"nyt_api"}
     threshold = settings.rules["general"]["source_failure_alert_threshold"]
     ding = settings.rules["dingtalk"]
     alerts_enabled = bool(ding_ops and ding_ops.ops_enabled)
-    source_configs = settings.rules["sources"]
     health.evaluate(checked, errors, review=review, threshold=threshold if alerts_enabled else None,
                     source_configs=source_configs,
                     cooldown_hours=ding["ops_alert_cooldown_hours"], now=now)
@@ -470,12 +483,17 @@ def _refetch(settings: Settings, article: Article, client) -> tuple[str, list[di
         return StateDepartmentCollector(settings, client=client).detail(url)
     if source == "whitehouse_rss":
         return WhiteHouseCollector(settings, client=client).detail(url)
+    if source == "doj_api":
+        if not empty_or_social(article.content_text):
+            return article.content_text, article.attachments
+        return DOJCollector(settings, client=client).detail(url)
     if source == "doj_news":
         if not DOJCollector.needs_detail(article.title, article.content_text):
             return article.content_text, article.attachments
         return DOJCollector(settings, client=client).detail(url)
-    if source == "kharon_rss":
-        return KharonCollector(settings, client=client).detail(url)
+    for collector_type in (KharonCollector, HouseCCPCollector, IranWatchCollector, C4ADSCollector, OCCRPCollector):
+        if source in collector_type.sources:
+            return collector_type(settings, client=client).detail(url)
     if source == "dod_rss":
         return DoDCollector(settings, client=client).detail(
             source, article.title, url, meta.get("description", ""), list(article.attachments))
@@ -530,7 +548,7 @@ def repair_feed(
         client = None
         for item in original:
             meta = item.source_metadata
-            if item.agency_group == "CONGRESS":
+            if item.is_congress_bill:
                 if not item.legislative_stage:
                     legacy.add(item.id)
                 _restore_stage(item)

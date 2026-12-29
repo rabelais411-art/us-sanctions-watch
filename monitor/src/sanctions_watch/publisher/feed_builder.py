@@ -211,7 +211,8 @@ def _article_html(item: dict) -> str:
             continue
         files += f'<p><a href="{escape(url)}">{escape(attachment["label"] or url)}</a></p>'
     external = item["agency_group"] in EXTERNAL_AGENCIES
-    original = {"WIKIRAN": "WikIran 调查原文", "KHARON": "Kharon 调查原文"}.get(
+    original = {"WIKIRAN": "WikIran 调查原文", "KHARON": "Kharon 调查原文",
+                "IRANWATCH": "Iran Watch 调查原文", "C4ADS": "C4ADS 调查原文", "OCCRP": "OCCRP 调查原文"}.get(
         item["agency_group"], "外媒原文" if external else "官方原文")
     link = f'<a class="button" href="{escape(item["url"])}">打开{original} ↗</a>'
     heading_en = original

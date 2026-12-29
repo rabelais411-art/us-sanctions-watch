@@ -1,13 +1,13 @@
 # SPEC.md：美国制裁动态监测系统与安卓客户端技术契约
 
-版本 v2.5.0（2026-12-29）。Python 与 Android 共用 `schema_version=1`，Room 保持版本 3。
+版本 v2.6.0（2026-12-30）。Python 与 Android 共用 `schema_version=1`，Room 保持版本 3。
 适用范围：`软件开发/美国制裁监测/`全栈工程（Python云端监测引擎 + GitHub Actions发布 + 交互式双语Web站/RSS + 原生Android客户端`SanctionsWatch`）
 
 ---
 
 ## 1. 系统分层与目录边界
 
-系统按十个美国官方来源、两个开源制裁调查平台（WikIran、Kharon Brief）和两家外媒（FT、NYT）共十四个来源分组组织采集、筛选、归档与通知。联邦公报是多机构共用的采集入口，条目归入主机构。
+系统按十个美国官方来源、五个开源调查平台（WikIran、Kharon、Iran Watch、C4ADS、OCCRP）和四家外媒（FT、NYT、Bloomberg、SCMP）共十九个来源分组组织采集、筛选、归档与通知。联邦公报是多机构共用的采集入口，条目归入主机构。
 
 源码正本全部存放于同步盘项目目录（严禁出现`.git/`、`.gradle/`、`.venv/`、`.github/`、`build/`、`local.properties`、运行态缓存或任何密钥文件）：
 
@@ -36,12 +36,14 @@
 │   │   │   ├── state_dept.py     # 美国国务院新闻通稿 RSS，优先提取内嵌全文与多分类标签
 │   │   │   ├── dod.py            # DoD/war.gov RSS + 详情与1260H PDF统一TLS降级提取
 │   │   │   ├── bis_commerce.py   # BIS __NEXT_DATA__ + 详情页（支持按源超时与告警阈值）
-│   │   │   ├── doj.py            # 美国司法部新闻RSS + 国家安全司NSD新闻页 + 按需OPA详情提取
+│   │   │   ├── doj.py            # 美国司法部新闻RSS + 国家安全司NSD新闻页 + 按需OPA详情提取 + 全美检方 JSON API v1
 │   │   │   ├── federal_register.py # 核心机构、执法安全组（DOJ/DHS/FCC）、商务部父级的正式稿与提前公示
 │   │   │   ├── congress.py       # GovInfo Bills/PLaw RSS+HTM + 可选Congress.gov v3 API
 │   │   │   ├── wikiran.py        # WikIran 开源泄密与调查全文（月粒度时间+永久去重）
 │   │   │   ├── kharon.py         # Kharon Brief 制裁与出口管制开源情报RSS + 详情全文提取
-│   │   │   └── media_rss.py      # 金融时报FT与纽约时报NYT官方公开RSS (+ 可选NYT Article Search API)
+│   │   │   ├── house_ccp.py      # 众议院涉华特设委员会调查函与报告
+│   │   │   ├── osint_rss.py      # Iran Watch、C4ADS、OCCRP 公开调查全文
+│   │   │   └── media_rss.py      # FT、NYT、Bloomberg、SCMP 官方公开 RSS (+ 可选NYT Article Search API)
 │   │   ├── classifier/
 │   │   │   ├── __init__.py
 │   │   │   ├── rules_engine.py
@@ -75,13 +77,13 @@
         └── src/main/... & src/test/...
 ```
 
-BIS 列表与详情、国防部 RSS 与详情/PDF、国务院 RSS 与详情、白宫总统行动 RSS 与详情、司法部 RSS/NSD 与详情、Kharon RSS 与详情共用 `BaseCollector.get_public`。先用 HTTPX 请求，默认超时 12 秒（支持在 `rules.yaml` 的 `sources.<name>` 下通过可选的 `first_timeout_seconds` 与 `fallback_timeout_seconds` 按源覆盖，如 `bis_news` 收敛为 `8.0` / `10.0` 秒）。仅当默认传输遇到 `ConnectError`、`ReadTimeout` 或 `RemoteProtocolError` 时，才用可选的 `curl_cffi` 模拟 Chrome，允许重定向，开启证书校验，超时 20 秒。缺少依赖时保留原异常。HTTP 拒绝响应和注入的 client 或 fetch 均不切换传输。PDF 文本解析统一限制单文件不超过 25MB、最多解析 120 页或 `max_content_chars` 字符，超限保留附件直链并记录告警，不阻塞进程；`get_prefix` 未命中 `marker` 时最多扫描 `max(4 * byte_limit, 1MB)` 即止损。
+BIS 列表与详情、国防部 RSS 与详情/PDF、国务院 RSS 与详情、白宫总统行动 RSS 与详情、司法部 RSS/NSD 与详情、众议院涉华特设委员会、Kharon、Iran Watch、C4ADS、OCCRP 的 RSS 与详情共用 `BaseCollector.get_public`。先用 HTTPX 请求，默认超时 12 秒（支持在 `rules.yaml` 的 `sources.<name>` 下通过可选的 `first_timeout_seconds` 与 `fallback_timeout_seconds` 按源覆盖，如 `bis_news` 收敛为 `8.0` / `10.0` 秒）。仅当默认传输遇到 `ConnectError`、`ReadTimeout` 或 `RemoteProtocolError` 时，才用可选的 `curl_cffi` 模拟 Chrome，允许重定向，开启证书校验，超时 20 秒。缺少依赖时保留原异常。HTTP 拒绝响应和注入的 client 或 fetch 均不切换传输。PDF 文本解析统一限制单文件不超过 25MB、最多解析 120 页或 `max_content_chars` 字符，超限保留附件直链并记录告警，不阻塞进程；`get_prefix` 未命中 `marker` 时最多扫描 `max(4 * byte_limit, 1MB)` 即止损。
 
 ---
 
 ## 2. 核心固定枚举与数据契约（Python与Android严格一致）
 
-### 2.1 `agency_group` 固定枚举（10 个美国官方来源、2 个开源调查来源和 2 个外媒来源，共 14 个）
+### 2.1 `agency_group` 固定枚举（10 个美国官方来源、5 个开源调查来源和 4 个外媒来源，共 19 个）
 - `CONGRESS`：美国国会（显示名：`美国国会`，短名：`国会`）
 - `WHITEHOUSE`：美国白宫与总统执行办公室（显示名：`白宫 / 总统令`，短名：`白宫`）
 - `OFAC`：美国财政部OFAC及财政部制裁通稿（显示名：`财政部 OFAC`，短名：`OFAC`）
@@ -94,14 +96,19 @@ BIS 列表与详情、国防部 RSS 与详情/PDF、国务院 RSS 与详情、�
 - `FCC`：美国联邦通信委员会（显示名：`联邦通信委员会`，短名：`FCC`，仅收Covered List与涉华Section 214国安禁令）
 - `WIKIRAN`：WikIran开源泄密与制裁规避调查平台（显示名：`WikIran 调查`，短名：`WikIran`）
 - `KHARON`：Kharon Brief制裁与出口管制开源情报调查平台（显示名：`Kharon 制裁情报`，短名：`Kharon`）
+- `IRANWATCH` 显示为 Iran Watch 调查，短名 IranWatch。
+- `C4ADS` 显示为 C4ADS 开源调查，短名 C4ADS。
+- `OCCRP` 显示为 OCCRP 跨国调查，短名 OCCRP。
 - `FT`：英国《金融时报》公开 RSS（显示名：`金融时报 FT`，短名：`FT`）
 - `NYT`：《纽约时报》公开 RSS 及可选 Article Search API（显示名：`纽约时报 NYT`，短名：`NYT`）
+- `BLOOMBERG` 显示为 彭博 Bloomberg，短名 彭博。
+- `SCMP` 显示为 南华早报 SCMP，短名 SCMP。
 
-分类集合：`OFFICIAL_AGENCIES` 含前 10 个美国官方来源；`OSINT_AGENCIES = {"WIKIRAN", "KHARON"}` 为公开全文开源调查平台（统一使用 `🕵️【开源调查·涉华】` 标识，不标注外媒付费墙提示）；`MEDIA_AGENCIES = {"FT", "NYT"}` 为外媒公开导语源（统一使用 `📰【外媒·涉华】` 标识）；`EXTERNAL_AGENCIES = OSINT_AGENCIES | MEDIA_AGENCIES`。
+分类集合：`OFFICIAL_AGENCIES` 含前 10 个美国官方来源；`OSINT_AGENCIES = {"WIKIRAN", "KHARON", "IRANWATCH", "C4ADS", "OCCRP"}` 为公开全文开源调查平台（统一使用 `🕵️【开源调查·涉华】` 标识，不标注外媒付费墙提示）；`MEDIA_AGENCIES = {"FT", "NYT", "BLOOMBERG", "SCMP"}` 为外媒公开导语源（统一使用 `📰【外媒·涉华】` 标识）；`EXTERNAL_AGENCIES = OSINT_AGENCIES | MEDIA_AGENCIES`。
 
 外部来源仅进入 `CHINA_SANCTIONS`。复核只保留具名中国大陆、香港、澳门主体实质涉及制裁、次级制裁、规避或清单的材料，或中国金融机构（含明确的银行群体）为涉制裁交易对手提供结算、清算、融资等服务或因此面临风险的报道。宏观出口管制、芯片禁令、关税及一般贸易报道排除。
 
-FT、NYT 同时要求涉华、严格制裁或清单信号，以及银行、交易对手或具体主体线索。仅凭公开材料复核，模型不可用时不推送。WikIran 与 Kharon 采集公开调查全文，保留涉华与严格制裁或规避信号双重命中的高置信度规则，允许模型否决。
+四家外媒同时要求涉华、严格制裁或清单信号，以及银行、交易对手或具体主体线索。仅凭公开材料复核，模型不可用时不推送。五家开源调查平台采集公开调查全文，保留涉华与严格制裁或规避信号双重命中的高置信度规则，允许模型否决。外部报道中企业、港口、银行为合规而拒绝或终止交易的行为须按合规行动表述。调查指控保留证据限定，不得误写成美方正式列名。
 
 外媒灰区包括具名企业向俄、伊、朝供应受限芯片等物项，以及违反、规避出口管制的具体交易。仅有中美芯片政策讨论不触发。`--repair-feed` 对仍命中规则的灰区外媒及 `allow_llm_drop_for_sources` 中缺译或待复核条目执行复核；只要本轮模型有效返回 `drop` 即按否决清退并标记 `retired`（同时无正文条目也能正常回填中文标题、导读与涉华标注）。超时、无效响应或缺少模型配置保留原有归档。
 
@@ -128,6 +135,24 @@ FT、NYT 同时要求涉华、严格制裁或清单信号，以及银行、交�
 - `ft_rss` -> `agency_group = "FT"`（ID前缀`ft`，自动剔除`?syn-*`动态分发参数并以`guid`去重）
 - `nyt_rss`、`nyt_api` -> `agency_group = "NYT"`（ID前缀`nyt` / `nyt-api`）
 
+#### v2.6 新增采集入口
+
+| 采集源 | 分组 | 采集与去重 | 单轮上限 |
+| --- | --- | --- | --- |
+| `doj_api` | DOJ | 全美检方 API v1（`Accept: application/json`）按日期倒序，每页 50 条，最多 6 页。优先取 `created` 内的时间标签，回退到 `date` 秒级时间戳。整页最新日期早于窗口时停止。按制裁/出口管制/国安专用信号前置过滤全国日常刑案，按 `doj-api:{uuid}` 或规范化 URL 识别，同日同标题与 `doj_news` 合并。 | 40 |
+| `house_ccp_rss` | CONGRESS | 众议院涉华特设委员会 RSS，前缀 `house-ccp`，抓取详情和 PDF，失败保留导语。 | 15 |
+| `iranwatch_rss` | IRANWATCH | 排除访谈播客，保留政策简报和供应商档案，按 `iranwatch:{guid}` 识别。 | 15 |
+| `c4ads_rss` | C4ADS | 合并主站与报告频道，以 `c4ads:{guid}` 去重。 | 15 |
+| `occrp_rss` | OCCRP | 合并调查与英文主频道，以 `occrp:{canonical_url}` 去重。 | 25 |
+| `bloomberg_rss` | BLOOMBERG | 5 个频道按 `bloomberg:{guid}` 去重，缺失时使用链接。 | 40 |
+| `scmp_rss` | SCMP | 6 个频道按路径中的 `scmp:{article_id}` 去重，缺失时使用链接。 | 50 |
+
+DOJ 在应用条数上限前检查标题和正文的 `needs_detail` 信号，或部门、主题中的 National Security、Export、Sanctions、Foreign、Counterintelligence。接口直接提供正文、导语和附件，不额外抓取详情。单独调用 `DOJCollector.collect()` 保持旧的新闻采集行为，常规全源巡检同时采集两个入口。
+
+新增调查源优先读取内嵌正文，缺失时读取 `description`，清洗后仅 1 至 239 个字符时补抓详情。新增外媒只收公开导语，标记 `paywalled=true` 和 `content_scope=rss_summary`。多频道采集允许部分失败，全部失败才记源故障。
+
+委员会材料标记 `congress_investigation=true`，须有制裁强信号、专项法条及清单信号或外部制裁信号。命中后进入全球制裁与管制，涉及中国时同时标注涉华。模型可否决泛泛产业和外交表态，标题和导读须区分调查、建议与已生效措施。归档修复和补推均免查立法阶段及最低届次。网页和通知加 `【国会调查函】`，钉钉智能模式始终使用静默 ActionCard，不触发 @。外部九源也默认静默。全美检方接口和委员会来源不标联邦公报兜底。
+
 ### 2.3 `match_tracks` 固定枚举（三类触发轨）
 白宫仅放行涉经济制裁、IEEPA国家紧急状态、出口管制、对外投资、涉华/受关注国家限制措施的总统令与备忘录。国务院 RSS 与公报适用三轨规则，ITAR、DDTC、AECA、CAATSA、防扩散措施、法定禁入及相关行政令可构成强信号。司法部仅放行 IEEPA、ECRA、AECA/ITAR、颠覆性技术打击小组芯片/军工走私、制裁规避与没收、E.O. 14117 大宗敏感数据规则相关行动。DHS 仅放行 UFLPA、FLETF、暂扣令或强迫劳动与实体清单、新疆、维吾尔、中国、PRC 的组合。FCC 仅放行 Covered List、《安全可信通信网络法》及涉华 Section 214 电信国安禁令。`GLOBAL_SANCTIONS_GUIDANCE` 必须实质关联制裁、出口管制、Section 311、涉恐/防扩散制裁融资或跨境管制规避，排除纯美国本土欺诈与常规反洗钱统计。
 
@@ -136,7 +161,7 @@ FT、NYT 同时要求涉华、严格制裁或清单信号，以及银行、交�
 - `GLOBAL_SANCTIONS_GUIDANCE`：制裁与出口管制相关的Alert、Guidance、Advisory、Analysis、FAQ或合规通告（即使与中国无关）
 
 ### 2.3.1 国会立法环节固定枚举（`legislative_stage` / `legislative_stage_label`）
-全渠道跳过“提案引入”（`ih`/`is`等初稿），仅追踪以下5大实质里程碑（非国会条目均为空字符串`""`）：
+全渠道跳过“提案引入”（`ih`/`is`等初稿），仅追踪以下5大实质里程碑（调查函及其他非法案条目均为空字符串`""`）：
 - `COMMITTEE_REPORTED` -> `委员会审议报告`（GPO版本码`rh`/`rs`/`rch`/`rcs`/`rcp`或Congress API委员会报告动作）
 - `PASSED_HOUSE` -> `众议院通过`（GPO版本码`eh`/`cph`/`eah`/`rfs`/`ath`或Congress API众议院通过动作）
 - `PASSED_SENATE` -> `参议院通过`（GPO版本码`es`/`cps`/`eas`/`rfh`/`ats`或Congress API参议院通过动作）
@@ -145,7 +170,7 @@ FT、NYT 同时要求涉华、严格制裁或清单信号，以及银行、交�
 
 ### 2.4 规范化文章ID规则与国会分阶段去重
 `id = f"{source_prefix}-{YYYYMMDD}-{sha1(canonical_url_or_native_id)[:10]}"`，仅含小写字母、数字和连字符（安全用于文件名与URL路径）。
-- 国会条目将`native_id`设为`f"{bill_id}:{legislative_stage}"`（例如`119-s-6088:PASSED_SENATE`），确保同一法案推进到下一实质里程碑时生成新`id`并触发复推（同时将`is_stage_update`置为`true`），而在同一里程碑内跨GovInfo与Congress API仍保持严格去重。
+- 国会法案将`native_id`设为`f"{bill_id}:{legislative_stage}"`（例如`119-s-6088:PASSED_SENATE`），确保同一法案推进到下一实质里程碑时生成新`id`并触发复推（同时将`is_stage_update`置为`true`），而在同一里程碑内跨GovInfo与Congress API仍保持严格去重。
 
 ### 2.5 `feed/index.json` 契约（schema_version = 1）
 ```json
@@ -194,6 +219,8 @@ FT、NYT 同时要求涉华、严格制裁或清单信号，以及银行、交�
 - `source_metadata`（object）：如`document_number`、`bill_id`、`congress`、`fr_type`、`agencies`
 
 ### 2.7 去重状态文件 `data/state.json` 契约
+
+可选映射 `source_polled_at` 以采集源为键，值为上次常规巡检尝试的 UTC 时间字符串。旧文件缺省为空，空映射不写出，合并时每源取较晚时间。配置 `poll_interval_hours` 接受有限正数。委员会及新增三家开源调查源每 6 小时巡检，连续 3 次失败告警。首次或到期尝试后即使无命中或采集失败也记录时间。按半小时调度时中间 11 轮跳过采集和该源健康评估，保留失败计数，已入队通知可照常补发。`--sources`、`--dry-run`、`--force-poll` 均绕过间隔且不改变常规巡检时间，试运行不写盘。
 ```json
 {
   "schema_version": 1,
@@ -215,7 +242,7 @@ FT、NYT 同时要求涉华、严格制裁或清单信号，以及银行、交�
   }
 }
 ```
-幂等红线：同一URL（规范化去尾斜杠与跟踪参数）或同一`id`或同日同机构同标题指纹（财政部系`OFAC`与`FINCEN`之间额外对剥离转发前缀后的规范化标题做跨源合并，同批优先保留正文更完整者；国会条目另附`legislative_stage`）已记录在`state.json`中时，绝不重复推送；国会同一`bill_id`首次进入新里程碑时将`is_stage_update`置为`true`并追加进`bill_stages[bill_id]`；若本次推送部分通道失败，记录已成功通道，下次仅对未成功且处于有效窗口（48小时内）的条目补推，或在全部通道均未开启时仅记`notified: false`。采集器连续失败健康计数与自检告警冷却时间戳独立记录于`data/health.json`（含采集源故障键与可选`_llm_review`故障键，记录`consecutive_failures`、`last_error`及可选`last_alerted_at`；仅在失败计数或告警状态变化时更新，正常无故障空跑零文件写入，避免污染`state.json`与`index.json`）。
+幂等红线：同一URL（规范化去尾斜杠与跟踪参数）或同一`id`或同日同机构同标题指纹（财政部系`OFAC`与`FINCEN`之间额外对剥离转发前缀后的规范化标题做跨源合并，同批优先保留正文更完整者；国会法案另附`legislative_stage`）已记录在`state.json`中时，绝不重复推送；国会同一`bill_id`首次进入新里程碑时将`is_stage_update`置为`true`并追加进`bill_stages[bill_id]`；若本次推送部分通道失败，记录已成功通道，下次仅对未成功且处于有效窗口（48小时内）的条目补推，或在全部通道均未开启时仅记`notified: false`。采集器连续失败健康计数与自检告警冷却时间戳独立记录于`data/health.json`（含采集源故障键与可选`_llm_review`故障键，记录`consecutive_failures`、`last_error`及可选`last_alerted_at`；仅在失败计数或告警状态变化时更新，未到期且没有其他变更时不改写`state.json`与`index.json`）。
 联邦公报同批优先正式稿，跨日按 `document_number` 识别，旧记录兼容 `fr-*` 末尾的 10 位文号摘要。正式稿到达时原位刷新公示的英文标题（同步更新 `state.json` 的 `title_hash` 与内存标题索引）、类别、URL、可用正文及附件，合并元数据并记录 `formal_publication_date`，置 `public_inspection=false`、`previously_public_inspection=true`。保留 ID、路径、原始时间、已有中文内容、涉华标注与回执（若此前公示期因 LLM 故障缺译且正文非空，转正时静默补译），更新 URL 索引、归档 JSON、HTML 和订阅索引。仅转正时触发 Pages 部署，不新增通知。
 
 真实 LLM 否决缓存：常规 `run_pipeline` 中经真实 LLM 有效校验返回 `decision == "drop"`（严格排除 LLM 超时/网络异常触发的 Fail-Closed `"未取得有效复核结果"`）的条目，以 `retired=true, vetoed=true, notified=false, pushed_channels=[]` 写入 `state.json`（保留超过 60 天的纯 `vetoed` 记录可在保存时滚动清理），避免在回溯窗口内每 30 分钟重复调用 LLM 及偶发超时时 Fail-Open 误放；因 LLM 异常暂未放行的灰区条目不写 `state.json`，确保下一轮自动重试。`StateStore` 与 `SourceHealthStore` 支持跨并发分支的无损并集合并（`--merge-state-from`），替代 CI 中的 `git rebase -X theirs` 文本覆盖。
@@ -257,11 +284,11 @@ CI 按 UTC `13,43 * * * *` 错峰运行，使用 `actions/upload-pages-artifact@
 - **应用名**：`SanctionsWatch`（中文展示名：`美制裁动态`）
 - **SDK目标**：`minSdk = 26`，`compileSdk = 35`，`targetSdk = 35`，Java/Kotlin JVM Target `17`
 - **架构**：单Activity Jetpack Compose + Material 3 + Room + DataStore + OkHttp + Kotlinx Serialization + WorkManager + Chrome Custom Tabs
-- **版本** `versionName = 2.5.0`，`versionCode = 7`。Room `version = 3`，本次无数据库迁移。相同 ID 的公示转正沿用已读和收藏状态，不重复通知；当索引检测到已有条目的 `url`、`rawCategory`、`contentLength`、`contentTruncated` 或 `aiTitleZh` 变更时，自动标记详情缓存过期并由 `PrefetchWorker` / `openArticle` 强制重拉 `articles/<id>.json` 刷新正文与正式 PDF 附件。
+- **版本** `versionName = 2.6.0`，`versionCode = 8`。Room `version = 3`，本次无数据库迁移。相同 ID 的公示转正沿用已读和收藏状态，不重复通知；当索引检测到已有条目的 `url`、`rawCategory`、`contentLength`、`contentTruncated` 或 `aiTitleZh` 变更时，自动标记详情缓存过期并由 `PrefetchWorker` / `openArticle` 强制重拉 `articles/<id>.json` 刷新正文与正式 PDF 附件。
 - **核心界面（4 个视图）**
-  1. **动态流（FeedScreen）**：顶部关键词搜索 + 14 个来源横向 FilterChip（全部、国会、白宫、OFAC、FinCEN、国务院、国防部、商务部、司法部、国土部、FCC、WikIran、Kharon、FT、NYT）+ 三轨FilterChip（涉华焦点/全球制裁·管制/合规提示·分析）+「仅看未读」FilterChip + 顶栏「全部已读」快捷操作 + 下拉刷新 + 未读角标 + 红色「涉华专项标注」3行预览与立法推进胶囊徽章；
-  2. **原文详情（DetailScreen）**：标题/机构/发布时间（`T00:00:00Z` 纯日历日期隐藏 `00:00 UTC` 冗余后缀，非零时刻按本地时区展示）/立法里程碑与涉华徽章 + 顶部红框「涉华专项标注」卡片 + 可折叠「中文要点导读与命中规则」卡片 +「中文译文/英文原文/中英对照」三模切换 + 长文「文内查找（计数与↑/↓段落跳转）」+ 可调字号`14sp~22sp`、长按复制与本地自定义词高亮 + 顶栏已读/未读切换、收藏与结构化双语简报分享 + 顶部与底部原文按钮（Chrome Custom Tabs）。按钮、系统通知和分享简报严格区分官方（`🔴【涉华】`）、WikIran/Kharon 开源调查（`🕵️【开源调查·涉华】`）和 FT/NYT 外媒（`📰【外媒·涉华】`）。仅 FT、NYT 提示仅提供公开导语。`raw_category` 包含「提前公示」时提示正式刊登后链接与附件将更新。
-  3. **收藏夹（BookmarksScreen）**：已收藏文章离线列表，完整支持关键词检索、14 个来源筛选、三轨筛选与未读筛选；
-  4. **设置页（SettingsScreen）**：云端Feed地址与镜像前缀、`ETag`条件同步与定时周期（15/30/60分钟）、通知总开关 +「仅提醒涉华动态」/分轨道静音 + 14 个分机构静音开关、本地自定义高亮关键词增删、收藏与高亮配置SAF JSON导出/导入、系统电池优化/通知设置快捷入口。
+  1. **动态流（FeedScreen）**：顶部关键词搜索 + 19 个来源横向 FilterChip（全部、国会、白宫、OFAC、FinCEN、国务院、国防部、商务部、司法部、国土部、FCC、WikIran、Kharon、IranWatch、C4ADS、OCCRP、FT、NYT、彭博、SCMP）+ 三轨FilterChip（涉华焦点/全球制裁·管制/合规提示·分析）+「仅看未读」FilterChip + 顶栏「全部已读」快捷操作 + 下拉刷新 + 未读角标 + 红色「涉华专项标注」3行预览与立法推进胶囊徽章；
+  2. **原文详情（DetailScreen）**：标题/机构/发布时间（`T00:00:00Z` 纯日历日期隐藏 `00:00 UTC` 冗余后缀，非零时刻按本地时区展示）/立法里程碑与涉华徽章 + 顶部红框「涉华专项标注」卡片 + 可折叠「中文要点导读与命中规则」卡片 +「中文译文/英文原文/中英对照」三模切换 + 长文「文内查找（计数与↑/↓段落跳转）」+ 可调字号`14sp~22sp`、长按复制与本地自定义词高亮 + 顶栏已读/未读切换、收藏与结构化双语简报分享 + 顶部与底部原文按钮（Chrome Custom Tabs）。按钮、系统通知和分享简报严格区分官方（`🔴【涉华】`）、五家开源调查（`🕵️【开源调查·涉华】`）和 四家外媒（`📰【外媒·涉华】`）。只有四家外媒显示公开导语提示。`raw_category` 包含「提前公示」时提示正式刊登后链接与附件将更新。
+  3. **收藏夹（BookmarksScreen）**：已收藏文章离线列表，完整支持关键词检索、19 个来源筛选、三轨筛选与未读筛选；
+  4. **设置页（SettingsScreen）**：云端Feed地址与镜像前缀、`ETag`条件同步与定时周期（15/30/60分钟）、通知总开关 +「仅提醒涉华动态」/分轨道静音 + 19 个分机构静音开关、本地自定义高亮关键词增删、收藏与高亮配置SAF JSON导出/导入、系统电池优化/通知设置快捷入口。
 - **离线、缓存与瘦身策略**：`FeedApiClient`支持`ETag`/`If-None-Match`（`304 Not Modified`零流量短路）；云端补译或修复正文后客户端自动无损刷新本地详情缓存，并同步清理云端已剔除的未收藏历史误报条目；提供开启R8代码与资源压缩的`release`构建配置。
 - **通知分组**：`SyncWorker`发现新命中文章时，按机构与命中轨发出高优先级Android通知（Android 13+按需申请`POST_NOTIFICATIONS`权限），点击通知经DeepLink直接打开对应`DetailScreen`。

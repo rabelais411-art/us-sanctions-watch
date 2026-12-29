@@ -23,17 +23,23 @@ AGENCY_LABELS = {
     "FCC": "联邦通信委员会",
     "WIKIRAN": "WikIran 调查",
     "KHARON": "Kharon 制裁情报",
+    "IRANWATCH": "Iran Watch 调查",
+    "C4ADS": "C4ADS 开源调查",
+    "OCCRP": "OCCRP 跨国调查",
     "FT": "金融时报 FT",
     "NYT": "纽约时报 NYT",
+    "BLOOMBERG": "彭博 Bloomberg",
+    "SCMP": "南华早报 SCMP",
 }
 AGENCY_SHORT_LABELS = {
     "CONGRESS": "国会", "WHITEHOUSE": "白宫", "OFAC": "OFAC", "FINCEN": "FinCEN",
     "STATE": "国务院", "DOD": "国防部", "COMMERCE": "BIS", "DOJ": "司法部",
     "DHS": "国土部", "FCC": "FCC", "WIKIRAN": "WikIran", "KHARON": "Kharon",
-    "FT": "FT", "NYT": "NYT",
+    "IRANWATCH": "IranWatch", "C4ADS": "C4ADS", "OCCRP": "OCCRP",
+    "FT": "FT", "NYT": "NYT", "BLOOMBERG": "彭博", "SCMP": "SCMP",
 }
-OSINT_AGENCIES = frozenset({"WIKIRAN", "KHARON"})
-MEDIA_AGENCIES = frozenset({"FT", "NYT"})
+OSINT_AGENCIES = frozenset({"WIKIRAN", "KHARON", "IRANWATCH", "C4ADS", "OCCRP"})
+MEDIA_AGENCIES = frozenset({"FT", "NYT", "BLOOMBERG", "SCMP"})
 EXTERNAL_AGENCIES = OSINT_AGENCIES | MEDIA_AGENCIES
 OFFICIAL_AGENCIES = frozenset(AGENCY_LABELS) - EXTERNAL_AGENCIES
 FR_AGENCIES = {
@@ -62,15 +68,22 @@ _SOURCES = {
     "dod_rss": ("dod_rss", "DOD", "dod"),
     "bis_news": ("bis_news", "COMMERCE", "bis"),
     "doj_news": ("doj_news", "DOJ", "doj"),
+    "doj_api": ("doj_api", "DOJ", "doj-api"),
     "federal_register": ("federal_register", None, "fr"),
     "govinfo_bills": ("congress", "CONGRESS", "govinfo"),
     "govinfo_plaw": ("congress", "CONGRESS", "govinfo-plaw"),
     "congress_api": ("congress", "CONGRESS", "congress"),
+    "house_ccp_rss": ("house_ccp_rss", "CONGRESS", "house-ccp"),
     "wikiran": ("wikiran", "WIKIRAN", "wikiran"),
     "kharon_rss": ("kharon_rss", "KHARON", "kharon"),
+    "iranwatch_rss": ("iranwatch_rss", "IRANWATCH", "iranwatch"),
+    "c4ads_rss": ("c4ads_rss", "C4ADS", "c4ads"),
+    "occrp_rss": ("occrp_rss", "OCCRP", "occrp"),
     "ft_rss": ("ft_rss", "FT", "ft"),
     "nyt_rss": ("nyt_rss", "NYT", "nyt"),
     "nyt_api": ("nyt_rss", "NYT", "nyt-api"),
+    "bloomberg_rss": ("bloomberg_rss", "BLOOMBERG", "bloomberg"),
+    "scmp_rss": ("scmp_rss", "SCMP", "scmp"),
 }
 SOURCE_CONFIG = {source: row[0] for source, row in _SOURCES.items()}
 TRACKS = ("CHINA_SANCTIONS", "GLOBAL_SANCTIONS_CONTROL", "GLOBAL_SANCTIONS_GUIDANCE")
@@ -184,7 +197,7 @@ class Article:
         self.agency_group = group
         self.agency_label = AGENCY_LABELS[group]
         if self.legislative_stage != "" and (
-            group != "CONGRESS" or not isinstance(self.legislative_stage, str)
+            not self.is_congress_bill or not isinstance(self.legislative_stage, str)
             or self.legislative_stage not in LEGISLATIVE_STAGES
         ):
             raise ValueError(f"Invalid legislative_stage for {self.source}")
@@ -210,9 +223,13 @@ class Article:
         return str(self.source_metadata.get("document_number") or "").strip()
 
     @property
+    def is_congress_bill(self) -> bool:
+        return self.agency_group == "CONGRESS" and self.source != "house_ccp_rss"
+
+    @property
     def bill_ids(self) -> tuple[str, ...]:
         """Use an explicit bill ↔ public-law reference only for the signing milestone."""
-        if self.agency_group != "CONGRESS":
+        if not self.is_congress_bill:
             return ()
         bill = self.source_metadata.get("bill_id") or (self.native_id or "").partition(":")[0]
         identifiers = [bill]
@@ -271,8 +288,10 @@ def _unique(articles: Iterable[Article], batch: list[Article] | None) -> Iterato
                      ("title", item.published_at[:10], item.agency_group, item.title_hash, stage)])
         if key := treasury_key(item):
             keys.append(("treasury", key))
-        if item.source == "ft_rss" and (guid := item.source_metadata.get("guid")):
-            keys.append(("ft_guid", guid))
+        if item.source in {"ft_rss", "bloomberg_rss"} and (guid := item.source_metadata.get("guid")):
+            keys.append((f"{item.agency_group.lower()}_guid", guid))
+        if item.source == "scmp_rss" and (article_id := item.source_metadata.get("article_id")):
+            keys.append(("scmp_article_id", article_id))
         index = next((seen[k] for k in keys if k in seen), None)
         if index is not None:
             previous = items[index]

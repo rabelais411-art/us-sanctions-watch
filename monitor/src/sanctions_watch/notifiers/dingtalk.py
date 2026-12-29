@@ -16,7 +16,7 @@ import httpx
 from ..config import DINGTALK_DEFAULTS
 from ..models import AGENCY_SHORT_LABELS, EXTERNAL_AGENCIES, Article
 from .base import (NotificationOutcome, WebhookNotifier, WebhookRejected, article_labels,
-                   is_incidental_china, tracks)
+                   is_congress_investigation, is_incidental_china, tracks)
 from .dingtalk_cards import (_LIMIT, _markdown, _shorten, _size, build_article_payload,
                              build_burst_digest_payload, build_ops_alert_payload,
                              build_ops_test_payload, build_weekly_digest_payload)
@@ -119,6 +119,8 @@ class DingTalkNotifier(WebhookNotifier):
             self.at_all = flag in ("true", "1", "yes")
 
     def should_mention(self, article: Article) -> bool:
+        if is_congress_investigation(article):
+            return False
         if article.agency_group in EXTERNAL_AGENCIES and not self.config.get("mention_external_sources", False):
             return False
         if self.legacy or not (self.at_mobiles or self.at_all) or _in_quiet_hours(self.config["quiet_hours_bj"]):
@@ -226,14 +228,15 @@ class DingTalkNotifier(WebhookNotifier):
     def send_batch(self, articles) -> list[tuple[list[str], NotificationOutcome]]:
         articles = list(articles)
         threshold = self.config["burst_digest_threshold"]
-        regular = [a for a in articles if not article_labels(a, self.settings).focus and not a.legislative_stage]
+        individual = {a.id for a in articles if article_labels(a, self.settings).focus or a.legislative_stage
+                      or is_congress_investigation(a)}
+        regular = [a for a in articles if a.id not in individual]
         if self.legacy or not threshold or len(regular) < threshold:
             return [([a.id], self.send(a)) for a in articles]
         groups = []
         payloads = build_burst_digest_payload(regular, self.base_web_url, id_groups=groups,
                                               **self._options(regular[0]))
-        results = [([a.id], self.send(a)) for a in articles
-                   if article_labels(a, self.settings).focus or a.legislative_stage]
+        results = [([a.id], self.send(a)) for a in articles if a.id in individual]
         results.extend((ids, self._send_card(payload)) for ids, payload in zip(groups, payloads))
         return results
 
