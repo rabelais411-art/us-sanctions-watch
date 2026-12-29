@@ -70,7 +70,8 @@ def test_config_defaults_and_required_keys(settings):
     doc = settings.rules
     assert DINGTALK_DEFAULTS["weekly_heartbeat_when_empty"] is False
     assert doc["dingtalk"]["ops_alerts_enabled"] is True
-    assert doc.pop("dingtalk") == DINGTALK_DEFAULTS
+    assert doc["dingtalk"]["quiet_hours_bj"] == "23:00-08:00"
+    assert {**doc.pop("dingtalk"), "quiet_hours_bj": ""} == DINGTALK_DEFAULTS
     validate_rules(doc)
     assert doc["dingtalk"] == DINGTALK_DEFAULTS and doc["dingtalk"] is not DINGTALK_DEFAULTS
     for field in DINGTALK_DEFAULTS:
@@ -167,6 +168,7 @@ def test_json_envelope_exact_limit_and_oversize(action):
     ("china_only", [False, True, False, False, False]), ("all", [True] * 5), ("none", [False] * 5),
 ])
 def test_mention_policy(settings, policy, expected):
+    settings.rules["dingtalk"]["quiet_hours_bj"] = ""
     settings.rules["dingtalk"]["mention_policy"] = policy
     channel = build_notifiers(settings, environ=ENV)[-1]
     rows = [article(), article(china=True), article(stage="PASSED_HOUSE"), article(stage="ENROLLED"),

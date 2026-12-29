@@ -64,14 +64,15 @@ def test_agency_and_default_source_contract(settings):
         assert sources[name]["max_items_per_run"] == count
     assert AGENCY_LABELS["FCC"] == "联邦通信委员会"
     assert "failure_alert_threshold" not in sources["bis_news"]
-    assert settings.rules["dingtalk"] == DINGTALK_DEFAULTS
+    assert settings.rules["dingtalk"]["quiet_hours_bj"] == "23:00-08:00"
+    assert {**settings.rules["dingtalk"], "quiet_hours_bj": ""} == DINGTALK_DEFAULTS
     assert DINGTALK_DEFAULTS["quiet_hours_bj"] == "" and DINGTALK_DEFAULTS["inline_translation_max_chars"] == 650
 
 
 def test_installed_monitor_resolves_checkout_rules(tmp_path, monkeypatch):
     monkeypatch.chdir(config.DEFAULT_RULES_PATH.parents[1])
     monkeypatch.setattr(config, "DEFAULT_RULES_PATH", tmp_path / "absent.yaml")
-    assert load_config(environ={}).rules["dingtalk"] == DINGTALK_DEFAULTS
+    assert load_config(environ={}).rules["dingtalk"] == {**DINGTALK_DEFAULTS, "quiet_hours_bj": "23:00-08:00"}
 
 
 @pytest.mark.parametrize("field,bad", [

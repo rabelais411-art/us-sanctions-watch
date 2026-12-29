@@ -48,7 +48,7 @@ GitHub Actions 按 UTC `13,43 * * * *` 巡检。先运行 `--no-notify`，有归
 
 默认策略 `direct_china_and_major_law` 对直接涉华、呈送总统和签署生效的法案触发强提醒。仅在 D:5 等国家组中附带提及中国的官方条目标为 `🔴【涉华】【附带提及】`，默认静默入群。开源调查与外媒默认也不触发提醒。其他策略可选 `china_and_major_law`、`china_only`、`all` 或 `none`。
 
-`quiet_hours_bj` 默认为空，可设为 `"22:00-07:00"` 等北京时间窗口，期间不触发 @。通知标题带机构短名，移除清单和提前公示另有标识。紧凑卡默认展示不超过 `inline_translation_max_chars`（650 字符）的完整译文，设为 0 可关闭。无中文导读时优先摘录涉华原文证据。
+`config/rules.yaml` 当前已启用 `quiet_hours_bj: "23:00-08:00"`（北京时间 23:00 至次日 08:00 不触发 @，改以静默 `ActionCard` 入群；置空 `""` 可关闭，程序内置缺省回退仍为空）。通知标题带机构短名，移除清单和提前公示另有标识。紧凑卡默认展示不超过 `inline_translation_max_chars`（650 字符）的完整译文，设为 0 可关闭。无中文导读时优先摘录涉华原文证据。
 
 ## GitHub Secrets 配置说明
 

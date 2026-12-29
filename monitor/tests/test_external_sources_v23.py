@@ -381,7 +381,7 @@ def test_default_silent_cards_official_mentions_and_opt_in(settings):
         return httpx.Response(200, json={"errcode": 0})
     hook = "https://robot.test/send"
     env = {"DINGTALK" + "_WEBHOOK_URL": hook}
-    config = dict(settings.rules["dingtalk"], min_interval_seconds=0)
+    config = dict(settings.rules["dingtalk"], min_interval_seconds=0, quiet_hours_bj="")
     engine = RulesEngine(settings)
     with httpx.Client(transport=httpx.MockTransport(handle)) as client:
         channel = DingTalkNotifier(environ=env, dingtalk_config=config, client=client, base_web_url=BASE)

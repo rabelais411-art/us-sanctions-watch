@@ -106,13 +106,15 @@ def test_incidental_uses_active_high_precision_patterns():
     assert "附带提及" not in build_article_payload(item, settings=settings)["actionCard"]["title"]
 
 
-@pytest.mark.parametrize("window,utc,quiet", [
-    ("", 15, False), ("23:00-07:00", 14, False), ("23:00-07:00", 15, True),
-    ("23:00-07:00", 22, True), ("23:00-07:00", 23, False),
-    ("09:00-12:00", 1, True), ("09:00-12:00", 4, False),
+@pytest.mark.parametrize("window,utc,minute,quiet", [
+    ("", 15, 0, False), ("23:00-07:00", 14, 0, False), ("23:00-07:00", 15, 0, True),
+    ("23:00-07:00", 22, 0, True), ("23:00-07:00", 23, 0, False),
+    ("23:00-08:00", 14, 59, False), ("23:00-08:00", 15, 0, True),
+    ("23:00-08:00", 23, 59, True), ("23:00-08:00", 0, 0, False),
+    ("09:00-12:00", 1, 0, True), ("09:00-12:00", 4, 0, False),
 ])
-def test_quiet_hours_beijing_boundaries(window, utc, quiet):
-    assert _in_quiet_hours(window, datetime(2026, 12, 29, utc, tzinfo=timezone.utc)) is quiet
+def test_quiet_hours_beijing_boundaries(window, utc, minute, quiet):
+    assert _in_quiet_hours(window, datetime(2026, 12, 29, utc, minute, tzinfo=timezone.utc)) is quiet
 
 
 def test_quiet_hours_override_all_and_preserve_action_card(monkeypatch):

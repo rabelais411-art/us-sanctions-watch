@@ -365,8 +365,8 @@ dingtalk:
   # 默认直接涉华或重大立法，另可选 china_and_major_law、china_only、all、none
   mention_policy: "direct_china_and_major_law"
   inline_translation_max_chars: 650
-  # 北京时间免打扰窗口，如 "22:00-07:00"，空字符串表示全天按策略提醒
-  quiet_hours_bj: ""
+  # 北京时间免打扰窗口（当前已启用 23:00-08:00，期间改发静默 ActionCard 不触发@）；置空 "" 表示全天按策略提醒
+  quiet_hours_bj: "23:00-08:00"
   # 未配置 DINGTALK_AT_MOBILES 时，命中强提醒策略是否自动 @所有人
   at_all_on_mention: true
   # 外部开源调查与外媒渠道（WikIran / Kharon / FT / NYT）默认用ActionCard按钮卡静默入群，不触发@所有人
