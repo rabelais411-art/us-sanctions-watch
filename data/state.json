@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-29T10:25:32Z",
+  "updated_at": "2026-12-29T15:30:43Z",
   "seen_ids": {
     "fr-20261216-0a32e1a0f2": {
       "url": "https://www.federalregister.gov/documents/2026/12/16/2026-25537/notice-of-removal-of-designated-chinese-military-company",
@@ -256,7 +256,8 @@
       "first_seen_at": "2026-12-28T01:45:28Z",
       "notified": true,
       "pushed_channels": [
-        "dingtalk"
+        "dingtalk",
+        "dingtalk_ops"
       ],
       "document_number": "2026-26296"
     },
@@ -306,7 +307,8 @@
       "first_seen_at": "2026-12-29T03:37:14Z",
       "notified": true,
       "pushed_channels": [
-        "dingtalk"
+        "dingtalk",
+        "dingtalk_ops"
       ],
       "document_number": "2026-26457"
     },
@@ -316,7 +318,8 @@
       "first_seen_at": "2026-12-29T03:37:14Z",
       "notified": true,
       "pushed_channels": [
-        "dingtalk"
+        "dingtalk",
+        "dingtalk_ops"
       ],
       "document_number": "2026-26493"
     },
