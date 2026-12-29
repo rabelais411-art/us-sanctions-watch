@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-29T17:46:25Z",
+  "updated_at": "2026-12-29T17:47:47Z",
   "seen_ids": {
     "fr-20261216-0a32e1a0f2": {
       "url": "https://www.federalregister.gov/documents/2026/12/16/2026-25537/notice-of-removal-of-designated-chinese-military-company",
@@ -357,8 +357,11 @@
       "url": "https://www.scmp.com/news/world/united-states-canada/article/3379605/us-removes-cxmt-pentagons-list-chinese-military-companies-notice-shows",
       "title_hash": "392b525487062ad0bb602ec15f7e61bf5b1c5777",
       "first_seen_at": "2026-12-29T17:46:25Z",
-      "notified": false,
-      "pushed_channels": []
+      "notified": true,
+      "pushed_channels": [
+        "dingtalk",
+        "dingtalk_ops"
+      ]
     }
   },
   "seen_urls": {
