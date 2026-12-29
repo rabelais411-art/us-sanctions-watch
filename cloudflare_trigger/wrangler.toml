@@ -1,0 +1,13 @@
+name = "sanctions-watch-trigger"
+main = "src/worker.js"
+compatibility_date = "2026-12-01"
+
+[triggers]
+# 每小时第 18、48 分 UTC 触发（紧贴美国联邦公报美东 08:45 / 11:15 / 16:15 发布后 3 分钟）
+crons = ["18,48 * * * *"]
+
+[vars]
+GITHUB_OWNER = "rabelais411-art"
+GITHUB_REPO = "us-sanctions-watch"
+GITHUB_WORKFLOW = "monitor.yml"
+GITHUB_REF = "main"

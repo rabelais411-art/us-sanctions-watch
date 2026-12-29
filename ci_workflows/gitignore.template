@@ -20,5 +20,8 @@ android/app/build/
 # Local secrets & OS
 .env
 .env.*
+.dev.vars
+.dev.vars.*
+.wrangler/
 .DS_Store
 Thumbs.db

@@ -458,10 +458,12 @@ def sync():
 def test_source_mirror_exclusions_and_workflow_mapping(tmp_path, sync):
     source, target = tmp_path / "source", tmp_path / "repo"
     kept = ["android/app/src/main/java/app/data/Models.kt", "config/rules.yaml",
-            "ci_workflows/monitor.yml", "monitor/src/watch.py"]
+            "ci_workflows/monitor.yml", "monitor/src/watch.py",
+            "cloudflare_trigger/src/worker.js", "cloudflare_trigger/wrangler.toml"]
     ignored = ["monitor/.venv/test", ".gradle/state", "android/app/build/out.apk",
                "data/state.json", "feed/index.html", "monitor/__pycache__/test.pyc", "monitor/data/state.json",
-               "monitor/.pytest_cache/result", "android/local.properties", ".env", ".git/config"]
+               "monitor/.pytest_cache/result", "android/local.properties", ".env", ".git/config",
+               "cloudflare_trigger/.wrangler/state.json", "cloudflare_trigger/.dev.vars"]
     for rel in kept + ignored:
         path = source / rel
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -491,11 +493,13 @@ def test_static_scan_reports_paths_and_line_numbers_only(sync, tmp_path):
         "FEISHU_WEBHOOK_SECRET" + " = " + repr(value),
         "server.login(user, " + repr(value) + ")",
         "os.getenv('SMTP_PASS', " + repr(value) + ")",
+        "token = " + repr("github_pat_" + "a" * 24),
+        "GITHUB_TOKEN" + " = " + repr(value),
         "SMTP_PASS: " + "$" + "{{ secrets.SMTP_PASS }}",
         "key = os.getenv('LLM_API_KEY')",
     ]
     (tmp_path / "source.py").write_text("\n".join(rows), encoding="utf-8")
-    assert sync["scan_secrets"](tmp_path) == [(Path("source.py"), i) for i in range(1, 9)]
+    assert sync["scan_secrets"](tmp_path) == [(Path("source.py"), i) for i in range(1, 11)]
 
 
 def test_mirror_build_commands_only_run_in_target(sync, tmp_path, monkeypatch):
@@ -522,9 +526,10 @@ def test_ci_triggers_notifier_env_and_artifacts():
     workflow = (folder / "monitor.yml").read_text("utf-8")
     assert "weekly" not in workflow.lower() and "0 1 * * 1" not in workflow
     monitor = yaml.safe_load(workflow)
-    assert monitor["on"]["schedule"] == [{"cron": "13,43 * * * *"}]
+    assert monitor["on"]["schedule"] == [{"cron": "23 */2 * * *"}]
     inputs = monitor["on"]["workflow_dispatch"]["inputs"]
-    assert set(inputs) == {"since_days", "no_notify", "repair_feed"}
+    assert set(inputs) == {"since_days", "no_notify", "repair_feed", "force_publish"}
+    assert inputs["force_publish"]["type"] == "boolean" and inputs["force_publish"]["default"] is False
     assert monitor["concurrency"]["cancel-in-progress"] is False
     jobs = monitor["jobs"]
     assert set(jobs) == {"monitor", "deploy", "notify"}
@@ -537,6 +542,8 @@ def test_ci_triggers_notifier_env_and_artifacts():
     commit = next(s for s in steps if s.get("id") == "commit")
     assert "has_pending_notify" in commit["env"]["PENDING"]
     assert "inputs.no_notify" in commit["env"]["ALLOW_SEND"]
+    assert "inputs.force_publish" in commit["env"]["FORCE_PUBLISH"]
+    assert "$FORCE_PUBLISH" in commit["run"] and "$GITHUB_EVENT_NAME" not in commit["run"]
     assert jobs["deploy"]["needs"] == "monitor"
     assert jobs["deploy"]["if"] == "needs.monitor.outputs.publish == 'true'"
     notify = jobs["notify"]

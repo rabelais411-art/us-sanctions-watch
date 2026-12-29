@@ -2,7 +2,8 @@ name: Monitor US sanctions
 
 "on":
   schedule:
-    - cron: "13,43 * * * *"
+    # 低频兜底（每2小时第23分 UTC）；常规每30分钟由外部 Cloudflare Workers Cron 触发。
+    - cron: "23 */2 * * *"
   workflow_dispatch:
     inputs:
       since_days:
@@ -15,6 +16,10 @@ name: Monitor US sanctions
         default: false
       repair_feed:
         description: 修复清洗历史归档并补译缺译条目（不发送通知）
+        type: boolean
+        default: false
+      force_publish:
+        description: 即使归档无变化也强制重新部署 GitHub Pages
         type: boolean
         default: false
 
@@ -81,6 +86,7 @@ jobs:
         env:
           PENDING: ${{ steps.collect.outputs.has_pending_notify }}
           ALLOW_SEND: ${{ !inputs.no_notify && !inputs.repair_feed }}
+          FORCE_PUBLISH: ${{ inputs.force_publish }}
         run: |
           if [[ "$ALLOW_SEND" == true && "$PENDING" == true ]]; then
             echo "notify=true" >> "$GITHUB_OUTPUT"
@@ -89,7 +95,7 @@ jobs:
             if [[ -d "$directory" ]]; then git add -A -- "$directory/"; fi
           done
           # Re-deploy pending archives even after a previously failed deployment.
-          if [[ -f feed/index.html ]] && { [[ "$GITHUB_EVENT_NAME" == workflow_dispatch || "$PENDING" == true ]] || ! git diff --cached --quiet -- feed/; }; then
+          if [[ -f feed/index.html ]] && { [[ "$FORCE_PUBLISH" == true || "$PENDING" == true ]] || ! git diff --cached --quiet -- feed/; }; then
             echo "publish=true" >> "$GITHUB_OUTPUT"
           fi
           if git diff --cached --quiet -- data/ feed/; then exit 0; fi

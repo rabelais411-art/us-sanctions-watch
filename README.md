@@ -37,7 +37,7 @@
 
 ## 调度、采集和维护
 
-GitHub Actions 按 UTC `13,43 * * * *` 巡检。先运行 `--no-notify`，有归档变更时通过 `actions/upload-pages-artifact@v4` 部署 Pages，部署成功后再用 `--notify-only` 派发待推文章和自检告警。两个任务均缓存 pip 依赖。推送提交遇到并发冲突时，先备份本地状态，再取远端最新提交，合并通道回执与健康记录。采集任务还会合并归档变动并重建索引。
+常规每 30 分钟巡检推荐由外部 Cloudflare Workers Cron Trigger（UTC `18,48 * * * *`，见 `cloudflare_trigger/README.md`）调用 `workflow_dispatch` 触发，GitHub Actions 自带 `schedule` 保留每 2 小时一次（UTC `23 */2 * * *`）作双保险兜底。每轮先运行 `--no-notify`，仅当归档确有变化、存在待发通知或手动勾选 `force_publish` 时才通过 `actions/upload-pages-artifact@v4` 部署 Pages，部署成功后再用 `--notify-only` 派发待推文章和自检告警。两个任务均缓存 pip 依赖。推送提交遇到并发冲突时，先备份本地状态，再取远端最新提交，合并通道回执与健康记录。采集任务还会合并归档变动并重建索引。
 
 白宫、国务院、国防部、BIS、司法部和 Kharon 的公开请求优先使用 HTTPX。连接失败、读取超时或远端协议错误时，可通过 `curl_cffi` 模拟 Chrome 重试并校验证书。HTTP 拒绝响应和注入的传输不切换。默认首次请求与重试分别限时 12 秒、20 秒，BIS 为 8 秒、10 秒。可在 `config/rules.yaml` 的 `sources.<name>` 下覆盖 `first_timeout_seconds`、`fallback_timeout_seconds` 和 `failure_alert_threshold`。PDF 单文件超过 25 MB 时保留附件链接并告警，解析最多 120 页，默认正文上限 200,000 字符。
 

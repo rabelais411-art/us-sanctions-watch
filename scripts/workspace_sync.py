@@ -25,11 +25,11 @@ DEFAULT_TARGET = Path(
 SKIP_DIRS = {
     ".git", ".github", ".idea", ".vscode", ".venv", "venv", ".tox", ".nox", ".eggs",
     "__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache", ".gradle", ".kotlin",
-    ".cxx", "node_modules", "build", "dist", "out", "target", "htmlcov",
+    ".cxx", ".wrangler", "node_modules", "build", "dist", "out", "target", "htmlcov",
 }
 SKIP_FILES = {
     "local.properties", ".coverage", ".ds_store", "thumbs.db", "credentials.json",
-    "secrets.json", "secrets.yaml", "secrets.yml", "keystore.properties",
+    "secrets.json", "secrets.yaml", "secrets.yml", "keystore.properties", ".dev.vars",
     "agents.md", "claude.md", "decisions.md", "project_baseline.md",
 }
 SKIP_EXT = {
@@ -43,10 +43,11 @@ PROVIDER = re.compile(
     r"https?://(?:open\.(?:feishu\.cn|larksuite\.com)/open-apis/bot/v2/hook/|"
     r"(?:oapi|api)\.dingtalk\.com/robot/send\?[^\s]*access_token=)[\w-]{6,}|"
     r"\bsk-[a-z0-9_-]{16,}|\bSEC[a-f0-9]{24,}|"
+    r"\b(?:ghp|gho|ghu|ghs|ghr)_[a-z0-9]{20,}|\bgithub_pat_[a-z0-9_]{20,}|"
     r"\b(?:api_key|access_token)=[\w.-]{12,}|"
     r"""\.login\(\s*[^,\n]+,\s*['"][a-z0-9]{16}['"]""", re.I,
 )
-SECRET_NAME = r"\b(?:SMTP_(?:PASS(?:WORD)?|AUTH_CODE)|(?:\w+_)?WEBHOOK_(?:SECRET|URL)|(?:\w+_)?API_KEY)\b"
+SECRET_NAME = r"\b(?:SMTP_(?:PASS(?:WORD)?|AUTH_CODE)|(?:\w+_)?WEBHOOK_(?:SECRET|URL)|(?:\w+_)?API_KEY|GITHUB_TOKEN|TRIGGER_KEY)\b"
 ASSIGNMENT = re.compile(
     rf"""(?:{SECRET_NAME}['"]?\]?\s*[:=]|(?:getenv|env\.get|environ\.get)\(\s*['"]{SECRET_NAME}['"]\s*,)"""
     r"""\s*(['"]?)([^\s'"\]\},;]+)\1""", re.I,
@@ -75,7 +76,7 @@ def sources(root: Path):
         )
         for name in sorted(files):
             path = parent / name
-            if (name.lower() in SKIP_FILES or name.lower().startswith(".env")
+            if (name.lower() in SKIP_FILES or name.lower().startswith((".env", ".dev.vars"))
                     or path.suffix.lower() in SKIP_EXT or _link(path) or not path.is_file()):
                 continue
             yield path
