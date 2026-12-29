@@ -11,6 +11,7 @@ from email.utils import formatdate, make_msgid
 from html import escape
 
 from ..models import EXTERNAL_AGENCIES, Article, canonical_url
+from ..text_format import clean_reason_zh
 from .base import Notifier, TRACK_LABELS, article_labels, inspection_notice, original_label, web_url
 
 
@@ -36,7 +37,7 @@ def _bodies(article: Article, text: str, attached: bool, base_web_url: str = "")
     plain = [title]
     html = [
         '<div lang="zh-CN" style="max-width:680px;margin:auto;padding:20px;line-height:1.7;'
-        'color:#14334a;font:16px/1.7 Arial,sans-serif;overflow-wrap:anywhere">',
+        'color:#14334a;font:16px/1.7 Arial,sans-serif;word-break:normal;overflow-wrap:break-word">',
         f'<h2 style="line-height:1.35">{escape(title)}</h2>',
     ]
     if article.ai_title_zh.strip():
@@ -55,7 +56,7 @@ def _bodies(article: Article, text: str, attached: bool, base_web_url: str = "")
         plain.append(f"涉华专项标注\n{display.focus}")
         html.append('<div style="background:#fff1ef;color:#962c21;border-left:4px solid #b02a20;'
                     f'padding:12px"><strong>涉华专项标注</strong><br>{_prose(display.focus)}</div>')
-    for label, value in (("中文导读", article.ai_summary_zh), ("研判理由", article.ai_reason_zh)):
+    for label, value in (("中文导读", article.ai_summary_zh), ("研判理由", clean_reason_zh(article.ai_reason_zh))):
         if value:
             plain.append(f"{label}\n{value}")
             html.append(f'<div style="background:#f1f7fa;padding:12px"><b>{label}</b><br>'

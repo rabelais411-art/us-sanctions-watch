@@ -12,16 +12,20 @@ from ..classifier.rules_engine import extract_china_excerpts
 from ..config import Settings, load_config
 from ..models import (AGENCY_LABELS, AGENCY_SHORT_LABELS, EXTERNAL_AGENCIES, MEDIA_AGENCIES,
                       OFFICIAL_AGENCIES, OSINT_AGENCIES, Article, parse_date)
-from .base import article_labels, inspection_notice, original_label, tracks, web_url
+from ..text_format import clean_english_punctuation_in_zh, format_english_paragraphs, strip_invisible
+from .base import article_labels, inspection_notice, original_label, web_url
 
 _LIMIT = 16_000
 _LIST_ITEM = re.compile(r"^[ \t]*(?:[-•]|\d+\.)[ \t]+")
 _BLOCK_MARKER = re.compile(r"^([ \t]*)(#+|={2,}|-{3,})")
+_LINK_DESTINATION = re.compile(r"(?<=\])\((https?://[^()\n]*)\)", re.I)
 
 
 def _markdown(value: str, *, multiline: bool = False) -> str:
     text = value.replace("\r\n", "\n").replace("\r", "\n") if multiline else " ".join(value.split())
-    text = re.sub(r"([\\*_{}\[\]()<>#!|~`])", r"\\\1", text)
+    text = re.sub(r"([\\*_{}\[\]<>#!|~`])", r"\\\1", text)
+    # Preserve legacy escaping of link destinations without escaping ordinary parentheses.
+    text = _LINK_DESTINATION.sub(r"\\(\1\\)", text)
     # Neutralize list and heading markers at the start of individual lines.
     text = re.sub(r"(?m)^([ \t]*)([+=-])", r"\1\\\2", text)
     return re.sub(r"(?m)^([ \t]*[0-9]+)\.(?=\s)", r"\1\\.", text)
@@ -53,7 +57,7 @@ def format_beijing_time(iso_str: str | datetime, *, include_midnight: bool = Fal
 
 
 def safe_structured_markdown(text: str) -> str:
-    text = text.replace("\r\n", "\n").replace("\r", "\n")
+    text = clean_english_punctuation_in_zh(strip_invisible(text))
     text = re.sub(r"([\\*_{}\[\]<>!|~`])", r"\\\1", text)
     lines = []
     previous_text = previous_plain = False
@@ -129,7 +133,7 @@ def build_article_payload(article: Article, base_web_url: str = "", *, card_mode
     parts = {"title": "### " + _markdown(f"{labels.prefix} {zh or article.title}")}
     if zh:
         parts["original"] = "> 原标题：" + _markdown(article.title)
-    meta = f"**{article.agency_label}** · {format_beijing_time(article.published_at)} · {tracks(article)}"
+    meta = f"**{article.agency_label}** · {format_beijing_time(article.published_at)}"
     parts["meta"] = meta + (f" · **{labels.stage}**" if labels.stage else "") + "\n\n---"
     if notice := inspection_notice(article):
         parts["inspection"] = "> " + _markdown(notice)
@@ -145,6 +149,7 @@ def build_article_payload(article: Article, base_web_url: str = "", *, card_mode
         excerpt = article.content_excerpt
         if not guide and article.is_china_related:
             excerpt = extract_china_excerpts(article, settings or load_config())[:500] or excerpt
+        excerpt = "\n\n".join(format_english_paragraphs(excerpt)) or excerpt
         parts["body"] = "**英文原文摘录**\n\n" + _markdown(excerpt, multiline=True)
     if article.agency_group in MEDIA_AGENCIES and article.source_metadata.get("paywalled") is True:
         parts["notice"] = "> 注：外媒报道仅收录官方RSS公开导语，完整正文请打开原文链接。"

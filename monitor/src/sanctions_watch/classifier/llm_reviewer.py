@@ -14,6 +14,7 @@ import httpx
 
 from ..config import Settings, load_config
 from ..models import EXTERNAL_AGENCIES, Article, RuleResult, TRACKS
+from ..text_format import clean_english_punctuation_in_zh, clean_reason_zh, strip_invisible
 from .rules_engine import RulesEngine, extract_china_excerpts
 
 logger = logging.getLogger(__name__)
@@ -78,10 +79,16 @@ china_focus_zh 为涉华专项标注。逐项核对标题、content 和全文证
 非涉华时 china_focus_zh 必须为空字符串。
 title_zh 为准确简洁的中文标题，保留法案号和关键专名。依 legislative_stage_label 区分立法环节，
 未经签署不得把法案当成已生效法律。
-reason_zh 为中文研判理由，keep 时不得为空。
-summary_zh 用 3-5 句中文导读概括原文可核实的要点。
+reason_zh 为面向读者的简明中文收录依据，keep 时不得为空。用 1-2 句说明材料中制裁、出口管制
+或执法的实质内容及是否涉及中国主体。严禁提及轨道、两轨、三轨、候选轨道、CHINA_SANCTIONS、
+GLOBAL_SANCTIONS_CONTROL、GLOBAL_SANCTIONS_GUIDANCE、keep、drop 等内部枚举和术语。
+china_focus_zh、reason_zh、summary_zh、translation_zh 中的英文专名或括号内的英文并列项
+统一用英文半角逗号加空格（, ）分隔，避免混入中文全角逗号。
+summary_zh 用 3-5 句中文导读概括原文可核实的要点。若涉及超过 3 个较长外文人名或全大写企业名，
+仅列代表性主体并概括总数，或改用简短分句，不在单句中连续堆砌大段外文名。
 translation_zh 将传入的英文正文 content 全部忠实译成自然、专业的法律及制裁领域中文，
-保留分段（用 JSON 换行转义）、专名、实体名、金额、日期和法条号。不得编造、删改、概括或续写缺失内容。
+将英文 PDF 或定宽文本的句中硬回车合并为完整中文自然段，自然段之间统一用双换行（JSON 转义 \\n\\n）分隔。
+保留专名、实体名、金额、日期和法条号。不得编造、删改、概括或续写缺失内容。
 仅翻译 content，不重复翻译独立证据摘录。若 content 为空，translation_zh 留空。
 drop 时 title_zh、summary_zh、translation_zh 可为空字符串。"""
 
@@ -274,6 +281,10 @@ class LLMReviewer:
         """Apply the decision to the feed fields while keeping the original rule evidence."""
         result = result or self.engine.classify(article)
         decision = self._decide(article, result)
+        if decision["decision"] == "keep":
+            decision["reason_zh"] = clean_reason_zh(decision["reason_zh"])
+            for key in ("china_focus_zh", "summary_zh", "translation_zh"):
+                decision[key] = clean_english_punctuation_in_zh(strip_invisible(decision[key]))
         if decision["decision"] == "keep" and "CHINA_SANCTIONS" in result.match_tracks:
             if "CHINA_SANCTIONS" not in decision["match_tracks"]:
                 decision["match_tracks"].insert(0, "CHINA_SANCTIONS")

@@ -17,6 +17,8 @@ from xml.etree import ElementTree as ET
 
 from ..models import AGENCY_LABELS, EXTERNAL_AGENCIES, MEDIA_AGENCIES, Article, canonical_url, iso_utc, parse_date
 from ..notifiers.base import TRACK_LABELS as TRACK_NAMES, article_labels
+from ..text_format import (clean_english_punctuation_in_zh, clean_reason_zh, format_chinese_paragraphs,
+                           format_english_paragraphs, strip_invisible)
 
 FEED_TITLE = "US Sanctions & Legislation Watch"
 INDEX_LIMIT = 500
@@ -73,13 +75,17 @@ _TRACKS = {"CHINA_SANCTIONS": "china", "GLOBAL_SANCTIONS_CONTROL": "control",
 
 _STYLE = """
 *{box-sizing:border-box}
-body{margin:0;background:#edf4f8;color:#102e48;font:17px/1.75 system-ui,sans-serif;overflow-wrap:anywhere}
+body{margin:0;background:#edf4f8;color:#102e48;
+font:17px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+word-break:normal;overflow-wrap:break-word;line-break:strict;text-autospace:normal}
 main,header div{max-width:810px;margin:auto;padding:0 clamp(16px,5vw,42px)}
 header{background:#082f4f;border-bottom:4px solid #12aba6;padding:16px 0;font-weight:700}
 header a{color:white;text-decoration:none;letter-spacing:.08em}
 main{padding-block:26px 60px}
 h1,h2{line-height:1.35;margin:12px 0}h1{font-size:clamp(24px,4.5vw,34px)}h2{font-size:20px}
 a{color:#075f91;text-underline-offset:.2em}
+article a:not(.button){overflow-wrap:anywhere}
+[lang="en"]{word-break:normal;overflow-wrap:break-word;hyphens:none}
 small,time{color:#476577;font-size:14px}
 article,li{background:white;border:1px solid #dae5eb;border-radius:12px;padding:clamp(15px,4vw,32px)}
 span{display:inline-block;background:#dcf2f3;color:#075f62;padding:2px 9px;border-radius:5px;
@@ -89,13 +95,21 @@ font-size:14px;margin:2px 6px 2px 0;font-weight:600}
 .focus{background:#fff1ef;color:#962c21;border-color:#b02a20}
 .button{display:block;text-align:center;color:white;background:#075985;border-radius:8px;
 font-weight:700;text-decoration:none;padding:12px;margin:20px 0}
-aside{background:#eff7fc;border-left:4px solid #147c96;padding:5px 16px;margin:20px 0}
-aside p,.body,.translation{white-space:pre-wrap}
-.translation{font-size:18px;line-height:1.85}
+aside{background:#eff7fc;border-left:4px solid #147c96;border-radius:0 8px 8px 0;padding:14px 18px;margin:20px 0}
+aside h2{font-size:17px;margin:14px 0 6px}
+aside h2:first-child{margin-top:0}
+aside p{margin:0 0 .6em;white-space:pre-line;line-height:1.78}
+.translation{font-size:17.5px;line-height:1.85}
 .original{color:#476577;margin:0 0 16px;line-height:1.5}
-.body{font:18px/1.8 Georgia,serif;color:#162f43}
+.body{font-size:17px;line-height:1.78;color:#162f43}
+.body p,.translation p{margin:0 0 .85em;white-space:pre-line}
+.body p:last-child,.translation p:last-child,aside p:last-child{margin-bottom:0}
 ul{padding:0;list-style:none}li{margin:12px 0}li a{display:block;font-size:19px;font-weight:650;
-line-height:1.5;text-decoration:none;margin-top:8px}li a:hover{text-decoration:underline}
+text-decoration:none;margin:10px 0 4px;line-height:1.48}li a:hover{text-decoration:underline}
+li small{display:block;line-height:1.45;margin:2px 0 8px}
+details{margin-top:10px}
+details summary{cursor:pointer;font-weight:600;color:#075985}
+details p{margin:8px 0 0;white-space:pre-line}
 fieldset{border:0;padding:0;margin:12px 0;display:flex;gap:6px;flex-wrap:wrap}
 label{cursor:pointer;padding:4px 10px;border:1px solid #7895a8;border-radius:8px;font-size:15px}
 label:has(:checked){background:#075985;color:#fff;border-color:#075985}
@@ -107,6 +121,7 @@ article:has(#read-zh:checked) .english,article:has(#read-en:checked) .chinese{di
   body{background:#101923;color:#e1ebf2;color-scheme:dark}
   article,li{background:#192936;border-color:#3d5162}
   a{color:#8cd5ff}small,time,.original{color:#b4c9d8}.body{color:#e1ebf2}
+  details summary{color:#8cd5ff}
   aside{background:#20394c}.focus,.china{background:#502c32;color:#ffc7bd}
   span{background:#103f46;color:#9aefeb}.stage{background:#392d58;color:#e4d6ff}
 }
@@ -154,7 +169,13 @@ def _meta(item: dict, stage: str) -> str:
 
 
 def _focus(text: str) -> str:
+    text = clean_english_punctuation_in_zh(strip_invisible(text))
     return f'<aside class="focus"><h2>涉华专项标注</h2><p>{escape(text)}</p></aside>' if text else ""
+
+
+def _paragraphs(paragraphs: list[str]) -> str:
+    # Keep both newlines in get_text(): html.parser collapses a whitespace-only text node.
+    return "\n<!---->\n".join(f"<p>{escape(p)}</p>" for p in paragraphs)
 
 
 def _article_html(item: dict) -> str:
@@ -170,17 +191,17 @@ def _article_html(item: dict) -> str:
         heading += f"<p>联邦公报提前公示，预计正式刊登日期 {escape(date)}</p>"
     elif metadata.get("previously_public_inspection") and (date := metadata.get("formal_publication_date")):
         heading += f"<p>联邦公报正式刊登日期 {escape(date)}</p>"
-    guide = "".join(
-        f"<h2>{label}</h2><p>{escape(item[key])}</p>"
-        for key, label in (("ai_summary_zh", "中文导读"), ("ai_reason_zh", "研判依据"))
-        if item[key]
-    )
+    summary = clean_english_punctuation_in_zh(strip_invisible(item["ai_summary_zh"]))
+    reason = clean_reason_zh(item["ai_reason_zh"])
+    guide = "".join(f"<h2>{label}</h2><p>{escape(value)}</p>"
+                    for label, value in (("中文导读", summary), ("研判依据", reason)) if value)
     translation = item.get("ai_translation_zh") or ""
+    paragraphs = _paragraphs(format_chinese_paragraphs(translation))
     translated = ""
-    if translation.strip():
+    if paragraphs:
         switch = _radios("read", "阅读模式", {"both": "中英对照", "zh": "仅看中文", "en": "仅看英文"})
         translated = (switch + '<section class="chinese"><h2>中文译文</h2>'
-                      f'<div class="translation">{escape(translation)}</div></section>')
+                      f'<div class="translation">{paragraphs}</div></section>')
     files = ""
     for attachment in item["attachments"]:
         url = attachment["url"]
@@ -198,7 +219,9 @@ def _article_html(item: dict) -> str:
     if item["agency_group"] in MEDIA_AGENCIES and metadata.get("paywalled") is True:
         heading_en = "外媒公开导语"
         notice = "<p>此处收录外媒官方RSS公开导语摘要，完整报道请打开原文链接。</p>"
-    body = escape(item["content_text"]) or f"未获取到正文，请查看{original}或附件。"
+    body = _paragraphs(format_english_paragraphs(item["content_text"]))
+    if not body:
+        body = f"<p>未获取到正文，请查看{original}或附件。</p>"
     attachments = "<h2>原文附件</h2>" if external else "<h2>官方附件</h2>"
     return _page(title, f"""<p><a href="../index.html">← 最新动态</a></p>
 <article>{_meta(item, labels.stage)}{heading}{link}
@@ -218,7 +241,7 @@ def _index_row(item: dict) -> str:
         link = f'<a href="{url}">{title}</a><small lang="en">{escape(item["title"])}</small>'
     else:
         link = f'<a href="{url}" lang="en">{title}</a>'
-    summary = item.get("ai_summary_zh")
+    summary = clean_english_punctuation_in_zh(strip_invisible(item.get("ai_summary_zh") or ""))
     guide = f"<details><summary>中文导读</summary><p>{escape(summary)}</p></details>" if summary else ""
     attrs = " ".join(f'data-track-{key}="{int(track in item["match_tracks"])}"'
                      for track, key in _TRACKS.items())
@@ -229,8 +252,8 @@ def _index_row(item: dict) -> str:
 def _index_html(index: dict) -> str:
     rows = "".join(_index_row(item) for item in index["items"])
     update = parse_date(index["generated_at"]).strftime("%Y-%m-%d %H:%M UTC")
-    tracks = {"all": "全部轨道", **{key: TRACK_NAMES[t] for t, key in _TRACKS.items()}}
-    filters = _radios("track", "轨道筛选", tracks) + _radios("agency", "机构筛选", {"all": "全部机构", **AGENCY_LABELS})
+    tracks = {"all": "全部分类", **{key: TRACK_NAMES[t] for t, key in _TRACKS.items()}}
+    filters = _radios("track", "分类筛选", tracks) + _radios("agency", "机构筛选", {"all": "全部机构", **AGENCY_LABELS})
     listing = f"<ul>{rows}</ul>" if rows else "<p>暂无符合规则的动态。</p>"
     return _page("最新动态", f"""<h1>最新动态</h1>
 <small>更新于 {update} · 收录 {index["total_count"]} 条</small>

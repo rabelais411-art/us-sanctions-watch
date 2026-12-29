@@ -25,6 +25,7 @@ from .models import (AGENCY_LABELS, FR_AGENCIES, MEDIA_AGENCIES, Article, LEGISL
                      RuleResult, deduplicate, parse_date)
 from .notifiers import DingTalkNotifier, NotificationOutcome, Notifier, build_notifiers
 from .publisher import FeedBuilder, SourceHealthStore, StateStore
+from .text_format import clean_english_punctuation_in_zh, clean_reason_zh, strip_invisible
 
 logger = logging.getLogger(__name__)
 
@@ -238,11 +239,24 @@ def _upgrade_inspection(feed: FeedBuilder, store: StateStore, key: str, article:
     return old
 
 
+def _clean_review_fields(item: Article) -> bool:
+    changed = False
+    for key in ("ai_reason_zh", "china_focus_zh", "ai_summary_zh", "ai_translation_zh"):
+        value = getattr(item, key)
+        cleaned = (clean_reason_zh(value) if key == "ai_reason_zh"
+                   else clean_english_punctuation_in_zh(strip_invisible(value)))
+        if cleaned != value:
+            setattr(item, key, cleaned)
+            changed = True
+    return changed
+
+
 def _backfill_review(item: Article, reviewed: Article, decision: dict, *, promotion: bool = False) -> bool:
     """Copy only useful new text, never a timeout fallback or an empty field."""
     if decision["decision"] != "keep" or "未取得有效复核结果" in decision.get("reason_zh", ""):
         return False
-    changed = False
+    _clean_review_fields(reviewed)
+    changed = _clean_review_fields(item)
     for key in ("ai_title_zh", "ai_translation_zh", "ai_summary_zh", "ai_reason_zh", "china_focus_zh"):
         value = getattr(reviewed, key)
         previous = getattr(item, key)
@@ -537,7 +551,8 @@ def repair_feed(
                 if client is None:
                     client = stack.enter_context(default_client())
                 _repair_text(settings, item, client)
-            if before != item.content_text:
+            review_changed = _clean_review_fields(item)
+            if before != item.content_text or review_changed:
                 result.repaired += 1
             match = engine.classify(item)
             if match.matched:

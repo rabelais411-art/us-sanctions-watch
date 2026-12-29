@@ -3,13 +3,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>🔴【涉华】 实体清单增列与修订（最终规则） · 美国制裁动态</title><style>
 *{box-sizing:border-box}
-body{margin:0;background:#edf4f8;color:#102e48;font:17px/1.75 system-ui,sans-serif;overflow-wrap:anywhere}
+body{margin:0;background:#edf4f8;color:#102e48;
+font:17px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+word-break:normal;overflow-wrap:break-word;line-break:strict;text-autospace:normal}
 main,header div{max-width:810px;margin:auto;padding:0 clamp(16px,5vw,42px)}
 header{background:#082f4f;border-bottom:4px solid #12aba6;padding:16px 0;font-weight:700}
 header a{color:white;text-decoration:none;letter-spacing:.08em}
 main{padding-block:26px 60px}
 h1,h2{line-height:1.35;margin:12px 0}h1{font-size:clamp(24px,4.5vw,34px)}h2{font-size:20px}
 a{color:#075f91;text-underline-offset:.2em}
+article a:not(.button){overflow-wrap:anywhere}
+[lang="en"]{word-break:normal;overflow-wrap:break-word;hyphens:none}
 small,time{color:#476577;font-size:14px}
 article,li{background:white;border:1px solid #dae5eb;border-radius:12px;padding:clamp(15px,4vw,32px)}
 span{display:inline-block;background:#dcf2f3;color:#075f62;padding:2px 9px;border-radius:5px;
@@ -19,13 +23,21 @@ font-size:14px;margin:2px 6px 2px 0;font-weight:600}
 .focus{background:#fff1ef;color:#962c21;border-color:#b02a20}
 .button{display:block;text-align:center;color:white;background:#075985;border-radius:8px;
 font-weight:700;text-decoration:none;padding:12px;margin:20px 0}
-aside{background:#eff7fc;border-left:4px solid #147c96;padding:5px 16px;margin:20px 0}
-aside p,.body,.translation{white-space:pre-wrap}
-.translation{font-size:18px;line-height:1.85}
+aside{background:#eff7fc;border-left:4px solid #147c96;border-radius:0 8px 8px 0;padding:14px 18px;margin:20px 0}
+aside h2{font-size:17px;margin:14px 0 6px}
+aside h2:first-child{margin-top:0}
+aside p{margin:0 0 .6em;white-space:pre-line;line-height:1.78}
+.translation{font-size:17.5px;line-height:1.85}
 .original{color:#476577;margin:0 0 16px;line-height:1.5}
-.body{font:18px/1.8 Georgia,serif;color:#162f43}
+.body{font-size:17px;line-height:1.78;color:#162f43}
+.body p,.translation p{margin:0 0 .85em;white-space:pre-line}
+.body p:last-child,.translation p:last-child,aside p:last-child{margin-bottom:0}
 ul{padding:0;list-style:none}li{margin:12px 0}li a{display:block;font-size:19px;font-weight:650;
-line-height:1.5;text-decoration:none;margin-top:8px}li a:hover{text-decoration:underline}
+text-decoration:none;margin:10px 0 4px;line-height:1.48}li a:hover{text-decoration:underline}
+li small{display:block;line-height:1.45;margin:2px 0 8px}
+details{margin-top:10px}
+details summary{cursor:pointer;font-weight:600;color:#075985}
+details p{margin:8px 0 0;white-space:pre-line}
 fieldset{border:0;padding:0;margin:12px 0;display:flex;gap:6px;flex-wrap:wrap}
 label{cursor:pointer;padding:4px 10px;border:1px solid #7895a8;border-radius:8px;font-size:15px}
 label:has(:checked){background:#075985;color:#fff;border-color:#075985}
@@ -37,6 +49,7 @@ article:has(#read-zh:checked) .english,article:has(#read-en:checked) .chinese{di
   body{background:#101923;color:#e1ebf2;color-scheme:dark}
   article,li{background:#192936;border-color:#3d5162}
   a{color:#8cd5ff}small,time,.original{color:#b4c9d8}.body{color:#e1ebf2}
+  details summary{color:#8cd5ff}
   aside{background:#20394c}.focus,.china{background:#502c32;color:#ffc7bd}
   span{background:#103f46;color:#9aefeb}.stage{background:#392d58;color:#e4d6ff}
 }
@@ -65,841 +78,799 @@ main:has(#agency-NYT:checked) li:not([data-agency="NYT"]){display:none}
 1. Alprotek Technology Limited（别名：Alprotek-tech Co., Ltd；Alprotek Electronics Co., Ltd.；APL Technology Co., Ltd），地址位于香港九龙旺角弥敦道610号荷李活商业中心13楼1318-19室（另见台湾项下地址）；
 2. Global Chip Limited（别名：Global Chip Industrial），地址位于香港林兴街20-28号希望海工业中心10楼1013室及香港上环德利商业大厦19楼B3室；
 3. Wild Bidder Limited，地址位于香港九龙观塘鸿图道41号1楼1A室、观塘伟业街146号美嘉工业大厦6楼C08室、观塘兴业街15-17号中美中心B座9楼9042室等。</p></aside>
-<aside><h2>中文导读</h2><p>美国商务部工业与安全局发布最终规则，修订《出口管理条例》，将47个实体列入实体清单，涉及巴西、中国、法国、印度尼西亚、日本、马来西亚、巴基斯坦、新加坡、韩国、台湾、泰国和阿联酋等目的地。规则同时修改马来西亚两项、新加坡一项现有条目。被列入实体被认定从事违反美国国家安全或外交政策利益的活动，对其所有受EAR管辖物项实施许可要求，许可审查政策为推定拒绝。中国内地及香港项下包括Alprotek Technology Limited、Global Chip Limited和Wild Bidder Limited。规则自2026年12月18日起生效。</p><h2>研判依据</h2><p>该最终规则由美国商务部工业与安全局发布，依据EAR第744.11条将47个实体列入实体清单，其中明确包含中国内地及香港实体（Alprotek Technology Limited、Global Chip Limited、Wild Bidder Limited），并对其所有受EAR管辖物项实施许可要求及推定拒绝审查政策，实质涉及出口管制与实体清单，且实质涉及中国主体，故保留CHINA_SANCTIONS与GLOBAL_SANCTIONS_CONTROL两轨。</p></aside>
-<fieldset aria-label="阅读模式"><label><input type="radio" name="read" id="read-both" value="both" checked>中英对照</label><label><input type="radio" name="read" id="read-zh" value="zh">仅看中文</label><label><input type="radio" name="read" id="read-en" value="en">仅看英文</label></fieldset><section class="chinese"><h2>中文译文</h2><div class="translation">商务部
-工业与安全局
-15 CFR 第744部分
-[案卷号 271217-0005]
-RIN 0694-AK61
-机构：
-商务部工业与安全局。
-行动：
-最终规则。
-摘要：
-在本规则中，工业与安全局（BIS）修订《出口管理条例》（EAR），将47个实体列入实体清单，涉及巴西、中华人民共和国（中国）、法国、印度尼西亚、日本、马来西亚、巴基斯坦、新加坡、韩国、台湾、泰国和阿拉伯联合酋长国（UAE）等目的地。美国政府认定这些实体从事违反美国国家安全或外交政策利益的活动。本最终规则还修改实体清单上的三项现有条目：马来西亚项下两项、新加坡项下一项。
-（印刷页 84486）
-日期：
-本规则自2026年12月18日起生效。
-进一步信息联系方式：
-商务部工业与安全局出口管理局助理部长办公室最终用户审查委员会主席，电话：(202) 482-5991，电子邮件：
-ERC@bis.doc.gov。
-补充信息：
-背景
-实体清单
-实体清单（EAR第744部分补编第4号（15 CFR 第730-774部分））列明有合理理由相信、基于具体且可阐明的事实，相关实体已经参与、正在参与或存在重大风险将参与或成为参与违反美国国家安全或外交政策利益活动的实体，依据§ 744.11(b)。当清单所列实体是交易一方时，EAR对出口、再出口和（境内）转移施加额外许可要求，并限制大多数许可例外的可用性，具体如EAR § 748.5(c)至(f)所述。每项列名的许可审查政策载于实体清单“许可审查政策”栏，对许可例外可用性的影响载于将该列名加入实体清单的相关《联邦公报》文件。BIS依据EAR第744部分（管制政策：基于最终用户和最终用途）和第746部分（禁运和其他特别管制）修订实体清单。
-最终用户审查委员会（ERC）由商务部（主席）、国务院、国防部、能源部代表组成，并在适当情况下包括财政部代表，通常就实体清单的增列、移除或其他修改作出决定。ERC以多数票决定将条目加入实体清单，以一致票决定移除或修改条目。
-实体清单决定
-加入实体清单
-ERC决定将Air Tiger Express Logistics (Taiwan) Co., Ltd.；Flying Tiger Technology Co., Ltd.；Fortune Global Logistics Co.；Long Wins Ltd.；Skardin Industrial Corporation；Wang Kai-Ping；Shang Fu Co., Ltd.；Ubitus Taiwan Limited；Super Pendl Technology Co., Ltd.；以及Peng Zhilong列入实体清单，目的地为台湾；并将Ubitus KK；Visual Technology Inc.；以及NHP Solution Co. Ltd.列入实体清单，目的地为日本。作出上述增列是因为这些实体参与将用于开发尖端超级智能（SI）技术的先进半导体和服务器转移至未经授权的最终用户。该活动依据§ 744.11违反美国国家安全和外交政策利益。这些实体被加入时附带对所有受EAR管辖物项的许可要求，许可将按推定拒绝审查。
-ERC决定将Pt Megaspeed International Indonesia列入实体清单，目的地为印度尼西亚；将Aolani Cloud Sdn Bhd和ZData Computility列入实体清单，目的地为马来西亚；将Aolani Cloud Pte Ltd.和ZData Cloud Technology Pte. Ltd.列入实体清单，目的地为新加坡。作出上述增列是因为这些实体存在重大风险将参与或成为参与将先进计算商品转移至受关注最终用途和最终用户的活动，包括向受关注的远程最终用户提供大量算力。该活动依据§ 744.11违反美国国家安全和外交政策利益。这些实体被加入时附带对所有受EAR管辖物项的许可要求，许可将按推定拒绝审查。
-
-【节译说明】仅翻译英文正文前 4500 个字符，余文请查阅官方原文。</div></section>
-<section class="english"><h2>官方原文</h2><div class="body" lang="en">Department of Commerce
-Bureau of Industry and Security
-15 CFR Part 744
-[Docket No. 271217-0005]
-RIN 0694-AK61
-AGENCY:
-Bureau of Industry and Security, Department of Commerce.
-ACTION:
-Final rule.
-SUMMARY:
-In this rule, the Bureau of Industry and Security (BIS) amends the Export Administration Regulations (EAR) by adding 47 entities to the Entity List, under the destinations of Brazil, People&#x27;s Republic of China (China), France, Indonesia, Japan, Malaysia, Pakistan, Singapore, South Korea, Taiwan, Thailand, and the United Arab Emirates (UAE). These entities have been determined by the U.S. Government to be acting contrary to the national security or foreign policy interests of the United States. This final rule also modifies three existing entries on the Entity List: two entries under Malaysia and one entry under Singapore.
-( printed page 84486)
-DATES:
-This rule is effective December 18, 2026.
-FOR FURTHER INFORMATION CONTACT:
-Chair, End-User Review Committee, Office of the Assistant Secretary for Export Administration, Bureau of Industry and Security, Department of Commerce, Phone: (202) 482-5991, Email:
-ERC@bis.doc.gov.
-SUPPLEMENTARY INFORMATION:
-Background
-The Entity List
-The Entity List (supplement no. 4 to part 744 of the EAR (15 CFR parts 730-774)) identifies entities for which there is reasonable cause to believe, based on specific and articulable facts, that the entities have been involved, are involved, or pose a significant risk of being or becoming involved in activities contrary to the national security or foreign policy interests of the United States, pursuant to § 744.11(b). The EAR imposes additional license requirements on, and limits the availability of, most license exceptions for exports, reexports, and transfers (in-country) when a listed entity is a party to the transaction, as described in § 748.5(c) through (f) of the EAR. The license review policy for each listing is identified in the “License Review Policy” column on the Entity List, and the impact on the availability of license exceptions is described in the relevant
-Federal Register
-document that added the listing to the Entity List. BIS amends the Entity List pursuant to parts 744 (Control Policy: End-User and End-Use Based) and 746 (Embargoes and Other Special Controls) of the EAR.
-The End-User Review Committee (ERC), composed of representatives of the Departments of Commerce (Chair), State, Defense, Energy and, where appropriate, the Treasury, generally makes decisions regarding additions to, removals from, or other modifications to the Entity List. The ERC makes decisions to add an entry to the Entity List by majority vote and makes decisions to remove or modify an entry by unanimous vote.
-Entity List Decisions
-Additions to the Entity List
-The ERC determined to add Air Tiger Express Logistics (Taiwan) Co., Ltd.; Flying Tiger Technology Co., Ltd.; Fortune Global Logistics Co.; Long Wins Ltd.; Skardin Industrial Corporation; Wang Kai-Ping; Shang Fu Co., Ltd.; Ubitus Taiwan Limited; Super Pendl Technology Co., Ltd.; and Peng Zhilong, under the destination of Taiwan, and Ubitus KK; Visual Technology Inc.; and NHP Solution Co. Ltd., under the destination of Japan, to the Entity List. These additions are being made because these entities are involved in the diversion to unauthorized end users of advanced semiconductors and servers used to develop cutting edge super intelligence (SI) technology. This activity is contrary to U.S. national security and foreign policy interests under § 744.11. These entities are added with a license requirement for all items subject to the EAR and licenses will be reviewed under a presumption of denial.
-The ERC determined to add Pt Megaspeed International Indonesia, under the destination of Indonesia, Aolani Cloud Sdn Bhd and ZData Computility, under the destination of Malaysia, and Aolani Cloud Pte Ltd. and ZData Cloud Technology Pte. Ltd., under the destination of Singapore, to the Entity List. These additions are being made because of the significant risk of these entities being or becoming involved in the diversion of advanced computing commodities to end uses and end users of concern, including the provision of a significant volume of compute to remote end users of concern. This activity is contrary to U.S. national security and foreign policy interests under § 744.11. These entities are added with a license requirement for all items subject to the EAR and licenses will be reviewed under a presumption of denial.
-The ERC determined to add Novagate Cloud Pte. Ltd., under the destination of Singapore, and its affiliates, Novagate Cloud Brazil LTDA, under the destination of Brazil; Novagate Cloud, under the destination of France; PT. Novagate Cloud Indonesia under the destination of Indonesia; Novagate Cloud Sdn Bhd., under the destination of Malaysia; and Novagate Cloud Company Limited, under the destination of Thailand, to the Entity List. These additions are being made because of the significant risk of these entities being or becoming involved in the diversion of advanced computing commodities to end uses or end users of concern. This activity is contrary to U.S. national security and foreign policy interests under § 744.11. These entities are added with a license requirement for all items subject to the EAR and licenses will be reviewed under a presumption of denial.
-The ERC determined to add Alprotek Technology Limited; Global Chip Limited; and Wild Bidder Limited, under the destination of China, CHK Trading Sdn Bhd; Cosmos International Consultancy; Fusion Digital Sdn. Bhd.; Gamma Ilham Sdn. Bhd.; Greaterheat Pte. Ltd.; and Titan AI Tech Pte Ltd., under the destination of Malaysia, Aperia International Pte. Ltd.; A-Speed Infotech Pte. Ltd.; Aurica Pte. Ltd.; DSPA-Asia Pte. Ltd.; Greaterheat Pte. Ltd.; ICool Pte. Ltd.; IP Management Service Pte. Ltd.; Metacarbon Pte. Ltd.; Pilot Cloud Pte. Ltd.; and Titan AI Tech Pte Ltd., under the destination of Singapore, Mind SJ Corporation, under the destination of South Korea, and Alprotek Technology Limited and Redstone Auto Electrics Co., Ltd., under the destination of Taiwan, to the Entity List. These entities represent an unacceptable risk of diversion of advanced computing items for China&#x27;s research and development of SI capabilities. Additionally, these entities are being added for engaging in dilatory, evasive, or misleading behavior regarding the importation of U.S.-origin items during end-use checks (EUCs) concerning shipments of sensitive, advanced-node integrated circuits (ICs) and items containing advanced-node ICs. These activities are contrary to the national security or foreign policy interests of the United States pursuant to § 744.11 of the EAR. These entities are added with a license requirement for all items subject to the EAR and licenses will be reviewed under a presumption of denial. These entities are involved in the transshipment or diversion of items for advanced computing and the research and development of super intelligence (SI) and are therefore being added with a footnote 4 designation, meaning that “items subject to the EAR” for the purpose of these license requirements include foreign-produced items that are subject to the EAR pursuant to § 734.9(e)(2) of the EAR.
-The ERC determined to add Quality Solutions, under the destinations of Pakistan and the UAE, to the Entity List. These entities have contributed to or engaged in business activities with entities associated with Pakistani military programs. The actions of these entities meet the criteria for inclusion on the Entity List set forth in § 744.11 of the EAR as there is reasonable cause to believe, based on specific and articulable facts, that these entities have been involved in activities that are contrary to the national security or foreign policy interests of the United States. These entities are added with a license requirement for all items subject to the EAR and licenses will be reviewed under a presumption of denial.
-The ERC determined to add Phoenix Aviation FZ-LLC (Phoenix Aviation), and Phoenix Aviation employees Arun Raj and Keerthi Prasannakumar, all under the destination of the UAE, to the
-( printed page 84487)
-Entity List. These entities have transshipped U.S.-origin aircraft parts to Russia. Moreover, Phoenix Aviation has proven to be an unreliable recipient of controlled items and has engaged in deceptive or dilatory conduct during a BIS Export Enforcement EUC. This activity is contrary to U.S. national security and foreign policy interests under § 744.11 of the EAR. These entities are added with a license requirement for all items subject to the EAR and licenses will be reviewed under a presumption of denial.
-For the reasons described above, this final rule adds the following 47 entities, including aliases where appropriate, to the Entity List:
-Brazil
-Novagate Cloud Brazil LTDA;
-France
-Novagate Cloud;
-Indonesia
-Pt Megaspeed International Indonesia; and
-PT. Novagate Cloud Indonesia;
-Japan
-NHP Solution Co., Ltd.;
-Ubitus KK; and
-Visual Technology Inc.;
-Malaysia
-Aolani Cloud Sdn Bhd;
-CHK Trading Sdn Bhd;
-Cosmos International Consultancy;
-Fusion Digital Sdn. Bhd.;
-Gamma Ilham Sdn. Bhd.;
-Greaterheat Pte. Ltd.;
-Novagate Cloud Sdn Bhd.;
-Titan AI Tech Pte Ltd.; and
-ZData Computility;
-Pakistan
-Quality Solutions;
-People&#x27;s Republic of China
-Alprotek Technology Limited;
-Global Chip Limited; and
-Wild Bidder Limited;
-Singapore
-Aolani Cloud Pte Ltd.;
-Aperia International Pte. Ltd.;
-A-Speed Infotech Pte. Ltd.;
-Aurica Pte. Ltd.;
-DSPA-Asia Pte. Ltd.;
-Greaterheat Pte. Ltd.;
-ICool Pte. Ltd.;
-IP Management Service Pte. Ltd.;
-Metacarbon Pte. Ltd.;
-Novagate Cloud Pte. Ltd.;
-Pilot Cloud Pte. Ltd.;
-Titan AI Tech Pte Ltd.; and
-ZData Cloud Technology Pte. Ltd.;
-South Korea
-Mind SJ Corporation;
-Taiwan
-Air Tiger Express Logistics (Taiwan) Co., Ltd.;
-Alprotek Technology Limited;
-Flying Tiger Technology Co., Ltd.;
-Fortune Global Logistics Co.;
-Long Wins Ltd.;
-Peng Zhilong;
-Redstone Auto Electrics Co., Ltd.;
-Shang Fu Co., Ltd.;
-Skardin Industrial Corporation;
-Super Pendl Technology Co., Ltd.;
-Ubitus Taiwan Limited; and
-Wang Kai-Ping;
-Thailand
-Novagate Cloud Company Limited;
-UAE
-Arun Raj;
-Keerthi Prasannakumar;
-Phoenix Aviation FZ-LLC; and
-Quality Solutions.
-Modifications to the Entity List
-BIS is revising three existing entries to the Entity List. Under the destination of Malaysia, the entry for PT Megaspeed International is being revised to read as “Megaspeed International Sdn. Bhd.” and the entry for MSFusion Sdn. Bhd. is revised to correct an existing postal code. Under the destination of Singapore, the entry for Swiftdata Pte. Ltd. is revised to include an additional address.
-Savings Clause
-For the changes being made in this final rule, shipments of items removed from eligibility for a License Exception or export, reexport, or transfer (in-country) without a license (NLR) as a result of this regulatory action that were en route aboard a carrier to a port of export, reexport, or transfer (in-country), on December 18, 2026, pursuant to actual orders for export, reexport, or transfer (in-country) to or within a foreign destination, may proceed to that destination under the previous eligibility for a License Exception or export, reexport, or transfer (in-country) without a license (NLR), provided the export, reexport, or transfer (in-country) is completed no later than January 19, 2027.
-Export Control Reform Act of 2018
-On August 13, 2018, the President signed into law the John S. McCain National Defense Authorization Act for Fiscal Year 2019, which included the Export Control Reform Act of 2018 (ECRA) (50 U.S.C. 4801-4852). ECRA provides the legal basis for BIS&#x27;s principal authorities and serves as the authority under which BIS issues this rule. In particular, Section 1753 of ECRA (50 U.S.C. 4812) authorizes the regulation of exports, reexports, and transfers (in-country) of items subject to U.S. jurisdiction. Further, Section 1754(a)(1)-(16) of ECRA (50 U.S.C. 4813(a)(1)-(16)) authorizes, inter alia, establishing and maintaining a list of foreign persons and end uses that are determined to be a threat to the national security and foreign policy of the United States pursuant to the policy set forth in Section 1752(2)(A), and restricting exports, reexports, and in-country transfers of any controlled items to any foreign person or end use so listed; apprising the public of changes in policy, regulations, and procedures; and any other action necessary to carry out ECRA that is not otherwise prohibited by law. Pursuant to Section 1762(a) of ECRA (50 U.S.C. 4821(a)), these changes can be imposed in a final rule without prior notice and comment.
-Rulemaking Requirements
-1. This rule has been determined to be not significant for purposes of Executive Order (E.O.) 12866. This rule is exempt from the requirements of E.O. 14192 because it is being issued with respect to a national security function of the United States, per section 5(a) of E.O. 14192.
-2. Notwithstanding any other provision of law, no person is required to respond to or be subject to a penalty for failure to comply with a collection of information, subject to the requirements of the Paperwork Reduction Act of 1995, 44 U.S.C. 3501
-et seq.,
-(PRA), unless that collection of information displays a currently valid Office of Management and Budget (OMB) Control Number. This regulation involves an information collection approved by OMB under control number 0694-0088, Simplified Network Application Processing System. BIS does not anticipate a change to the burden hours associated with this collection as a result of this rule. Information regarding the collection, including all supporting materials, can be accessed at
-https://www.reginfo.gov/​public/​do/​PRAMain.
-3. This rule does not contain policies with federalism implications as that term is defined in Executive Order 13132.
-4. Pursuant to Section 1762 of ECRA, 50 U.S.C. 4821, this action is exempt from the Administrative Procedure Act (APA) 5 U.S.C. 553 requirements for notice of proposed rulemaking, opportunity for public participation, and delay in effective date.
-5. Because a notice of proposed rulemaking and an opportunity for public comment are not required to be
-( printed page 84488)
-given for this rule by 5 U.S.C. 553, or by any other law, the analytical requirements of the Regulatory Flexibility Act, 5 U.S.C. 601,
-et seq.,
-are not applicable. Accordingly, no regulatory flexibility analysis is required, and none has been prepared.
-List of Subjects in 15 CFR Part 744
-Exports
-Reporting and recordkeeping requirements
-Terrorism
-Accordingly, part 744 of the Export Administration Regulations (15 CFR parts 730-774) is amended as follows:
-PART 744—END-USE AND END-USER CONTROLS
-1. The authority citation for part 744 continues to read as follows:
-Authority:
-50 U.S.C. 4801-4852; 50 U.S.C. 1701
-et seq.;22 U.S.C. 3201
-et seq.;42 U.S.C. 2139a; 22 U.S.C. 7201
-et seq.;22 U.S.C. 7210; E.O. 12058, 43 FR 20947, 3 CFR, 1978 Comp., p. 179; E.O. 12851, 58 FR 33181, 3 CFR, 1993 Comp., p. 608; E.O. 12938, 59 FR 59099, 3 CFR, 1994 Comp., p. 950; E.O. 13026, 61 FR 58767, 3 CFR, 1996 Comp., p. 228; E.O. 13099, 63 FR 45167, 3 CFR, 1998 Comp., p. 208; E.O. 13224, 66 FR 49079, 3 CFR, 2001 Comp., p. 786.
-2. Supplement no. 4 is amended by:
-a. Under Brazil, adding in alphabetical order, an entry for “Novagate Cloud Brazil LTDA”;
-b. Under China, People&#x27;s Republic of, adding in alphabetical order entries for “Alprotek Technology Limited”; “Global Chip Limited”; “Wild Bidder Limited”;
-c. Under France, adding in alphabetical order, an entry for “Novagate Cloud”;
-d. Under Indonesia, adding in alphabetical order, entries for “Pt Megaspeed International Indonesia”; and “PT. Novagate Cloud Indonesia”;
-e. Under Japan, adding in alphabetical order, entries for “NHP Solution Co., Ltd.”; “Ubitus KK”; and “Visual Technology Inc.”;
-f. Under Malaysia:
-i. adding in alphabetical order, entries for “Aolani Cloud Sdn Bhd”; “CHK Trading Sdn Bhd”; “Cosmos International Consultancy”; “Fusion Digital Sdn. Bhd.”; “Gamma Ilham Sdn. Bhd.”; “Greaterheat Pte. Ltd.”; and “Megaspeed International Sdn. Bhd.”;
-ii. revising the entry for “MSFusion Sdn. Bhd.”;
-iii. removing the entry for “PT Megaspeed International”; and
-iv. adding in alphabetical order, entries for “Novagate Cloud Sdn Bhd.”; “Titan AI Tech Pte Ltd.”; and “ZData Computility”;
-g. Under Pakistan, adding in alphabetical order, an entry for “Quality Solutions”;
-h. Under Singapore:
-i. adding in alphabetical order, entries for “Aolani Cloud Pte Ltd.”; “Aperia International Pte. Ltd.”; “A-Speed Infotech Pte. Ltd.”; “Aurica Pte. Ltd.”; “DSPA-Asia Pte. Ltd.”; “Greaterheat Pte. Ltd.”; “ICool Pte. Ltd.”; “IP Management Service Pte. Ltd.”; “Metacarbon Pte. Ltd.”; “Novagate Cloud Pte. Ltd.” and “Pilot Cloud Pte. Ltd.”;
-ii. revising the entry for “Swiftdata Pte. Ltd.”; and
-iii. adding in alphabetical order, entries for “Titan AI Tech Pte Ltd.” and “ZData Cloud Technology Pte. Ltd.”;
-i. Under South Korea, adding in alphabetical order, an entry for “Mind SJ Corporation”;
-j. Under Taiwan, adding in alphabetical order, entries for “Air Tiger Express Logistics (Taiwan) Co., Ltd.”; “Alprotek Technology Limited”; “Flying Tiger Technology Co., Ltd.”; “Fortune Global Logistics Co.”; “Long Wins Ltd.”; “Peng Zhilong”; “Redstone Auto Electrics Co., Ltd.”; “Shang Fu Co., Ltd.”; “Skardin Industrial Corporation”; “Super Pendl Technology Co., Ltd.”; “Ubitus Taiwan Limited”; and “Wang Kai-Ping”;
-k. Under Thailand, adding in alphabetical order, an entry for “Novagate Cloud Company Limited”; and
-l. Under United Arab Emirates, adding in alphabetical order, entries for “Arun Raj”; “Keerthi Prasannakumar”; “Phoenix Aviation FZ-LLC”; and “Quality Solutions”.
-The additions and revisions read as follows:
-Supplement No. 4 to Part 744—Entity List
-* * * * *
-Country
-Entity
-License
-requirement
-License
-review
-policy
-Federal Register
-citation
-* * * * * * *
-BRAZIL
-* * * * * *
-Novagate Cloud Brazil LTDA, a.k.a., the following one alias:
-—Novagate Cloud Brazil
-For all items subject to the EAR. (See § 744.11 of the EAR)
-Presumption of denial
-91 FR [INSERT FR PAGE NUMBER], 12/22/2026.
-Rua do Paraiso, 595, Paraiso, Sao Paulo—SP, 04103-001, Brazil
-* * * * * * *
-CHINA, PEOPLE&#x27;S REPUBLIC OF
-* * * * * *
-Alprotek Technology Limited, a.k.a., the following three aliases:
-—Alprotek-tech Co., Ltd;
-—Alprotek Electronics Co., Ltd.;
-and
-—APL Technology Co., Ltd
-For all items subject to the EAR. (See §§ 734.9(e)(2) and 744.11 of the EAR) 4
-Presumption of denial
-91 FR [INSERT FR PAGE NUMBER], 12/22/2026.
-610 Nathan Road, No. 1318-19, 13/F, Hollywood Plaza, Mongkok, Kowloon, Hong Kong. (See alternate address listed under Taiwan)
-* * * * * *
-Global Chip Limited, a.k.a., the following one alias:
-—Global Chip Industrial
-For all items subject to the EAR. (See §§ 734.9(e)(2) and 744.11 of the EAR) 4
-Presumption of denial
-91 FR [INSERT FR PAGE NUMBER], 12/22/2026.
-( printed page 84489)
-20-28 Lam Hing Street, Flat/Room 1013, 10/F, Hope Sea Industrial Centre, Hong Kong; and 91-97 Jervois Street, Tung Lee Commercial Building, Room B3, 19/F, Sheung Wan, Hong Kong
-* * * * * *
-Wild Bidder Limited Room 1A, 1/F, 41 Hung To Road Kwun Tong Kowloon, Hong Kong;
-and
-146 Wai Yip Street, Unit C08, 6/F Mai Gar Industrial Building, Kwun Tong, Hong Kong;
-and
-15-17 Hing Yip Street, Chung Mei Centre, Unit 9042, 9/F. Block B, Kwun Tong, Kowloon, Hong Kong;
-and
-146 Wai Yip Street, Mai Gar Industrial Building, Unit C087, 6/F, Kwun Tong, Hong Kong;
-and
-111 Tung Chau Street, Rm 102, 1/F, The Cloud, Tai Kok Tsui, Hong Kong
-For all items subject to the EAR. (See §§ 734.9(e)(2) and 744.11 of the EAR) 4
-Presumption of denial
-91 FR [INSERT FR PAGE NUMBER], 12/22/2026.
-* * * * * * *
-FRANCE
-* * * * * *
-Novagate Cloud, 231 rue Saint-Honoré, 75001, Paris, France
-For all items subject to the EAR. (See § 744.11 of the EAR)
-Presumption of denial
-91 FR [INSERT FR PAGE NUMBER], 12/22/2026.
-* * * * * * *
-INDONESIA
-* * * * * *
-Pt Megaspeed International Indonesia Metta Dc Jl. Science Boulevard, Jayamukti Bekasi, 17530, Indonesia;
-and
-Cyber Building 1, 5th Floor, Jl. Kuningan Barat No. 8, Kuningan Barat, Mampang Prapatan, Kota Adm. Jakarta Selatan, DKI Jakarta, 12710, Indonesia;
-and
-Cyber Building 1, 5th Floor, JL. Kuningan Barat No. 8, Desa/Kelurahan Kuningan Barat, Kec. Mampang Prapatan, Kota Adm. Jakarta Selatan, Provinsi DKI Jakarta, 12710, Indonesia
-For all items subject to the EAR. (See § 744.11 of the EAR)
-Presumption of denial
-91 FR [INSERT FR PAGE NUMBER], 12/22/2026.
-PT. Novagate Cloud Indonesia Raudha Building, 3rd Floor, Block A2-1, West Kuningan Ii Street, Number 21, West Kuningan Village/Sub-District, Mampang Prapatan District, Adm. City Of Jakarta, Indonesia;
-and
-Gedung Raudha Lantai 3 Blok A2-1 Jalan Kuningan Barat Ii Nomor 21, North Jakarta, Indonesia;
-and
-Jalan Pantai Kapuk, Gold Coast Office Tower Rt.006 Rw.002, Kamal Muara, Penjaringan, Kota Adm. Jakarta Utara, Dki Jakarta, Indonesia
-For all items subject to the EAR. (See § 744.11 of the EAR)
-Presumption of denial
-91 FR [INSERT FR PAGE NUMBER], 12/22/2026.
-* * * * * * *
-JAPAN
-* * * * * *
-NHP Solution Co., Ltd., a.k.a., the following two aliases:
-—NHP Solution;
-and
-—NHP Solution Hambai K.K
-For all items subject to the EAR. (See § 744.11 of the EAR)
-Presumption of denial
-91 FR [INSERT FR PAGE NUMBER], 12/22/2026.
-6F Yurakucho, 2-2-1 X-PRESS, Yurakucho, Chiyoda Ku, Tokyo, 100-0006, Japan;
-and
-1-12-17, Umeda, Kita-Ku, Osaka, 530-0001, Japan;
-and
-1, Jusannichimachi, Hachinohe, Aomari, 031-0042, Japan;
-and
-1, Jusannichimachi, Vianovabldg.3f, 031-0042, Hachinohe, Aomori, Tōhoku, Japan;
-and
-1-7-1, Kumoji, Naha, Okinawa 900-0015, Japan;
-and
-1-7-1, Kumoji, Ryukyuri-Susogobldg.804, 900-0015, Naha, Okinawa, Kyūshū, Japan;
-and
-2-16, Minami 2-Jo Higashi, Chuo-Ku, Sapphoro, Hokkaido, 060-0052, Japan;
-and
-2-2-16, Minami 2-Jo Higashi, Chuo-Ku, Sapporo, Hokkaido, 060-0052, Japan;
-and
-Minami 1-Chome 9-1f Room 013-703, 0600051, Hokkaido, Sapporo City Chuo Ward, Japan
-( printed page 84490)
-* * * * * *
-Ubitus KK, a.k.a., the following three aliases
-—Ubitus KK Tokyo;
-—Ubitus Japan;
-and
-—Ubitus K.K
-For all items subject to the EAR. (See § 744.11 of the EAR)
-Presumption of denial
-91 FR [INSERT FR PAGE NUMBER], 12/22/2026.
-15F, Oak Tower, 6 Chome-8-1 Nishishinjuku, Shinjuku City, Tokyo, 160-0023, Japan;
-and
-3-8-9 5f, Kachidoki, Chuo-Ku, Tokyo, 104-0054, Japan
-Visual Technology Inc., a.k.a., the following four aliases:
-—Visual Technology Co. Ltd.;
-—Visual Technology;
-—VT Inc.;
-and
-—Supercomputer Sales
-For all items subject to the EAR. (See § 744.11 of the EAR)
-Presumption of denial
-91 FR [INSERT FR PAGE NUMBER], 12/22/2026.
-3rd Floor, Dai-2 Tosho Center, 2-1-10 Yanagibashi, Taito-ku, Tokyo, 111-0052 Japan;
-and
-1-1-1, Meieki, Nakamura-Ku, Jptawa-Nagoya1409, 450-0002, Nagoya, Aichi, Chubu, Japan;
-and
-3f, Daini Tosho Center Bid 2-1-1 Yanagibashi, Taito-Ku Tokyo, Japan
-* * * * * * *
-MALAYSIA
-* * * * * *
-Aolani Cloud Sdn Bhd, a.k.a., the following four aliases:
-—Aolani Cloud;
-—Aolani Management Sdn Bhd;
-—Aolani Cloud II Sdn Bhd;
-and
-—Aolani Cloud IV Sdn Bhd
-For all items subject to the EAR. (See § 744.11 of the EAR)
-Presumption of denial
-91 FR [INSERT FR PAGE NUMBER], 12/22/2026.
-Ex1 &amp; Ex2 ,11, Jalan Jalil Makmur Bukit Jalil, 57000 Kuala Lumpur, Malaysia;
-and
-Exsim Data Center Ex1 &amp; Ex2, 11 Jalan Jalil Makmur, Bukit Jalil, Kuala Lumpur, Malaysia;
-and
-12th floor, Menara Symphony. No.5, Jalan Prof. Khoo Kay Kim Seksyen 13 46200 Petaling Jaya, Selangor, Malaysia;
-and
-11-1 288 Residency Jalan Semarak Api 4, Setapak, Wilayah Persekutuan Kuala Lumpur, Malaysia
-* * * * * *
-CHK Trading Sdn Bhd, a.k.a., the following one alias:
-—Computility Sdn Bhd
-For all items subject to the EAR. (See §§ 734.9(e)(2) and 744.11 of the EAR) 4
-Presumption of denial
-No. 7, Jalan Tiara 5, Bandar Baru Klang, Klang, Selangor, 41150, Malaysia;
-and
-Unit3A-12 Level 3A, Vertical Business Suite, Avenue 3, Bangsar South, No. 8 Jalan Kerinchi, Kuala Lumpur, Malaysia
-Cosmos International Consultancy, a.k.a., the following three aliases:
-—Cosmos Group;
-—Cosmos Borneo;
-and
-—Borneo Cosmos
-For all items subject to the EAR. (See §§ 734.9(e)(2) and 744.11 of the EAR) 4
-Presumption of denial
-13A Jalan PJU
-5/1
-, Menara Mitraland, Petaling Jaya, Selangor 47810, Malaysia;
-and
-D-10-3A Menara, Mitraland, No 13A, Jalan PJU
-5/1
-Kota Damansara, 47810, Malaysia;
-and
-D-20-01, Menara Mitraland, 13A, Jalan PJU
-5/1
-, Kota Damansara Petaling Jaya, Malaysia
-* * * * * *
-Fusion Digital Sdn. Bhd., a.k.a., the following two aliases:
-—Fusion Logistics Sdn Bhd;
-and
-—Anu Creations Sdn Bhd
-For all items subject to the EAR. (See §§ 734.9(e)(2) and 744.11 of the EAR) 4
-Presumption of denial
-( printed page 84491)
-No. 2 &amp;6 Jalan Teknologies Perint,
-1/3
-Taman Nusajaya, Malaysia; 51-21-A Menara BHL Bank, Jalan Sultan Ahmad Shah, George Town, Pulau, Pinang, Malaysia;
-and
-1-10-7, Suntech, Penang Cybercity, Lintang Mayang Pasir 3, Bandar Bayan Baru, Bayan Lepas, Pulau, Pinang, Malaysia
-Gamma Ilham Sdn. Bhd.
-No. 1-2 Jalan ECO Majestic, Brighton, Semenyih Malaysia;
-and
-B4-8 Plaza Dwitasik Bandar Sri Permaisuri, Cheras, Kuala Lumpur, 56000, Malaysia
-For all items subject to the EAR. (See §§ 734.9(e)(2) and 744.11 of the EAR) 4
-Presumption of denial
-Greaterheat Pte. Ltd.
-KLIA Kuala Lumpur International Airport Sepang, Selangor, 64000, Malaysia;
-and
-Jalan Digital 11, Sedenak Tech Park Bukit BatuMukim, Kulai, JOH, 81000, Malaysia. (See alternate address under Singapore).
-For all items subject to the EAR. (See §§ 734.9(e)(2) and 744.11 of the EAR) 4
-Presumption of denial
-* * * * * *
-Megaspeed International Sdn. Bhd.
-B0342, Blok B Eko Galleria, Jalan Eko Botani 3, Taman Eko Botani, Johor, 79100, Malaysia;
-and
-19B, Jalan Tapah, Off Jalan Goh Hock Huat, 41400 Klang Selangor, 41400, Malaysia;
-and
-Suite 25, 03a, Level 25 Square Office Tower 106-108, Jalan Wong Ah Foo K, 80000, Johor Bahru, Johor, Malaysia
-For all items subject to the EAR. (See § 744.11 of the EAR)
-Presumption of denial
-91 FR 76149, 11/25/26.
-91 FR [INSERT FR PAGE NUMBER], 12/22/2026.
-* * * * * *
-MSFusion Sdn. Bhd.
-No. 10-01, Jalan Mutiara Emas
-2/5
-, Taman Mount Austin, 81100, Johor Bahru, Malaysia;
-and
-Suite 61.02, Level 61 Menara Exchange 106, Lingkaran TRX, Tun Razak Exchange, 55188, Kuala Lumpur, Malaysia;
-and
-Unit No. B0341Block B Eko Galleria Jalan Eko Botani 3 Taman Eko Botani, Iskandar Puteri, Johor, 79100, Malaysia;
-and
-Bandar Cemerlang Industrial Park, 81800, Kota Tinggi, Johor, Malaysia
-For all items subject to the EAR. (See § 744.11 of the EAR)
-Presumption of denial
-91 FR 76149, 11/25/26.
-91 FR [INSERT FR PAGE NUMBER], 12/22/2026.
-* * * * * *
-Novagate Cloud Sdn Bhd.
-Suite 1 level 23 Menara Komtar IIBD Johor, 80888, Malaysia
-For all items subject to the EAR. (See § 744.11 of the EAR)
-Presumption of denial
-91 FR [INSERT FR PAGE NUMBER], 12/22/2026.
-* * * * * *
-Titan AI Tech Pte Ltd., a.k.a., the following one alias:
-—Etdao Tech Pte. Ltd
-For all items subject to the EAR. (See §§ 734.9(e)(2) and 744.11 of the EAR) 4
-Presumption of denial
-No. 2, Jalan Cyber Point 4, Cyber 8 Cyberjaya, Selangor, 63000, Malaysia. (See alternate address under Singapore)
-* * * * * *
-ZData Computility, a.k.a., the following three aliases:
-—Computility Technology (Malaysia) Sdn Bhd.;
-—ZData Cloud Technology Pte. Ltd.;
-and
-—AIGC Technology (Malaysia) Sdn Bhd
-For all items subject to the EAR. (See § 744.11 of the EAR)
-Presumption of denial
-91 FR [INSERT FR PAGE NUMBER], 12/22/2026.
-3 Data Center, Gelang Patah, 79100 Iskandar Puteri, Johor, Malaysia;
-and
-Jalan Bayu 4, Nusajaya Industrial Park 2,79250 Gelang Patah, 79250, Gelang Patah, Johor, Malaysia;
-and
-Level 7 Menara Milenium Jalan Damanlela Pusat Bandar Damansara Damansara Heights Kuala Lumpur, Wilayah Persekutuan, Kuala Lumpur, 50490, Malaysia
-* * * * * * *
-PAKISTAN
-* * * * * *
-Quality Solutions, a.k.a., the following two aliases:
-—QS Tech;
-and
-—Quality Solutions Technologies Pvt. Ltd
-For all items subject to the EAR. (See § 744.11 of the EAR)
-Presumption of denial
-91 FR [INSERT FR PAGE NUMBER], 12/22/2026.
-( printed page 84492)
-Office No. 803-804, Alpha Techno Square, National Aero Space Technology Park (NASTP), Nur Khan Air Base, Rawalpindi, Pakistan;
-and
-HQs, Office 4th Floor, UIT Tower Opposite Nust Gate, #02, H-13 Islamabad, Islamabad Capital Territory, 46000, Pakistan;
-and
-No 122, Sector 50-B No 5/1/2, Korangi, Karachi City, Sindh, Pakistan;
-and
-House No E-19 Railway Housing Society Project No. 3 Model Colony, Karachi, Pakistan. (See alternate address under the United Arab Emirates)
-* * * * * * *
-SINGAPORE
-* * * * * *
-Aolani Cloud Pte Ltd., a.k.a., the following four aliases:
-—Aolani Cloud;
-—
-Aolani Cloud II Pte Ltd.;
-—Aolani Cloud IV Pte Ltd.;
-and
-—Aolani Management Pte Ltd
-For all items subject to the EAR. (See § 744.11 of the EAR)
-Presumption of denial
-91 FR [INSERT FR PAGE NUMBER], 12/22/2026.
-9 Raffles Place, #26-01
-Republic Plaza, 048619, Singapore;
-and
-9 Raffles Place, #26-01 C/O Republic Plaza, 048619, Singapore;
-and
-91B Orchard Road, Ngee Ann City Tower B, Level 22, 238874, Singapore;
-and
-77 Robinson Road, Singapore;
-and
-3 Fraser Street, Singapore
-Aperia International Pte. Ltd., a.k.a., the following one alias:
-—Aperia Cloud Services
-#01 -46 Link, 3 Ang Mo Kio Street 62, AMK, Singapore
-For all items subject to the EAR. (See §§ 734.9(e)(2) and 744.11 of the EAR) 4
-Presumption of denial
-* * * * * *
-A-Speed Infotech Pte. Ltd., a.k.a., the following one alias:
-—ASI
-#01 -46 Link, 3 Ang Mo Kio Street 62, AMK, Singapore
-For all items subject to the EAR. (See §§ 734.9(e)(2) and 744.11 of the EAR) 4
-Presumption of denial
-Aurica Pte. Ltd.
-For all items subject to the EAR. (See §§ 734.9(e)(2) and 744.11 of the EAR) 4
-Presumption of denial
-* * * * * *
-DSPA-Asia Pte. Ltd.
-18-05 Marina Bay Financial Centre, Singapore
-For all items subject to the EAR. (See §§ 734.9(e)(2) and 744.11 of the EAR) 4
-Presumption of denial
-* * * * * *
-Greaterheat Pte. Ltd.
-#18-05 Marina Bay Financial Centre, 12 Marina Boulevard, Singapore. (See alternate address under Malaysia)
-For all items subject to the EAR. (See §§ 734.9(e)(2) and 744.11 of the EAR) 4
-Presumption of denial
-* * * * * *
-ICool Pte. Ltd.
-#18-05 Marina Bay Financial Centre, 12 Marina Boulevard, Singapore
-For all items subject to the EAR. (See §§ 734.9(e)(2) and 744.11 of the EAR) 4
-Presumption of denial
-* * * * * *
-IP Management Service Pte. Ltd., a.k.a., the following two aliases:
-—Infra Pro Pte. Ltd.;
-and
-—Lesser Heat Pte. Ltd
-For all items subject to the EAR. (See §§ 734.9(e)(2) and 744.11 of the EAR) 4
-Presumption of denial
-#18-05 Marina Bay Financial Centre, 12 Marina Boulevard, Singapore
-* * * * * *
-( printed page 84493)
-Metacarbon Pte. Ltd.
-3 Fraser Street #08 or #05-25 DUO Tower, 189352, Singapore;
-and
-12 Woodlands Square #13-62 Woods Square, Singapore;
-and,
-24 Sin Ming Lane #06-97 Midview City, 573970, Singapore
-For all items subject to the EAR. (See §§ 734.9(e)(2) and 744.11 of the EAR) 4
-Presumption of denial
-* * * * * *
-Novagate Cloud Pte. Ltd., a.k.a., the following two aliases:
-—Novagate Cloud;
-and
-—Novagate
-For all items subject to the EAR. (See § 744.11 of the EAR)
-Presumption of denial
-91 FR [INSERT FR PAGE NUMBER], 12/22/2026.
-5 Temasek Boulevard, Suntec Tower 5, 038985, Singapore;
-and
-1 Temasek Avenue, Millenia Tower, 039192, Singapore
-* * * * * *
-Pilot Cloud Pte. Ltd.
-12 Tai Seng Link #04-01B Singapore 534233; 3 Philip Street, #10-04 Royal Group Building, 048693, Singapore
-For all items subject to the EAR. (See §§ 734.9(e)(2) and 744.11 of the EAR) 4
-Presumption of denial
-* * * * * *
-Swiftdata Pte. Ltd.
-26 Sin Ming Lane #04-121 Midview City, Singapore;
-and
-2 Venture Drive, #11-05 Vision Exchange, 608526, Singapore;
-and
-2 Vision Exchange, 05, Venture Drive, Singapore;
-and
-10 Collyer Quay, #7-2, Ocean Financial Centre, 049315, Singapore
-For all items subject to the EAR. (See § 744.11 of the EAR)
-Presumption of denial
-91 FR 76149, 11/25/26.
-91 FR [INSERT FR PAGE NUMBER], 12/22/2026.
-* * * * * *
-Titan AI Tech Pte Ltd., a.k.a., the following one alias:
-—Etdao Tech Pte. Ltd.
-For all items subject to the EAR. (See §§ 734.9(e)(2) and 744.11 of the EAR) 4
-Presumption of denial
-#03-01 Robinson 112, 068902, Singapore. (See alternate address under Malaysia)
-* * * * * *
-ZData Cloud Technology Pte. Ltd., a.k.a., the following two aliases:
-—Tera Global Technology Pte. Ltd.;
-and
-—ZData Cloud Technology.
-For all items subject to the EAR. (See § 744.11 of the EAR)
-Presumption of denial
-91 FR [INSERT FR PAGE NUMBER], 12/22/2026.
-50 Collyer Quay $04-09, 049321, Singapore;
-and 128 Tanjong Pagar Road, 088535, Singapore
-* * * * * * *
-SOUTH KOREA
-* * * * * *
-Mind SJ Corporation, a.k.a., the following three aliases:
-—Mind PC;
-—YK Business;
-and
-—YKBH
-For all items subject to the EAR. (See §§ 734.9(e)(2) and 744.11 of the EAR) 4
-Presumption of denial
-Seonin Shopping Mall, Number 169, 4F, 21 Neighborhood, 181 Saechang Street, Yongsan Ward, Seoul, South Korea;
-and
-Seonin Shopping Mall, Number 170, 4F, 21 Neighborhood, 181 Saechang Street, Yongsan Ward, Seoul, South Korea;
-and
-504, J Plus Tower, 17, Yeoksam St. 2-gil, Gangnam Ward, Seoul, South Korea
-* * * * * * *
-TAIWAN
-* * * * * *
-Air Tiger Express Logistics (Taiwan) Co., Ltd., a.k.a., the following three aliases:
-—Taiwan Tianhu International Logistics Co., Ltd.;
-—Taiwan Sky Tiger International Logistics Co., Ltd.;
-and
-—Air Tiger Logistics (Hong Kong) Limited
-For all items subject to the EAR. (See § 744.11 of the EAR)
-Presumption of denial
-91 FR [INSERT FR PAGE NUMBER], 12/22/2026.
-( printed page 84494)
-10F-1,2, No. 71 Nanking East Road, Section 2, Taipei, 104055, Taiwan
-and
-12F., No. 111, Sec. 2, Nanking East Rd., Zhongshan Dist., Taipei City, 10485, Taiwan;
-and
-9F, No. 59, Zhonghua Rd., Sec. 1, Taipei City, Taipei, 100006, Taiwan;
-and
-16f-5 No.211 Zhongzheng 4th Rd. Qianjin District Kaohsiung, 80147, Taiwan
-Alprotek Technology Limited, a.k.a., the following three aliases:
-—Alprotek-tech Co., Ltd.;
-—Alprotek Electronics Co., Ltd.;
-and
-—APL Technology Co., Ltd
-For all items subject to the EAR. (See §§ 734.9(e)(2) and 744.11 of the EAR) 4
-Presumption of denial
-13F-3, No. 93, Section 1, Xintai 5th Road Xizhi District, New Taipei City, Taiwan. (See alternate address under China, People&#x27;s Republic of)
-* * * * * *
-Flying Tiger Technology Co., Ltd., a.k.a., the following three aliases:
-—Feihu Technology Co., Ltd.;
-—High Praise Co., Ltd;
-and
-—Gaosong Enterprise Co., Ltd
-For all items subject to the EAR. (See § 744.11 of the EAR)
-Presumption of denial
-91 FR [INSERT FR PAGE NUMBER], 12/22/2026.
-30th Floor, No. 5, 238, Shizheng North 2nd Road, Chaoyang Village, Xitun District, Taichung City, 407607, Taiwan;
-and
-1st Floor, No. 42, Lane 325, Zhuangjing Road, Sanzhang Village, Xinyi District, Taipei City, 110017, Taiwan;
-and
-7F, No. 132, Yungchi Rd., Taipei, 110411, Taiwan;
-and
-B1 No. 255, Section 1, Jiuzong R D, Neihu District Taipei City Taiwan;
-and
-2f, No. 4, Lane 195, Ren&#x27;ai Rd., Zhongxi Vil, New Taipei City, Taipei, 234008, Taiwan
-; and
-4f-1, No. 22, Wuqing 3rd Road, Lingya District, Kaohsiung City, 802023, Taiwan;
-and
-1f, No. 28, Yuanxi Road, Weixin Village, Pingtung City, Pingtung County, 900009, Taiwan;
-and
-2f-2, No. 87, Qichang Street, Jiuchang Village, Nanzi District, Kaohsiung City, 811007, Taiwan
-Fortune Global Logistics Co., a.k.a., the following four aliases:
-—Huayun International Logistics Co., Ltd.;
-—Huayun International Co., Ltd.;
-—Fortune Global Logistics Co.;
-and
-—Accton Technology Corporation
-For all items subject to the EAR. (See § 744.11 of the EAR)
-Presumption of denial
-91 FR [INSERT FR PAGE NUMBER], 12/22/2026.
-7F.—8, No. 7, Hangxiang Rd., Dayuan District, Taoyuan City 33747, Taiwan;
-and
-No. 101 Hangxiang Road Dayuan District Taoyuan City, 337409 Taiwan;
-and
-2f, No. 4, Lane 195, Ren&#x27;ai Rd., Zhongxi Vil, New Taipei City, Taipei, 234008, Taiwan;
-and No.
-6, Lane 40, Yixing Street, Yixing Village, Xizhi District, New Taipei City, 221002, Taiwan;
-and
-2f-1, No. 50, Dazhong Street, Dazhong Village, Bade District, Taoyuan City, 334001, Taiwan;
-and
-4F, No. 209, Section 1, Fuxing South Road, Da&#x27;an District, Taipei City, 106073, Taiwan;
-and
-3F, No. 66, Section 1, Neihu Road, Neihu District, Taipei City, 114066, Taiwan
-* * * * * *
-Long Wins Ltd., a.k.a., the following one alias:
-—Chang Ying International Trading Co., Ltd
-For all items subject to the EAR. (See § 744.11 of the EAR)
-Presumption of denial
-91 FR [INSERT FR PAGE NUMBER], 12/22/2026.
-10F-5, No. 6, Sec. 2, Daxing W. Rd., Taoyuan Dist., Taoyuan City, 330012, Taiwan;
-and
-1 F., No. 143, Nanjing W. Rd., Datong Dist., Taipei City, 10345, Taiwan;
-and
-1F, No. 143, Nanjing West Road, Datong District, Taipei City, 103008, Taiwan;
-and
-1F, No. 203-1, Zhongyang Rd., Wayao Vil. Yuanzhang Township, Yunlin County, 655026, Taiwan
-( printed page 84495)
-* * * * * *
-Peng Zhilong, a.k.a., the following two aliases:
-—Nick Peng;
-and
-—Peng Chih-Lung
-For all items subject to the EAR. (See § 744.11 of the EAR)
-Presumption of denial
-91 FR [INSERT FR PAGE NUMBER], 12/22/2026.
-No. 17, Lane 1, Alley 556, Section 3, Taiwan Boulevard, Shang&#x27;an Village, Xitun District, Taichung City, 407025, Taiwan
-Redstone Auto Electrics Co., Ltd., a.k.a., the following one alias:
-—Ruishitong Technology Co., Ltd
-For all items subject to the EAR. (See §§ 734.9(e)(2) and 744.11 of the EAR) 4
-Presumption of denial
-8F, No. 102, Ligong Street, Beitou District, Taipei City, Taiwan;
-and
-2F., No. 19, Fuguo Rd., Taipei City, Taipei, 111079, Taiwan;
-and
-No. 8, Aly. 1, Ln. 353, Chenggong Rd, Beishi Vil., Guanmiao Dist., Tainan City 718006, Taiwan;
-and
-1F, No. 112 Zhongyong 5th St, Bada District, Taoyuan, Taiwan;
-and
-4F-1, No.2, Fuxing 4th Rd, Cianjhen District, Kaohsung, Taiwan;
-and
-No. 9, Lane 13, Huanhu East Road, Sihu Township, Yunlin County, Taiwan
-Shang Fu Co., Ltd., a.k.a., the following two aliases:
-—Shang Fu Company;
-and
-—Shang Fu Co., Ltd
-For all items subject to the EAR. (See § 744.11 of the EAR)
-Presumption of denial
-91 FR [INSERT FR PAGE NUMBER], 12/22/2026.
-5F-3, No. 499, Sec. 1, Datong Rd., Xizhi District, New Taipei City, 221415, Taiwan;
-and
-1F, No. 8, Alley 21, Lane 72, Chenggong Rd., Huangtang Vil., Taoyuan City, Taoyuan, 325022, Taiwan;
-and
-No. 280, Jianguo Rd., New Taipei City, Taipei, 239005, Taiwan;
-and
-1F, No. 555, Zhongzheng Rd, New Taipei City, Taipei, 239005, Taiwan;
-and
-1F, No. 8-48, Lane 19, Fenglin 3rd Rd, Kaohsiung City, Kaohsiung, 831127, Taiwan;
-and
-1F, No. 1, Lane 378, Jingmei Rd., Jianguo Vil., Taichung City, Taichung, 411006, Taiwan;
-and
-No. 28, Lane 296, Dadu Rd., Sec. 3, Taipei City, Taipei, 112021;, Taiwan
-and
-No. 18, Lane 43, Yuanhuan W. Rd., Fengzun Vil., Taichung City, Taichung, 420014, Taiwan;
-and
-1F, No. 2, Lane 242, Zhen&#x27;an Rd., Zhen&#x27;an Vil., Wujie Township, Yilan, 268021, Taiwan;
-and
-No. 1, Alley 7, Lane 145, Zhongzheng N. Rd., Liufu Vil., New Taipei City, New Taipei, 241037;, Taiwan
-and
-1F, No. 13, Lane 65, Gongli St., Changrong Vil., Taichung City, 402004, Taiwan;
-and
-1F, No. 94, Datong St., Longquan Vil., Nantau City, Nantou, 540009, Taiwan;
-and
-1F, No. 30, Dongxing Rd., Sec. 2, Donghai Vil., Zhubei City, Hsinchu, 302041, Taiwan;
-and
-11F, No. 88, Zhongyang E. Rd., Zhongyang Vil., Taoyuan City, Taoyuan, Taiwan;
-and
-3F, 60, Wu Gung 6th Rd., New Taipei City, Taipei, 248021, Taiwan;
-and
-43, He Chun N. Rd., Sec. 2, Nei Ting Li, Taoyuan City, Taoyuan, 320020, Taiwan;
-and
-7F-2, No. 397, Xingshan Rd., Taipei City, Taipei, 114521, Taiwan;
-and
-5F-3, No. 1, Lane 111, Xingshan Rd., Taipei City, Taipei, 114029, Taiwan;
-and
-5F, No. 637-1, Chongxin Rd., Sec. 5, New Taipei City, Taipei, 241017, Taiwan;
-and
-11F, No. 88, Zhongyang East Road, Zhongyang Village, Zhongli District, Taoyuan City, Taiwan, Skardin Industrial Corporation, a.k.a., the following two aliases:
-—Chih-Chen Enterprise Co., Ltd.;
-and
-—Dejin Technology Co., Ltd
-For all items subject to the EAR. (See § 744.11 of the EAR)
-Presumption of denial
-91 FR [INSERT FR PAGE NUMBER], 12/22/2026.
-( printed page 84496)
-8th Floor, No. 123-1, Xingde Rd., Sanchong District, New Taipei City, 24158, Taiwan;
-and
-16-2, Hsi 10th St., Kaohsiung Export Processing Zone, Kaohsiung City, 241458, Taiwan;
-and
-1F, No. 35, Lane 199, Daren Street, Kunshan Village, Yongkang District, Tainan City, 710047, Taiwan;
-and
-10F-11, No. 289, Linsen North Road, Zhongshan District, Taipei City, 104012, Taiwan
-Super Pendl Technology Co., Ltd., a.k.a., the following three aliases:
-—Seychelles Business Speedy Technology Co., Ltd.;
-—Seychelles Business Speedy Technology Co., Ltd. Taiwan Branch;
-and
-—Powerbrothers International Ltd
-For all items subject to the EAR. (See § 744.11 of the EAR)
-Presumption of denial
-91 FR [INSERT FR PAGE NUMBER], 12/22/2026.
-No. 17, Lane 1, Alley 556, Section 3, Taiwan Boulevard, Shang&#x27;an Village, Xitun District, Taichung City, 407111, Taiwan;
-and
-No.17, Aly 1, Ln 556, Sec 3 Taiwan Boulevard, Xitun Dis Taichung City, Taiwan;
-and
-1F, 17, Alley 1, Lane 122-29, Tai Chung Kang Rd., Sec. 2, Taichung City, Taichung, Taiwan;
-and
-1F, No. 17, Alley 1, Lane 556, Taiwan Blvd., Sec. 3, Shang&#x27;an Vi, Taichung City, Taichung, 407023, Taiwan;
-and
-No. 17, 1F, Lane 1, Alley 556, Section 3, Taiwan Boulevard, Shanganli, Xitun District, Taichung City, 407023, Taiwan
-Ubitus Taiwan Limited, a.k.a., the following one alias:
-—Ubitus Taiwan
-For all items subject to the EAR. (See § 744.11 of the EAR)
-Presumption of denial
-91 FR [INSERT FR PAGE NUMBER], 12/22/2026.
-Rm. 606, 6F., No. 288, Sec. 6, Civic Blvd., Xinyi Dist., Taipei, 110417, Taiwan;
-and
-10F, No. 99, Fuxing North Road, Songshan District, Taipei City, 105037, Taiwan
-Wang Kai-Ping.
-8th Floor, No. 123-1, Xingde Rd., Sanchong District, New Taipei City, 241458, Taiwan;
-and
-1F, No. 503, Beiyi Rd., Sec. 2, Yuantan Vil., New Taipei City, Taipei, 231040, Taiwan.
-For all items subject to the EAR. (See § 744.11 of the EAR)
-Presumption of denial
-91 FR [INSERT FR PAGE NUMBER], 12/22/2026.
-* * * * * * *
-THAILAND
-* * * * * *
-Novagate Cloud Company Limited, a.k.a., the following one alias:
-—Novagate Cloud Co. Ltd
-For all items subject to the EAR. (See § 744.11 of the EAR)
-Presumption of denial
-91 FR [INSERT FR PAGE NUMBER], 12/22/2026.
-123 Building V. Wann Tower, Rama 9 Road, Huai Khwang Subdistrict, Huai Khawang District, Bangkok, Thailand;
-and
-33/4 The Nineth Tower A Building, 35th Floor, Rama 9 Road, Huai Khwang, Bangkok, Thailand
-* * * * * * *
-UNITED ARAB EMIRATES
-* * * * * *
-Arun Raj
-T1-7F-5 Office, RAKEZ Amenity Centre, Al Hamra Industrial Zone—Free Zone, P.O. Box 10055, RAK, UAE
-For all items subject to the EAR. (See § 744.11 of the EAR)
-Presumption of denial
-91 FR [INSERT FR PAGE NUMBER], 12/22/2026.
-* * * * * *
-Keerthi Prasannakumar
-T1-7F-5 Office, RAKEZ Amenity Centre, Al Hamra Industrial Zone—Free Zone, P.O. Box 10055, RAK, UAE
-For all items subject to the EAR. (See § 744.11 of the EAR)
-Presumption of denial
-91 FR [INSERT FR PAGE NUMBER], 12/22/2026.
-* * * * * *
-Phoenix Aviation FZ-LLC, a.k.a., the following one alias:
-—Phoenix Aviation
-For all items subject to the EAR. (See § 744.11 of the EAR)
-Presumption of denial
-91 FR [INSERT FR PAGE NUMBER], 12/22/2026.
-( printed page 84497)
-T1-7F-5 Office, RAKEZ Amenity Centre, Al Hamra Industrial Zone—Free Zone, P.O. Box 10055, RAK, UAE
-* * * * * *
-Quality Solutions, a.k.a., the following one alias:
-—Jawdat Alhelool Tr. LLC
-For all items subject to the EAR. (See § 744.11 of the EAR)
-Presumption of denial
-91 FR [INSERT FR PAGE NUMBER], 12/22/2026.
-Y-22 SAIF Zone, P.O. Box 120185 Sharjah, UAE;
-and
-2nd Floor, Office C-249, Al Zahra&#x27;a Street Damas Tower (Burj-2000), Sharjah, UAE. (See alternate address under Pakistan)
-* * * * * * *
-* * * * * * *
-* * * * *
-4
-For this entity, “items subject to the EAR” includes foreign-produced items that are subject to the EAR under § 734.9(e)(2) of the EAR. See § 744.11(a)(2)(iv) for related license requirements and license review policy.
-* * * * *
-Jeffrey I. Kessler,
-Under Secretary for Industry and Security.
-[FR Doc. 2026-26009 Filed 12-18-26; 12:30 pm]
-BILLING CODE 3510-33-P</div></section>
+<aside><h2>中文导读</h2><p>美国商务部工业与安全局发布最终规则，修订《出口管理条例》，将47个实体列入实体清单，涉及巴西、中国、法国、印度尼西亚、日本、马来西亚、巴基斯坦、新加坡、韩国、台湾、泰国和阿联酋等目的地。规则同时修改马来西亚两项、新加坡一项现有条目。被列入实体被认定从事违反美国国家安全或外交政策利益的活动，对其所有受EAR管辖物项实施许可要求，许可审查政策为推定拒绝。中国内地及香港项下包括Alprotek Technology Limited、Global Chip Limited和Wild Bidder Limited。规则自2026年12月18日起生效。</p><h2>研判依据</h2><p>该最终规则由美国商务部工业与安全局发布，依据EAR第744.11条将47个实体列入实体清单，其中明确包含中国内地及香港实体（Alprotek Technology Limited、Global Chip Limited、Wild Bidder Limited），并对其所有受EAR管辖物项实施许可要求及推定拒绝审查政策，实质涉及出口管制与实体清单，且实质涉及中国主体。</p></aside>
+<fieldset aria-label="阅读模式"><label><input type="radio" name="read" id="read-both" value="both" checked>中英对照</label><label><input type="radio" name="read" id="read-zh" value="zh">仅看中文</label><label><input type="radio" name="read" id="read-en" value="en">仅看英文</label></fieldset><section class="chinese"><h2>中文译文</h2><div class="translation"><p>商务部</p>
+<!---->
+<p>工业与安全局</p>
+<!---->
+<p>15 CFR 第744部分</p>
+<!---->
+<p>[案卷号 271217-0005]</p>
+<!---->
+<p>RIN 0694-AK61</p>
+<!---->
+<p>机构：</p>
+<!---->
+<p>商务部工业与安全局。</p>
+<!---->
+<p>行动：</p>
+<!---->
+<p>最终规则。</p>
+<!---->
+<p>摘要：</p>
+<!---->
+<p>在本规则中，工业与安全局（BIS）修订《出口管理条例》（EAR），将47个实体列入实体清单，涉及巴西、中华人民共和国（中国）、法国、印度尼西亚、日本、马来西亚、巴基斯坦、新加坡、韩国、台湾、泰国和阿拉伯联合酋长国（UAE）等目的地。美国政府认定这些实体从事违反美国国家安全或外交政策利益的活动。本最终规则还修改实体清单上的三项现有条目：马来西亚项下两项、新加坡项下一项。</p>
+<!---->
+<p>（印刷页 84486）</p>
+<!---->
+<p>日期：</p>
+<!---->
+<p>本规则自2026年12月18日起生效。</p>
+<!---->
+<p>进一步信息联系方式：</p>
+<!---->
+<p>商务部工业与安全局出口管理局助理部长办公室最终用户审查委员会主席，电话：(202) 482-5991，电子邮件：</p>
+<!---->
+<p>ERC@bis.doc.gov。</p>
+<!---->
+<p>补充信息：</p>
+<!---->
+<p>背景</p>
+<!---->
+<p>实体清单</p>
+<!---->
+<p>实体清单（EAR第744部分补编第4号（15 CFR 第730-774部分））列明有合理理由相信、基于具体且可阐明的事实，相关实体已经参与、正在参与或存在重大风险将参与或成为参与违反美国国家安全或外交政策利益活动的实体，依据§ 744.11(b)。当清单所列实体是交易一方时，EAR对出口、再出口和（境内）转移施加额外许可要求，并限制大多数许可例外的可用性，具体如EAR § 748.5(c)至(f)所述。每项列名的许可审查政策载于实体清单“许可审查政策”栏，对许可例外可用性的影响载于将该列名加入实体清单的相关《联邦公报》文件。BIS依据EAR第744部分（管制政策：基于最终用户和最终用途）和第746部分（禁运和其他特别管制）修订实体清单。</p>
+<!---->
+<p>最终用户审查委员会（ERC）由商务部（主席）、国务院、国防部、能源部代表组成，并在适当情况下包括财政部代表，通常就实体清单的增列、移除或其他修改作出决定。ERC以多数票决定将条目加入实体清单，以一致票决定移除或修改条目。</p>
+<!---->
+<p>实体清单决定</p>
+<!---->
+<p>加入实体清单</p>
+<!---->
+<p>ERC决定将Air Tiger Express Logistics (Taiwan) Co., Ltd.；Flying Tiger Technology Co., Ltd.；Fortune Global Logistics Co.；Long Wins Ltd.；Skardin Industrial Corporation；Wang Kai-Ping；Shang Fu Co., Ltd.；Ubitus Taiwan Limited；Super Pendl Technology Co., Ltd.；以及Peng Zhilong列入实体清单，目的地为台湾；并将Ubitus KK；Visual Technology Inc.；以及NHP Solution Co. Ltd.列入实体清单，目的地为日本。作出上述增列是因为这些实体参与将用于开发尖端超级智能（SI）技术的先进半导体和服务器转移至未经授权的最终用户。该活动依据§ 744.11违反美国国家安全和外交政策利益。这些实体被加入时附带对所有受EAR管辖物项的许可要求，许可将按推定拒绝审查。</p>
+<!---->
+<p>ERC决定将Pt Megaspeed International Indonesia列入实体清单，目的地为印度尼西亚；将Aolani Cloud Sdn Bhd和ZData Computility列入实体清单，目的地为马来西亚；将Aolani Cloud Pte Ltd.和ZData Cloud Technology Pte. Ltd.列入实体清单，目的地为新加坡。作出上述增列是因为这些实体存在重大风险将参与或成为参与将先进计算商品转移至受关注最终用途和最终用户的活动，包括向受关注的远程最终用户提供大量算力。该活动依据§ 744.11违反美国国家安全和外交政策利益。这些实体被加入时附带对所有受EAR管辖物项的许可要求，许可将按推定拒绝审查。</p>
+<!---->
+<p>【节译说明】仅翻译英文正文前 4500 个字符，余文请查阅官方原文。</p></div></section>
+<section class="english"><h2>官方原文</h2><div class="body" lang="en"><p>Department of Commerce</p>
+<!---->
+<p>Bureau of Industry and Security</p>
+<!---->
+<p>15 CFR Part 744</p>
+<!---->
+<p>[Docket No. 271217-0005]</p>
+<!---->
+<p>RIN 0694-AK61</p>
+<!---->
+<p>AGENCY: Bureau of Industry and Security, Department of Commerce.</p>
+<!---->
+<p>ACTION: Final rule.</p>
+<!---->
+<p>SUMMARY: In this rule, the Bureau of Industry and Security (BIS) amends the Export Administration Regulations (EAR) by adding 47 entities to the Entity List, under the destinations of Brazil, People&#x27;s Republic of China (China), France, Indonesia, Japan, Malaysia, Pakistan, Singapore, South Korea, Taiwan, Thailand, and the United Arab Emirates (UAE). These entities have been determined by the U.S. Government to be acting contrary to the national security or foreign policy interests of the United States. This final rule also modifies three existing entries on the Entity List: two entries under Malaysia and one entry under Singapore.</p>
+<!---->
+<p>( printed page 84486)</p>
+<!---->
+<p>DATES: This rule is effective December 18, 2026.</p>
+<!---->
+<p>FOR FURTHER INFORMATION CONTACT: Chair, End-User Review Committee, Office of the Assistant Secretary for Export Administration, Bureau of Industry and Security, Department of Commerce, Phone: (202) 482-5991, Email:</p>
+<!---->
+<p>ERC@bis.doc.gov.</p>
+<!---->
+<p>SUPPLEMENTARY INFORMATION:</p>
+<!---->
+<p>Background</p>
+<!---->
+<p>The Entity List</p>
+<!---->
+<p>The Entity List (supplement no. 4 to part 744 of the EAR (15 CFR parts 730-774)) identifies entities for which there is reasonable cause to believe, based on specific and articulable facts, that the entities have been involved, are involved, or pose a significant risk of being or becoming involved in activities contrary to the national security or foreign policy interests of the United States, pursuant to § 744.11(b). The EAR imposes additional license requirements on, and limits the availability of, most license exceptions for exports, reexports, and transfers (in-country) when a listed entity is a party to the transaction, as described in § 748.5(c) through (f) of the EAR. The license review policy for each listing is identified in the “License Review Policy” column on the Entity List, and the impact on the availability of license exceptions is described in the relevant Federal Register document that added the listing to the Entity List. BIS amends the Entity List pursuant to parts 744 (Control Policy: End-User and End-Use Based) and 746 (Embargoes and Other Special Controls) of the EAR.</p>
+<!---->
+<p>The End-User Review Committee (ERC), composed of representatives of the Departments of Commerce (Chair), State, Defense, Energy and, where appropriate, the Treasury, generally makes decisions regarding additions to, removals from, or other modifications to the Entity List. The ERC makes decisions to add an entry to the Entity List by majority vote and makes decisions to remove or modify an entry by unanimous vote.</p>
+<!---->
+<p>Entity List Decisions</p>
+<!---->
+<p>Additions to the Entity List</p>
+<!---->
+<p>The ERC determined to add Air Tiger Express Logistics (Taiwan) Co., Ltd.; Flying Tiger Technology Co., Ltd.; Fortune Global Logistics Co.; Long Wins Ltd.; Skardin Industrial Corporation; Wang Kai-Ping; Shang Fu Co., Ltd.; Ubitus Taiwan Limited; Super Pendl Technology Co., Ltd.; and Peng Zhilong, under the destination of Taiwan, and Ubitus KK; Visual Technology Inc.; and NHP Solution Co. Ltd., under the destination of Japan, to the Entity List. These additions are being made because these entities are involved in the diversion to unauthorized end users of advanced semiconductors and servers used to develop cutting edge super intelligence (SI) technology. This activity is contrary to U.S. national security and foreign policy interests under § 744.11. These entities are added with a license requirement for all items subject to the EAR and licenses will be reviewed under a presumption of denial.</p>
+<!---->
+<p>The ERC determined to add Pt Megaspeed International Indonesia, under the destination of Indonesia, Aolani Cloud Sdn Bhd and ZData Computility, under the destination of Malaysia, and Aolani Cloud Pte Ltd. and ZData Cloud Technology Pte. Ltd., under the destination of Singapore, to the Entity List. These additions are being made because of the significant risk of these entities being or becoming involved in the diversion of advanced computing commodities to end uses and end users of concern, including the provision of a significant volume of compute to remote end users of concern. This activity is contrary to U.S. national security and foreign policy interests under § 744.11. These entities are added with a license requirement for all items subject to the EAR and licenses will be reviewed under a presumption of denial.</p>
+<!---->
+<p>The ERC determined to add Novagate Cloud Pte. Ltd., under the destination of Singapore, and its affiliates, Novagate Cloud Brazil LTDA, under the destination of Brazil; Novagate Cloud, under the destination of France; PT. Novagate Cloud Indonesia under the destination of Indonesia; Novagate Cloud Sdn Bhd., under the destination of Malaysia; and Novagate Cloud Company Limited, under the destination of Thailand, to the Entity List. These additions are being made because of the significant risk of these entities being or becoming involved in the diversion of advanced computing commodities to end uses or end users of concern. This activity is contrary to U.S. national security and foreign policy interests under § 744.11. These entities are added with a license requirement for all items subject to the EAR and licenses will be reviewed under a presumption of denial.</p>
+<!---->
+<p>The ERC determined to add Alprotek Technology Limited; Global Chip Limited; and Wild Bidder Limited, under the destination of China, CHK Trading Sdn Bhd; Cosmos International Consultancy; Fusion Digital Sdn. Bhd.; Gamma Ilham Sdn. Bhd.; Greaterheat Pte. Ltd.; and Titan AI Tech Pte Ltd., under the destination of Malaysia, Aperia International Pte. Ltd.; A-Speed Infotech Pte. Ltd.; Aurica Pte. Ltd.; DSPA-Asia Pte. Ltd.; Greaterheat Pte. Ltd.; ICool Pte. Ltd.; IP Management Service Pte. Ltd.; Metacarbon Pte. Ltd.; Pilot Cloud Pte. Ltd.; and Titan AI Tech Pte Ltd., under the destination of Singapore, Mind SJ Corporation, under the destination of South Korea, and Alprotek Technology Limited and Redstone Auto Electrics Co., Ltd., under the destination of Taiwan, to the Entity List. These entities represent an unacceptable risk of diversion of advanced computing items for China&#x27;s research and development of SI capabilities. Additionally, these entities are being added for engaging in dilatory, evasive, or misleading behavior regarding the importation of U.S.-origin items during end-use checks (EUCs) concerning shipments of sensitive, advanced-node integrated circuits (ICs) and items containing advanced-node ICs. These activities are contrary to the national security or foreign policy interests of the United States pursuant to § 744.11 of the EAR. These entities are added with a license requirement for all items subject to the EAR and licenses will be reviewed under a presumption of denial. These entities are involved in the transshipment or diversion of items for advanced computing and the research and development of super intelligence (SI) and are therefore being added with a footnote 4 designation, meaning that “items subject to the EAR” for the purpose of these license requirements include foreign-produced items that are subject to the EAR pursuant to § 734.9(e)(2) of the EAR.</p>
+<!---->
+<p>The ERC determined to add Quality Solutions, under the destinations of Pakistan and the UAE, to the Entity List. These entities have contributed to or engaged in business activities with entities associated with Pakistani military programs. The actions of these entities meet the criteria for inclusion on the Entity List set forth in § 744.11 of the EAR as there is reasonable cause to believe, based on specific and articulable facts, that these entities have been involved in activities that are contrary to the national security or foreign policy interests of the United States. These entities are added with a license requirement for all items subject to the EAR and licenses will be reviewed under a presumption of denial.</p>
+<!---->
+<p>The ERC determined to add Phoenix Aviation FZ-LLC (Phoenix Aviation), and Phoenix Aviation employees Arun Raj and Keerthi Prasannakumar, all under the destination of the UAE, to the</p>
+<!---->
+<p>( printed page 84487)</p>
+<!---->
+<p>Entity List. These entities have transshipped U.S.-origin aircraft parts to Russia. Moreover, Phoenix Aviation has proven to be an unreliable recipient of controlled items and has engaged in deceptive or dilatory conduct during a BIS Export Enforcement EUC. This activity is contrary to U.S. national security and foreign policy interests under § 744.11 of the EAR. These entities are added with a license requirement for all items subject to the EAR and licenses will be reviewed under a presumption of denial.</p>
+<!---->
+<p>For the reasons described above, this final rule adds the following 47 entities, including aliases where appropriate, to the Entity List:</p>
+<!---->
+<p>Brazil</p>
+<!---->
+<p>Novagate Cloud Brazil LTDA; France</p>
+<!---->
+<p>Novagate Cloud; Indonesia</p>
+<!---->
+<p>Pt Megaspeed International Indonesia; and PT. Novagate Cloud Indonesia; Japan</p>
+<!---->
+<p>NHP Solution Co., Ltd.; Ubitus KK; and Visual Technology Inc.; Malaysia</p>
+<!---->
+<p>Aolani Cloud Sdn Bhd; CHK Trading Sdn Bhd; Cosmos International Consultancy; Fusion Digital Sdn. Bhd.; Gamma Ilham Sdn. Bhd.; Greaterheat Pte. Ltd.; Novagate Cloud Sdn Bhd.; Titan AI Tech Pte Ltd.; and ZData Computility; Pakistan</p>
+<!---->
+<p>Quality Solutions; People&#x27;s Republic of China</p>
+<!---->
+<p>Alprotek Technology Limited; Global Chip Limited; and Wild Bidder Limited; Singapore</p>
+<!---->
+<p>Aolani Cloud Pte Ltd.; Aperia International Pte. Ltd.; A-Speed Infotech Pte. Ltd.; Aurica Pte. Ltd.; DSPA-Asia Pte. Ltd.; Greaterheat Pte. Ltd.; ICool Pte. Ltd.; IP Management Service Pte. Ltd.; Metacarbon Pte. Ltd.; Novagate Cloud Pte. Ltd.; Pilot Cloud Pte. Ltd.; Titan AI Tech Pte Ltd.; and ZData Cloud Technology Pte. Ltd.; South Korea</p>
+<!---->
+<p>Mind SJ Corporation; Taiwan</p>
+<!---->
+<p>Air Tiger Express Logistics (Taiwan) Co., Ltd.; Alprotek Technology Limited; Flying Tiger Technology Co., Ltd.; Fortune Global Logistics Co.; Long Wins Ltd.; Peng Zhilong; Redstone Auto Electrics Co., Ltd.; Shang Fu Co., Ltd.; Skardin Industrial Corporation; Super Pendl Technology Co., Ltd.; Ubitus Taiwan Limited; and Wang Kai-Ping; Thailand</p>
+<!---->
+<p>Novagate Cloud Company Limited;</p>
+<!---->
+<p>UAE</p>
+<!---->
+<p>Arun Raj; Keerthi Prasannakumar; Phoenix Aviation FZ-LLC; and Quality Solutions.</p>
+<!---->
+<p>Modifications to the Entity List</p>
+<!---->
+<p>BIS is revising three existing entries to the Entity List. Under the destination of Malaysia, the entry for PT Megaspeed International is being revised to read as “Megaspeed International Sdn. Bhd.” and the entry for MSFusion Sdn. Bhd. is revised to correct an existing postal code. Under the destination of Singapore, the entry for Swiftdata Pte. Ltd. is revised to include an additional address.</p>
+<!---->
+<p>Savings Clause</p>
+<!---->
+<p>For the changes being made in this final rule, shipments of items removed from eligibility for a License Exception or export, reexport, or transfer (in-country) without a license (NLR) as a result of this regulatory action that were en route aboard a carrier to a port of export, reexport, or transfer (in-country), on December 18, 2026, pursuant to actual orders for export, reexport, or transfer (in-country) to or within a foreign destination, may proceed to that destination under the previous eligibility for a License Exception or export, reexport, or transfer (in-country) without a license (NLR), provided the export, reexport, or transfer (in-country) is completed no later than January 19, 2027.</p>
+<!---->
+<p>Export Control Reform Act of 2018</p>
+<!---->
+<p>On August 13, 2018, the President signed into law the John S. McCain National Defense Authorization Act for Fiscal Year 2019, which included the Export Control Reform Act of 2018 (ECRA) (50 U.S.C. 4801-4852). ECRA provides the legal basis for BIS&#x27;s principal authorities and serves as the authority under which BIS issues this rule. In particular, Section 1753 of ECRA (50 U.S.C. 4812) authorizes the regulation of exports, reexports, and transfers (in-country) of items subject to U.S. jurisdiction. Further, Section 1754(a)(1)-(16) of ECRA (50 U.S.C. 4813(a)(1)-(16)) authorizes, inter alia, establishing and maintaining a list of foreign persons and end uses that are determined to be a threat to the national security and foreign policy of the United States pursuant to the policy set forth in Section 1752(2)(A), and restricting exports, reexports, and in-country transfers of any controlled items to any foreign person or end use so listed; apprising the public of changes in policy, regulations, and procedures; and any other action necessary to carry out ECRA that is not otherwise prohibited by law. Pursuant to Section 1762(a) of ECRA (50 U.S.C. 4821(a)), these changes can be imposed in a final rule without prior notice and comment.</p>
+<!---->
+<p>Rulemaking Requirements</p>
+<!---->
+<p>1. This rule has been determined to be not significant for purposes of Executive Order (E.O.) 12866. This rule is exempt from the requirements of E.O. 14192 because it is being issued with respect to a national security function of the United States, per section 5(a) of E.O. 14192.</p>
+<!---->
+<p>2. Notwithstanding any other provision of law, no person is required to respond to or be subject to a penalty for failure to comply with a collection of information, subject to the requirements of the Paperwork Reduction Act of 1995, 44 U.S.C. 3501 et seq., (PRA), unless that collection of information displays a currently valid Office of Management and Budget (OMB) Control Number. This regulation involves an information collection approved by OMB under control number 0694-0088, Simplified Network Application Processing System. BIS does not anticipate a change to the burden hours associated with this collection as a result of this rule. Information regarding the collection, including all supporting materials, can be accessed at https://www.reginfo.gov/public/do/PRAMain.</p>
+<!---->
+<p>3. This rule does not contain policies with federalism implications as that term is defined in Executive Order 13132.</p>
+<!---->
+<p>4. Pursuant to Section 1762 of ECRA, 50 U.S.C. 4821, this action is exempt from the Administrative Procedure Act (APA) 5 U.S.C. 553 requirements for notice of proposed rulemaking, opportunity for public participation, and delay in effective date.</p>
+<!---->
+<p>5. Because a notice of proposed rulemaking and an opportunity for public comment are not required to be</p>
+<!---->
+<p>( printed page 84488)</p>
+<!---->
+<p>given for this rule by 5 U.S.C. 553, or by any other law, the analytical requirements of the Regulatory Flexibility Act, 5 U.S.C. 601, et seq., are not applicable. Accordingly, no regulatory flexibility analysis is required, and none has been prepared.</p>
+<!---->
+<p>List of Subjects in 15 CFR Part 744</p>
+<!---->
+<p>Exports</p>
+<!---->
+<p>Reporting and recordkeeping requirements</p>
+<!---->
+<p>Terrorism</p>
+<!---->
+<p>Accordingly, part 744 of the Export Administration Regulations (15 CFR parts 730-774) is amended as follows:</p>
+<!---->
+<p>PART 744—END-USE AND END-USER CONTROLS</p>
+<!---->
+<p>1. The authority citation for part 744 continues to read as follows:</p>
+<!---->
+<p>Authority:</p>
+<!---->
+<p>50 U.S.C. 4801-4852; 50 U.S.C. 1701</p>
+<!---->
+<p>et seq.;22 U.S.C. 3201 et seq.;42 U.S.C. 2139a; 22 U.S.C. 7201 et seq.;22 U.S.C. 7210; E.O. 12058, 43 FR 20947, 3 CFR, 1978 Comp., p. 179; E.O. 12851, 58 FR 33181, 3 CFR, 1993 Comp., p. 608; E.O. 12938, 59 FR 59099, 3 CFR, 1994 Comp., p. 950; E.O. 13026, 61 FR 58767, 3 CFR, 1996 Comp., p. 228; E.O. 13099, 63 FR 45167, 3 CFR, 1998 Comp., p. 208; E.O. 13224, 66 FR 49079, 3 CFR, 2001 Comp., p. 786.</p>
+<!---->
+<p>2. Supplement no. 4 is amended by: a. Under Brazil, adding in alphabetical order, an entry for “Novagate Cloud Brazil LTDA”; b. Under China, People&#x27;s Republic of, adding in alphabetical order entries for “Alprotek Technology Limited”; “Global Chip Limited”; “Wild Bidder Limited”; c. Under France, adding in alphabetical order, an entry for “Novagate Cloud”; d. Under Indonesia, adding in alphabetical order, entries for “Pt Megaspeed International Indonesia”; and “PT. Novagate Cloud Indonesia”; e. Under Japan, adding in alphabetical order, entries for “NHP Solution Co., Ltd.”; “Ubitus KK”; and “Visual Technology Inc.”; f. Under Malaysia: i. adding in alphabetical order, entries for “Aolani Cloud Sdn Bhd”; “CHK Trading Sdn Bhd”; “Cosmos International Consultancy”; “Fusion Digital Sdn. Bhd.”; “Gamma Ilham Sdn. Bhd.”; “Greaterheat Pte. Ltd.”; and “Megaspeed International Sdn. Bhd.”; ii. revising the entry for “MSFusion Sdn. Bhd.”; iii. removing the entry for “PT Megaspeed International”; and iv. adding in alphabetical order, entries for “Novagate Cloud Sdn Bhd.”; “Titan AI Tech Pte Ltd.”; and “ZData Computility”; g. Under Pakistan, adding in alphabetical order, an entry for “Quality Solutions”; h. Under Singapore: i. adding in alphabetical order, entries for “Aolani Cloud Pte Ltd.”; “Aperia International Pte. Ltd.”; “A-Speed Infotech Pte. Ltd.”; “Aurica Pte. Ltd.”; “DSPA-Asia Pte. Ltd.”; “Greaterheat Pte. Ltd.”; “ICool Pte. Ltd.”; “IP Management Service Pte. Ltd.”; “Metacarbon Pte. Ltd.”; “Novagate Cloud Pte. Ltd.” and “Pilot Cloud Pte. Ltd.”; ii. revising the entry for “Swiftdata Pte. Ltd.”; and iii. adding in alphabetical order, entries for “Titan AI Tech Pte Ltd.” and “ZData Cloud Technology Pte. Ltd.”; i. Under South Korea, adding in alphabetical order, an entry for “Mind SJ Corporation”; j. Under Taiwan, adding in alphabetical order, entries for “Air Tiger Express Logistics (Taiwan) Co., Ltd.”; “Alprotek Technology Limited”; “Flying Tiger Technology Co., Ltd.”; “Fortune Global Logistics Co.”; “Long Wins Ltd.”; “Peng Zhilong”; “Redstone Auto Electrics Co., Ltd.”; “Shang Fu Co., Ltd.”; “Skardin Industrial Corporation”; “Super Pendl Technology Co., Ltd.”; “Ubitus Taiwan Limited”; and “Wang Kai-Ping”; k. Under Thailand, adding in alphabetical order, an entry for “Novagate Cloud Company Limited”; and l. Under United Arab Emirates, adding in alphabetical order, entries for “Arun Raj”; “Keerthi Prasannakumar”; “Phoenix Aviation FZ-LLC”; and “Quality Solutions”.</p>
+<!---->
+<p>The additions and revisions read as follows:</p>
+<!---->
+<p>Supplement No. 4 to Part 744—Entity List</p>
+<!---->
+<p>* * * * *</p>
+<!---->
+<p>Country</p>
+<!---->
+<p>Entity</p>
+<!---->
+<p>License requirement</p>
+<!---->
+<p>License review policy</p>
+<!---->
+<p>Federal Register citation</p>
+<!---->
+<p>* * * * * * *</p>
+<!---->
+<p>BRAZIL</p>
+<!---->
+<p>* * * * * *</p>
+<!---->
+<p>Novagate Cloud Brazil LTDA, a.k.a., the following one alias:</p>
+<!---->
+<p>—Novagate Cloud Brazil</p>
+<!---->
+<p>For all items subject to the EAR. (See § 744.11 of the EAR) Presumption of denial</p>
+<!---->
+<p>91 FR [INSERT FR PAGE NUMBER], 12/22/2026.</p>
+<!---->
+<p>Rua do Paraiso, 595, Paraiso, Sao Paulo—SP, 04103-001, Brazil</p>
+<!---->
+<p>* * * * * * *</p>
+<!---->
+<p>CHINA, PEOPLE&#x27;S REPUBLIC OF</p>
+<!---->
+<p>* * * * * *</p>
+<!---->
+<p>Alprotek Technology Limited, a.k.a., the following three aliases:</p>
+<!---->
+<p>—Alprotek-tech Co., Ltd; —Alprotek Electronics Co., Ltd.; and —APL Technology Co., Ltd</p>
+<!---->
+<p>For all items subject to the EAR. (See §§ 734.9(e)(2) and 744.11 of the EAR) 4 Presumption of denial</p>
+<!---->
+<p>91 FR [INSERT FR PAGE NUMBER], 12/22/2026.</p>
+<!---->
+<p>610 Nathan Road, No. 1318-19, 13/F, Hollywood Plaza, Mongkok, Kowloon, Hong Kong. (See alternate address listed under Taiwan)</p>
+<!---->
+<p>* * * * * *</p>
+<!---->
+<p>Global Chip Limited, a.k.a., the following one alias:</p>
+<!---->
+<p>—Global Chip Industrial</p>
+<!---->
+<p>For all items subject to the EAR. (See §§ 734.9(e)(2) and 744.11 of the EAR) 4 Presumption of denial</p>
+<!---->
+<p>91 FR [INSERT FR PAGE NUMBER], 12/22/2026.</p>
+<!---->
+<p>( printed page 84489)</p>
+<!---->
+<p>20-28 Lam Hing Street, Flat/Room 1013, 10/F, Hope Sea Industrial Centre, Hong Kong; and 91-97 Jervois Street, Tung Lee Commercial Building, Room B3, 19/F, Sheung Wan, Hong Kong</p>
+<!---->
+<p>* * * * * *</p>
+<!---->
+<p>Wild Bidder Limited Room 1A, 1/F, 41 Hung To Road Kwun Tong Kowloon, Hong Kong; and 146 Wai Yip Street, Unit C08, 6/F Mai Gar Industrial Building, Kwun Tong, Hong Kong; and 15-17 Hing Yip Street, Chung Mei Centre, Unit 9042, 9/F. Block B, Kwun Tong, Kowloon, Hong Kong; and 146 Wai Yip Street, Mai Gar Industrial Building, Unit C087, 6/F, Kwun Tong, Hong Kong; and 111 Tung Chau Street, Rm 102, 1/F, The Cloud, Tai Kok Tsui, Hong Kong For all items subject to the EAR. (See §§ 734.9(e)(2) and 744.11 of the EAR) 4 Presumption of denial</p>
+<!---->
+<p>91 FR [INSERT FR PAGE NUMBER], 12/22/2026.</p>
+<!---->
+<p>* * * * * * *</p>
+<!---->
+<p>FRANCE</p>
+<!---->
+<p>* * * * * *</p>
+<!---->
+<p>Novagate Cloud, 231 rue Saint-Honoré, 75001, Paris, France For all items subject to the EAR. (See § 744.11 of the EAR) Presumption of denial</p>
+<!---->
+<p>91 FR [INSERT FR PAGE NUMBER], 12/22/2026.</p>
+<!---->
+<p>* * * * * * *</p>
+<!---->
+<p>INDONESIA</p>
+<!---->
+<p>* * * * * *</p>
+<!---->
+<p>Pt Megaspeed International Indonesia Metta Dc Jl. Science Boulevard, Jayamukti Bekasi, 17530, Indonesia; and Cyber Building 1, 5th Floor, Jl. Kuningan Barat No. 8, Kuningan Barat, Mampang Prapatan, Kota Adm. Jakarta Selatan, DKI Jakarta, 12710, Indonesia; and Cyber Building 1, 5th Floor, JL. Kuningan Barat No. 8, Desa/Kelurahan Kuningan Barat, Kec. Mampang Prapatan, Kota Adm. Jakarta Selatan, Provinsi DKI Jakarta, 12710, Indonesia For all items subject to the EAR. (See § 744.11 of the EAR) Presumption of denial</p>
+<!---->
+<p>91 FR [INSERT FR PAGE NUMBER], 12/22/2026.</p>
+<!---->
+<p>PT. Novagate Cloud Indonesia Raudha Building, 3rd Floor, Block A2-1, West Kuningan Ii Street, Number 21, West Kuningan Village/Sub-District, Mampang Prapatan District, Adm. City Of Jakarta, Indonesia; and Gedung Raudha Lantai 3 Blok A2-1 Jalan Kuningan Barat Ii Nomor 21, North Jakarta, Indonesia; and Jalan Pantai Kapuk, Gold Coast Office Tower Rt.006 Rw.002, Kamal Muara, Penjaringan, Kota Adm. Jakarta Utara, Dki Jakarta, Indonesia For all items subject to the EAR. (See § 744.11 of the EAR) Presumption of denial</p>
+<!---->
+<p>91 FR [INSERT FR PAGE NUMBER], 12/22/2026.</p>
+<!---->
+<p>* * * * * * *</p>
+<!---->
+<p>JAPAN</p>
+<!---->
+<p>* * * * * *</p>
+<!---->
+<p>NHP Solution Co., Ltd., a.k.a., the following two aliases:</p>
+<!---->
+<p>—NHP Solution; and —NHP Solution Hambai K.K</p>
+<!---->
+<p>For all items subject to the EAR. (See § 744.11 of the EAR) Presumption of denial</p>
+<!---->
+<p>91 FR [INSERT FR PAGE NUMBER], 12/22/2026.</p>
+<!---->
+<p>6F Yurakucho, 2-2-1 X-PRESS, Yurakucho, Chiyoda Ku, Tokyo, 100-0006, Japan; and 1-12-17, Umeda, Kita-Ku, Osaka, 530-0001, Japan; and 1, Jusannichimachi, Hachinohe, Aomari, 031-0042, Japan; and 1, Jusannichimachi, Vianovabldg.3f, 031-0042, Hachinohe, Aomori, Tōhoku, Japan; and 1-7-1, Kumoji, Naha, Okinawa 900-0015, Japan; and 1-7-1, Kumoji, Ryukyuri-Susogobldg.804, 900-0015, Naha, Okinawa, Kyūshū, Japan; and 2-16, Minami 2-Jo Higashi, Chuo-Ku, Sapphoro, Hokkaido, 060-0052, Japan; and 2-2-16, Minami 2-Jo Higashi, Chuo-Ku, Sapporo, Hokkaido, 060-0052, Japan; and Minami 1-Chome 9-1f Room 013-703, 0600051, Hokkaido, Sapporo City Chuo Ward, Japan</p>
+<!---->
+<p>( printed page 84490)</p>
+<!---->
+<p>* * * * * *</p>
+<!---->
+<p>Ubitus KK, a.k.a., the following three aliases</p>
+<!---->
+<p>—Ubitus KK Tokyo; —Ubitus Japan; and —Ubitus K.K</p>
+<!---->
+<p>For all items subject to the EAR. (See § 744.11 of the EAR) Presumption of denial</p>
+<!---->
+<p>91 FR [INSERT FR PAGE NUMBER], 12/22/2026.</p>
+<!---->
+<p>15F, Oak Tower, 6 Chome-8-1 Nishishinjuku, Shinjuku City, Tokyo, 160-0023, Japan; and 3-8-9 5f, Kachidoki, Chuo-Ku, Tokyo, 104-0054, Japan Visual Technology Inc., a.k.a., the following four aliases:</p>
+<!---->
+<p>—Visual Technology Co. Ltd.; —Visual Technology; —VT Inc.; and —Supercomputer Sales</p>
+<!---->
+<p>For all items subject to the EAR. (See § 744.11 of the EAR) Presumption of denial</p>
+<!---->
+<p>91 FR [INSERT FR PAGE NUMBER], 12/22/2026.</p>
+<!---->
+<p>3rd Floor, Dai-2 Tosho Center, 2-1-10 Yanagibashi, Taito-ku, Tokyo, 111-0052 Japan; and 1-1-1, Meieki, Nakamura-Ku, Jptawa-Nagoya1409, 450-0002, Nagoya, Aichi, Chubu, Japan; and 3f, Daini Tosho Center Bid 2-1-1 Yanagibashi, Taito-Ku Tokyo, Japan</p>
+<!---->
+<p>* * * * * * *</p>
+<!---->
+<p>MALAYSIA</p>
+<!---->
+<p>* * * * * *</p>
+<!---->
+<p>Aolani Cloud Sdn Bhd, a.k.a., the following four aliases:</p>
+<!---->
+<p>—Aolani Cloud; —Aolani Management Sdn Bhd; —Aolani Cloud II Sdn Bhd; and —Aolani Cloud IV Sdn Bhd</p>
+<!---->
+<p>For all items subject to the EAR. (See § 744.11 of the EAR) Presumption of denial</p>
+<!---->
+<p>91 FR [INSERT FR PAGE NUMBER], 12/22/2026.</p>
+<!---->
+<p>Ex1 &amp; Ex2 ,11, Jalan Jalil Makmur Bukit Jalil, 57000 Kuala Lumpur, Malaysia; and Exsim Data Center Ex1 &amp; Ex2, 11 Jalan Jalil Makmur, Bukit Jalil, Kuala Lumpur, Malaysia; and 12th floor, Menara Symphony. No.5, Jalan Prof. Khoo Kay Kim Seksyen 13 46200 Petaling Jaya, Selangor, Malaysia; and 11-1 288 Residency Jalan Semarak Api 4, Setapak, Wilayah Persekutuan Kuala Lumpur, Malaysia</p>
+<!---->
+<p>* * * * * *</p>
+<!---->
+<p>CHK Trading Sdn Bhd, a.k.a., the following one alias:</p>
+<!---->
+<p>—Computility Sdn Bhd</p>
+<!---->
+<p>For all items subject to the EAR. (See §§ 734.9(e)(2) and 744.11 of the EAR) 4 Presumption of denial</p>
+<!---->
+<p>No. 7, Jalan Tiara 5, Bandar Baru Klang, Klang, Selangor, 41150, Malaysia; and Unit3A-12 Level 3A, Vertical Business Suite, Avenue 3, Bangsar South, No. 8 Jalan Kerinchi, Kuala Lumpur, Malaysia Cosmos International Consultancy, a.k.a., the following three aliases:</p>
+<!---->
+<p>—Cosmos Group; —Cosmos Borneo; and —Borneo Cosmos</p>
+<!---->
+<p>For all items subject to the EAR. (See §§ 734.9(e)(2) and 744.11 of the EAR) 4 Presumption of denial</p>
+<!---->
+<p>13A Jalan PJU</p>
+<!---->
+<p>5/1</p>
+<!---->
+<p>, Menara Mitraland, Petaling Jaya, Selangor 47810, Malaysia; and D-10-3A Menara, Mitraland, No 13A, Jalan PJU</p>
+<!---->
+<p>5/1</p>
+<!---->
+<p>Kota Damansara, 47810, Malaysia; and D-20-01, Menara Mitraland, 13A, Jalan PJU</p>
+<!---->
+<p>5/1</p>
+<!---->
+<p>, Kota Damansara Petaling Jaya, Malaysia</p>
+<!---->
+<p>* * * * * *</p>
+<!---->
+<p>Fusion Digital Sdn. Bhd., a.k.a., the following two aliases:</p>
+<!---->
+<p>—Fusion Logistics Sdn Bhd; and —Anu Creations Sdn Bhd</p>
+<!---->
+<p>For all items subject to the EAR. (See §§ 734.9(e)(2) and 744.11 of the EAR) 4 Presumption of denial</p>
+<!---->
+<p>( printed page 84491)</p>
+<!---->
+<p>No. 2 &amp;6 Jalan Teknologies Perint, 1/3</p>
+<!---->
+<p>Taman Nusajaya, Malaysia; 51-21-A Menara BHL Bank, Jalan Sultan Ahmad Shah, George Town, Pulau, Pinang, Malaysia; and 1-10-7, Suntech, Penang Cybercity, Lintang Mayang Pasir 3, Bandar Bayan Baru, Bayan Lepas, Pulau, Pinang, Malaysia Gamma Ilham Sdn. Bhd.</p>
+<!---->
+<p>No. 1-2 Jalan ECO Majestic, Brighton, Semenyih Malaysia; and B4-8 Plaza Dwitasik Bandar Sri Permaisuri, Cheras, Kuala Lumpur, 56000, Malaysia For all items subject to the EAR. (See §§ 734.9(e)(2) and 744.11 of the EAR) 4 Presumption of denial</p>
+<!---->
+<p>Greaterheat Pte. Ltd.</p>
+<!---->
+<p>KLIA Kuala Lumpur International Airport Sepang, Selangor, 64000, Malaysia; and Jalan Digital 11, Sedenak Tech Park Bukit BatuMukim, Kulai, JOH, 81000, Malaysia. (See alternate address under Singapore).</p>
+<!---->
+<p>For all items subject to the EAR. (See §§ 734.9(e)(2) and 744.11 of the EAR) 4 Presumption of denial</p>
+<!---->
+<p>* * * * * *</p>
+<!---->
+<p>Megaspeed International Sdn. Bhd.</p>
+<!---->
+<p>B0342, Blok B Eko Galleria, Jalan Eko Botani 3, Taman Eko Botani, Johor, 79100, Malaysia; and 19B, Jalan Tapah, Off Jalan Goh Hock Huat, 41400 Klang Selangor, 41400, Malaysia; and Suite 25, 03a, Level 25 Square Office Tower 106-108, Jalan Wong Ah Foo K, 80000, Johor Bahru, Johor, Malaysia For all items subject to the EAR. (See § 744.11 of the EAR) Presumption of denial</p>
+<!---->
+<p>91 FR 76149, 11/25/26.</p>
+<!---->
+<p>91 FR [INSERT FR PAGE NUMBER], 12/22/2026.</p>
+<!---->
+<p>* * * * * *</p>
+<!---->
+<p>MSFusion Sdn. Bhd.</p>
+<!---->
+<p>No. 10-01, Jalan Mutiara Emas</p>
+<!---->
+<p>2/5</p>
+<!---->
+<p>, Taman Mount Austin, 81100, Johor Bahru, Malaysia; and Suite 61.02, Level 61 Menara Exchange 106, Lingkaran TRX, Tun Razak Exchange, 55188, Kuala Lumpur, Malaysia; and Unit No. B0341Block B Eko Galleria Jalan Eko Botani 3 Taman Eko Botani, Iskandar Puteri, Johor, 79100, Malaysia; and Bandar Cemerlang Industrial Park, 81800, Kota Tinggi, Johor, Malaysia For all items subject to the EAR. (See § 744.11 of the EAR) Presumption of denial</p>
+<!---->
+<p>91 FR 76149, 11/25/26.</p>
+<!---->
+<p>91 FR [INSERT FR PAGE NUMBER], 12/22/2026.</p>
+<!---->
+<p>* * * * * *</p>
+<!---->
+<p>Novagate Cloud Sdn Bhd.</p>
+<!---->
+<p>Suite 1 level 23 Menara Komtar IIBD Johor, 80888, Malaysia For all items subject to the EAR. (See § 744.11 of the EAR) Presumption of denial</p>
+<!---->
+<p>91 FR [INSERT FR PAGE NUMBER], 12/22/2026.</p>
+<!---->
+<p>* * * * * *</p>
+<!---->
+<p>Titan AI Tech Pte Ltd., a.k.a., the following one alias:</p>
+<!---->
+<p>—Etdao Tech Pte. Ltd</p>
+<!---->
+<p>For all items subject to the EAR. (See §§ 734.9(e)(2) and 744.11 of the EAR) 4 Presumption of denial</p>
+<!---->
+<p>No. 2, Jalan Cyber Point 4, Cyber 8 Cyberjaya, Selangor, 63000, Malaysia. (See alternate address under Singapore)</p>
+<!---->
+<p>* * * * * *</p>
+<!---->
+<p>ZData Computility, a.k.a., the following three aliases:</p>
+<!---->
+<p>—Computility Technology (Malaysia) Sdn Bhd.; —ZData Cloud Technology Pte. Ltd.; and —AIGC Technology (Malaysia) Sdn Bhd</p>
+<!---->
+<p>For all items subject to the EAR. (See § 744.11 of the EAR) Presumption of denial</p>
+<!---->
+<p>91 FR [INSERT FR PAGE NUMBER], 12/22/2026.</p>
+<!---->
+<p>3 Data Center, Gelang Patah, 79100 Iskandar Puteri, Johor, Malaysia; and Jalan Bayu 4, Nusajaya Industrial Park 2,79250 Gelang Patah, 79250, Gelang Patah, Johor, Malaysia; and Level 7 Menara Milenium Jalan Damanlela Pusat Bandar Damansara Damansara Heights Kuala Lumpur, Wilayah Persekutuan, Kuala Lumpur, 50490, Malaysia</p>
+<!---->
+<p>* * * * * * *</p>
+<!---->
+<p>PAKISTAN</p>
+<!---->
+<p>* * * * * *</p>
+<!---->
+<p>Quality Solutions, a.k.a., the following two aliases:</p>
+<!---->
+<p>—QS Tech; and —Quality Solutions Technologies Pvt. Ltd</p>
+<!---->
+<p>For all items subject to the EAR. (See § 744.11 of the EAR) Presumption of denial</p>
+<!---->
+<p>91 FR [INSERT FR PAGE NUMBER], 12/22/2026.</p>
+<!---->
+<p>( printed page 84492)</p>
+<!---->
+<p>Office No. 803-804, Alpha Techno Square, National Aero Space Technology Park (NASTP), Nur Khan Air Base, Rawalpindi, Pakistan; and HQs, Office 4th Floor, UIT Tower Opposite Nust Gate, #02, H-13 Islamabad, Islamabad Capital Territory, 46000, Pakistan; and No 122, Sector 50-B No 5/1/2, Korangi, Karachi City, Sindh, Pakistan; and House No E-19 Railway Housing Society Project No. 3 Model Colony, Karachi, Pakistan. (See alternate address under the United Arab Emirates)</p>
+<!---->
+<p>* * * * * * *</p>
+<!---->
+<p>SINGAPORE</p>
+<!---->
+<p>* * * * * *</p>
+<!---->
+<p>Aolani Cloud Pte Ltd., a.k.a., the following four aliases:</p>
+<!---->
+<p>—Aolani Cloud; —</p>
+<!---->
+<p>Aolani Cloud II Pte Ltd.; —Aolani Cloud IV Pte Ltd.; and —Aolani Management Pte Ltd</p>
+<!---->
+<p>For all items subject to the EAR. (See § 744.11 of the EAR) Presumption of denial</p>
+<!---->
+<p>91 FR [INSERT FR PAGE NUMBER], 12/22/2026.</p>
+<!---->
+<p>9 Raffles Place, #26-01</p>
+<!---->
+<p>Republic Plaza, 048619, Singapore; and 9 Raffles Place, #26-01 C/O Republic Plaza, 048619, Singapore; and 91B Orchard Road, Ngee Ann City Tower B, Level 22, 238874, Singapore; and 77 Robinson Road, Singapore; and 3 Fraser Street, Singapore</p>
+<!---->
+<p>Aperia International Pte. Ltd., a.k.a., the following one alias:</p>
+<!---->
+<p>—Aperia Cloud Services</p>
+<!---->
+<p>#01 -46 Link, 3 Ang Mo Kio Street 62, AMK, Singapore For all items subject to the EAR. (See §§ 734.9(e)(2) and 744.11 of the EAR) 4 Presumption of denial</p>
+<!---->
+<p>* * * * * *</p>
+<!---->
+<p>A-Speed Infotech Pte. Ltd., a.k.a., the following one alias:</p>
+<!---->
+<p>—ASI</p>
+<!---->
+<p>#01 -46 Link, 3 Ang Mo Kio Street 62, AMK, Singapore For all items subject to the EAR. (See §§ 734.9(e)(2) and 744.11 of the EAR) 4 Presumption of denial</p>
+<!---->
+<p>Aurica Pte. Ltd.</p>
+<!---->
+<p>For all items subject to the EAR. (See §§ 734.9(e)(2) and 744.11 of the EAR) 4 Presumption of denial</p>
+<!---->
+<p>* * * * * *</p>
+<!---->
+<p>DSPA-Asia Pte. Ltd.</p>
+<!---->
+<p>18-05 Marina Bay Financial Centre, Singapore</p>
+<!---->
+<p>For all items subject to the EAR. (See §§ 734.9(e)(2) and 744.11 of the EAR) 4 Presumption of denial</p>
+<!---->
+<p>* * * * * *</p>
+<!---->
+<p>Greaterheat Pte. Ltd.</p>
+<!---->
+<p>#18-05 Marina Bay Financial Centre, 12 Marina Boulevard, Singapore. (See alternate address under Malaysia) For all items subject to the EAR. (See §§ 734.9(e)(2) and 744.11 of the EAR) 4 Presumption of denial</p>
+<!---->
+<p>* * * * * *</p>
+<!---->
+<p>ICool Pte. Ltd.</p>
+<!---->
+<p>#18-05 Marina Bay Financial Centre, 12 Marina Boulevard, Singapore For all items subject to the EAR. (See §§ 734.9(e)(2) and 744.11 of the EAR) 4 Presumption of denial</p>
+<!---->
+<p>* * * * * *</p>
+<!---->
+<p>IP Management Service Pte. Ltd., a.k.a., the following two aliases:</p>
+<!---->
+<p>—Infra Pro Pte. Ltd.; and —Lesser Heat Pte. Ltd</p>
+<!---->
+<p>For all items subject to the EAR. (See §§ 734.9(e)(2) and 744.11 of the EAR) 4 Presumption of denial</p>
+<!---->
+<p>#18-05 Marina Bay Financial Centre, 12 Marina Boulevard, Singapore</p>
+<!---->
+<p>* * * * * *</p>
+<!---->
+<p>( printed page 84493)</p>
+<!---->
+<p>Metacarbon Pte. Ltd.</p>
+<!---->
+<p>3 Fraser Street #08 or #05-25 DUO Tower, 189352, Singapore; and 12 Woodlands Square #13-62 Woods Square, Singapore; and, 24 Sin Ming Lane #06-97 Midview City, 573970, Singapore For all items subject to the EAR. (See §§ 734.9(e)(2) and 744.11 of the EAR) 4 Presumption of denial</p>
+<!---->
+<p>* * * * * *</p>
+<!---->
+<p>Novagate Cloud Pte. Ltd., a.k.a., the following two aliases:</p>
+<!---->
+<p>—Novagate Cloud; and —Novagate</p>
+<!---->
+<p>For all items subject to the EAR. (See § 744.11 of the EAR) Presumption of denial</p>
+<!---->
+<p>91 FR [INSERT FR PAGE NUMBER], 12/22/2026.</p>
+<!---->
+<p>5 Temasek Boulevard, Suntec Tower 5, 038985, Singapore; and 1 Temasek Avenue, Millenia Tower, 039192, Singapore</p>
+<!---->
+<p>* * * * * *</p>
+<!---->
+<p>Pilot Cloud Pte. Ltd.</p>
+<!---->
+<p>12 Tai Seng Link #04-01B Singapore 534233; 3 Philip Street, #10-04 Royal Group Building, 048693, Singapore For all items subject to the EAR. (See §§ 734.9(e)(2) and 744.11 of the EAR) 4 Presumption of denial</p>
+<!---->
+<p>* * * * * *</p>
+<!---->
+<p>Swiftdata Pte. Ltd.</p>
+<!---->
+<p>26 Sin Ming Lane #04-121 Midview City, Singapore; and 2 Venture Drive, #11-05 Vision Exchange, 608526, Singapore; and 2 Vision Exchange, 05, Venture Drive, Singapore; and 10 Collyer Quay, #7-2, Ocean Financial Centre, 049315, Singapore For all items subject to the EAR. (See § 744.11 of the EAR) Presumption of denial</p>
+<!---->
+<p>91 FR 76149, 11/25/26.</p>
+<!---->
+<p>91 FR [INSERT FR PAGE NUMBER], 12/22/2026.</p>
+<!---->
+<p>* * * * * *</p>
+<!---->
+<p>Titan AI Tech Pte Ltd., a.k.a., the following one alias:</p>
+<!---->
+<p>—Etdao Tech Pte. Ltd.</p>
+<!---->
+<p>For all items subject to the EAR. (See §§ 734.9(e)(2) and 744.11 of the EAR) 4 Presumption of denial</p>
+<!---->
+<p>#03-01 Robinson 112, 068902, Singapore. (See alternate address under Malaysia)</p>
+<!---->
+<p>* * * * * *</p>
+<!---->
+<p>ZData Cloud Technology Pte. Ltd., a.k.a., the following two aliases:</p>
+<!---->
+<p>—Tera Global Technology Pte. Ltd.; and —ZData Cloud Technology.</p>
+<!---->
+<p>For all items subject to the EAR. (See § 744.11 of the EAR) Presumption of denial</p>
+<!---->
+<p>91 FR [INSERT FR PAGE NUMBER], 12/22/2026.</p>
+<!---->
+<p>50 Collyer Quay $04-09, 049321, Singapore; and 128 Tanjong Pagar Road, 088535, Singapore</p>
+<!---->
+<p>* * * * * * *</p>
+<!---->
+<p>SOUTH KOREA</p>
+<!---->
+<p>* * * * * *</p>
+<!---->
+<p>Mind SJ Corporation, a.k.a., the following three aliases:</p>
+<!---->
+<p>—Mind PC; —YK Business; and</p>
+<!---->
+<p>—YKBH</p>
+<!---->
+<p>For all items subject to the EAR. (See §§ 734.9(e)(2) and 744.11 of the EAR) 4 Presumption of denial</p>
+<!---->
+<p>Seonin Shopping Mall, Number 169, 4F, 21 Neighborhood, 181 Saechang Street, Yongsan Ward, Seoul, South Korea; and Seonin Shopping Mall, Number 170, 4F, 21 Neighborhood, 181 Saechang Street, Yongsan Ward, Seoul, South Korea; and 504, J Plus Tower, 17, Yeoksam St. 2-gil, Gangnam Ward, Seoul, South Korea</p>
+<!---->
+<p>* * * * * * *</p>
+<!---->
+<p>TAIWAN</p>
+<!---->
+<p>* * * * * *</p>
+<!---->
+<p>Air Tiger Express Logistics (Taiwan) Co., Ltd., a.k.a., the following three aliases:</p>
+<!---->
+<p>—Taiwan Tianhu International Logistics Co., Ltd.; —Taiwan Sky Tiger International Logistics Co., Ltd.; and —Air Tiger Logistics (Hong Kong) Limited</p>
+<!---->
+<p>For all items subject to the EAR. (See § 744.11 of the EAR) Presumption of denial</p>
+<!---->
+<p>91 FR [INSERT FR PAGE NUMBER], 12/22/2026.</p>
+<!---->
+<p>( printed page 84494)</p>
+<!---->
+<p>10F-1,2, No. 71 Nanking East Road, Section 2, Taipei, 104055, Taiwan and 12F., No. 111, Sec. 2, Nanking East Rd., Zhongshan Dist., Taipei City, 10485, Taiwan; and 9F, No. 59, Zhonghua Rd., Sec. 1, Taipei City, Taipei, 100006, Taiwan; and 16f-5 No.211 Zhongzheng 4th Rd. Qianjin District Kaohsiung, 80147, Taiwan Alprotek Technology Limited, a.k.a., the following three aliases:</p>
+<!---->
+<p>—Alprotek-tech Co., Ltd.; —Alprotek Electronics Co., Ltd.; and —APL Technology Co., Ltd</p>
+<!---->
+<p>For all items subject to the EAR. (See §§ 734.9(e)(2) and 744.11 of the EAR) 4 Presumption of denial</p>
+<!---->
+<p>13F-3, No. 93, Section 1, Xintai 5th Road Xizhi District, New Taipei City, Taiwan. (See alternate address under China, People&#x27;s Republic of)</p>
+<!---->
+<p>* * * * * *</p>
+<!---->
+<p>Flying Tiger Technology Co., Ltd., a.k.a., the following three aliases:</p>
+<!---->
+<p>—Feihu Technology Co., Ltd.; —High Praise Co., Ltd; and —Gaosong Enterprise Co., Ltd</p>
+<!---->
+<p>For all items subject to the EAR. (See § 744.11 of the EAR) Presumption of denial</p>
+<!---->
+<p>91 FR [INSERT FR PAGE NUMBER], 12/22/2026.</p>
+<!---->
+<p>30th Floor, No. 5, 238, Shizheng North 2nd Road, Chaoyang Village, Xitun District, Taichung City, 407607, Taiwan; and 1st Floor, No. 42, Lane 325, Zhuangjing Road, Sanzhang Village, Xinyi District, Taipei City, 110017, Taiwan; and 7F, No. 132, Yungchi Rd., Taipei, 110411, Taiwan; and B1 No. 255, Section 1, Jiuzong R D, Neihu District Taipei City Taiwan; and 2f, No. 4, Lane 195, Ren&#x27;ai Rd., Zhongxi Vil, New Taipei City, Taipei, 234008, Taiwan ; and 4f-1, No. 22, Wuqing 3rd Road, Lingya District, Kaohsiung City, 802023, Taiwan; and 1f, No. 28, Yuanxi Road, Weixin Village, Pingtung City, Pingtung County, 900009, Taiwan; and 2f-2, No. 87, Qichang Street, Jiuchang Village, Nanzi District, Kaohsiung City, 811007, Taiwan Fortune Global Logistics Co., a.k.a., the following four aliases:</p>
+<!---->
+<p>—Huayun International Logistics Co., Ltd.; —Huayun International Co., Ltd.; —Fortune Global Logistics Co.; and —Accton Technology Corporation</p>
+<!---->
+<p>For all items subject to the EAR. (See § 744.11 of the EAR) Presumption of denial</p>
+<!---->
+<p>91 FR [INSERT FR PAGE NUMBER], 12/22/2026.</p>
+<!---->
+<p>7F.—8, No. 7, Hangxiang Rd., Dayuan District, Taoyuan City 33747, Taiwan; and No. 101 Hangxiang Road Dayuan District Taoyuan City, 337409 Taiwan; and 2f, No. 4, Lane 195, Ren&#x27;ai Rd., Zhongxi Vil, New Taipei City, Taipei, 234008, Taiwan; and No.</p>
+<!---->
+<p>6, Lane 40, Yixing Street, Yixing Village, Xizhi District, New Taipei City, 221002, Taiwan; and 2f-1, No. 50, Dazhong Street, Dazhong Village, Bade District, Taoyuan City, 334001, Taiwan; and 4F, No. 209, Section 1, Fuxing South Road, Da&#x27;an District, Taipei City, 106073, Taiwan; and 3F, No. 66, Section 1, Neihu Road, Neihu District, Taipei City, 114066, Taiwan</p>
+<!---->
+<p>* * * * * *</p>
+<!---->
+<p>Long Wins Ltd., a.k.a., the following one alias:</p>
+<!---->
+<p>—Chang Ying International Trading Co., Ltd</p>
+<!---->
+<p>For all items subject to the EAR. (See § 744.11 of the EAR) Presumption of denial</p>
+<!---->
+<p>91 FR [INSERT FR PAGE NUMBER], 12/22/2026.</p>
+<!---->
+<p>10F-5, No. 6, Sec. 2, Daxing W. Rd., Taoyuan Dist., Taoyuan City, 330012, Taiwan; and 1 F., No. 143, Nanjing W. Rd., Datong Dist., Taipei City, 10345, Taiwan; and 1F, No. 143, Nanjing West Road, Datong District, Taipei City, 103008, Taiwan; and 1F, No. 203-1, Zhongyang Rd., Wayao Vil. Yuanzhang Township, Yunlin County, 655026, Taiwan</p>
+<!---->
+<p>( printed page 84495)</p>
+<!---->
+<p>* * * * * *</p>
+<!---->
+<p>Peng Zhilong, a.k.a., the following two aliases:</p>
+<!---->
+<p>—Nick Peng; and —Peng Chih-Lung</p>
+<!---->
+<p>For all items subject to the EAR. (See § 744.11 of the EAR) Presumption of denial</p>
+<!---->
+<p>91 FR [INSERT FR PAGE NUMBER], 12/22/2026.</p>
+<!---->
+<p>No. 17, Lane 1, Alley 556, Section 3, Taiwan Boulevard, Shang&#x27;an Village, Xitun District, Taichung City, 407025, Taiwan Redstone Auto Electrics Co., Ltd., a.k.a., the following one alias:</p>
+<!---->
+<p>—Ruishitong Technology Co., Ltd</p>
+<!---->
+<p>For all items subject to the EAR. (See §§ 734.9(e)(2) and 744.11 of the EAR) 4 Presumption of denial</p>
+<!---->
+<p>8F, No. 102, Ligong Street, Beitou District, Taipei City, Taiwan; and 2F., No. 19, Fuguo Rd., Taipei City, Taipei, 111079, Taiwan; and No. 8, Aly. 1, Ln. 353, Chenggong Rd, Beishi Vil., Guanmiao Dist., Tainan City 718006, Taiwan; and 1F, No. 112 Zhongyong 5th St, Bada District, Taoyuan, Taiwan; and 4F-1, No.2, Fuxing 4th Rd, Cianjhen District, Kaohsung, Taiwan; and No. 9, Lane 13, Huanhu East Road, Sihu Township, Yunlin County, Taiwan Shang Fu Co., Ltd., a.k.a., the following two aliases:</p>
+<!---->
+<p>—Shang Fu Company; and —Shang Fu Co., Ltd</p>
+<!---->
+<p>For all items subject to the EAR. (See § 744.11 of the EAR) Presumption of denial</p>
+<!---->
+<p>91 FR [INSERT FR PAGE NUMBER], 12/22/2026.</p>
+<!---->
+<p>5F-3, No. 499, Sec. 1, Datong Rd., Xizhi District, New Taipei City, 221415, Taiwan; and 1F, No. 8, Alley 21, Lane 72, Chenggong Rd., Huangtang Vil., Taoyuan City, Taoyuan, 325022, Taiwan; and No. 280, Jianguo Rd., New Taipei City, Taipei, 239005, Taiwan; and 1F, No. 555, Zhongzheng Rd, New Taipei City, Taipei, 239005, Taiwan; and 1F, No. 8-48, Lane 19, Fenglin 3rd Rd, Kaohsiung City, Kaohsiung, 831127, Taiwan; and 1F, No. 1, Lane 378, Jingmei Rd., Jianguo Vil., Taichung City, Taichung, 411006, Taiwan; and No. 28, Lane 296, Dadu Rd., Sec. 3, Taipei City, Taipei, 112021;, Taiwan and No. 18, Lane 43, Yuanhuan W. Rd., Fengzun Vil., Taichung City, Taichung, 420014, Taiwan; and 1F, No. 2, Lane 242, Zhen&#x27;an Rd., Zhen&#x27;an Vil., Wujie Township, Yilan, 268021, Taiwan; and No. 1, Alley 7, Lane 145, Zhongzheng N. Rd., Liufu Vil., New Taipei City, New Taipei, 241037;, Taiwan and 1F, No. 13, Lane 65, Gongli St., Changrong Vil., Taichung City, 402004, Taiwan; and 1F, No. 94, Datong St., Longquan Vil., Nantau City, Nantou, 540009, Taiwan; and 1F, No. 30, Dongxing Rd., Sec. 2, Donghai Vil., Zhubei City, Hsinchu, 302041, Taiwan; and 11F, No. 88, Zhongyang E. Rd., Zhongyang Vil., Taoyuan City, Taoyuan, Taiwan; and 3F, 60, Wu Gung 6th Rd., New Taipei City, Taipei, 248021, Taiwan; and 43, He Chun N. Rd., Sec. 2, Nei Ting Li, Taoyuan City, Taoyuan, 320020, Taiwan; and 7F-2, No. 397, Xingshan Rd., Taipei City, Taipei, 114521, Taiwan; and 5F-3, No. 1, Lane 111, Xingshan Rd., Taipei City, Taipei, 114029, Taiwan; and 5F, No. 637-1, Chongxin Rd., Sec. 5, New Taipei City, Taipei, 241017, Taiwan; and 11F, No. 88, Zhongyang East Road, Zhongyang Village, Zhongli District, Taoyuan City, Taiwan, Skardin Industrial Corporation, a.k.a., the following two aliases:</p>
+<!---->
+<p>—Chih-Chen Enterprise Co., Ltd.; and —Dejin Technology Co., Ltd</p>
+<!---->
+<p>For all items subject to the EAR. (See § 744.11 of the EAR) Presumption of denial</p>
+<!---->
+<p>91 FR [INSERT FR PAGE NUMBER], 12/22/2026.</p>
+<!---->
+<p>( printed page 84496)</p>
+<!---->
+<p>8th Floor, No. 123-1, Xingde Rd., Sanchong District, New Taipei City, 24158, Taiwan; and 16-2, Hsi 10th St., Kaohsiung Export Processing Zone, Kaohsiung City, 241458, Taiwan; and 1F, No. 35, Lane 199, Daren Street, Kunshan Village, Yongkang District, Tainan City, 710047, Taiwan; and 10F-11, No. 289, Linsen North Road, Zhongshan District, Taipei City, 104012, Taiwan Super Pendl Technology Co., Ltd., a.k.a., the following three aliases:</p>
+<!---->
+<p>—Seychelles Business Speedy Technology Co., Ltd.; —Seychelles Business Speedy Technology Co., Ltd. Taiwan Branch; and —Powerbrothers International Ltd</p>
+<!---->
+<p>For all items subject to the EAR. (See § 744.11 of the EAR) Presumption of denial</p>
+<!---->
+<p>91 FR [INSERT FR PAGE NUMBER], 12/22/2026.</p>
+<!---->
+<p>No. 17, Lane 1, Alley 556, Section 3, Taiwan Boulevard, Shang&#x27;an Village, Xitun District, Taichung City, 407111, Taiwan; and No.17, Aly 1, Ln 556, Sec 3 Taiwan Boulevard, Xitun Dis Taichung City, Taiwan; and 1F, 17, Alley 1, Lane 122-29, Tai Chung Kang Rd., Sec. 2, Taichung City, Taichung, Taiwan; and 1F, No. 17, Alley 1, Lane 556, Taiwan Blvd., Sec. 3, Shang&#x27;an Vi, Taichung City, Taichung, 407023, Taiwan; and No. 17, 1F, Lane 1, Alley 556, Section 3, Taiwan Boulevard, Shanganli, Xitun District, Taichung City, 407023, Taiwan Ubitus Taiwan Limited, a.k.a., the following one alias:</p>
+<!---->
+<p>—Ubitus Taiwan</p>
+<!---->
+<p>For all items subject to the EAR. (See § 744.11 of the EAR) Presumption of denial</p>
+<!---->
+<p>91 FR [INSERT FR PAGE NUMBER], 12/22/2026.</p>
+<!---->
+<p>Rm. 606, 6F., No. 288, Sec. 6, Civic Blvd., Xinyi Dist., Taipei, 110417, Taiwan; and 10F, No. 99, Fuxing North Road, Songshan District, Taipei City, 105037, Taiwan Wang Kai-Ping.</p>
+<!---->
+<p>8th Floor, No. 123-1, Xingde Rd., Sanchong District, New Taipei City, 241458, Taiwan; and 1F, No. 503, Beiyi Rd., Sec. 2, Yuantan Vil., New Taipei City, Taipei, 231040, Taiwan.</p>
+<!---->
+<p>For all items subject to the EAR. (See § 744.11 of the EAR) Presumption of denial</p>
+<!---->
+<p>91 FR [INSERT FR PAGE NUMBER], 12/22/2026.</p>
+<!---->
+<p>* * * * * * *</p>
+<!---->
+<p>THAILAND</p>
+<!---->
+<p>* * * * * *</p>
+<!---->
+<p>Novagate Cloud Company Limited, a.k.a., the following one alias:</p>
+<!---->
+<p>—Novagate Cloud Co. Ltd</p>
+<!---->
+<p>For all items subject to the EAR. (See § 744.11 of the EAR) Presumption of denial</p>
+<!---->
+<p>91 FR [INSERT FR PAGE NUMBER], 12/22/2026.</p>
+<!---->
+<p>123 Building V. Wann Tower, Rama 9 Road, Huai Khwang Subdistrict, Huai Khawang District, Bangkok, Thailand; and 33/4 The Nineth Tower A Building, 35th Floor, Rama 9 Road, Huai Khwang, Bangkok, Thailand</p>
+<!---->
+<p>* * * * * * *</p>
+<!---->
+<p>UNITED ARAB EMIRATES</p>
+<!---->
+<p>* * * * * *</p>
+<!---->
+<p>Arun Raj</p>
+<!---->
+<p>T1-7F-5 Office, RAKEZ Amenity Centre, Al Hamra Industrial Zone—Free Zone, P.O. Box 10055, RAK, UAE For all items subject to the EAR. (See § 744.11 of the EAR) Presumption of denial</p>
+<!---->
+<p>91 FR [INSERT FR PAGE NUMBER], 12/22/2026.</p>
+<!---->
+<p>* * * * * *</p>
+<!---->
+<p>Keerthi Prasannakumar</p>
+<!---->
+<p>T1-7F-5 Office, RAKEZ Amenity Centre, Al Hamra Industrial Zone—Free Zone, P.O. Box 10055, RAK, UAE For all items subject to the EAR. (See § 744.11 of the EAR) Presumption of denial</p>
+<!---->
+<p>91 FR [INSERT FR PAGE NUMBER], 12/22/2026.</p>
+<!---->
+<p>* * * * * *</p>
+<!---->
+<p>Phoenix Aviation FZ-LLC, a.k.a., the following one alias:</p>
+<!---->
+<p>—Phoenix Aviation</p>
+<!---->
+<p>For all items subject to the EAR. (See § 744.11 of the EAR) Presumption of denial</p>
+<!---->
+<p>91 FR [INSERT FR PAGE NUMBER], 12/22/2026.</p>
+<!---->
+<p>( printed page 84497)</p>
+<!---->
+<p>T1-7F-5 Office, RAKEZ Amenity Centre, Al Hamra Industrial Zone—Free Zone, P.O. Box 10055, RAK, UAE</p>
+<!---->
+<p>* * * * * *</p>
+<!---->
+<p>Quality Solutions, a.k.a., the following one alias:</p>
+<!---->
+<p>—Jawdat Alhelool Tr. LLC</p>
+<!---->
+<p>For all items subject to the EAR. (See § 744.11 of the EAR) Presumption of denial</p>
+<!---->
+<p>91 FR [INSERT FR PAGE NUMBER], 12/22/2026.</p>
+<!---->
+<p>Y-22 SAIF Zone, P.O. Box 120185 Sharjah, UAE; and 2nd Floor, Office C-249, Al Zahra&#x27;a Street Damas Tower (Burj-2000), Sharjah, UAE. (See alternate address under Pakistan)</p>
+<!---->
+<p>* * * * * * *</p>
+<!---->
+<p>* * * * * * *</p>
+<!---->
+<p>* * * * *</p>
+<!---->
+<p>4</p>
+<!---->
+<p>For this entity, “items subject to the EAR” includes foreign-produced items that are subject to the EAR under § 734.9(e)(2) of the EAR. See § 744.11(a)(2)(iv) for related license requirements and license review policy.</p>
+<!---->
+<p>* * * * *</p>
+<!---->
+<p>Jeffrey I. Kessler, Under Secretary for Industry and Security.</p>
+<!---->
+<p>[FR Doc. 2026-26009 Filed 12-18-26; 12:30 pm]</p>
+<!---->
+<p>BILLING CODE 3510-33-P</p></div></section>
 <h2>官方附件</h2><p><a href="https://www.govinfo.gov/content/pkg/FR-2026-12-22/pdf/2026-26009.pdf">PDF</a></p><a class="button" href="https://www.federalregister.gov/documents/2026/12/22/2026-26009/additions-and-revisions-to-the-entity-list">打开官方原文 ↗</a></article></main></body></html>
