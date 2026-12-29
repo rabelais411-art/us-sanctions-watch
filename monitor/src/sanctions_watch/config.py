@@ -22,6 +22,7 @@ DINGTALK_DEFAULTS = {
     "at_all_on_mention": True, "burst_digest_threshold": 4, "min_interval_seconds": 3.1,
     "max_retries": 2, "retry_backoff_seconds": 4.0, "ops_alerts_enabled": True,
     "ops_alerts_require_ops_webhook": False,
+    "ops_mirror_articles": False,
     "ops_alert_cooldown_hours": 24, "weekly_digest_days": 7,
     # CI 已关闭钉钉每周汇总，仅保留 CLI --weekly-digest 供手动选用。
     "weekly_heartbeat_when_empty": False,
@@ -81,7 +82,7 @@ def validate_rules(doc: dict) -> None:
         if _require(doc, f"dingtalk.{key}", str) not in choices:
             raise ValueError(f"Invalid dingtalk.{key}")
     for key in ("at_all_on_mention", "ops_alerts_enabled", "weekly_heartbeat_when_empty",
-                "mention_external_sources", "ops_alerts_require_ops_webhook"):
+                "mention_external_sources", "ops_alerts_require_ops_webhook", "ops_mirror_articles"):
         _require(doc, f"dingtalk.{key}", bool)
     quiet = _require(doc, "dingtalk.quiet_hours_bj", str)
     clock = r"(?:[01][0-9]|2[0-3]):[0-5][0-9]"

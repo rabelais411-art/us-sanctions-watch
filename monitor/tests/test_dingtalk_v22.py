@@ -71,10 +71,13 @@ def test_config_defaults_and_required_keys(settings):
     assert DINGTALK_DEFAULTS["weekly_heartbeat_when_empty"] is False
     assert DINGTALK_DEFAULTS["ops_alerts_enabled"] is True
     assert DINGTALK_DEFAULTS["ops_alerts_require_ops_webhook"] is False
+    assert DINGTALK_DEFAULTS["ops_mirror_articles"] is False
     assert doc["dingtalk"]["ops_alerts_enabled"] is True
     assert doc["dingtalk"]["ops_alerts_require_ops_webhook"] is True
     assert doc["dingtalk"]["quiet_hours_bj"] == "23:00-08:00"
-    assert {**doc.pop("dingtalk"), "quiet_hours_bj": "", "ops_alerts_require_ops_webhook": False} == DINGTALK_DEFAULTS
+    assert doc["dingtalk"]["ops_mirror_articles"] is True
+    assert {**doc.pop("dingtalk"), "quiet_hours_bj": "", "ops_alerts_require_ops_webhook": False,
+            "ops_mirror_articles": False} == DINGTALK_DEFAULTS
     validate_rules(doc)
     assert doc["dingtalk"] == DINGTALK_DEFAULTS and doc["dingtalk"] is not DINGTALK_DEFAULTS
     for field in DINGTALK_DEFAULTS:
@@ -92,6 +95,7 @@ def test_config_defaults_and_required_keys(settings):
     ("card_mode", "short"), ("message_type", "actionCard"), ("mention_policy", "some"),
     ("at_all_on_mention", 1), ("ops_alerts_enabled", "yes"), ("weekly_heartbeat_when_empty", 0),
     ("ops_alerts_require_ops_webhook", 1),
+    ("ops_mirror_articles", "true"),
     ("burst_digest_threshold", False), ("burst_digest_threshold", -1), ("max_retries", 2.0),
     ("ops_alert_cooldown_hours", 0), ("weekly_digest_days", True), ("weekly_digest_days", 0),
     ("min_interval_seconds", -0.1), ("min_interval_seconds", True), ("min_interval_seconds", float("inf")),

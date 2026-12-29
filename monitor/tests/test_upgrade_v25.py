@@ -67,8 +67,9 @@ def test_agency_and_default_source_contract(settings):
     assert settings.rules["dingtalk"]["quiet_hours_bj"] == "23:00-08:00"
     assert settings.rules["dingtalk"]["ops_alerts_enabled"] is True
     assert settings.rules["dingtalk"]["ops_alerts_require_ops_webhook"] is True
+    assert settings.rules["dingtalk"]["ops_mirror_articles"] is True
     assert {**settings.rules["dingtalk"], "quiet_hours_bj": "",
-            "ops_alerts_require_ops_webhook": False} == DINGTALK_DEFAULTS
+            "ops_alerts_require_ops_webhook": False, "ops_mirror_articles": False} == DINGTALK_DEFAULTS
     assert (DINGTALK_DEFAULTS["quiet_hours_bj"] == ""
             and DINGTALK_DEFAULTS["ops_alerts_enabled"] is True
             and DINGTALK_DEFAULTS["inline_translation_max_chars"] == 650)
@@ -79,6 +80,7 @@ def test_installed_monitor_resolves_checkout_rules(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "DEFAULT_RULES_PATH", tmp_path / "absent.yaml")
     assert load_config(environ={}).rules["dingtalk"] == {
         **DINGTALK_DEFAULTS, "quiet_hours_bj": "23:00-08:00", "ops_alerts_require_ops_webhook": True,
+        "ops_mirror_articles": True,
     }
 
 

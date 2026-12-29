@@ -273,3 +273,11 @@ class DingTalkNotifier(WebhookNotifier):
                 use_action_card=self.config["message_type"] == "smart", at_mobiles=(), at_all=False)
             results.append(([article.id], self._send_card(payload, url=self.ops_url, secret=self.ops_secret)))
         return results
+
+
+class OpsDingTalkNotifier(DingTalkNotifier):
+    channel = "dingtalk_ops"
+
+    def __init__(self, **kwargs):
+        kwargs["env_prefix"] = "DINGTALK_OPS_WEBHOOK_"
+        super().__init__(**kwargs)

@@ -18,7 +18,7 @@ import yaml
 from sanctions_watch import cli, pipeline
 from sanctions_watch.config import load_config
 from sanctions_watch.models import Article
-from sanctions_watch.notifiers import DingTalkNotifier
+from sanctions_watch.notifiers import DingTalkNotifier, OpsDingTalkNotifier, build_notifiers
 from sanctions_watch.notifiers.dingtalk_cards import _LIMIT, _size, build_ops_test_payload
 from sanctions_watch.publisher import FeedBuilder, SourceHealthStore, StateStore
 from sanctions_watch.publisher.state_store import OpsAlert
@@ -60,11 +60,12 @@ def requests(monkeypatch):
     return sent
 
 
-def check_signed(url, secret=KEY):
+def check_signed(url, secret=KEY, host="ops.test"):
     parts = urlsplit(url)
-    assert parts.hostname == "ops.test"
+    assert parts.hostname == host
     query = parse_qs(parts.query)
-    assert query["access_token"] == ["demo"]
+    if host == "ops.test":
+        assert query["access_token"] == ["demo"]
     stamp, = query["timestamp"]
     digest = hmac.digest(secret.encode(), f"{stamp}\n{secret}".encode(), "sha256")
     assert query["sign"] == [base64.b64encode(digest).decode()]
@@ -101,7 +102,8 @@ def test_missing_ops_only_allows_explicit_alert_fallback(require, requests):
         assert bot.ops_target == (MAIN, "dummy-main")
 
 
-def test_ops_only_across_jobs(settings, requests, monkeypatch, tmp_path):
+def test_alerts_without_article_mirror(settings, requests, monkeypatch, tmp_path):
+    settings.rules["dingtalk"]["ops_mirror_articles"] = False
     settings.rules["general"]["source_failure_alert_threshold"] = 1
     bot = DingTalkNotifier(environ={URL_VAR: OPS, KEY_VAR: KEY}, dingtalk_config=settings.rules["dingtalk"])
     assert bot.ops_enabled and not bot.enabled
@@ -125,6 +127,93 @@ def test_ops_only_across_jobs(settings, requests, monkeypatch, tmp_path):
     assert len(requests) == 2 and "恢复" in str(requests[-1][1])
     assert not StateStore(opts["state_dir"]).seen_ids[item.id]["pushed_channels"]
     assert not SourceHealthStore(opts["state_dir"]).failures
+
+
+def test_mirror_selection(settings):
+    def channels(main, ops):
+        env = {"DINGTALK_WEBHOOK_URL": main, URL_VAR: ops}
+        return [n.channel for n in build_notifiers(settings, environ=env) if n.enabled]
+
+    assert channels(MAIN, MAIN) == ["dingtalk"]
+    assert channels(MAIN, "") == ["dingtalk"]
+    assert channels("configured", "configured-ops") == ["dingtalk", "dingtalk_ops"]
+    assert channels("configured", "configured") == ["dingtalk", "dingtalk_ops"]
+    assert channels("", OPS) == ["dingtalk_ops"]
+    settings.rules["dingtalk"]["ops_mirror_articles"] = False
+    assert channels(MAIN, OPS) == ["dingtalk"]
+    assert channels("", OPS) == []
+
+
+def mirror_run(settings, tmp_path, monkeypatch, articles, env=BOTH, errors=None):
+    def collect(*args, errors_out, **kwargs):
+        errors_out.update(errors or {})
+        return articles
+
+    monkeypatch.setattr(pipeline, "collect_all", collect)
+    opts = dict(state_dir=tmp_path / "data", feed_dir=tmp_path / "feed", now=NOW,
+                sources=["ofac_recent", "federal_register"], base_web_url=BASE)
+    bots = build_notifiers(settings, environ=env, base_web_url=BASE)
+    assert isinstance(bots[-1], OpsDingTalkNotifier)
+    assert pipeline._dingtalk_notifier(bots) is bots[-2]
+    result = pipeline.run_pipeline(settings, **opts, notifiers=bots, no_notify=True)
+    assert result.pending_notifications and len(result.hits) == len(articles)
+    return dict(**opts, notifiers=build_notifiers(settings, environ=env, base_web_url=BASE))
+
+
+@pytest.mark.parametrize("env,expected", [(BOTH, ["dingtalk", "dingtalk_ops"]),
+                                          ({URL_VAR: OPS, KEY_VAR: KEY}, ["dingtalk_ops"])])
+def test_mirror_receipts(settings, requests, monkeypatch, tmp_path, env, expected):
+    item = article(0)
+    opts = mirror_run(settings, tmp_path, monkeypatch, [item], env)
+    assert not requests
+    sent = pipeline.notify_pending(settings, **opts)
+    assert not sent.pending_notifications and sent.attempted == 1
+    assert [o.channel for o in sent.outcomes if o.sent] == expected
+    assert len(requests) == len(expected)
+    check_signed(requests[-1][0])
+    if len(expected) == 2:
+        check_signed(requests[0][0], "dummy-main", "primary.test")
+        assert requests[0][1] == requests[1][1]
+    assert StateStore(opts["state_dir"]).seen_ids[item.id]["pushed_channels"] == expected
+    assert not pipeline.notify_pending(settings, **opts).attempted
+    assert len(requests) == len(expected)
+
+
+@pytest.mark.parametrize("failed,success", [("dingtalk_ops", "dingtalk"), ("dingtalk", "dingtalk_ops")])
+def test_mirror_independent_retry(settings, requests, monkeypatch, tmp_path, failed, success):
+    item = article(0)
+    opts = mirror_run(settings, tmp_path, monkeypatch, [item])
+    target = next(n for n in opts["notifiers"] if n.channel == failed)
+    with monkeypatch.context() as patch:
+        patch.setattr(target, "_post_payload", Mock(side_effect=httpx.ReadTimeout("offline")))
+        sent = pipeline.notify_pending(settings, **opts)
+    assert sent.pending_notifications and [o.channel for o in sent.outcomes if o.failed] == [failed]
+    assert StateStore(opts["state_dir"]).seen_ids[item.id]["pushed_channels"] == [success]
+    retry = pipeline.notify_pending(settings, **opts)
+    assert not retry.pending_notifications and [o.channel for o in retry.outcomes] == [failed]
+    assert len(requests) == 2
+    assert StateStore(opts["state_dir"]).seen_ids[item.id]["pushed_channels"] == [success, failed]
+
+
+def test_mirror_burst_and_single_ops_delivery(settings, requests, monkeypatch, tmp_path):
+    settings.rules["general"]["source_failure_alert_threshold"] = 1
+    items = [Article("ofac_recent", f"Sanctions update {i}", f"https://example.gov/news/{i}",
+                     NOW - timedelta(minutes=i), "Original", fetched_at=NOW)
+             for i in range(settings.rules["dingtalk"]["burst_digest_threshold"])]
+    opts = mirror_run(settings, tmp_path, monkeypatch, items, errors={"federal_register": "Timeout"})
+    result = pipeline.notify_pending(settings, **opts)
+    assert result.ops_alerts_sent == 1 and len(requests) == 3
+    assert requests[0][1] == requests[1][1] and "合集" in requests[1][1]["actionCard"]["title"]
+    assert "系统巡检告警" in requests[2][1]["actionCard"]["title"]
+    check_signed(requests[0][0], "dummy-main", "primary.test")
+    for url, _ in requests[1:]:
+        check_signed(url)
+    records = StateStore(opts["state_dir"]).seen_ids
+    assert all(records[a.id]["pushed_channels"] == ["dingtalk", "dingtalk_ops"] for a in items)
+    outcomes = pipeline.run_ops_test(settings, notifiers=opts["notifiers"], state_dir=opts["state_dir"],
+                                    feed_dir=opts["feed_dir"], now=NOW)
+    assert len(outcomes) == 1 and len(requests) == 4
+    check_signed(requests[-1][0])
 
 
 def test_self_test_budget_and_status():
@@ -210,7 +299,7 @@ def test_workflow_and_failure_card(monkeypatch, capsys):
     jobs = doc["jobs"]
     assert "inputs.ops_test != true" in jobs["monitor"]["if"]
     collect = next(step for step in jobs["monitor"]["steps"] if step.get("id") == "collect")
-    assert "configured" in collect["env"][URL_VAR] and KEY_VAR not in collect["env"]
+    assert "configured-ops" in collect["env"][URL_VAR] and KEY_VAR not in collect["env"]
     test = jobs["ops_test"]
     assert "workflow_dispatch" in test["if"] and "inputs.ops_test == true" in test["if"]
     assert set(test["permissions"].values()) == {"read"}

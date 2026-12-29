@@ -97,10 +97,14 @@ def _restore_bill_history(store: StateStore, feed: FeedBuilder) -> None:
             logger.warning("旧法案归档读取失败，保留原有去重记录")
 
 
-def _dingtalk_notifier(notifiers) -> DingTalkNotifier | None:
+def _is_dingtalk(notifier) -> bool:
     # Mock(spec=DingTalkNotifier) spoofs __class__, so also check the concrete type.
-    return next((n for n in notifiers if isinstance(n, DingTalkNotifier)
-                 and issubclass(type(n), DingTalkNotifier)), None)
+    return isinstance(notifier, DingTalkNotifier) and issubclass(type(notifier), DingTalkNotifier)
+
+
+def _dingtalk_notifier(notifiers) -> DingTalkNotifier | None:
+    # Alerts and self-tests share one operations target, regardless of article mirrors.
+    return next((n for n in notifiers if _is_dingtalk(n)), None)
 
 
 def _send_pending(
@@ -109,9 +113,8 @@ def _send_pending(
     health: SourceHealthStore, *, no_notify: bool = False, ding_ops: DingTalkNotifier | None = None,
 ) -> None:
     min_congress = settings.rules["sources"]["congress"]["min_congress"]
-    ding = _dingtalk_notifier([active.get("dingtalk")])
     if ding_ops is None:
-        ding_ops = ding
+        ding_ops = _dingtalk_notifier(active.values())
     alerts = health.pending_alerts(sources=selected) if ding_ops and ding_ops.ops_enabled else []
     fresh = {a.id: a for a in result.hits}
     queue = []
@@ -143,13 +146,13 @@ def _send_pending(
                 store.mark_pushed(key, channel)
             store.save(now=now)
 
-    ding_items = []
+    ding_items: dict[str, list[Article]] = {k: [] for k, n in active.items() if _is_dingtalk(n)}
     result.deferred = max(0, len(queue) - limit)
     for article, missing in queue[:limit]:
         result.attempted += 1
         for channel in missing:
-            if ding is not None and channel == "dingtalk":
-                ding_items.append(article)
+            if channel in ding_items:
+                ding_items[channel].append(article)
                 continue
             try:
                 outcome = active[channel].send(article)
@@ -157,13 +160,15 @@ def _send_pending(
                 # A transport error must neither leak a webhook URL nor stop other channels.
                 outcome = NotificationOutcome(channel, failed=1, errors=[type(exc).__name__])
             receipt(channel, [article.id], outcome)
-    if ding_items:
+    for channel, items in ding_items.items():
+        if not items:
+            continue
         try:
-            deliveries = ding.send_batch(ding_items)
+            deliveries = active[channel].send_batch(items)
         except Exception as exc:
-            deliveries = [([], NotificationOutcome("dingtalk", failed=1, errors=[type(exc).__name__]))]
+            deliveries = [([], NotificationOutcome(channel, failed=1, errors=[type(exc).__name__]))]
         for ids, outcome in deliveries:
-            receipt("dingtalk", ids, outcome)
+            receipt(channel, ids, outcome)
     if alerts:
         try:
             fr = health.failures.get("federal_register", {})

@@ -70,7 +70,7 @@ jobs:
           SMTP_PASS: ${{ secrets.SMTP_PASS != '' && 'configured' || '' }}
           FEISHU_WEBHOOK_URL: ${{ secrets.FEISHU_WEBHOOK_URL != '' && 'configured' || '' }}
           DINGTALK_WEBHOOK_URL: ${{ secrets.DINGTALK_WEBHOOK_URL != '' && 'configured' || '' }}
-          DINGTALK_OPS_WEBHOOK_URL: ${{ secrets.DINGTALK_OPS_WEBHOOK_URL != '' && 'configured' || '' }}
+          DINGTALK_OPS_WEBHOOK_URL: ${{ secrets.DINGTALK_OPS_WEBHOOK_URL != '' && 'configured-ops' || '' }}
           CONGRESS_API_KEY: ${{ secrets.CONGRESS_API_KEY }}
           NYT_API_KEY: ${{ secrets.NYT_API_KEY }}
           LLM_API_BASE: ${{ secrets.LLM_API_BASE }}

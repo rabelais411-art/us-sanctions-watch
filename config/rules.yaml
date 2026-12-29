@@ -382,6 +382,8 @@ dingtalk:
   ops_alerts_enabled: true
   # 巡检异常和恢复仅经独立运维群 DINGTALK_OPS_WEBHOOK_URL 推送，未配置时绝不回落至正式共享群。
   ops_alerts_require_ops_webhook: true
+  # 正式钉钉群的文章同步镜像至独立测试/运维群，dingtalk_ops 独立记录回执，两群互不阻塞。
+  ops_mirror_articles: true
   ops_alert_cooldown_hours: 24
   # CI 已关闭钉钉每周汇总，仅保留 CLI --weekly-digest 供手动选用。
   weekly_digest_days: 7
