@@ -1,1 +1,6 @@
-{}
+{
+  "doj_news": {
+    "consecutive_failures": 1,
+    "last_error": "HTTPStatusError"
+  }
+}
