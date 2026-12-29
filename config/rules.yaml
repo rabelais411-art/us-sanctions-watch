@@ -255,7 +255,8 @@ sources:
     rss_url: "https://www.defense.gov/DesktopModules/ArticleCS/RSS.ashx?ContentType=9&Site=945&max=25"
     max_items_per_run: 25
   bis_news:
-    enabled: true
+    # bis.gov 源站长期挂起超时，暂停官网直连；商务部 BIS 规则与提前公示由联邦公报完整兜底
+    enabled: false
     first_timeout_seconds: 8.0
     fallback_timeout_seconds: 10.0
     max_items_per_run: 30
@@ -378,8 +379,8 @@ dingtalk:
   # 钉钉限流或瞬时网络错误重试参数
   max_retries: 2
   retry_backoff_seconds: 4.0
-  # 系统自检告警（信源连续失败/恢复、LLM鉴权或连续失败/恢复）开关与冷却小时数
-  ops_alerts_enabled: true
+  # 系统自检告警（4人共享群默认关闭技术运维告警，仅推送制裁情报；程序内置缺省仍为 true）
+  ops_alerts_enabled: false
   ops_alert_cooldown_hours: 24
   # CI 已关闭钉钉每周汇总，仅保留 CLI --weekly-digest 供手动选用。
   weekly_digest_days: 7

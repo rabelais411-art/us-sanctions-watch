@@ -12,7 +12,7 @@
 | FINCEN | 财政部 FinCEN | 提示、执法公告、新闻和联邦公报。排除纯本土身份、支票、医疗和养老欺诈等例行报告。检索时忽略文末机构使命介绍，归档保留原文。 |
 | STATE | 美国国务院 | 新闻通稿 RSS 与联邦公报，关注 ITAR、DDTC、CAATSA、军品出口和防扩散措施。 |
 | DOD | 美国国防部 | 国防部 RSS、详情、Section 1260H 随附 PDF 和联邦公报，跟踪涉军企业与供应链禁令。 |
-| COMMERCE | 商务部 / BIS | BIS 结构化新闻和联邦公报，覆盖出口管制、实体清单、ICTS 与执法。默认排除普通反倾销和反补贴复审。 |
+| COMMERCE | 商务部 / BIS | 联邦公报（`industry-and-security-bureau` 与 `commerce-department` 正式稿及提前公示）与可选 BIS 结构化新闻（`bis.gov` 源站挂起期间默认 `enabled: false`），覆盖出口管制、实体清单、ICTS 与执法，默认排除普通反倾销和反补贴复审。 |
 | DOJ | 美国司法部 / NSD | [国家安全司新闻](https://www.justice.gov/nsd/nsd-news)、司法部新闻 RSS 与联邦公报。关注 IEEPA、ECRA、AECA、ITAR、芯片与军品走私、制裁规避和没收、E.O. 14117 数据规则。 |
 | DHS | 国土安全部 / UFLPA | 国土部与海关公报中的 UFLPA 实体清单、强迫劳动执法工作组和暂扣令等措施。 |
 | FCC | 联邦通信委员会 | 仅通过联邦公报收录 Covered List、《安全可信通信网络法》及涉国家安全或涉华的 Section 214 撤销与禁令。 |
@@ -48,7 +48,7 @@
 
 默认策略 `direct_china_and_major_law` 对直接涉华、呈送总统和签署生效的法案触发强提醒。仅在 D:5 等国家组中附带提及中国的官方条目标为 `🔴【涉华】【附带提及】`，默认静默入群。开源调查与外媒默认也不触发提醒。其他策略可选 `china_and_major_law`、`china_only`、`all` 或 `none`。
 
-`config/rules.yaml` 当前已启用 `quiet_hours_bj: "23:00-08:00"`（北京时间 23:00 至次日 08:00 不触发 @，改以静默 `ActionCard` 入群；置空 `""` 可关闭，程序内置缺省回退仍为空）。通知标题带机构短名，移除清单和提前公示另有标识。紧凑卡默认展示不超过 `inline_translation_max_chars`（650 字符）的完整译文，设为 0 可关闭。无中文导读时优先摘录涉华原文证据。
+`config/rules.yaml` 当前已启用 `quiet_hours_bj: "23:00-08:00"`（北京时间 23:00 至次日 08:00 不触发 @，改以静默 `ActionCard` 入群；置空 `""` 可关闭），并将 `ops_alerts_enabled` 设为 `false`（共享群内仅推送制裁与立法情报，不发送技术巡检告警，健康状态仍记入 `data/health.json`；程序内置缺省回退仍为 `true`）。通知标题带机构短名，移除清单和提前公示另有标识。紧凑卡默认展示不超过 `inline_translation_max_chars`（650 字符）的完整译文，设为 0 可关闭。无中文导读时优先摘录涉华原文证据。
 
 ## GitHub Secrets 配置说明
 

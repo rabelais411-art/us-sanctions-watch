@@ -69,9 +69,10 @@ def body(payload):
 def test_config_defaults_and_required_keys(settings):
     doc = settings.rules
     assert DINGTALK_DEFAULTS["weekly_heartbeat_when_empty"] is False
-    assert doc["dingtalk"]["ops_alerts_enabled"] is True
+    assert DINGTALK_DEFAULTS["ops_alerts_enabled"] is True
+    assert doc["dingtalk"]["ops_alerts_enabled"] is False
     assert doc["dingtalk"]["quiet_hours_bj"] == "23:00-08:00"
-    assert {**doc.pop("dingtalk"), "quiet_hours_bj": ""} == DINGTALK_DEFAULTS
+    assert {**doc.pop("dingtalk"), "quiet_hours_bj": "", "ops_alerts_enabled": True} == DINGTALK_DEFAULTS
     validate_rules(doc)
     assert doc["dingtalk"] == DINGTALK_DEFAULTS and doc["dingtalk"] is not DINGTALK_DEFAULTS
     for field in DINGTALK_DEFAULTS:
@@ -300,6 +301,8 @@ def test_review_diagnostics_are_per_candidate_and_thread_safe(settings, code):
 
 def test_noop_and_two_phase_outage_retry_cooldown_recovery(settings, monkeypatch, tmp_path):
     settings.rules["general"]["source_failure_alert_threshold"] = 2
+    settings.rules["sources"]["bis_news"]["enabled"] = True
+    settings.rules["dingtalk"]["ops_alerts_enabled"] = True
     errors, sent = {}, []
     def collect(*args, errors_out, **kwargs):
         errors_out.update(errors)
@@ -339,6 +342,7 @@ def test_noop_and_two_phase_outage_retry_cooldown_recovery(settings, monkeypatch
 def test_llm_health_across_jobs_and_no_candidate_run(settings, monkeypatch, tmp_path, hard):
     settings.llm_api_key, settings.llm_api_base, settings.llm_model = "private", "https://private.test", "demo"
     settings.rules["llm_review"]["max_retries"] = 0
+    settings.rules["dingtalk"]["ops_alerts_enabled"] = True
     rows, sent = [], []
     monkeypatch.setattr(pipeline, "collect_all", lambda *a, **kw: rows)
     def request(self, client, a, result):
