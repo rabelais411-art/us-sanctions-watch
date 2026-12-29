@@ -2,6 +2,6 @@
   "bis_news": {
     "consecutive_failures": 6,
     "last_error": "Timeout",
-    "pending_alert": "source_down"
+    "last_alerted_at": "2026-12-29T13:50:05Z"
   }
 }
