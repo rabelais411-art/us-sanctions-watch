@@ -65,8 +65,10 @@ def test_agency_and_default_source_contract(settings):
     assert AGENCY_LABELS["FCC"] == "联邦通信委员会"
     assert "failure_alert_threshold" not in sources["bis_news"]
     assert settings.rules["dingtalk"]["quiet_hours_bj"] == "23:00-08:00"
-    assert settings.rules["dingtalk"]["ops_alerts_enabled"] is False
-    assert {**settings.rules["dingtalk"], "quiet_hours_bj": "", "ops_alerts_enabled": True} == DINGTALK_DEFAULTS
+    assert settings.rules["dingtalk"]["ops_alerts_enabled"] is True
+    assert settings.rules["dingtalk"]["ops_alerts_require_ops_webhook"] is True
+    assert {**settings.rules["dingtalk"], "quiet_hours_bj": "",
+            "ops_alerts_require_ops_webhook": False} == DINGTALK_DEFAULTS
     assert (DINGTALK_DEFAULTS["quiet_hours_bj"] == ""
             and DINGTALK_DEFAULTS["ops_alerts_enabled"] is True
             and DINGTALK_DEFAULTS["inline_translation_max_chars"] == 650)
@@ -76,7 +78,7 @@ def test_installed_monitor_resolves_checkout_rules(tmp_path, monkeypatch):
     monkeypatch.chdir(config.DEFAULT_RULES_PATH.parents[1])
     monkeypatch.setattr(config, "DEFAULT_RULES_PATH", tmp_path / "absent.yaml")
     assert load_config(environ={}).rules["dingtalk"] == {
-        **DINGTALK_DEFAULTS, "quiet_hours_bj": "23:00-08:00", "ops_alerts_enabled": False,
+        **DINGTALK_DEFAULTS, "quiet_hours_bj": "23:00-08:00", "ops_alerts_require_ops_webhook": True,
     }
 
 
@@ -120,10 +122,10 @@ def test_source_threshold_and_fallback_health_across_ci_jobs(settings, tmp_path,
     settings.rules["sources"]["bis_news"]["failure_alert_threshold"] = 1
     settings.rules["dingtalk"]["ops_alerts_enabled"] = True
     monkeypatch.setattr(pipeline, "collect_all", fail)
-    bot = DingTalkNotifier(environ={}, dingtalk_config={})
-    bot.enabled = True
+    bot = DingTalkNotifier(environ={"DINGTALK_OPS_WEBHOOK_URL": "dummy"},
+                           dingtalk_config=settings.rules["dingtalk"])
     sent = []
-    monkeypatch.setattr(bot, "_post_payload", sent.append)
+    monkeypatch.setattr(bot, "_post_payload", lambda payload, **kwargs: sent.append(payload))
     opts = dict(**_run_paths(tmp_path), sources=["bis_news", "federal_register"], notifiers=[bot])
     assert pipeline.run_pipeline(settings, no_notify=True, **opts).pending_notifications
     assert not sent

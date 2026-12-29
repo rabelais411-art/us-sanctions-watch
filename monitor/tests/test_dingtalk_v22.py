@@ -70,9 +70,11 @@ def test_config_defaults_and_required_keys(settings):
     doc = settings.rules
     assert DINGTALK_DEFAULTS["weekly_heartbeat_when_empty"] is False
     assert DINGTALK_DEFAULTS["ops_alerts_enabled"] is True
-    assert doc["dingtalk"]["ops_alerts_enabled"] is False
+    assert DINGTALK_DEFAULTS["ops_alerts_require_ops_webhook"] is False
+    assert doc["dingtalk"]["ops_alerts_enabled"] is True
+    assert doc["dingtalk"]["ops_alerts_require_ops_webhook"] is True
     assert doc["dingtalk"]["quiet_hours_bj"] == "23:00-08:00"
-    assert {**doc.pop("dingtalk"), "quiet_hours_bj": "", "ops_alerts_enabled": True} == DINGTALK_DEFAULTS
+    assert {**doc.pop("dingtalk"), "quiet_hours_bj": "", "ops_alerts_require_ops_webhook": False} == DINGTALK_DEFAULTS
     validate_rules(doc)
     assert doc["dingtalk"] == DINGTALK_DEFAULTS and doc["dingtalk"] is not DINGTALK_DEFAULTS
     for field in DINGTALK_DEFAULTS:
@@ -89,6 +91,7 @@ def test_config_defaults_and_required_keys(settings):
 @pytest.mark.parametrize("key,value", [
     ("card_mode", "short"), ("message_type", "actionCard"), ("mention_policy", "some"),
     ("at_all_on_mention", 1), ("ops_alerts_enabled", "yes"), ("weekly_heartbeat_when_empty", 0),
+    ("ops_alerts_require_ops_webhook", 1),
     ("burst_digest_threshold", False), ("burst_digest_threshold", -1), ("max_retries", 2.0),
     ("ops_alert_cooldown_hours", 0), ("weekly_digest_days", True), ("weekly_digest_days", 0),
     ("min_interval_seconds", -0.1), ("min_interval_seconds", True), ("min_interval_seconds", float("inf")),
@@ -334,6 +337,7 @@ def test_noop_and_two_phase_outage_retry_cooldown_recovery(settings, monkeypatch
     assert not poll() and not dispatch().pending_notifications
     assert snapshot == {p: p.stat().st_mtime_ns for p in tmp_path.rglob("*")}
     settings.rules["dingtalk"]["ops_alerts_enabled"] = False
+    opts["notifiers"][0].config["ops_alerts_enabled"] = False
     errors["bis_news"] = "ReadTimeout"
     assert not poll() and not poll() and not dispatch().ops_alerts_sent
 

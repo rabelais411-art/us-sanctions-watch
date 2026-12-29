@@ -19,7 +19,7 @@ from .base import (NotificationOutcome, WebhookNotifier, WebhookRejected, articl
                    is_incidental_china, tracks)
 from .dingtalk_cards import (_LIMIT, _markdown, _shorten, _size, build_article_payload,
                              build_burst_digest_payload, build_ops_alert_payload,
-                             build_weekly_digest_payload)
+                             build_ops_test_payload, build_weekly_digest_payload)
 
 
 _TRANSLATION_LABEL = "**中文译文**\n\n"
@@ -96,8 +96,8 @@ class DingTalkNotifier(WebhookNotifier):
     status_keys = ("errcode",)
 
     def __init__(self, *, environ=None, base_web_url=None, client=None, dingtalk_config=None,
-                 clock=time.monotonic, sleep=time.sleep, settings=None):
-        super().__init__(environ=environ, base_web_url=base_web_url, client=client)
+                 clock=time.monotonic, sleep=time.sleep, settings=None, env_prefix: str | None = None):
+        super().__init__(environ=environ, base_web_url=base_web_url, client=client, env_prefix=env_prefix)
         self.settings = settings
         self.legacy = dingtalk_config is None
         self.config = {**DINGTALK_DEFAULTS, **(dingtalk_config or {})}
@@ -105,6 +105,11 @@ class DingTalkNotifier(WebhookNotifier):
         self._lock = Lock()
         self._last_request = None
         env = os.environ if environ is None else environ
+        if env_prefix is None:
+            self.ops_url = env.get("DINGTALK_OPS_WEBHOOK_URL", "").strip()
+            self.ops_secret = env.get("DINGTALK_OPS_WEBHOOK_SECRET", "").strip()
+        else:
+            self.ops_url, self.ops_secret = self.url, self.secret
         self.at_mobiles = list(dict.fromkeys(
             phone.strip() for phone in env.get("DINGTALK_AT_MOBILES", "").split(",")
             if re.fullmatch(r"\+?[0-9]+", phone.strip())))
@@ -131,13 +136,27 @@ class DingTalkNotifier(WebhookNotifier):
         return dict(use_action_card=self.config["message_type"] == "smart" and not mention,
                     at_mobiles=self.at_mobiles if mention else (), at_all=mention and self.at_all)
 
-    def _signed_url(self) -> str:
-        if not self.secret:
-            return self.url
+    @property
+    def ops_target(self) -> tuple[str, str]:
+        if self.ops_url:
+            return self.ops_url, self.ops_secret
+        if not self.config["ops_alerts_require_ops_webhook"] and self.url:
+            return self.url, self.secret
+        return "", ""
+
+    @property
+    def ops_enabled(self) -> bool:
+        return bool(self.config["ops_alerts_enabled"] and self.ops_target[0])
+
+    def _signed_url(self, url: str | None = None, secret: str | None = None) -> str:
+        if url is None:
+            url, secret = self.url, self.secret
+        if not secret:
+            return url
         stamp = str(int(time.time() * 1000))
-        message = f"{stamp}\n{self.secret}".encode("utf-8")
-        sign = base64.b64encode(hmac.digest(self.secret.encode("utf-8"), message, "sha256"))
-        parts = urlsplit(self.url)
+        message = f"{stamp}\n{secret}".encode("utf-8")
+        sign = base64.b64encode(hmac.digest(secret.encode("utf-8"), message, "sha256"))
+        parts = urlsplit(url)
         params = [(k, v) for k, v in parse_qsl(parts.query, keep_blank_values=True)
                   if k not in {"timestamp", "sign"}]
         params.extend([("timestamp", stamp), ("sign", sign.decode("ascii"))])
@@ -156,9 +175,9 @@ class DingTalkNotifier(WebhookNotifier):
                                             settings=self.settings, **self._options(article))
         self._post_payload(payload)
 
-    def _post_payload(self, payload: dict) -> None:
+    def _post_payload(self, payload: dict, *, url: str | None = None, secret: str | None = None) -> None:
         if self.legacy:
-            self._post(self._signed_url(), payload)
+            self._post(self._signed_url(url, secret), payload)
             return
         post = self.client.post if self.client is not None else httpx.post
         retries = self.config["max_retries"]
@@ -170,7 +189,7 @@ class DingTalkNotifier(WebhookNotifier):
                         if wait > 0:
                             self.sleep(wait)
                     self._last_request = self.clock()
-                    response = post(self._signed_url(), json=payload, timeout=20, follow_redirects=False)
+                    response = post(self._signed_url(url, secret), json=payload, timeout=20, follow_redirects=False)
                 response.raise_for_status()
             except httpx.HTTPStatusError as exc:
                 if attempt == retries or exc.response.status_code not in {429, 500, 502, 503, 504}:
@@ -191,11 +210,13 @@ class DingTalkNotifier(WebhookNotifier):
                     raise WebhookRejected
             self.sleep(self.config["retry_backoff_seconds"] * 2 ** attempt)
 
-    def _send_card(self, payload: dict | None) -> NotificationOutcome:
-        if not self.enabled or payload is None:
+    def _send_card(self, payload: dict | None, *, url: str | None = None,
+                   secret: str | None = None) -> NotificationOutcome:
+        enabled = self.enabled if url is None else bool(url)
+        if not enabled or payload is None:
             return NotificationOutcome(self.channel)
         try:
-            self._post_payload(payload)
+            self._post_payload(payload, url=url, secret=secret)
         except Exception as exc:
             code = (f"HTTP {exc.response.status_code}" if isinstance(exc, httpx.HTTPStatusError)
                     else type(exc).__name__)
@@ -226,8 +247,29 @@ class DingTalkNotifier(WebhookNotifier):
             use_action_card=self.config["message_type"] == "smart"))
 
     def send_ops_alerts(self, alerts, *, federal_register_down=False) -> NotificationOutcome:
-        if not alerts or not self.config["ops_alerts_enabled"]:
+        if not alerts or not self.ops_enabled:
             return NotificationOutcome(self.channel)
+        url, secret = self.ops_target
         return self._send_card(build_ops_alert_payload(
             alerts, self.base_web_url, use_action_card=self.config["message_type"] == "smart",
-            federal_register_down=federal_register_down))
+            federal_register_down=federal_register_down), url=url, secret=secret)
+
+    def send_ops_test(self, *, health_failures=None, archive_count=0, now=None) -> NotificationOutcome:
+        if not self.ops_url:
+            return NotificationOutcome(self.channel)
+        payload = build_ops_test_payload(
+            self.base_web_url, health_failures=health_failures, archive_count=archive_count, now=now,
+            use_action_card=self.config["message_type"] == "smart")
+        return self._send_card(payload, url=self.ops_url, secret=self.ops_secret)
+
+    def send_ops_preview(self, articles) -> list[tuple[list[str], NotificationOutcome]]:
+        if not self.ops_url:
+            return []
+        results = []
+        for article in articles:
+            payload = build_article_payload(
+                article, self.base_web_url, card_mode=self.config["card_mode"], settings=self.settings,
+                inline_translation_max_chars=self.config["inline_translation_max_chars"],
+                use_action_card=self.config["message_type"] == "smart", at_mobiles=(), at_all=False)
+            results.append(([article.id], self._send_card(payload, url=self.ops_url, secret=self.ops_secret)))
+        return results

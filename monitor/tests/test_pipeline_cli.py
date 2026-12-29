@@ -528,11 +528,11 @@ def test_ci_triggers_notifier_env_and_artifacts():
     monitor = yaml.safe_load(workflow)
     assert monitor["on"]["schedule"] == [{"cron": "23 */2 * * *"}]
     inputs = monitor["on"]["workflow_dispatch"]["inputs"]
-    assert set(inputs) == {"since_days", "no_notify", "repair_feed", "force_publish"}
+    assert set(inputs) == {"since_days", "no_notify", "repair_feed", "force_publish", "ops_test", "ops_preview_count"}
     assert inputs["force_publish"]["type"] == "boolean" and inputs["force_publish"]["default"] is False
     assert monitor["concurrency"]["cancel-in-progress"] is False
     jobs = monitor["jobs"]
-    assert set(jobs) == {"monitor", "deploy", "notify"}
+    assert set(jobs) == {"monitor", "deploy", "notify", "ops_test", "ops_alert_on_failure"}
     assert {"publish", "notify"} <= jobs["monitor"]["outputs"].keys()
     steps = jobs["monitor"]["steps"]
     collect = next(s for s in steps if s.get("id") == "collect")

@@ -26,9 +26,11 @@ GitHub 仓库内的 `monitor.yml` 保留每 2 小时一次的 `23 */2 * * *` 作
 3. 全选替换默认代码为本目录 [src/worker.js](src/worker.js) 的全部内容，点右上角 **Deploy** 保存。
 4. 回到该 Worker 页面，打开 **Settings**：
    - **Variables and Secrets** -> **Add** -> Type 选 **Secret**，Variable name 填 `GITHUB_TOKEN`，Value 粘贴刚才的 `github_pat_...` -> **Deploy**。
-     （`worker.js` 内已写好默认目标 `rabelais411-art/us-sanctions-watch/monitor.yml@main`，无需再手动填其他变量。）
+     （`worker.js` 内已写好默认目标 `rabelais411-art/us-sanctions-watch/monitor.yml@main`。）
+   - 在 **Settings -> Variables and Secrets** 分别新增 Secret `DINGTALK_OPS_WEBHOOK_URL` 和 `DINGTALK_OPS_WEBHOOK_SECRET`。使用与 GitHub Actions 相同的独立运维群机器人地址和加签密钥。未开启加签时可省略密钥。两个平台需分别保存凭据。
+   - 如需手动测试，再新增独立的 Secret `TRIGGER_KEY`，用于保护 `/test-ops` 和 `/trigger`。保存并部署。
    - **Trigger Events** -> **Cron Triggers** -> **Add Cron Trigger** -> 输入 `18,48 * * * *` -> **Add Trigger**。
-5. 立即验证：在 **Trigger Events** 里点刚添加的 Cron 旁的 **Trigger** / **Test**（或在浏览器打开 `https://<你的worker域名>/health` 确认 `tokenConfigured: true`），几秒后去 GitHub 仓库的 **Actions -> Monitor US sanctions** 确认出现一条新的 `workflow_dispatch` 运行记录即可。
+5. 打开 `https://<你的worker域名>/health` 或根路径。确认 `tokenConfigured`、`opsAlertConfigured` 为 `true`，已配置加签时 `opsAlertSigned` 也应为 `true`。这些布尔值只说明对应配置非空。若要验证实际调度，可在 **Trigger Events** 测试 Cron，再去 GitHub 仓库的 **Actions -> Monitor US sanctions** 查看新的 `workflow_dispatch` 运行记录。这会执行正常监测并可能向正式群推送。
 
 ### 方式二：命令行 `wrangler` 一键部署
 
@@ -39,7 +41,18 @@ cd cloudflare_trigger
 npx wrangler login
 npx wrangler deploy
 npx wrangler secret put GITHUB_TOKEN
+npx wrangler secret put DINGTALK_OPS_WEBHOOK_URL
+npx wrangler secret put DINGTALK_OPS_WEBHOOK_SECRET
+npx wrangler secret put TRIGGER_KEY
 ```
+
+## 独立运维群测试与告警
+
+只测试 Worker 到运维群的连通性时，向 `/test-ops` 发起 `POST` 并带上 `Authorization: Bearer <TRIGGER_KEY>`。成功时返回 JSON，运维群收到测试卡，不触发 GitHub 工作流。缺少或未通过鉴权返回 403，缺少运维地址返回 400，推送失败返回 502。请勿将密钥放在 URL 中。
+
+Cron 调用 GitHub 遇到网络错误、429 或 5xx 时，等待 3 秒再试一次。重试仍失败、收到其他拒绝响应或未配置 GitHub 令牌时，Worker 向运维群发一张失败卡。卡片包含北京时间、Cron、工作流链接、错误摘要和每 2 小时一次的 GitHub 定时兜底提示。401 或 403 会提示检查令牌有效期与权限。未设置运维地址时跳过通知，发送异常仅记录异常类型，原调度失败仍计入 Worker 日志。
+
+手动 `POST /trigger` 的错误直接返回调用方。GitHub 接受调度后若采集、部署或派发作业失败，由 GitHub Actions 独立告警。
 
 ## 常见返回码速查
 

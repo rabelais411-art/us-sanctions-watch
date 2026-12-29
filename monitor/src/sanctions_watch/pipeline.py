@@ -97,17 +97,22 @@ def _restore_bill_history(store: StateStore, feed: FeedBuilder) -> None:
             logger.warning("旧法案归档读取失败，保留原有去重记录")
 
 
+def _dingtalk_notifier(notifiers) -> DingTalkNotifier | None:
+    # Mock(spec=DingTalkNotifier) spoofs __class__, so also check the concrete type.
+    return next((n for n in notifiers if isinstance(n, DingTalkNotifier)
+                 and issubclass(type(n), DingTalkNotifier)), None)
+
+
 def _send_pending(
     result: RunResult, store: StateStore, feed: FeedBuilder, now: datetime,
     selected: set[str], active: dict[str, Notifier], limit: int, settings: Settings,
-    health: SourceHealthStore, *, no_notify: bool = False,
+    health: SourceHealthStore, *, no_notify: bool = False, ding_ops: DingTalkNotifier | None = None,
 ) -> None:
     min_congress = settings.rules["sources"]["congress"]["min_congress"]
-    config = settings.rules["dingtalk"]
-    ding = active.get("dingtalk")
-    # Mock(spec=DingTalkNotifier) spoofs __class__, so also check the concrete type.
-    batch = isinstance(ding, DingTalkNotifier) and issubclass(type(ding), DingTalkNotifier)
-    alerts = health.pending_alerts(sources=selected) if batch and config["ops_alerts_enabled"] else []
+    ding = _dingtalk_notifier([active.get("dingtalk")])
+    if ding_ops is None:
+        ding_ops = ding
+    alerts = health.pending_alerts(sources=selected) if ding_ops and ding_ops.ops_enabled else []
     fresh = {a.id: a for a in result.hits}
     queue = []
     for key, missing in store.pending(active, now=now):
@@ -143,7 +148,7 @@ def _send_pending(
     for article, missing in queue[:limit]:
         result.attempted += 1
         for channel in missing:
-            if batch and channel == "dingtalk":
+            if ding is not None and channel == "dingtalk":
                 ding_items.append(article)
                 continue
             try:
@@ -162,7 +167,7 @@ def _send_pending(
     if alerts:
         try:
             fr = health.failures.get("federal_register", {})
-            outcome = ding.send_ops_alerts(alerts, federal_register_down=bool(
+            outcome = ding_ops.send_ops_alerts(alerts, federal_register_down=bool(
                 fr.get("consecutive_failures") or not settings.rules["sources"]["federal_register"]["enabled"]))
         except Exception as exc:
             outcome = NotificationOutcome("dingtalk", failed=1, errors=[type(exc).__name__])
@@ -320,6 +325,8 @@ def run_pipeline(
         store.save(now=now)
     if notifiers is None:
         notifiers = build_notifiers(settings, base_web_url=base_web_url or index.get("base_web_url", ""))
+    notifiers = list(notifiers)
+    ding_ops = _dingtalk_notifier(notifiers)
     active = {n.channel: n for n in notifiers if n.enabled}
     health = SourceHealthStore(state_dir)
     checked = selected if settings.congress_api_key else selected - {"congress_api"}
@@ -327,7 +334,7 @@ def run_pipeline(
         checked = checked - {"nyt_api"}
     threshold = settings.rules["general"]["source_failure_alert_threshold"]
     ding = settings.rules["dingtalk"]
-    alerts_enabled = ding["ops_alerts_enabled"] and "dingtalk" in active
+    alerts_enabled = bool(ding_ops and ding_ops.ops_enabled)
     source_configs = settings.rules["sources"]
     health.evaluate(checked, errors, review=review, threshold=threshold if alerts_enabled else None,
                     source_configs=source_configs,
@@ -338,7 +345,8 @@ def run_pipeline(
         if row["consecutive_failures"] == alert_at:
             logger.warning("采集告警 %s 连续失败 %d 次，最近错误 %s", source, alert_at, row["last_error"])
 
-    _send_pending(result, store, feed, now, selected, active, limit, settings, health, no_notify=no_notify)
+    _send_pending(result, store, feed, now, selected, active, limit, settings, health,
+                  no_notify=no_notify, ding_ops=ding_ops)
     return result
 
 
@@ -353,11 +361,42 @@ def notify_pending(
     if notifiers is None:
         base = base_web_url or os.getenv("FEED_BASE_WEB_URL") or feed.read_index().get("base_web_url", "")
         notifiers = build_notifiers(settings, base_web_url=base)
+    notifiers = list(notifiers)
+    ding_ops = _dingtalk_notifier(notifiers)
     active = {n.channel: n for n in notifiers if n.enabled}
     result = RunResult()
     _send_pending(result, StateStore(state_dir), feed, now, selected, active, limit, settings,
-                  SourceHealthStore(state_dir))
+                  SourceHealthStore(state_dir), ding_ops=ding_ops)
     return result
+
+
+class MissingOpsWebhook(ValueError):
+    """The operations test never falls back to a production channel."""
+
+
+def run_ops_test(
+    settings: Settings, *, state_dir: str | Path = "data", feed_dir: str | Path = "feed",
+    base_web_url=None, preview_count=0, now=None, notifiers=None,
+) -> list[NotificationOutcome]:
+    """Read the current archive and health snapshot without touching delivery receipts."""
+    if type(preview_count) is not int or preview_count < 0:
+        raise ValueError("preview_count 必须为非负整数")
+    feed = FeedBuilder(feed_dir)
+    index = feed.read_index()
+    if notifiers is None:
+        base = base_web_url or os.getenv("FEED_BASE_WEB_URL") or index.get("base_web_url", "")
+        notifiers = build_notifiers(settings, base_web_url=base)
+    ding = _dingtalk_notifier(notifiers)
+    if ding is None or not ding.ops_url:
+        raise MissingOpsWebhook("未配置 DINGTALK_OPS_WEBHOOK_URL")
+    items = index.get("items", [])
+    failures = SourceHealthStore(state_dir).failures
+    outcomes = [ding.send_ops_test(health_failures=failures, archive_count=len(items), now=now)]
+    if preview_count and items:
+        # FeedBuilder publishes the index in descending publication order.
+        articles = [feed.load_article(row["id"]) for row in items[:preview_count]]
+        outcomes.extend(outcome for _, outcome in ding.send_ops_preview(articles))
+    return outcomes
 
 
 def run_weekly_digest(

@@ -12,7 +12,8 @@ from .config import load_config
 from .models import SOURCE_CONFIG
 from .notifiers import NotificationOutcome, build_notifiers
 from .notifiers.base import TRACK_LABELS, article_labels
-from .pipeline import notify_pending, repair_feed, run_pipeline, run_weekly_digest, select_sources
+from .pipeline import (MissingOpsWebhook, notify_pending, repair_feed, run_ops_test, run_pipeline,
+                       run_weekly_digest, select_sources)
 from .publisher.state_store import SourceHealthStore, StateStore
 
 
@@ -61,6 +62,8 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--digest-days", type=_positive, help="周报回溯天数")
     parser.add_argument("--github-output", type=Path, help="追加 GitHub Actions 待推状态")
     parser.add_argument("--test-notify", action="store_true", help="只向已配置的通道发连通性测试消息")
+    parser.add_argument("--test-ops", action="store_true", help="只向独立钉钉运维群发送自检卡")
+    parser.add_argument("--ops-preview", type=_nonnegative, default=0, help="运维群静默预览最新归档条数")
     parser.add_argument("--output-preview", action="store_true", help="在控制台列出新增命中的标题和轨道")
     return parser
 
@@ -70,7 +73,7 @@ def _preview(text: str) -> str:
     text = " ".join(text.split())
     for name in ("SMTP_PASS", "CONGRESS_API_KEY", "NYT_API_KEY", "LLM_API_KEY", "FEISHU_WEBHOOK_URL",
                  "FEISHU_WEBHOOK_SECRET", "DINGTALK_WEBHOOK_URL", "DINGTALK_WEBHOOK_SECRET",
-                 "DINGTALK_AT_MOBILES"):
+                 "DINGTALK_OPS_WEBHOOK_URL", "DINGTALK_OPS_WEBHOOK_SECRET", "DINGTALK_AT_MOBILES"):
         if value := os.getenv(name, "").strip():
             text = text.replace(value, "***")
             if name == "DINGTALK_AT_MOBILES":
@@ -95,6 +98,11 @@ def _deliveries(outcomes: list[NotificationOutcome]) -> int:
 def main(argv: Sequence[str] | None = None) -> int:
     parser = _parser()
     args = parser.parse_args(argv)
+    if args.ops_preview > 0 and not args.test_ops:
+        parser.error("--ops-preview 大于 0 时必须配合 --test-ops")
+    if args.test_ops and any((args.merge_state_from is not None, args.notify_only, args.weekly_digest,
+                              args.test_notify, args.no_notify, args.dry_run, args.repair_feed)):
+        parser.error("--test-ops 不能和其他运行模式同时使用")
     if args.merge_state_from is not None:
         if any((args.notify_only, args.no_notify, args.dry_run, args.repair_feed,
                 args.weekly_digest, args.test_notify)):
@@ -138,6 +146,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 1 if _deliveries(outcomes) else 0
 
         paths = dict(state_dir=args.state_dir, feed_dir=args.feed_dir, base_web_url=args.base_web_url)
+        if args.test_ops:
+            outcomes = run_ops_test(settings, **paths, preview_count=args.ops_preview)
+            print(f"钉钉运维群自检　归档预览 {len(outcomes) - 1} 条")
+            return 1 if _deliveries(outcomes) else 0
         if args.weekly_digest:
             outcome = run_weekly_digest(settings, **paths, days=args.digest_days, dry_run=args.dry_run)
             print("周报试运行，未推送" if args.dry_run else "钉钉周报")
@@ -167,6 +179,9 @@ def main(argv: Sequence[str] | None = None) -> int:
                       f"[{' / '.join(labels)}] {article_labels(article).prefix} {_preview(article.title)}")
         # Transient delivery errors must not prevent CI from committing successful receipts.
         return 0
+    except MissingOpsWebhook as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
     except Exception as exc:
         print(f"监测未完成（{type(exc).__name__}），请核对配置、归档和运行环境。", file=sys.stderr)
         return 1

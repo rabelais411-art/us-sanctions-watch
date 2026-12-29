@@ -182,9 +182,10 @@ class WebhookNotifier(Notifier):
     def __init__(
         self, *, environ: Mapping[str, str] | None = None,
         base_web_url: str | None = None, client: httpx.Client | None = None,
+        env_prefix: str | None = None,
     ):
         env = os.environ if environ is None else environ
-        prefix = self.channel.upper() + "_WEBHOOK_"
+        prefix = self.channel.upper() + "_WEBHOOK_" if env_prefix is None else env_prefix
         self.url = env.get(prefix + "URL", "").strip()
         self.secret = env.get(prefix + "SECRET", "").strip()
         self.enabled = bool(self.url)

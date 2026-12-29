@@ -6,6 +6,14 @@ name: Monitor US sanctions
     - cron: "23 */2 * * *"
   workflow_dispatch:
     inputs:
+      ops_test:
+        description: 仅向钉钉运维群发送自检卡，跳过采集、归档和正式通知
+        type: boolean
+        default: false
+      ops_preview_count:
+        description: 自检时静默预览最新归档条数（非负整数）
+        type: number
+        default: 0
       since_days:
         description: 回溯天数（0 仅采集当天）
         type: number
@@ -25,11 +33,12 @@ name: Monitor US sanctions
 
 # Keep state changes and Pages deployments in the same order.
 concurrency:
-  group: sanctions-watch-monitor
+  group: ${{ inputs.ops_test == true && 'sanctions-watch-ops-test' || 'sanctions-watch-monitor' }}
   cancel-in-progress: false
 
 jobs:
   monitor:
+    if: github.event_name != 'workflow_dispatch' || inputs.ops_test != true
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -61,6 +70,7 @@ jobs:
           SMTP_PASS: ${{ secrets.SMTP_PASS != '' && 'configured' || '' }}
           FEISHU_WEBHOOK_URL: ${{ secrets.FEISHU_WEBHOOK_URL != '' && 'configured' || '' }}
           DINGTALK_WEBHOOK_URL: ${{ secrets.DINGTALK_WEBHOOK_URL != '' && 'configured' || '' }}
+          DINGTALK_OPS_WEBHOOK_URL: ${{ secrets.DINGTALK_OPS_WEBHOOK_URL != '' && 'configured' || '' }}
           CONGRESS_API_KEY: ${{ secrets.CONGRESS_API_KEY }}
           NYT_API_KEY: ${{ secrets.NYT_API_KEY }}
           LLM_API_BASE: ${{ secrets.LLM_API_BASE }}
@@ -191,6 +201,8 @@ jobs:
           FEISHU_WEBHOOK_SECRET: ${{ secrets.FEISHU_WEBHOOK_SECRET }}
           DINGTALK_WEBHOOK_URL: ${{ secrets.DINGTALK_WEBHOOK_URL }}
           DINGTALK_WEBHOOK_SECRET: ${{ secrets.DINGTALK_WEBHOOK_SECRET }}
+          DINGTALK_OPS_WEBHOOK_URL: ${{ secrets.DINGTALK_OPS_WEBHOOK_URL }}
+          DINGTALK_OPS_WEBHOOK_SECRET: ${{ secrets.DINGTALK_OPS_WEBHOOK_SECRET }}
           DINGTALK_AT_MOBILES: ${{ secrets.DINGTALK_AT_MOBILES }}
           DINGTALK_AT_ALL: ${{ secrets.DINGTALK_AT_ALL }}
           FEED_BASE_WEB_URL: ${{ needs.monitor.outputs.base_url || format('https://{0}.github.io/{1}/', github.repository_owner, github.event.repository.name) }}
@@ -222,3 +234,93 @@ jobs:
             if [[ -d data ]]; then git add -A -- data/; fi
             if git diff --cached --quiet -- data/; then exit 0; fi
           done
+
+  ops_test:
+    if: github.event_name == 'workflow_dispatch' && inputs.ops_test == true
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: monitor/pyproject.toml
+      - run: python -m pip install ./monitor
+      - uses: actions/configure-pages@v5
+        id: pages
+      - name: Test DingTalk operations group
+        shell: bash
+        env:
+          DINGTALK_OPS_WEBHOOK_URL: ${{ secrets.DINGTALK_OPS_WEBHOOK_URL }}
+          DINGTALK_OPS_WEBHOOK_SECRET: ${{ secrets.DINGTALK_OPS_WEBHOOK_SECRET }}
+          FEED_BASE_WEB_URL: ${{ steps.pages.outputs.base_url || format('https://{0}.github.io/{1}/', github.repository_owner, github.event.repository.name) }}
+          OPS_PREVIEW_COUNT: ${{ inputs.ops_preview_count }}
+        run: |
+          args=()
+          if [[ ! "$OPS_PREVIEW_COUNT" =~ ^[0-9]+$ ]]; then
+            echo "ops_preview_count 必须为非负整数"
+            exit 1
+          fi
+          if [[ "$OPS_PREVIEW_COUNT" =~ [1-9] ]]; then args+=(--ops-preview "$OPS_PREVIEW_COUNT"); fi
+          sanctions-watch --config config/rules.yaml --state-dir data --feed-dir feed --test-ops "${args[@]}"
+
+  ops_alert_on_failure:
+    needs: [monitor, deploy, notify]
+    if: >-
+      always() && !cancelled() &&
+      (needs.monitor.result == 'failure' || needs.deploy.result == 'failure' || needs.notify.result == 'failure')
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Alert operations group about failed stages
+        env:
+          DINGTALK_OPS_WEBHOOK_URL: ${{ secrets.DINGTALK_OPS_WEBHOOK_URL }}
+          DINGTALK_OPS_WEBHOOK_SECRET: ${{ secrets.DINGTALK_OPS_WEBHOOK_SECRET }}
+          MONITOR: ${{ needs.monitor.result }}
+          DEPLOY: ${{ needs.deploy.result }}
+          NOTIFY: ${{ needs.notify.result }}
+        run: |
+          python3 - <<'PY'
+          import base64, hashlib, hmac, json, os, time
+          from urllib.parse import parse_qsl, urlencode, urlsplit
+          from urllib.request import HTTPRedirectHandler, Request, build_opener
+
+          class NoRedirect(HTTPRedirectHandler):
+              def redirect_request(self, *args):
+                  return None
+
+          url = os.getenv("DINGTALK_OPS_WEBHOOK_URL", "").strip()
+          if not url:
+              raise SystemExit(0)
+          try:
+              secret = os.getenv("DINGTALK_OPS_WEBHOOK_SECRET", "").strip()
+              now = time.time()
+              if secret:
+                  stamp = str(int(now * 1000))
+                  digest = hmac.new(secret.encode(), f"{stamp}\n{secret}".encode(), hashlib.sha256).digest()
+                  parts = urlsplit(url)
+                  query = [(k, v) for k, v in parse_qsl(parts.query, keep_blank_values=True)
+                           if k not in ("timestamp", "sign")]
+                  query.extend([("timestamp", stamp), ("sign", base64.b64encode(digest).decode("ascii"))])
+                  url = parts._replace(query=urlencode(query)).geturl()
+              failed = "、".join(k for k in ("monitor", "deploy", "notify") if os.environ[k.upper()] == "failure")
+              title = "❌【GitHub Actions执行失败】"
+              local = time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime(now + 8 * 3600))
+              run = f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
+              text = (f"### {title}\n\n失败阶段：{failed}\n\n触发事件：{os.environ['GITHUB_EVENT_NAME']}"
+                      f"\n\n北京时间：{local}")
+              payload = {"msgtype": "actionCard", "actionCard": {
+                  "title": title, "text": text, "singleTitle": "查看本次运行日志", "singleURL": run}}
+              req = Request(url, json.dumps(payload).encode(), {"Content-Type": "application/json"})
+              with build_opener(NoRedirect()).open(req, timeout=20) as response:
+                  if str(json.load(response).get("errcode")) != "0":
+                      raise RuntimeError
+          except Exception as exc:
+              print(type(exc).__name__)
+              raise SystemExit(1)
+          PY

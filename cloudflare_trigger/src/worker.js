@@ -36,16 +36,88 @@ async function sleep(ms) {
   await new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+export async function signDingTalkUrl(webhookUrl, secret, nowMs = Date.now()) {
+  if (!secret) return webhookUrl;
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    "raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]
+  );
+  const digest = await crypto.subtle.sign("HMAC", key, enc.encode(`${nowMs}\n${secret}`));
+  const url = new URL(webhookUrl);
+  url.searchParams.delete("timestamp");
+  url.searchParams.delete("sign");
+  url.searchParams.append("timestamp", String(nowMs));
+  url.searchParams.append("sign", btoa(String.fromCharCode(...new Uint8Array(digest))));
+  // Match Python urlencode (quote_plus) for existing query parameters too.
+  url.search = url.searchParams.toString().replace(/%7E/g, "~").replace(/\*/g, "%2A");
+  return url.href;
+}
+
+export function formatBeijingTime(date) {
+  return new Date(date.getTime() + 8 * 3600000).toISOString().slice(0, 19).replace("T", " ");
+}
+
+function actionCard(env, title, lines) {
+  const { owner, repo, workflow, ref } = resolveTarget(env);
+  const path = [owner, repo, "actions", "workflows", workflow].map(encodeURIComponent).join("/");
+  const text = [`### ${title}`, `目标工作流：${owner}/${repo}/${workflow}@${ref}`, ...lines].join("\n\n");
+  return { msgtype: "actionCard", actionCard: {
+    title, text, singleTitle: "查看 GitHub Actions", singleURL: `https://github.com/${path}`,
+  } };
+}
+
+export function buildFailureAlertPayload(env, controller, error, now = new Date()) {
+  const lines = [
+    `北京时间：${formatBeijingTime(now)}`,
+    `Cron：\`${controller?.cron || "unknown"}\``,
+    `错误摘要：${dispatchSummary(error)}`,
+  ];
+  if (error.status === 401 || error.status === 403) {
+    lines.push("请检查 GITHUB_TOKEN 是否过期或权限不足（Actions: Read and write）。");
+  }
+  lines.push("GitHub Actions 每 2 小时仍有一次定时兜底。");
+  return actionCard(env, "⚠️【Cloudflare定时触发失败】", lines);
+}
+
+export function buildOpsTestPayload(env, now = new Date()) {
+  return actionCard(env, "🔧【Cloudflare Worker运维告警测试】", [
+    `北京时间：${formatBeijingTime(now)}`,
+    "运维群通知已连通。本次测试未触发 GitHub 工作流。",
+  ]);
+}
+
+export async function sendOpsAlert(env, payload) {
+  const url = (env.DINGTALK_OPS_WEBHOOK_URL || "").trim();
+  if (!url) return false;
+  const signed = await signDingTalkUrl(url, (env.DINGTALK_OPS_WEBHOOK_SECRET || "").trim());
+  const response = await fetch(signed, {
+    method: "POST", redirect: "manual", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!response.ok || String((await response.json()).errcode) !== "0") {
+    throw new Error("DingTalk rejected notification");
+  }
+  return true;
+}
+
+// Never forward upstream response bodies or arbitrary network exception messages.
+function dispatchSummary(error) {
+  if (Number.isInteger(error.status)) return `GitHub dispatch failed (HTTP ${error.status})`;
+  if (error.missingToken) return "未配置 GITHUB_TOKEN";
+  return "GitHub 请求失败，请检查网络连接。";
+}
+
 async function dispatchWorkflow(env) {
   const token = (env.GITHUB_TOKEN || "").trim();
   if (!token) {
-    throw new Error("Missing GITHUB_TOKEN secret in Cloudflare Worker settings");
+    throw Object.assign(new Error("Missing GITHUB_TOKEN"), { missingToken: true });
   }
 
   const { owner, repo, workflow, ref } = resolveTarget(env);
   const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/actions/workflows/${encodeURIComponent(workflow)}/dispatches`;
   const init = {
     method: "POST",
+    redirect: "manual",
     headers: {
       Authorization: `Bearer ${token}`,
       Accept: "application/vnd.github+json",
@@ -56,35 +128,39 @@ async function dispatchWorkflow(env) {
     body: JSON.stringify({ ref }),
   };
 
-  let lastError = null;
   for (let attempt = 1; attempt <= 2; attempt++) {
+    let response;
     try {
-      const response = await fetch(url, init);
-      if (response.ok) {
-        return { status: response.status, attempt, target: `${owner}/${repo}@${ref}/${workflow}` };
-      }
-      const body = (await response.text()).slice(0, 300);
-      lastError = new Error(`GitHub dispatch failed (${response.status}): ${body}`);
-      if (attempt < 2 && (response.status === 429 || response.status >= 500)) {
-        await sleep(RETRY_DELAY_MS);
-        continue;
-      }
-      throw lastError;
-    } catch (error) {
-      lastError = error instanceof Error ? error : new Error(String(error));
-      if (attempt < 2 && !lastError.message.startsWith("GitHub dispatch failed (4")) {
-        await sleep(RETRY_DELAY_MS);
-        continue;
-      }
-      throw lastError;
+      response = await fetch(url, init);
+    } catch {
+      if (attempt === 2) throw new Error("GitHub dispatch network error");
+      await sleep(RETRY_DELAY_MS);
+      continue;
     }
+    if (response.ok) {
+      return { status: response.status, attempt, target: `${owner}/${repo}@${ref}/${workflow}` };
+    }
+    const status = response.status;
+    if (attempt === 2 || (status !== 429 && status < 500)) {
+      throw Object.assign(new Error(dispatchSummary({ status })), { status });
+    }
+    await sleep(RETRY_DELAY_MS);
   }
-  throw lastError;
 }
 
 export default {
   async scheduled(controller, env, ctx) {
-    const result = await dispatchWorkflow(env);
+    let result;
+    try {
+      result = await dispatchWorkflow(env);
+    } catch (error) {
+      try {
+        await sendOpsAlert(env, buildFailureAlertPayload(env, controller, error));
+      } catch (alertError) {
+        console.error("ops_alert_failed", alertError?.name || "Error");
+      }
+      throw error;
+    }
     console.log(
       JSON.stringify({
         event: "workflow_dispatch_ok",
@@ -104,21 +180,30 @@ export default {
         service: "sanctions-watch-trigger",
         workflow: `${target.owner}/${target.repo}/${target.workflow}@${target.ref}`,
         tokenConfigured: Boolean((env.GITHUB_TOKEN || "").trim()),
+        opsAlertConfigured: Boolean((env.DINGTALK_OPS_WEBHOOK_URL || "").trim()),
+        opsAlertSigned: Boolean((env.DINGTALK_OPS_WEBHOOK_SECRET || "").trim()),
       });
     }
 
-    if (request.method === "POST" && url.pathname === "/trigger") {
+    if (request.method === "POST" && ["/trigger", "/test-ops"].includes(url.pathname)) {
       const expected = (env.TRIGGER_KEY || "").trim();
       const auth = request.headers.get("Authorization") || "";
       if (!expected || !auth.startsWith("Bearer ") || !timingSafeEqual(auth.slice(7), expected)) {
         return Response.json({ ok: false, error: "Forbidden" }, { status: 403 });
       }
       try {
+        if (url.pathname === "/test-ops") {
+          const sent = await sendOpsAlert(env, buildOpsTestPayload(env));
+          if (!sent) {
+            return Response.json({ ok: false, error: "Missing DINGTALK_OPS_WEBHOOK_URL" }, { status: 400 });
+          }
+          return Response.json({ ok: true, sent });
+        }
         const result = await dispatchWorkflow(env);
         return Response.json({ ok: true, ...result });
       } catch (error) {
         return Response.json(
-          { ok: false, error: error instanceof Error ? error.message : String(error) },
+          { ok: false, error: url.pathname === "/test-ops" ? "DingTalk delivery failed" : dispatchSummary(error) },
           { status: 502 }
         );
       }

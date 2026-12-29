@@ -379,8 +379,9 @@ dingtalk:
   # 钉钉限流或瞬时网络错误重试参数
   max_retries: 2
   retry_backoff_seconds: 4.0
-  # 系统自检告警（4人共享群默认关闭技术运维告警，仅推送制裁情报；程序内置缺省仍为 true）
-  ops_alerts_enabled: false
+  ops_alerts_enabled: true
+  # 巡检异常和恢复仅经独立运维群 DINGTALK_OPS_WEBHOOK_URL 推送，未配置时绝不回落至正式共享群。
+  ops_alerts_require_ops_webhook: true
   ops_alert_cooldown_hours: 24
   # CI 已关闭钉钉每周汇总，仅保留 CLI --weekly-digest 供手动选用。
   weekly_digest_days: 7

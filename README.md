@@ -48,14 +48,30 @@
 
 默认策略 `direct_china_and_major_law` 对直接涉华、呈送总统和签署生效的法案触发强提醒。仅在 D:5 等国家组中附带提及中国的官方条目标为 `🔴【涉华】【附带提及】`，默认静默入群。开源调查与外媒默认也不触发提醒。其他策略可选 `china_and_major_law`、`china_only`、`all` 或 `none`。
 
-`config/rules.yaml` 当前已启用 `quiet_hours_bj: "23:00-08:00"`（北京时间 23:00 至次日 08:00 不触发 @，改以静默 `ActionCard` 入群；置空 `""` 可关闭），并将 `ops_alerts_enabled` 设为 `false`（共享群内仅推送制裁与立法情报，不发送技术巡检告警，健康状态仍记入 `data/health.json`；程序内置缺省回退仍为 `true`）。通知标题带机构短名，移除清单和提前公示另有标识。紧凑卡默认展示不超过 `inline_translation_max_chars`（650 字符）的完整译文，设为 0 可关闭。无中文导读时优先摘录涉华原文证据。
+`config/rules.yaml` 当前已启用 `quiet_hours_bj: "23:00-08:00"`。北京时间 23:00 至次日 08:00 不触发 @，改以静默 `ActionCard` 入群，置空 `""` 可关闭。通知标题带机构短名，移除清单和提前公示另有标识。紧凑卡默认展示不超过 `inline_translation_max_chars`（650 字符）的完整译文，设为 0 可关闭。无中文导读时优先摘录涉华原文证据。
+
+### 独立运维群与自检
+
+仓库配置同时启用 `ops_alerts_enabled: true` 和 `ops_alerts_require_ops_webhook: true`。信源及模型巡检异常、恢复只发到运维群。缺少运维地址时仍记录健康状态，不向正式群发告警。若需要兼容旧单群模式，可将后者改为 `false`（程序内置缺省值），仅在未配置运维地址时才回落至正式群。只配置运维群不会启用钉钉文章推送。
+
+在 **Actions → Monitor US sanctions → Run workflow** 勾选 `ops_test`，可将 `ops_preview_count` 设为非负整数，默认 0。此模式只运行自检作业，不采集、不写回仓库、不部署 Pages，也不读取正式群凭据。自检卡显示北京时间、归档索引条目数和信源健康摘要。预览按发布时间从新到旧逐条静默发送，不触发 @。
+
+本地先在环境变量中配置运维机器人，再从项目根目录任选一条命令运行。
+
+```text
+sanctions-watch --config config/rules.yaml --state-dir data --feed-dir feed --test-ops
+sanctions-watch --config config/rules.yaml --state-dir data --feed-dir feed --test-ops --ops-preview 2
+```
+
+两种自检都只读现有归档和健康记录。没有归档时仅发连通卡，缺少运维地址时报错。即使允许巡检告警回落，自检和预览也不会回落。`--test-notify` 会测试已配置的正式通道，不能与 `--test-ops` 同用。
 
 ## GitHub Secrets 配置说明
 
 在GitHub仓库 **Settings -> Secrets and variables -> Actions -> New repository secret** 中按需添加以下凭据（未配置的通道自动跳过）：
 
 ### 1. 钉钉或飞书自定义群机器人
-- **钉钉**使用 `DINGTALK_WEBHOOK_URL`，开启加签时填写 `DINGTALK_WEBHOOK_SECRET`。可用 `DINGTALK_AT_MOBILES` 指定提醒手机号，或用 `DINGTALK_AT_ALL=false` 关闭默认的全员提醒。CI 每 30 分钟巡检，保留待推通知和信源、模型自检告警，已关闭每周汇总。仅手动运行 `sanctions-watch --weekly-digest` 时生成周报，默认无新增不发心跳。
+- **钉钉正式群**使用 `DINGTALK_WEBHOOK_URL`，开启加签时填写 `DINGTALK_WEBHOOK_SECRET`。可用 `DINGTALK_AT_MOBILES` 指定提醒手机号，或用 `DINGTALK_AT_ALL=false` 关闭默认的全员提醒。CI 已关闭每周汇总。仅手动运行 `sanctions-watch --weekly-digest` 时生成周报，默认无新增不发心跳。
+- **钉钉运维与测试群**使用独立机器人的 `DINGTALK_OPS_WEBHOOK_URL`，开启加签时填写对应的 `DINGTALK_OPS_WEBHOOK_SECRET`。不要复用正式群机器人。常规工作流的 `monitor`、`deploy` 或 `notify` 作业失败时，运维群会收到附运行日志链接的告警。取消、跳过或仅自检失败不会触发此卡。作业失败告警独立于巡检开关，缺少运维地址时跳过。Cloudflare 定时触发失败告警需在 [Worker 设置](cloudflare_trigger/README.md) 中另配同一组运维凭据。
 - **飞书**：`FEISHU_WEBHOOK_URL`，如开启签名校验再填`FEISHU_WEBHOOK_SECRET`。
 
 ### 2. 微信直达提醒（QQ邮箱SMTP -> 微信「QQ邮箱提醒」）

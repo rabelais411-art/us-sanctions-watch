@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import re
 from collections import Counter
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 from urllib.parse import quote
 
 from ..classifier.rules_engine import extract_china_excerpts
@@ -45,9 +45,9 @@ def _shorten(text: str, excess: int, suffix: str, minimum: int = 0) -> str:
     return text if low == len(text) else text[:low].rstrip("\\ \n") + suffix
 
 
-def format_beijing_time(iso_str: str) -> str:
+def format_beijing_time(iso_str: str | datetime, *, include_midnight: bool = False) -> str:
     utc = parse_date(iso_str)
-    if not (utc.hour or utc.minute or utc.second or utc.microsecond):
+    if not include_midnight and not (utc.hour or utc.minute or utc.second or utc.microsecond):
         return utc.strftime("%Y-%m-%d")
     return (utc + timedelta(hours=8)).strftime("%Y-%m-%d %H:%M (北京时间)")
 
@@ -300,6 +300,27 @@ _FR_BACKED = {
     "whitehouse_rss", "ofac_recent", "treasury_press", "fincen_advisories", "fincen_press",
     "fincen_enforcement", "state_rss", "dod_rss", "bis_news", "doj_news",
 }
+
+
+def build_ops_test_payload(base_web_url="", *, health_failures=None, archive_count=0, now=None,
+                           use_action_card=True) -> dict:
+    title = "🔧【运维测试】美制裁动态 · 运维与测试群已连通"
+    stamp = format_beijing_time(now or datetime.now(timezone.utc), include_midnight=True)
+    header = f"### {title}\n\n测试时间：{stamp}\n\n当前云端归档条目数：{archive_count}\n\n**信源健康状态**"
+    failures = []
+    for source, row in (health_failures or {}).items():
+        count = row.get("consecutive_failures", 0)
+        if count > 0:
+            name = _markdown(_SOURCE_NAMES.get(source, source[:100]))
+            error = _markdown(row.get("last_error", "")[:96])
+            failures.append(f"**{name}** 连续失败 {count} 次 · {error}")
+    text = header + "\n\n" + ("\n\n".join(failures) or "当前全部启用信源正常")
+    links = _home(base_web_url)
+    payload = _card(title, text, links, use_action_card)
+    excess = _size(payload) - _LIMIT
+    if excess > 0:
+        payload = _card(title, _shorten(text, excess, "…"), links, use_action_card)
+    return payload
 
 
 def build_ops_alert_payload(alerts, base_web_url="", *, use_action_card=True, federal_register_down=False) -> dict:
