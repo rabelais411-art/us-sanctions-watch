@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-29T03:36:26Z",
+  "updated_at": "2026-12-29T03:37:14Z",
   "seen_ids": {
     "fr-20261216-0a32e1a0f2": {
       "url": "https://www.federalregister.gov/documents/2026/12/16/2026-25537/notice-of-removal-of-designated-chinese-military-company",
@@ -298,6 +298,22 @@
         "dingtalk"
       ],
       "retired": true
+    },
+    "fr-20261228-a7b4420781": {
+      "url": "https://www.federalregister.gov/public-inspection/2026-26457/sanctions-action",
+      "title_hash": "b69ea0fbf14b3ec881ed70b7fb1ac344f7425810",
+      "first_seen_at": "2026-12-29T03:37:14Z",
+      "notified": false,
+      "pushed_channels": [],
+      "document_number": "2026-26457"
+    },
+    "fr-20261228-8e40697ad0": {
+      "url": "https://www.federalregister.gov/public-inspection/2026-26493/removal-of-designated-chinese-military-company",
+      "title_hash": "ba8f20153521d35e083e1f8bfd65ccc82fd840a5",
+      "first_seen_at": "2026-12-29T03:37:14Z",
+      "notified": false,
+      "pushed_channels": [],
+      "document_number": "2026-26493"
     }
   },
   "seen_urls": {
@@ -331,7 +347,9 @@
     "https://www.federalregister.gov/documents/2026/12/28/2026-26341/crystalline-silicon-photovoltaic-cells-whether-or-not-assembled-into-modules-from-the-peoples": "fr-20261228-9fdda8b7dd",
     "https://www.ft.com/content/a1c420b6-a0a0-48f5-8b28-5b22ade35aa2": "ft-20261225-83a209df2e",
     "https://www.nytimes.com/2026/12/27/world/asia/china-russia-shenzhen-chips.html": "nyt-20261227-c079e9b78b",
-    "https://www.ft.com/content/120bf049-ffde-40fb-bb4c-41c19b6a989d": "ft-20261227-fcc45a41c4"
+    "https://www.ft.com/content/120bf049-ffde-40fb-bb4c-41c19b6a989d": "ft-20261227-fcc45a41c4",
+    "https://www.federalregister.gov/public-inspection/2026-26457/sanctions-action": "fr-20261228-a7b4420781",
+    "https://www.federalregister.gov/public-inspection/2026-26493/removal-of-designated-chinese-military-company": "fr-20261228-8e40697ad0"
   },
   "bill_stages": {
     "119-s-6088": [
