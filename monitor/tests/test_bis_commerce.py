@@ -5,9 +5,16 @@ import httpx
 import pytest
 
 from sanctions_watch.collectors.bis_commerce import BISCommerceCollector
+from sanctions_watch.config import load_config
 
 
 NOW = datetime(2026, 12, 27, 12, tzinfo=timezone.utc)
+
+
+def _bis_settings():
+    cfg = load_config(environ={})
+    cfg.rules["sources"]["bis_news"]["enabled"] = True
+    return cfg
 
 
 def next_page(props):
@@ -38,7 +45,7 @@ def test_null_publication_dates_fall_back_in_order_without_refreshing_old_news(c
         {"title": "No date", "path": "/undated", "publishedOn": None, "created": None},
     ]
     items = BISCommerceCollector(
-        fetch=lambda url: next_page({"pressReleaseTeasers": rows}), now=NOW,
+        settings=_bis_settings(), fetch=lambda url: next_page({"pressReleaseTeasers": rows}), now=NOW,
     ).collect()
     assert [(a.title, a.published_at[:10]) for a in items] == [
         ("Published", "2026-12-26"), ("Created", "2026-12-25"), ("Changed", "2026-12-27"),
@@ -59,7 +66,7 @@ def test_next_data_processed_body_tags_and_embedded_pdfs():
         return httpx.Response(200, text=next_page({"pressReleaseTeasers": [old, {}, valid]}))
 
     with httpx.Client(transport=httpx.MockTransport(handler)) as client:
-        article, = BISCommerceCollector(client=client, now=NOW).collect(since_days=3)
+        article, = BISCommerceCollector(settings=_bis_settings(), client=client, now=NOW).collect(since_days=3)
     assert calls == ["https://www.bis.gov/news-updates"]
     assert article.source == "bis_news"
     assert article.agency_group == "COMMERCE"
@@ -96,7 +103,7 @@ def test_short_teaser_supplement_and_fallback(mode):
         return httpx.Response(200, text=f"<header>Menu</header><article>{detail}</article>")
 
     with httpx.Client(transport=httpx.MockTransport(handler)) as client:
-        article, = BISCommerceCollector(client=client, now=NOW).collect(since_days=3)
+        article, = BISCommerceCollector(settings=_bis_settings(), client=client, now=NOW).collect(since_days=3)
     assert calls == ["/news-updates", "/release/123"]
     assert article.published_at == "2026-12-26T00:00:00Z"
     assert "Menu" not in article.content_text

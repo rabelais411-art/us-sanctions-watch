@@ -14,7 +14,9 @@ B = "GLOBAL_SANCTIONS_GUIDANCE"
 
 @pytest.fixture(scope="module")
 def engine():
-    return RulesEngine()
+    cfg = load_config(environ={})
+    cfg.rules["sources"]["bis_news"]["enabled"] = True
+    return RulesEngine(cfg)
 
 
 def article(source, title, body="", **fields):
@@ -231,6 +233,8 @@ def test_trade_filter_scope_and_fr_context(engine):
 
 def test_config_can_change_terms_and_disable_sources():
     settings = load_config()
+    assert settings.rules["sources"]["bis_news"]["enabled"] is False
+    settings.rules["sources"]["bis_news"]["enabled"] = True
     settings.rules["china_signals"]["standard"] = [r"\bExample Corp\b"]
     settings.rules["sources"]["fincen"]["enabled"] = False
     engine = RulesEngine(settings)

@@ -119,6 +119,7 @@ def test_authorized_drop_even_if_strong(config, source):
 
 @pytest.mark.parametrize("source", ["ofac_recent", "bis_news", "fincen_advisories"])
 def test_high_confidence_protected_from_veto(config, source):
+    config.rules["sources"]["bis_news"]["enabled"] = True
     entry = article(source)
     with httpx.Client(transport=httpx.MockTransport(lambda r: response(DROP))) as client:
         decision = LLMReviewer(config, client=client).review(entry)

@@ -14,7 +14,9 @@ GUIDANCE = "GLOBAL_SANCTIONS_GUIDANCE"
 
 @pytest.fixture(scope="module")
 def engine():
-    return RulesEngine(load_config(environ={}))
+    cfg = load_config(environ={})
+    cfg.rules["sources"]["bis_news"]["enabled"] = True
+    return RulesEngine(cfg)
 
 
 def entry(source, title, text="", **kwargs):

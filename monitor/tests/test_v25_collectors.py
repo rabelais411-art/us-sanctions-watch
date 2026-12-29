@@ -226,6 +226,7 @@ def test_bis_uses_configured_timeouts_for_list_and_details(monkeypatch):
         return url, b"<main>Full content</main>"
 
     collector = BISCommerceCollector(now=NOW, fetch=lambda _: pytest.fail("Skipped get_public"))
+    collector.settings.rules["sources"]["bis_news"]["enabled"] = True
     monkeypatch.setattr(collector, "get_public", public)
     item, = collector.collect()
     assert item.content_text == "Full content"
