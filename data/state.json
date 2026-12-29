@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-29T03:38:21Z",
+  "updated_at": "2026-12-29T09:42:24Z",
   "seen_ids": {
     "fr-20261216-0a32e1a0f2": {
       "url": "https://www.federalregister.gov/documents/2026/12/16/2026-25537/notice-of-removal-of-designated-chinese-military-company",
@@ -318,6 +318,36 @@
         "dingtalk"
       ],
       "document_number": "2026-26493"
+    },
+    "fr-20261228-f5b7375515": {
+      "url": "https://www.federalregister.gov/documents/2026/12/28/2026-26337/united-states-et-al-v-general-technologies-inc-et-al-proposed-final-judgment-and-competitive-impact",
+      "title_hash": "b2104d6bec5c9b2c9d11c4e9794ec5fbadb5ee77",
+      "first_seen_at": "2026-12-29T09:42:24Z",
+      "notified": false,
+      "pushed_channels": [],
+      "retired": true,
+      "vetoed": true,
+      "document_number": "2026-26337"
+    },
+    "fr-20261228-c2aec1905b": {
+      "url": "https://www.federalregister.gov/documents/2026/12/28/2026-26331/promoting-the-integrity-and-security-of-telecommunications-certification-bodies-measurement",
+      "title_hash": "ce8c7b27b8a107e01b6cee18b46247f8107776a9",
+      "first_seen_at": "2026-12-29T09:42:24Z",
+      "notified": false,
+      "pushed_channels": [],
+      "retired": true,
+      "vetoed": true,
+      "document_number": "2026-26331"
+    },
+    "fr-20261228-5f32072509": {
+      "url": "https://www.federalregister.gov/documents/2026/12/28/2026-26326/information-collection-being-reviewed-by-the-federal-communications-commission",
+      "title_hash": "1c7c9fef51764de8328b811a449258baa3036796",
+      "first_seen_at": "2026-12-29T09:42:24Z",
+      "notified": false,
+      "pushed_channels": [],
+      "retired": true,
+      "vetoed": true,
+      "document_number": "2026-26326"
     }
   },
   "seen_urls": {
@@ -353,7 +383,10 @@
     "https://www.nytimes.com/2026/12/27/world/asia/china-russia-shenzhen-chips.html": "nyt-20261227-c079e9b78b",
     "https://www.ft.com/content/120bf049-ffde-40fb-bb4c-41c19b6a989d": "ft-20261227-fcc45a41c4",
     "https://www.federalregister.gov/public-inspection/2026-26457/sanctions-action": "fr-20261228-a7b4420781",
-    "https://www.federalregister.gov/public-inspection/2026-26493/removal-of-designated-chinese-military-company": "fr-20261228-8e40697ad0"
+    "https://www.federalregister.gov/public-inspection/2026-26493/removal-of-designated-chinese-military-company": "fr-20261228-8e40697ad0",
+    "https://www.federalregister.gov/documents/2026/12/28/2026-26337/united-states-et-al-v-general-technologies-inc-et-al-proposed-final-judgment-and-competitive-impact": "fr-20261228-f5b7375515",
+    "https://www.federalregister.gov/documents/2026/12/28/2026-26331/promoting-the-integrity-and-security-of-telecommunications-certification-bodies-measurement": "fr-20261228-c2aec1905b",
+    "https://www.federalregister.gov/documents/2026/12/28/2026-26326/information-collection-being-reviewed-by-the-federal-communications-commission": "fr-20261228-5f32072509"
   },
   "bill_stages": {
     "119-s-6088": [
