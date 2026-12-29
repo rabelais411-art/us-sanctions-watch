@@ -6,6 +6,12 @@
     <string name="detail_unbookmark">取消收藏</string>
     <string name="detail_share">分享双语简报</string>
     <string name="detail_official">打开官方原文链接</string>
+    <string name="detail_wikiran">打开 WikIran 调查原文</string>
+    <string name="detail_media">打开外媒原文链接</string>
+    <string name="detail_share_wikiran">WikIran 调查原文</string>
+    <string name="detail_share_media">外媒原文</string>
+    <string name="detail_media_lead">仅收录外媒公开导语，完整报道请打开外媒原文链接。</string>
+    <string name="detail_inspection">联邦公报提前公示文档，正式刊登后将自动更新为正式公报链接与附件</string>
     <string name="detail_china_focus">涉华专项标注</string>
     <string name="detail_stage_update">立法推进 · %1$s</string>
     <string name="detail_guidance">中文要点导读与命中规则</string>
@@ -23,8 +29,8 @@
     <string name="detail_copy">复制当前视图的全部正文</string>
     <string name="detail_copied">正文已复制</string>
     <string name="detail_copy_error">复制失败，可长按正文选取片段。</string>
-    <string name="detail_truncated">订阅源仅收录了部分原文。请打开官方原文链接阅读全文。</string>
-    <string name="detail_empty">订阅源未提供正文，请打开官方原文链接阅读。</string>
+    <string name="detail_truncated">订阅源仅收录了部分原文。请打开原文链接阅读全文。</string>
+    <string name="detail_empty">订阅源未提供正文，请打开原文链接阅读。</string>
     <string name="detail_excerpt">索引摘录</string>
     <string name="detail_attachments">原文附件</string>
     <string name="detail_attachment">附件 %1$d</string>

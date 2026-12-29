@@ -97,6 +97,8 @@ china_signals:
     - "\\bcatl\\b"
     - "\\bbyte\\s?dance\\b"
     - "\\btiktok\\b"
+    - '\b(?:ZTE|SenseTime|BGI|Hesai|Megvii|Dahua|Inspur|Loongson|Cambricon|Quectel|WuXi\s*AppTec)\b'
+    - '\b(?:CRRC|AVIC|NORINCO|CSSC|CETC|CNOOC|Sinopec|CNPC|Wingtech|BOE|Gotion|Autel|Spacety)\b'
 
 # 通道A：制裁、出口管制与限制措施信号
 sanctions_restriction_signals:
@@ -153,6 +155,9 @@ sanctions_restriction_signals:
 
 # 外部调查与媒体只识别制裁、清单及规避网络，不以宏观出口管制为据。
 external_media_sanctions_signals:
+  - '\b(?:breach(?:es|ed|ing)?|violations?|violat(?:e[ds]?|ing)|circumvent(?:s|ed|ing)?|evad(?:e[ds]?|ing)|smuggl(?:e[ds]?|ing))\b(?:\s+[\w.-]+){0,5}\s+export (?:curbs?|controls?|restrictions?|bans?|embargo(?:es)?)\b'
+  - '\b(?:banned|restricted|controlled|prohibited|embargoed)\s+(?:[\w-]+\s+){0,3}(?:microchips?|chips?|components?|drones?|electronics|semiconductors?)\b[^.!?\n]{0,90}\b(?:to|for|into|via)\s+(?:the\s+)?(?:russian?|iran(?:ian)?|north korean?|DPRK)\b'
+  - '\b(?:suppl(?:y|ies|ied|ying)|ship(?:s|ped|ping)?|sell(?:s|ing)?|sold|smuggl(?:e[ds]?|ing)|deliver(?:s|ed|ing)?)\b[^.!?\n]{0,65}\b(?:russian?|iran(?:ian)?|north korean?|DPRK)\b[^.!?\n]{0,70}\b(?:banned|restricted|controlled|prohibited|embargoed)\s+(?:[\w-]+\s+){0,3}(?:microchips?|chips?|components?|drones?|electronics|semiconductors?)\b'
   - '\b(?:secondary |economic |financial )sanctions?\b'
   - '\b(?:evad(?:e|es|ed|ing)|circumvent(?:s|ed|ing)?) (?:US |U\.S\. |western |international )?sanctions?\b'
   - '\bsanctions?[- ](?:evasion|avoidance|busting|circumvention)\b'
@@ -228,6 +233,10 @@ sources:
     enabled: true
     # FinCEN advisories/alerts栏目所有条目默认属合规提示/分析类，校验上下文后推送
     max_items_per_run: 35
+  state_rss:
+    enabled: true
+    rss_url: "https://www.state.gov/rss-feed/press-releases/feed/"
+    max_items_per_run: 30
   dod_rss:
     enabled: true
     rss_url: "https://www.defense.gov/DesktopModules/ArticleCS/RSS.ashx?ContentType=9&Site=945&max=25"
@@ -239,13 +248,16 @@ sources:
     enabled: true
     include_public_inspection: true
     agencies:
-      - "industry-and-security-bureau"
       - "foreign-assets-control-office"
       - "investment-security-office"
       - "financial-crimes-enforcement-network"
+      - "state-department"
       - "defense-department"
+      - "industry-and-security-bureau"
+      - "u-s-customs-and-border-protection"
+      - "homeland-security-department"
       - "commerce-department"
-    max_items_per_run: 50
+    max_items_per_run: 80
   congress:
     enabled: true
     govinfo_rss_url: "https://www.govinfo.gov/rss/bills.xml"
@@ -254,7 +266,7 @@ sources:
     min_congress: 119
     # 跳过「提案引入（IH/IS）」，仅追踪委员会审议报告至总统签署生效5大实质里程碑
     include_introduced_stage: false
-    # 法案文本仅扫描标题+前N字符以防在无关长文背景段落误报
+    # 常规信号仅查标题和前 N 字符，未命中时仅以专项清单和法条查全文
     bill_scan_chars: 18000
     max_items_per_run: 40
   wikiran:
@@ -304,6 +316,7 @@ llm_review:
     - "govinfo_plaw"
     - "congress_api"
     - "dod_rss"
+    - "state_rss"
     - "treasury_press"
     - "federal_register"
     - "fincen_press"

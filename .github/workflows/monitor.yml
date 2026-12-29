@@ -2,7 +2,7 @@ name: Monitor US sanctions
 
 "on":
   schedule:
-    - cron: "*/30 * * * *"
+    - cron: "13,43 * * * *"
   workflow_dispatch:
     inputs:
       since_days:
@@ -104,7 +104,7 @@ jobs:
             sleep $((attempt * 2))
             git pull --rebase -X theirs origin "${GITHUB_REF#refs/heads/}"
           done
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
         if: steps.commit.outputs.publish == 'true'
         with:
           path: feed/

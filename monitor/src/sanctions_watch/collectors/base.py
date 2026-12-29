@@ -173,6 +173,23 @@ class BaseCollector(ABC):
         response.raise_for_status()
         return response
 
+    def get_public(self, url: str, *, first_timeout: float = 12.0,
+                   fallback_timeout: float = 20.0) -> tuple[str, bytes]:
+        """Try a second TLS stack only for public URLs on the default transport."""
+        try:
+            response = self.get(url, timeout=first_timeout)
+        except (httpx.ConnectError, httpx.ReadTimeout, httpx.RemoteProtocolError) as original:
+            if self.custom_transport:
+                raise
+            try:
+                from curl_cffi import requests
+            except ImportError:
+                raise original from None
+            response = requests.get(url, impersonate="chrome", allow_redirects=True,
+                                    timeout=fallback_timeout, verify=True)
+            response.raise_for_status()
+        return str(response.url), response.content
+
     def get_prefix(self, url: str, byte_limit: int, *, marker: bytes = b"") -> bytes:
         """Start at the opening tag containing marker, even if split across chunks."""
         stream = (nullcontext(self.get(url)) if self.fetch is not None
@@ -204,6 +221,9 @@ class BaseCollector(ABC):
         except (ValueError, TypeError, OSError, OverflowError):
             return False
         return self.cutoff.date() <= day <= self.now.date()
+
+    def article_in_window(self, article: Article) -> bool:
+        return self.in_window(article.published_at)
 
     def article(
         self, source: str, title: str, url: str, published_at: Any, *,
@@ -255,7 +275,7 @@ class BaseCollector(ABC):
                 for source in active:
                     try:
                         limit = self.source_config(source)["max_items_per_run"]
-                        recent = (a for a in self.collect_source(source) if self.in_window(a.published_at))
+                        recent = (a for a in self.collect_source(source) if self.article_in_window(a))
                         articles.extend(islice(unique_articles(recent), limit))
                     except Exception as exc:
                         if errors_out is not None:

@@ -197,6 +197,32 @@ class FeedParserAndClientTest {
     }
 
     @Test
+    fun schemaOneSupportsStateReleasesAndDhsInspectionFilings() {
+        for ((agency, source, category) in listOf(
+            Triple("STATE", "state_rss", "Press Release"),
+            Triple("STATE", "federal_register", "Notice"),
+            Triple("DHS", "federal_register", "Notice · 提前公示"),
+        )) {
+            val prefix = if (source == "state_rss") "state" else "fr"
+            val row = fields.replace(id, "$prefix-20261218-a1b2c3d4e5")
+                .replace("ofac_recent", source)
+                .replace("\"OFAC\"", "\"$agency\"")
+                .replace("\"raw_category\": \"Sanctions List Updates\"", "\"raw_category\": \"$category\"")
+            val feed = FeedJson.decodeFromString<FeedIndexDto>(index.replace(fields, row))
+            val detail = FeedJson.decodeFromString<ArticleDetailDto>(article.replace(fields, row))
+            val item = feed.items.single()
+            assertEquals(1, feed.schemaVersion)
+            assertEquals(agency, item.agencyGroup)
+            assertEquals(agency, detail.agencyGroup)
+            assertEquals(item.id, detail.id)
+            assertEquals(source, detail.source)
+            assertEquals(category, item.rawCategory)
+            assertEquals(category, detail.rawCategory)
+            assertEquals("PDF", detail.attachments.single().label)
+        }
+    }
+
+    @Test
     fun schemaOneIndexAndFlatDetailDecodeV2ChinaAndLegislativeFields() {
         val bill = """
             "id": "bill-20261227-0123456789",

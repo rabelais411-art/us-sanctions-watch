@@ -98,7 +98,10 @@ import com.sanctionswatch.app.data.repository.SanctionsRepository
 import com.sanctionswatch.app.ui.agencyLabel
 import com.sanctionswatch.app.ui.feed.ArticleBadges
 import com.sanctionswatch.app.ui.formatPublication
+import com.sanctionswatch.app.ui.isPublicInspection
 import com.sanctionswatch.app.ui.legislativeStageName
+import com.sanctionswatch.app.ui.showsMediaLead
+import com.sanctionswatch.app.ui.sourceLabel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.filterNotNull
@@ -286,7 +289,27 @@ private fun ArticleReader(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodySmall,
                 )
-                OfficialLink(article.url)
+                if (isPublicInspection(article.rawCategory)) {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = MaterialTheme.shapes.small,
+                        color = MaterialTheme.colorScheme.secondaryContainer,
+                    ) {
+                        Text(
+                            stringResource(R.string.detail_inspection),
+                            modifier = Modifier.padding(12.dp),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                }
+                if (showsMediaLead(article.agencyGroup)) {
+                    Text(
+                        stringResource(R.string.detail_media_lead),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                SourceLink(article)
                 if (article.isChinaRelated && article.chinaFocusZh.isNotBlank()) {
                     ChinaFocusCard(article.chinaFocusZh.trim())
                 }
@@ -430,7 +453,7 @@ private fun ArticleReader(
         }
         item(key = "footer") {
             Spacer(Modifier.height(24.dp))
-            OfficialLink(article.url)
+            SourceLink(article)
         }
     }
 }
@@ -637,12 +660,12 @@ private fun LoadingOrRetry(failed: Boolean, retry: () -> Unit) {
 }
 
 @Composable
-private fun OfficialLink(url: String) {
+private fun SourceLink(article: ArticleEntity) {
     val context = LocalContext.current
-    Button(onClick = { context.openLink(url) }, modifier = Modifier.fillMaxWidth()) {
+    Button(onClick = { context.openLink(article.url) }, modifier = Modifier.fillMaxWidth()) {
         Icon(Icons.AutoMirrored.Filled.OpenInNew, null)
         Spacer(Modifier.width(10.dp))
-        Text(stringResource(R.string.detail_official))
+        Text(stringResource(sourceLabel(article.agencyGroup)))
     }
 }
 
@@ -690,7 +713,7 @@ private fun Context.shareArticle(article: ArticleEntity, baseUrl: String) {
         section(R.string.detail_china_focus, article.chinaFocusZh)
         section(R.string.detail_share_summary, article.aiSummaryZh)
         section(R.string.detail_share_archive, archive.orEmpty())
-        section(R.string.detail_share_source, url)
+        section(sourceLabel(article.agencyGroup, share = true), url)
     }.trimEnd()
     val share = Intent(Intent.ACTION_SEND).apply {
         type = "text/plain"

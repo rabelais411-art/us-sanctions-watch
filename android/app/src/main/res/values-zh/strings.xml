@@ -7,6 +7,8 @@
     <string name="congress">美国国会</string>
     <string name="ofac">财政部 OFAC</string>
     <string name="fincen">财政部 FinCEN</string>
+    <string name="state">美国国务院</string>
+    <string name="dhs">国土安全部 / UFLPA</string>
     <string name="dod">美国国防部</string>
     <string name="commerce">商务部 / BIS</string>
     <string name="wikiran">WikIran 调查</string>
@@ -15,6 +17,8 @@
     <string name="short_congress">国会</string>
     <string name="short_ofac">OFAC</string>
     <string name="short_fincen">FinCEN</string>
+    <string name="short_state">国务院</string>
+    <string name="short_dhs">国土部</string>
     <string name="short_dod">国防部</string>
     <string name="short_commerce">商务部</string>
     <string name="short_wikiran">WikIran</string>

@@ -50,12 +50,14 @@ class BISCommerceCollector(BaseCollector):
     sources = ("bis_news",)
 
     def detail(self, url: str) -> tuple[str, list[dict]]:
-        body = _detail_body(soup(self.get(url).content))
-        links = pdf_links(body, url)
+        final_url, content = self.get_public(url)
+        body = _detail_body(soup(content))
+        links = pdf_links(body, final_url)
         return clean_text(body), links
 
     def collect_source(self, source: str) -> Iterable[Article]:
-        page = soup(self.get(NEWS_URL).content)
+        _, content = self.get_public(NEWS_URL)
+        page = soup(content)
         for teaser in _page_props(page)["pressReleaseTeasers"]:
             try:
                 article = self._release(source, teaser)

@@ -67,10 +67,10 @@ def test_collect_all_isolates_failed_feed_and_deduplicates_sources(caplog):
 
     items = collect_all(fetch=fetch, now=NOW, sources=["treasury_press", "ofac_recent", "federal_register"])
     assert len(items) == 1 and items[0].content_text == "First."
-    assert len(served) == 7 and "treasury_press" in caplog.text and "private detail" not in caplog.text
+    assert len(served) == 9 and "treasury_press" in caplog.text and "private detail" not in caplog.text
     published_urls = [url for url in served if "/api/v1/documents.json?" in url]
     pi_urls = [url for url in served if "/api/v1/public-inspection-documents.json?" in url]
-    assert len(published_urls) == 2 and len(pi_urls) == 2
+    assert len(published_urls) == len(pi_urls) == 3
     assert all("document_number" in parse_qs(urlsplit(url).query)["fields[]"] for url in published_urls)
 
 

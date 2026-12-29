@@ -82,8 +82,9 @@ class DingTalkNotifier(WebhookNotifier):
     status_keys = ("errcode",)
 
     def __init__(self, *, environ=None, base_web_url=None, client=None, dingtalk_config=None,
-                 clock=time.monotonic, sleep=time.sleep):
+                 clock=time.monotonic, sleep=time.sleep, settings=None):
         super().__init__(environ=environ, base_web_url=base_web_url, client=client)
+        self.settings = settings
         self.legacy = dingtalk_config is None
         self.config = {**DINGTALK_DEFAULTS, **(dingtalk_config or {})}
         self.clock, self.sleep = clock, sleep
@@ -135,7 +136,7 @@ class DingTalkNotifier(WebhookNotifier):
             payload = _message(article, self.links(article))
         else:
             payload = build_article_payload(article, self.base_web_url, card_mode=self.config["card_mode"],
-                                            **self._options(article))
+                                            settings=self.settings, **self._options(article))
         self._post_payload(payload)
 
     def _post_payload(self, payload: dict) -> None:

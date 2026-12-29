@@ -77,11 +77,24 @@ def fr_notice(inspection):
 
 
 @pytest.mark.parametrize("legacy", [False, True])
-def test_fr_cross_day_delivery_once(run, tmp_path, legacy):
+def test_fr_cross_day_delivery_once(run, tmp_path, legacy, monkeypatch):
     bot = notifier("dingtalk")
     pi, official = fr_notice(True), fr_notice(False)
+    pi.raw_category = "Notice · 提前公示"
+    pi.source_metadata["scheduled_publication_date"] = official.published_at[:10]
+    pi.attachments = [{"label": "提前公示 PDF", "url": "https://example.gov/pi.pdf"}]
+    official.raw_category = "Notice"
+    official.content_text = "Final notice for ChangXin Memory Technologies."
+    official.content_truncated = True
+    official.attachments = [{"label": "PDF", "url": "https://www.govinfo.gov/formal.pdf"}]
+    official.source_metadata["body_html_url"] = "https://example.gov/full"
     assert pi.id != official.id and pi.url != official.url
     assert run([pi], hours=24, notifiers=[bot]).attempted == 1
+    feed = FeedBuilder(tmp_path / "feed")
+    pi.ai_title_zh, pi.ai_summary_zh, pi.ai_translation_zh = "名单更新", "导读", "译文"
+    pi.china_focus_zh = "长鑫存储"
+    feed.publish([pi], now=NOW + timedelta(hours=24))
+    monkeypatch.setattr(pipeline.LLMReviewer, "review", lambda *args: pytest.fail("Repeated review"))
     state = tmp_path / "data" / "state.json"
     data = json.loads(state.read_text("utf-8"))
     assert data["schema_version"] == 1
@@ -92,8 +105,27 @@ def test_fr_cross_day_delivery_once(run, tmp_path, legacy):
         state.write_text(json.dumps(data), encoding="utf-8")
     store = StateStore(state.parent)
     assert store.find_id(official) == store.record(official) == pi.id
+    run([official], hours=48, dry_run=True, notifiers=[bot])
+    assert feed.load_article(pi.id).url == pi.url
     result = run([official], hours=48, notifiers=[bot])
     assert result.duplicates == 1 and not result.hits and result.candidates == result.attempted == 0
+    assert not result.pending_notifications
+    updated = feed.load_article(pi.id)
+    for field in ("id", "article_path", "web_archive_path", "ai_title_zh", "ai_summary_zh",
+                  "ai_translation_zh", "china_focus_zh", "is_china_related", "published_at", "fetched_at"):
+        assert getattr(updated, field) == getattr(pi, field)
+    for field in ("title", "url", "raw_category", "content_text", "content_truncated", "attachments"):
+        assert getattr(updated, field) == getattr(official, field)
+    assert updated.source_metadata == {**pi.source_metadata, **official.source_metadata,
+                                       "previously_public_inspection": True}
+    assert feed.read_index()["items"] == [updated.to_index_item()]
+    html = (tmp_path / "feed" / pi.web_archive_path).read_text("utf-8")
+    assert official.url in html and official.attachments[0]["url"] in html and "提前公示" not in html
+    restored = StateStore(state.parent)
+    assert restored.seen_ids[pi.id]["url"] == official.url
+    assert restored.seen_urls[official.url] == restored.seen_urls[pi.url] == pi.id
+    assert restored.seen_ids[pi.id]["pushed_channels"] == ["dingtalk"]
+    assert not run([official], hours=49, no_notify=True, notifiers=[bot]).pending_notifications
     bot.send.assert_called_once()
 
 
@@ -489,7 +521,7 @@ def test_ci_triggers_notifier_env_and_artifacts():
     workflow = (folder / "monitor.yml").read_text("utf-8")
     assert "weekly" not in workflow.lower() and "0 1 * * 1" not in workflow
     monitor = yaml.safe_load(workflow)
-    assert monitor["on"]["schedule"] == [{"cron": "*/30 * * * *"}]
+    assert monitor["on"]["schedule"] == [{"cron": "13,43 * * * *"}]
     inputs = monitor["on"]["workflow_dispatch"]["inputs"]
     assert set(inputs) == {"since_days", "no_notify", "repair_feed"}
     assert monitor["concurrency"]["cancel-in-progress"] is False
@@ -522,7 +554,7 @@ def test_ci_triggers_notifier_env_and_artifacts():
         assert env[name] == "$" + "{{ secrets." + name + " }}"
     assert "base_url" in env["FEED_BASE_WEB_URL"]
     actions = {s.get("uses") for job in monitor["jobs"].values() for s in job["steps"]}
-    assert {"actions/configure-pages@v5", "actions/upload-pages-artifact@v3", "actions/deploy-pages@v4"} <= actions
+    assert {"actions/configure-pages@v5", "actions/upload-pages-artifact@v4", "actions/deploy-pages@v4"} <= actions
     android = yaml.safe_load((folder / "android-build.yml").read_text("utf-8"))
     assert android["on"]["push"]["paths"] == ["android/**"] and "workflow_dispatch" in android["on"]
     steps = android["jobs"]["build"]["steps"]

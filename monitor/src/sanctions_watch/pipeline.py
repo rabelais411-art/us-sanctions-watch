@@ -15,7 +15,7 @@ from pathlib import Path
 from .classifier import LLMReviewer, RulesEngine
 from .collectors import (BISCommerceCollector, CongressCollector, DoDCollector,
                          FederalRegisterCollector, FinCENCollector, MediaCollector, OFACCollector,
-                         WikIranCollector, collect_all)
+                         StateDepartmentCollector, WikIranCollector, collect_all)
 from .collectors.base import clean_text, default_client, empty_or_social, soup
 from .collectors.congress import LAW_PACKAGE, PACKAGE, VERSION_STAGES, action_stage
 from .collectors.federal_register import primary_agency, strip_fr_boilerplate
@@ -202,6 +202,28 @@ def _notification_scope(settings, sources, max_notify_per_run):
     return selected, limit
 
 
+def _upgrade_inspection(feed: FeedBuilder, store: StateStore, key: str, article: Article) -> Article | None:
+    """Refresh an earlier filing without changing its identity, review or receipts."""
+    try:
+        old = feed.load_article(key)
+    except (OSError, KeyError, ValueError, TypeError, AttributeError):
+        logger.warning("联邦公报归档读取失败，保留原有去重记录 %s", key)
+        return None
+    if (old.source != "federal_register" or old.source_metadata.get("public_inspection") is not True
+            or (old.fr_document_number and old.fr_document_number != article.fr_document_number)):
+        return None
+    old.url, old.title, old.raw_category = article.url, article.title, article.raw_category
+    if article.content_text.strip():
+        old.content_text = article.content_text
+        old.content_truncated = article.content_truncated
+    if article.attachments:
+        old.attachments = article.attachments
+    old.source_metadata.update(article.source_metadata)
+    old.source_metadata.update(public_inspection=False, previously_public_inspection=True)
+    store.update_fr_url(old)
+    return old
+
+
 def run_pipeline(
     settings: Settings, *, state_dir: str | Path = "data", feed_dir: str | Path = "feed",
     base_web_url: str | None = None, sources: Iterable[str] | None = None,
@@ -227,9 +249,15 @@ def run_pipeline(
     # RSS is newest first. Apply earlier milestones before later ones even
     # when both are seen for the first time in the same collection window.
     candidates = []
+    upgrades = []
     for article in sorted(distinct, key=_ordered_key):
-        if store.is_seen(article):
+        existing_id = store.find_id(article)
+        if existing_id is not None:
             result.duplicates += 1
+            if (not dry_run and article.fr_document_number and not article.source_metadata.get("public_inspection")
+                    and not store.seen_ids[existing_id].get("retired")):
+                if upgraded := _upgrade_inspection(feed, store, existing_id, article):
+                    upgrades.append(upgraded)
             continue
         rules = engine.classify(article)
         if rules.matched:
@@ -248,8 +276,9 @@ def run_pipeline(
     if dry_run:
         return result
 
-    index = feed.publish(result.hits, now=now) if result.hits else feed.read_index()
-    if result.hits or store.path.exists():
+    archive = result.hits + upgrades
+    index = feed.publish(archive, now=now) if archive else feed.read_index()
+    if archive or store.path.exists():
         store.save(now=now)
     if notifiers is None:
         notifiers = build_notifiers(settings, base_web_url=base_web_url or index.get("base_web_url", ""))
@@ -338,6 +367,8 @@ def _refetch(settings: Settings, article: Article, client) -> tuple[str, list[di
         return FinCENCollector(settings, client=client)._read(source, url, article.title, soup(""), url)
     if source == "bis_news":
         return BISCommerceCollector(settings, client=client).detail(url)
+    if source == "state_rss":
+        return StateDepartmentCollector(settings, client=client).detail(url)
     if source == "dod_rss":
         return DoDCollector(settings, client=client).detail(
             source, article.title, url, meta.get("description", ""), list(article.attachments))
@@ -426,21 +457,29 @@ def repair_feed(
     if dry_run:
         return result
     if settings.llm_api_key and settings.rules["llm_review"]["enabled_when_api_key_present"]:
-        missing = [item for item in kept if not item.ai_translation_zh.strip()
+        gray_media = {item.id for item in kept if item.agency_group in ("FT", "NYT")
+                      and rules[item.id].gray_zone}
+        missing = [item for item in kept if item.id in gray_media or not item.ai_translation_zh.strip()
                    or "未取得有效复核结果" in item.ai_reason_zh
                    or (item.is_china_related and (not item.china_focus_zh.strip()
                        or "规则检测到涉华线索" in item.china_focus_zh
                        or "未载明具体中国大陆或香港实体的完整名称" in item.china_focus_zh))]
-        # A failed or vetoed backfill must not erase earlier translations or rule hits.
+        # Review copies so a failed request cannot erase earlier translations.
         candidates = [(deepcopy(item), rules[item.id]) for item in missing]
         decisions, _ = _review_batch(settings, candidates)
+        vetoed = set()
         for item, (reviewed, _), decision in zip(missing, candidates, decisions):
+            if (item.id in gray_media and decision["decision"] == "drop"
+                    and "未取得有效复核结果" not in decision.get("reason_zh", reviewed.ai_reason_zh)):
+                vetoed.add(item.id)
             if decision["decision"] != "keep" or not reviewed.ai_translation_zh.strip():
                 continue
             for key in ("ai_title_zh", "ai_translation_zh", "ai_summary_zh", "ai_reason_zh", "china_focus_zh"):
                 if value := getattr(reviewed, key):
                     setattr(item, key, value)
             result.translated += 1
+        kept = [item for item in kept if item.id not in vetoed]
+        result.removed += len(vetoed)
     ordered = sorted(kept, key=_ordered_key)
     prior = set()
     for item in ordered:

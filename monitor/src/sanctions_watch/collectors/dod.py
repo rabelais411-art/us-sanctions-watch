@@ -21,21 +21,7 @@ class DoDCollector(BaseCollector):
         self._consecutive_403 = 0
 
     def _feed(self, url: str) -> tuple[str, bytes]:
-        try:
-            feed = self.get(url)
-        except httpx.ConnectError as original:
-            # Only the public RSS connection can use the optional second TLS stack.
-            # Never bypass an injected transport or retry HTTP denials.
-            if self.custom_transport:
-                raise
-            try:
-                from curl_cffi import requests
-            except ImportError:
-                raise original from None
-
-            feed = requests.get(url, allow_redirects=True, timeout=25, verify=True)
-            feed.raise_for_status()
-        return str(feed.url), feed.content
+        return self.get_public(url)
 
     def collect_source(self, source: str) -> Iterable[Article]:
         self._consecutive_403 = 0

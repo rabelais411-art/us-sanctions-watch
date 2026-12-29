@@ -4,7 +4,8 @@ import com.sanctionswatch.app.data.remote.FeedIndexItemDto
 import java.util.Locale
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
-val AGENCIES = listOf("CONGRESS", "OFAC", "FINCEN", "DOD", "COMMERCE", "WIKIRAN", "FT", "NYT")
+val AGENCIES = listOf("CONGRESS", "OFAC", "FINCEN", "STATE", "DOD", "COMMERCE", "DHS", "WIKIRAN", "FT", "NYT")
+val EXTERNAL_AGENCIES = setOf("WIKIRAN", "FT", "NYT")
 const val CHINA_SANCTIONS = "CHINA_SANCTIONS"
 val TRACKS = listOf(CHINA_SANCTIONS, "GLOBAL_SANCTIONS_CONTROL", "GLOBAL_SANCTIONS_GUIDANCE")
 

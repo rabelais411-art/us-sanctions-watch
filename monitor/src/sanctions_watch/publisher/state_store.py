@@ -144,6 +144,13 @@ class StateStore:
     def is_seen(self, article: Article) -> bool:
         return self.find_id(article) is not None
 
+    def update_fr_url(self, article: Article) -> None:
+        """Keep the inspection URL as an alias and leave all receipts untouched."""
+        self.seen_ids[article.id]["url"] = article.url
+        self.seen_urls[article.url] = article.id
+        self._index_fr(article.id, article.fr_document_number)
+        self._dirty = True
+
     def index_bill(self, article: Article) -> None:
         """Attach a verified milestone or an explicitly identified pre-milestone action."""
         bills = article.bill_ids

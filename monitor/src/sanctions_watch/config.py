@@ -122,7 +122,7 @@ def validate_rules(doc: dict) -> None:
         _limit(doc, f"sources.{name}.max_items_per_run")
     _require(doc, "sources.ofac_recent.auto_guidance_categories", list)
     for path in ("sources.congress.govinfo_rss_url", "sources.congress.govinfo_plaw_rss_url",
-                 "sources.dod_rss.rss_url"):
+                 "sources.dod_rss.rss_url", "sources.state_rss.rss_url"):
         _validate_url(_require(doc, path, str), path)
     for path in ("sources.wikiran.listing_urls", "sources.ft_rss.feed_urls", "sources.nyt_rss.feed_urls"):
         urls = _require(doc, path, list)

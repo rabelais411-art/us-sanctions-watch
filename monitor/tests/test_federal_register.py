@@ -18,13 +18,18 @@ from sanctions_watch.publisher import FeedBuilder
 
 NOW = datetime(2026, 12, 27, 12, tzinfo=timezone.utc)
 MAPPING = {
-    "industry-and-security-bureau": "COMMERCE",
-    "commerce-department": "COMMERCE",
     "foreign-assets-control-office": "OFAC",
     "investment-security-office": "OFAC",
     "financial-crimes-enforcement-network": "FINCEN",
+    "state-department": "STATE",
     "defense-department": "DOD",
+    "industry-and-security-bureau": "COMMERCE",
+    "u-s-customs-and-border-protection": "DHS",
+    "homeland-security-department": "DHS",
+    "commerce-department": "COMMERCE",
 }
+CORE_SLUGS = list(MAPPING)[:6]
+DHS_SLUGS = list(MAPPING)[6:8]
 
 
 def document(number, *slugs, date="2026-12-26"):
@@ -67,17 +72,20 @@ def test_fields_agencies_cutoff_and_full_text():
         "document_number", "title", "publication_date", "type", "abstract",
         "html_url", "body_html_url", "agencies", "pdf_url",
     }
-    assert set(params.get_list("conditions[agencies][]")) == set(MAPPING) - {"commerce-department"}
-    assert calls[2].params.get_list("conditions[agencies][]") == ["commerce-department"]
+    assert params.get_list("conditions[agencies][]") == CORE_SLUGS
+    assert calls[2].params.get_list("conditions[agencies][]") == DHS_SLUGS
+    assert calls[4].params.get_list("conditions[agencies][]") == ["commerce-department"]
     assert params["conditions[publication_date][gte]"] == "2026-12-24"
-    assert params["order"] == "newest" and params["per_page"] == "50"
-    for pi, published in ((calls[1], calls[0]), (calls[3], calls[2])):
+    assert params["order"] == "newest" and params["per_page"] == "80"
+    for published, pi in zip(calls[:6:2], calls[1:6:2]):
+        assert str(published).split("?")[0] == API_URL
+        assert published.params["per_page"] == "80"
         assert str(pi).split("?")[0] == PI_API_URL
         assert set(pi.params) == {"per_page", "conditions[agencies][]"}
-        assert pi.params["per_page"] == "50"
+        assert pi.params["per_page"] == "80"
         assert pi.params.get_list("conditions[agencies][]") == published.params.get_list("conditions[agencies][]")
-    assert {str(url) for url in calls[4:]} == {d["body_html_url"] for d in documents[:len(MAPPING)]}
-    assert len(calls) == len(MAPPING) + 4
+    assert {str(url) for url in calls[6:]} == {d["body_html_url"] for d in documents[:len(MAPPING)]}
+    assert len(calls) == len(MAPPING) + 6
     assert len(articles) == len(MAPPING)
     for article in articles:
         meta = article.source_metadata
@@ -112,7 +120,7 @@ def test_parent_and_subagency_mapping_bad_record_and_abstract_fallback():
 
     with httpx.Client(transport=httpx.MockTransport(handler)) as client:
         articles = FederalRegisterCollector(client=client, now=NOW).collect(since_days=3)
-    assert len(calls) == 6
+    assert len(calls) == 8
     items = {a.source_metadata["document_number"]: a for a in articles}
     assert items["ofac"].agency_group == "OFAC"
     assert items["ofac"].content_text == "Abstract ofac"
@@ -140,15 +148,14 @@ def test_reserved_core_page_noaa_screen_and_cross_query_overlap():
             return "Full body"
         agencies = params["conditions[agencies][]"]
         pages.append(agencies)
-        assert params["per_page"] == 50
+        assert params["per_page"] == 80
         if commerce not in agencies:
             return {"results": [core]}
         noise = [document(f"fish-{n}", commerce, noaa) for n in range(47)]
         return {"results": noise + [core, joint, plain]}
 
     articles = FederalRegisterCollector(fetch=fetch, now=NOW).collect()
-    core_slugs = [s for s in MAPPING if s != commerce]
-    assert pages == [core_slugs, core_slugs, [commerce], [commerce]]
+    assert pages == [CORE_SLUGS, CORE_SLUGS, DHS_SLUGS, DHS_SLUGS, [commerce], [commerce]]
     assert [a.source_metadata["document_number"] for a in articles] == ["bis", "joint", "plain"]
     assert [a.source_metadata["primary_slug"] for a in articles] == [bis, bis, commerce]
     assert details == [doc["body_html_url"] for doc in [core, joint, plain]]
@@ -224,8 +231,8 @@ def test_pi_cxmt_when_only_one_index_succeeds(tmp_path, caplog):
     with httpx.Client(transport=httpx.MockTransport(handler)) as client:
         collector = FederalRegisterCollector(client=client, now=PI_NOW)
         article, = collector.collect(0, errors_out=errors)
-        assert not errors and caplog.text.count("HTTPStatusError") == 3
-        assert [str(u).split("?")[0] for u in calls] == [API_URL, PI_API_URL, API_URL, PI_API_URL, RAW]
+        assert not errors and caplog.text.count("HTTPStatusError") == 5
+        assert [str(u).split("?")[0] for u in calls] == [API_URL, PI_API_URL] * 3 + [RAW]
         assert pipeline._refetch(collector.settings, article, client) == (PI_BODY, article.attachments)
     assert article.native_id == "2026-26493" and article.agency_group == "DOD"
     assert article.content_text == PI_BODY and article.published_at == "2026-12-28T13:45:00Z"
@@ -282,6 +289,49 @@ def test_pi_blocked_text_falls_back_to_pdf_on_collect_and_refetch(blocked):
         assert collector.pi_text("", inspection()["pdf_url"]) == "ChangXin Memory"
 
 
+@pytest.mark.parametrize("filed,scheduled,accepted", [
+    ("2026-12-22", "2026-12-29", True),
+    ("2026-12-11", "2026-12-25", True),
+    ("2026-12-10", "2026-12-29", False),
+    ("2026-12-22", "2026-12-24", False),
+    ("2026-12-22", "invalid", False),
+    ("2026-12-28T23:59:00Z", None, True),
+])
+def test_pi_holiday_window_survives_final_filter(filed, scheduled, accepted):
+    row = inspection(filed_at=filed, publication_date=scheduled)
+
+    def fetch(url, params=None):
+        if params is None:
+            assert accepted and url == RAW
+            return PI_BODY
+        return {"results": [row] if url == PI_API_URL else []}
+
+    articles = FederalRegisterCollector(now=PI_NOW, fetch=fetch).collect(3)
+    assert bool(articles) == accepted
+    if accepted:
+        assert articles[0].published_at == (filed + "T00:00:00Z" if len(filed) == 10 else "2026-12-28T14:00:00Z")
+
+
+def test_dhs_bureaus_screened_before_body_fetch_and_core_takes_priority():
+    cbp, dhs = DHS_SLUGS
+    noise = ["federal-emergency-management-agency", "coast-guard", "transportation-security-administration",
+             "u-s-citizenship-and-immigration-services", "secret-service"]
+    docs = [document(slug, dhs, slug) for slug in noise]
+    docs += [document("cbp", dhs, "coast-guard", cbp), document("state", dhs, cbp, "state-department"),
+             document("parent", "commerce-department", dhs)]
+    bodies = []
+
+    def fetch(url, params=None):
+        if params is None:
+            bodies.append(url)
+            return "UFLPA"
+        return {"results": docs if url == API_URL else []}
+
+    items = FederalRegisterCollector(now=NOW, fetch=fetch).collect()
+    assert [a.source_metadata["primary_slug"] for a in items] == [cbp, "state-department", dhs]
+    assert bodies == [d["body_html_url"] for d in docs[-3:]]
+
+
 def test_pi_future_fallback_noaa_window_and_failed_requests():
     rows = [inspection(filed_at="2026-11-01"), inspection(agencies=["commerce-department",
             "national-oceanic-and-atmospheric-administration"]),
@@ -321,7 +371,7 @@ def test_pi_zero_count_without_results_key_and_core_pi_not_starved_by_commerce(c
             return PI_BODY if url == RAW else "Routine commerce notice."
         agencies = params["conditions[agencies][]"]
         if url == API_URL and agencies == ["commerce-department"]:
-            return {"results": [document(f"ita-{i}", "commerce-department", date="2026-12-28") for i in range(50)]}
+            return {"results": [document(f"ita-{i}", "commerce-department", date="2026-12-28") for i in range(80)]}
         if url == PI_API_URL and agencies == ["commerce-department"]:
             return {"count": 0, "description": "No public inspection documents"}
         if url == PI_API_URL:
@@ -331,6 +381,6 @@ def test_pi_zero_count_without_results_key_and_core_pi_not_starved_by_commerce(c
     errors = {}
     articles = FederalRegisterCollector(now=PI_NOW, fetch=fetch).collect(0, errors_out=errors)
     assert not errors and "KeyError" not in caplog.text and "ValueError" not in caplog.text
-    assert len(articles) == 50
+    assert len(articles) == 80
     assert articles[0].source_metadata["document_number"] == "2026-26493"
     assert articles[0].source_metadata["public_inspection"] is True

@@ -8,7 +8,7 @@ import json
 import time
 
 from ..models import Article
-from .base import WebhookNotifier, article_labels, tracks
+from .base import WebhookNotifier, article_labels, inspection_notice, tracks
 
 
 def _plain(content: str) -> dict:
@@ -42,12 +42,14 @@ class FeishuNotifier(WebhookNotifier):
         if zh:
             blocks.append("原标题：" + _preview(article.title, min(500, preview_limit)))
         blocks.append(info)
+        if notice := inspection_notice(article):
+            blocks.append(notice)
         sections = (("涉华专项标注", _preview(labels.focus, preview_limit)),
                     ("中文导读", _preview(article.ai_summary_zh, preview_limit)),
                     ("中文译文节选", _preview(article.ai_translation_zh, preview_limit)),
                     ("英文原文摘录", article.content_excerpt))
         excerpts = [f"{label}\n{text}" for label, text in sections if text.strip()]
-        blocks.extend(excerpts or ["请点击官方原文阅读。"])
+        blocks.extend(excerpts or ["请点击原文链接阅读。"])
         buttons = [
             {"tag": "button", "text": _plain(label), "url": url,
              "type": "primary" if index == 0 else "default"}

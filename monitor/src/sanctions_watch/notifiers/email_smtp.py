@@ -11,7 +11,7 @@ from email.utils import formatdate, make_msgid
 from html import escape
 
 from ..models import Article, canonical_url
-from .base import Notifier, TRACK_LABELS, article_labels, web_url
+from .base import Notifier, TRACK_LABELS, article_labels, inspection_notice, original_label, web_url
 
 
 def _prose(text: str) -> str:
@@ -48,6 +48,9 @@ def _bodies(article: Article, text: str, attached: bool, base_web_url: str = "")
         f'{escape(article.agency_label)}</span> {badges}',
         f'<p style="color:#536c7b">发布时间　{escape(article.published_at)}</p>',
     ])
+    if notice := inspection_notice(article):
+        plain.append(notice)
+        html.append(f"<p>{escape(notice)}</p>")
     if display.focus:
         plain.append(f"涉华专项标注\n{display.focus}")
         html.append('<div style="background:#fff1ef;color:#962c21;border-left:4px solid #b02a20;'
@@ -57,10 +60,11 @@ def _bodies(article: Article, text: str, attached: bool, base_web_url: str = "")
             plain.append(f"{label}\n{value}")
             html.append(f'<div style="background:#f1f7fa;padding:12px"><b>{label}</b><br>'
                         f'{_prose(value)}</div>')
-    plain.append("打开官方原文\n" + article.url)
+    original = original_label(article)
+    plain.append(original + "\n" + article.url)
     html.append(
         f'<p><a style="display:inline-block;color:#fff;background:#00658a;text-decoration:none;'
-        f'padding:12px 24px;border-radius:6px" href="{escape(article.url)}">打开官方原文</a></p>'
+        f'padding:12px 24px;border-radius:6px" href="{escape(article.url)}">{original}</a></p>'
     )
     if base_web_url:
         archive = f"{base_web_url}/{article.web_archive_path}"
@@ -74,12 +78,12 @@ def _bodies(article: Article, text: str, attached: bool, base_web_url: str = "")
     if attached:
         notices.append("下方为前段摘录，完整采集文本见随信 UTF-8 文本附件。")
     if article.content_truncated:
-        notices.append("采集文本已达长度上限，请点击官方原文查看全文。")
+        notices.append("采集文本已达长度上限，请点击原文链接查看全文。")
     if notices:
         plain.extend(notices)
         html.append(f'<p style="color:#934819">{"".join(notices)}</p>')
     heading = "英文原文摘录" if attached else "英文原文"
-    body = text or "请点击官方原文阅读。"
+    body = text or "请点击原文链接阅读。"
     plain.append(f"{heading}\n{body}")
     html.append(f'<h3>{heading}</h3><div lang="en" style="white-space:pre-wrap">{escape(body)}</div>')
     files = [(f["label"] or "附件", f["url"]) for f in article.attachments if web_url(f["url"])]

@@ -1,5 +1,7 @@
 package com.sanctionswatch.app
 
+import com.sanctionswatch.app.data.AGENCIES
+import com.sanctionswatch.app.data.EXTERNAL_AGENCIES
 import com.sanctionswatch.app.data.TRACKS
 import com.sanctionswatch.app.data.local.IndexUpdate
 import com.sanctionswatch.app.data.matchesTrack
@@ -10,6 +12,10 @@ import com.sanctionswatch.app.data.remote.isArticleId
 import com.sanctionswatch.app.data.remote.normalizeBaseUrl
 import com.sanctionswatch.app.data.remote.normalizeMirrorPrefix
 import com.sanctionswatch.app.data.repository.indexChanges
+import com.sanctionswatch.app.ui.agencyLabel
+import com.sanctionswatch.app.ui.isPublicInspection
+import com.sanctionswatch.app.ui.showsMediaLead
+import com.sanctionswatch.app.ui.sourceLabel
 import com.sanctionswatch.app.ui.detail.SearchMatch
 import com.sanctionswatch.app.ui.detail.bilingualText
 import com.sanctionswatch.app.ui.detail.findMatchesInBlocks
@@ -25,6 +31,52 @@ class FilterAndHighlightTest {
     private val china = "CHINA_SANCTIONS"
     private val control = "GLOBAL_SANCTIONS_CONTROL"
     private val guidance = "GLOBAL_SANCTIONS_GUIDANCE"
+
+    @Test
+    fun tenAgenciesUseDistinctLabelsAndRespectMutes() {
+        assertEquals(
+            listOf("CONGRESS", "OFAC", "FINCEN", "STATE", "DOD", "COMMERCE", "DHS", "WIKIRAN", "FT", "NYT"),
+            AGENCIES,
+        )
+        assertEquals(setOf("WIKIRAN", "FT", "NYT"), EXTERNAL_AGENCIES)
+        assertEquals(R.string.state, agencyLabel("STATE"))
+        assertEquals(R.string.short_state, agencyLabel("STATE", short = true))
+        assertEquals(R.string.dhs, agencyLabel("DHS"))
+        assertEquals(R.string.short_dhs, agencyLabel("DHS", short = true))
+        val rows = AGENCIES.map { item(it).copy(agencyGroup = it) }
+        val muted = setOf("STATE", "DHS")
+        assertEquals(rows.filterNot { it.agencyGroup in muted },
+            notificationCandidates(emptyList(), rows, true, muted))
+    }
+
+    @Test
+    fun sourceButtonsAndShareLabelsDistinguishInvestigationsAndMedia() {
+        for (agency in AGENCIES - EXTERNAL_AGENCIES) {
+            assertEquals(R.string.detail_official, sourceLabel(agency))
+            assertEquals(R.string.detail_share_source, sourceLabel(agency, share = true))
+            assertFalse(showsMediaLead(agency))
+        }
+        assertEquals(R.string.detail_wikiran, sourceLabel("WIKIRAN"))
+        assertEquals(R.string.detail_share_wikiran, sourceLabel("WIKIRAN", share = true))
+        assertFalse(showsMediaLead("WIKIRAN"))
+        for (agency in listOf("FT", "NYT")) {
+            assertEquals(R.string.detail_media, sourceLabel(agency))
+            assertEquals(R.string.detail_share_media, sourceLabel(agency, share = true))
+            assertTrue(showsMediaLead(agency))
+        }
+    }
+
+    @Test
+    fun formalPublicationUpdatesExistingIndexWithoutNotifyingAgain() {
+        val filing = item("fr-20261223-0123456789").copy(
+            source = "federal_register", agencyGroup = "DHS", rawCategory = "Notice · 提前公示",
+        )
+        val formal = filing.copy(title = "UFLPA notice", rawCategory = "Notice", url = "https://example.org/formal")
+        assertTrue(isPublicInspection(filing.rawCategory))
+        assertFalse(isPublicInspection(formal.rawCategory))
+        assertEquals(listOf(IndexUpdate(formal, 42L)), indexChanges(mapOf(filing.id to filing), listOf(formal), 42L))
+        assertTrue(notificationCandidates(listOf(filing), listOf(formal), true, emptySet()).isEmpty())
+    }
 
     @Test
     fun threeTracksMatchExactNamesAndAllowMultipleHits() {

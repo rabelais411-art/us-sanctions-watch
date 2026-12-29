@@ -14,20 +14,25 @@ AGENCY_LABELS = {
     "CONGRESS": "美国国会",
     "OFAC": "财政部 OFAC",
     "FINCEN": "财政部 FinCEN",
+    "STATE": "美国国务院",
     "DOD": "美国国防部",
     "COMMERCE": "商务部 / BIS",
+    "DHS": "国土安全部 / UFLPA",
     "WIKIRAN": "WikIran 调查",
     "FT": "金融时报 FT",
     "NYT": "纽约时报 NYT",
 }
-OFFICIAL_AGENCIES = frozenset({"CONGRESS", "OFAC", "FINCEN", "DOD", "COMMERCE"})
+OFFICIAL_AGENCIES = frozenset({"CONGRESS", "OFAC", "FINCEN", "STATE", "DOD", "COMMERCE", "DHS"})
 EXTERNAL_AGENCIES = frozenset({"WIKIRAN", "FT", "NYT"})
 FR_AGENCIES = {
     "foreign-assets-control-office": "OFAC",
     "investment-security-office": "OFAC",
     "financial-crimes-enforcement-network": "FINCEN",
+    "state-department": "STATE",
     "defense-department": "DOD",
     "industry-and-security-bureau": "COMMERCE",
+    "u-s-customs-and-border-protection": "DHS",
+    "homeland-security-department": "DHS",
     "commerce-department": "COMMERCE",
 }
 # source -> (rules.yaml key, agency, stable filename prefix)
@@ -37,6 +42,7 @@ _SOURCES = {
     "fincen_advisories": ("fincen", "FINCEN", "fincen-advisories"),
     "fincen_press": ("fincen", "FINCEN", "fincen-press"),
     "fincen_enforcement": ("fincen", "FINCEN", "fincen-enforcement"),
+    "state_rss": ("state_rss", "STATE", "state"),
     "dod_rss": ("dod_rss", "DOD", "dod"),
     "bis_news": ("bis_news", "COMMERCE", "bis"),
     "federal_register": ("federal_register", None, "fr"),

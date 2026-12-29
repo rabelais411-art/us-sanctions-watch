@@ -2,6 +2,7 @@
 
 import re
 from collections.abc import Iterable
+from datetime import datetime, timedelta
 from io import BytesIO
 
 from pypdf import PdfReader
@@ -14,7 +15,12 @@ API_URL = "https://www.federalregister.gov/api/v1/documents.json"
 PI_API_URL = "https://www.federalregister.gov/api/v1/public-inspection-documents.json"
 COMMERCE = "commerce-department"
 NOAA = "national-oceanic-and-atmospheric-administration"
-CORE = set(FR_AGENCIES) - {COMMERCE}
+DHS_GROUP = ("u-s-customs-and-border-protection", "homeland-security-department")
+CORE = set(FR_AGENCIES) - {COMMERCE, *DHS_GROUP}
+DHS_ROUTINE = {
+    "federal-emergency-management-agency", "coast-guard", "transportation-security-administration",
+    "u-s-citizenship-and-immigration-services", "secret-service",
+}
 FIELDS = (
     "document_number", "title", "publication_date", "type", "abstract",
     "html_url", "body_html_url", "agencies", "pdf_url",
@@ -30,14 +36,14 @@ def strip_fr_boilerplate(text: str) -> str:
 
 def primary_agency(slugs: list[str], enabled: list[str]) -> str | None:
     primary = next((s for s in slugs if s in enabled and s in CORE), None)
-    if primary is None and COMMERCE in slugs and COMMERCE in enabled:
-        return COMMERCE
-    return primary
+    return primary or next((s for s in (*DHS_GROUP, COMMERCE) if s in slugs and s in enabled), None)
 
 
 def _primary(doc: dict, enabled: list[str]) -> str | None:
     slugs = [a.get("slug") if isinstance(a, dict) else a for a in doc.get("agencies") or []]
     if NOAA in slugs and CORE.isdisjoint(slugs):
+        return None
+    if not DHS_ROUTINE.isdisjoint(slugs) and CORE.isdisjoint(slugs) and DHS_GROUP[0] not in slugs:
         return None
     return primary_agency(slugs, enabled)
 
@@ -54,9 +60,8 @@ class FederalRegisterCollector(BaseCollector):
             "order": "newest",
             "per_page": config["max_items_per_run"],
         }
-        # Read core agencies (published, then public inspection) before Commerce so
-        # routine ITA notices cannot push core public-inspection filings past the cap.
-        groups = ([s for s in enabled if s in CORE], [s for s in enabled if s == COMMERCE])
+        # Reserve priority for core filings before DHS and routine Commerce notices.
+        groups = ([s for s in enabled if s in group] for group in (CORE, DHS_GROUP, (COMMERCE,)))
         indexes = [(API_URL, params, self._document)]
         if config.get("include_public_inspection", True):
             indexes.append((PI_API_URL, {"per_page": params["per_page"]}, self._pi_document))
@@ -169,11 +174,26 @@ class FederalRegisterCollector(BaseCollector):
                 self.warn("federal_register", exc)
         return ""
 
+    def _pi_in_window(self, date: datetime, scheduled: str | None) -> bool:
+        if self.in_window(date):
+            return True
+        if not (self.cutoff - timedelta(days=14)).date() <= date.date() <= self.now.date():
+            return False
+        try:
+            return parse_date(scheduled).date() >= self.cutoff.date()
+        except (ValueError, TypeError, OSError, OverflowError):
+            return False
+
+    def article_in_window(self, article: Article) -> bool:
+        meta = article.source_metadata
+        if meta.get("public_inspection") is True:
+            return self._pi_in_window(parse_date(article.published_at), meta.get("scheduled_publication_date"))
+        return super().article_in_window(article)
+
     def _pi_document(self, source: str, doc: dict, enabled: list[str]) -> Article | None:
         date = parse_date(doc.get("filed_at") or doc.get("publication_date"))
-        if date.date() > self.now.date():
-            date = self.now
-        if not self.in_window(date):
+        date = min(date, self.now)
+        if not self._pi_in_window(date, doc.get("publication_date")):
             return None
         primary = _primary(doc, enabled)
         if primary is None:

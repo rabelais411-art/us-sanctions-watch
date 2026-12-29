@@ -8,8 +8,10 @@ from collections import Counter
 from datetime import timedelta
 from urllib.parse import quote
 
+from ..classifier.rules_engine import extract_china_excerpts
+from ..config import Settings, load_config
 from ..models import AGENCY_LABELS, EXTERNAL_AGENCIES, OFFICIAL_AGENCIES, Article, parse_date
-from .base import article_labels, tracks, web_url
+from .base import article_labels, inspection_notice, tracks, web_url
 
 _LIMIT = 16_000
 
@@ -108,7 +110,7 @@ def _card(title, text, links, action=True, mobiles=(), at_all=False):
 
 
 def build_article_payload(article: Article, base_web_url: str = "", *, card_mode="compact",
-                          use_action_card=True, at_mobiles=(), at_all=False) -> dict:
+                          use_action_card=True, at_mobiles=(), at_all=False, settings: Settings | None = None) -> dict:
     labels = article_labels(article)
     zh = " ".join(article.ai_title_zh.split())
     title = f"{labels.prefix} {zh or article.title}"
@@ -117,9 +119,8 @@ def build_article_payload(article: Article, base_web_url: str = "", *, card_mode
         parts["original"] = "> 原标题：" + _markdown(article.title)
     meta = f"**{article.agency_label}** · {format_beijing_time(article.published_at)} · {tracks(article)}"
     parts["meta"] = meta + (f" · **{labels.stage}**" if labels.stage else "") + "\n\n---"
-    scheduled = article.source_metadata.get("scheduled_publication_date")
-    if article.source_metadata.get("public_inspection") is True and scheduled:
-        parts["inspection"] = "> 联邦公报提前公示，预计正式刊登日期 " + _markdown(scheduled)
+    if notice := inspection_notice(article):
+        parts["inspection"] = "> " + _markdown(notice)
     if labels.focus:
         parts["focus"] = "**涉华专项标注**\n\n" + safe_structured_markdown(labels.focus)
     guide = article.ai_summary_zh.strip()
@@ -128,7 +129,10 @@ def build_article_payload(article: Article, base_web_url: str = "", *, card_mode
     if card_mode == "full" and article.ai_translation_zh.strip():
         parts["body"] = "**中文译文**\n\n" + safe_structured_markdown(article.ai_translation_zh)
     elif (not guide or card_mode == "full") and article.content_excerpt:
-        parts["body"] = "**英文原文摘录**\n\n" + _markdown(article.content_excerpt, multiline=True)
+        excerpt = article.content_excerpt
+        if not guide and article.is_china_related:
+            excerpt = extract_china_excerpts(article, settings or load_config())[:500] or excerpt
+        parts["body"] = "**英文原文摘录**\n\n" + _markdown(excerpt, multiline=True)
     if article.source_metadata.get("paywalled") is True:
         parts["notice"] = "> 注：外媒报道仅收录官方RSS公开导语，完整正文请打开原文链接。"
 

@@ -163,6 +163,24 @@ _DOD_ACTION = re.compile(
 )
 
 
+_CONGRESS_DEEP_SIGNALS = re.compile(
+    r"\b(?:(?:section )?1260h|chinese military compan(?:y|ies)|ns-cmic|uflpa|"
+    r"uyghur forced labor prevention act|sdn list|specially designated nationals|entity list|"
+    r"e\.o\.\s*14105|executive order 14105|outbound investment|section 311|"
+    r"hong kong autonomy act|caatsa)\b", re.I,
+)
+_STATE_ACTION = re.compile(
+    r"\b(?:ITAR|international traffic in arms|defense trade controls|DDTC|arms export control act|"
+    r"AECA|CAATSA|nonproliferation measures?|statutory debarment|e\.o\.\s*(?:14024|13846)|"
+    r"executive order 14024|department of state sanctions action)\b", re.I,
+)
+_DHS_UFLPA_ACTION = re.compile(
+    r"\b(?:uflpa|uyghur forced labor prevention act|forced labor enforcement task force|"
+    r"fletf|withhold release orders?|customs withhold release)\b", re.I,
+)
+_DHS_LABOR_CONTEXT = re.compile(r"\b(?:entity list|xinjiang|uyghur|china|prc)\b", re.I)
+
+
 # 排除联邦公报纯文书表单备案通知（Paperwork Reduction Act / OMB 表单续期，非实质制裁或规则变更）。
 _FR_PAPERWORK = re.compile(
     r"\b(?:agency information collection activit(?:y|ies)|"
@@ -202,7 +220,9 @@ _CHINESE_BANK = re.compile(
     r"Bank of Communications|China Merchants Bank)\b", re.I,
 )
 _CHINESE_COMPANY = re.compile(
-    r"\b(?:Huawei|SMIC|YMTC|DJI|Hikvision|COSCO|CATL|Byte\s?Dance|TikTok|CXMT|ChangXin)\b", re.I,
+    r"\b(?:Huawei|SMIC|YMTC|DJI|Hikvision|COSCO|CATL|Byte\s?Dance|TikTok|CXMT|ChangXin|"
+    r"ZTE|SenseTime|BGI|Hesai|Megvii|Dahua|Inspur|Loongson|Cambricon|Quectel|WuXi\s*AppTec|"
+    r"CRRC|AVIC|NORINCO|CSSC|CETC|CNOOC|Sinopec|CNPC|Wingtech|BOE|Gotion|Autel|Spacety)\b", re.I,
 )
 
 
@@ -303,8 +323,22 @@ class RulesEngine:
             strong.append(match[0])
         if article.agency_group == "DOD" and (match := _DOD_ACTION.search(text)):
             strong.append(match[0])
+        if article.agency_group == "STATE" and (match := _STATE_ACTION.search(text)):
+            strong.append(match[0])
+        if article.agency_group == "DHS":
+            action = _DHS_UFLPA_ACTION.search(text)
+            if not action and _DHS_LABOR_CONTEXT.search(text):
+                action = re.search(r"\bforced labor\b", text, re.I)
+            if not action:
+                return RuleResult([], [], False, False)
+            strong.append(action[0])
+
+        # 综合法案的目录可能占满前段。全文仅补查专项法条、名单和制度名。
+        full_text = article.title + "\n" + " ".join(article.content_text.split()) if congress else text
         if congress and not strong:
-            return RuleResult([], [], False, False)
+            if not (match := _CONGRESS_DEEP_SIGNALS.search(full_text)):
+                return RuleResult([], [], False, False)
+            strong.append(match[0])
 
         trade: list[str] = []
         exception = None
@@ -315,9 +349,7 @@ class RulesEngine:
                 if not exception and not self.general["include_trade_remedies"]:
                     return RuleResult([], [], False, False)
 
-        # 先用法案前段确定是否属制裁议题。进入监测范围后，涉华名单须查到文末。
-        china_text = article.title + "\n" + " ".join(article.content_text.split()) if congress else text
-        china_text = self.china.mask(china_text)
+        china_text = self.china.mask(full_text)
         precise = _hits(self.china.precise, china_text)
         china = precise + _hits(self.china.standard, china_text)
         markers = _hits(self.guidance, headline)

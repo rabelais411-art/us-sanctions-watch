@@ -7,6 +7,8 @@
     <string name="congress">US Congress</string>
     <string name="ofac">Treasury · OFAC</string>
     <string name="fincen">Treasury · FinCEN</string>
+    <string name="state">Department of State</string>
+    <string name="dhs">Homeland Security · UFLPA</string>
     <string name="dod">Department of Defense</string>
     <string name="commerce">Commerce / BIS</string>
     <string name="wikiran">WikIran</string>
@@ -15,6 +17,8 @@
     <string name="short_congress">Congress</string>
     <string name="short_ofac">OFAC</string>
     <string name="short_fincen">FinCEN</string>
+    <string name="short_state">State</string>
+    <string name="short_dhs">DHS</string>
     <string name="short_dod">Defense</string>
     <string name="short_commerce">Commerce</string>
     <string name="short_wikiran">WikIran</string>

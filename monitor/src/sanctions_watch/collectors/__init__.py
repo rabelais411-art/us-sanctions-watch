@@ -16,9 +16,10 @@ from .federal_register import FederalRegisterCollector
 from .fincen import FinCENCollector
 from .media_rss import MediaCollector
 from .ofac import OFACCollector
+from .state_dept import StateDepartmentCollector
 from .wikiran import WikIranCollector
 
-COLLECTORS = (OFACCollector, FinCENCollector, DoDCollector, BISCommerceCollector,
+COLLECTORS = (OFACCollector, FinCENCollector, StateDepartmentCollector, DoDCollector, BISCommerceCollector,
               FederalRegisterCollector, CongressCollector, WikIranCollector, MediaCollector)
 
 
@@ -55,5 +56,5 @@ def collect_all(
 __all__ = [
     "BaseCollector", "BISCommerceCollector", "CongressCollector", "DoDCollector",
     "FederalRegisterCollector", "FinCENCollector", "OFACCollector", "WikIranCollector",
-    "MediaCollector", "collect_all",
+    "MediaCollector", "StateDepartmentCollector", "collect_all",
 ]

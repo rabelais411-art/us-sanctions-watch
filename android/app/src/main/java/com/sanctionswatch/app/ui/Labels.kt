@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import com.sanctionswatch.app.R
+import com.sanctionswatch.app.data.EXTERNAL_AGENCIES
 import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.time.ZoneOffset
@@ -20,13 +21,26 @@ fun agencyLabel(code: String, short: Boolean = false): Int = when (code) {
     "CONGRESS" -> if (short) R.string.short_congress else R.string.congress
     "OFAC" -> if (short) R.string.short_ofac else R.string.ofac
     "FINCEN" -> if (short) R.string.short_fincen else R.string.fincen
+    "STATE" -> if (short) R.string.short_state else R.string.state
     "DOD" -> if (short) R.string.short_dod else R.string.dod
     "COMMERCE" -> if (short) R.string.short_commerce else R.string.commerce
+    "DHS" -> if (short) R.string.short_dhs else R.string.dhs
     "WIKIRAN" -> if (short) R.string.short_wikiran else R.string.wikiran
     "FT" -> if (short) R.string.short_ft else R.string.ft
     "NYT" -> if (short) R.string.short_nyt else R.string.nyt
     else -> R.string.agency_other
 }
+
+@StringRes
+internal fun sourceLabel(agency: String, share: Boolean = false): Int = when (agency) {
+    "WIKIRAN" -> if (share) R.string.detail_share_wikiran else R.string.detail_wikiran
+    in EXTERNAL_AGENCIES -> if (share) R.string.detail_share_media else R.string.detail_media
+    else -> if (share) R.string.detail_share_source else R.string.detail_official
+}
+
+internal fun showsMediaLead(agency: String) = agency in EXTERNAL_AGENCIES && agency != "WIKIRAN"
+
+internal fun isPublicInspection(category: String) = "提前公示" in category
 
 @StringRes
 fun trackLabel(code: String): Int = when (code) {

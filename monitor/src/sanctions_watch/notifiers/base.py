@@ -52,6 +52,21 @@ def article_labels(article: Article | Mapping) -> ArticleLabels:
     return ArticleLabels(prefix + stage, stage, focus)
 
 
+def original_label(article: Article) -> str:
+    if article.agency_group == "WIKIRAN":
+        return "打开 WikIran 调查原文"
+    if article.agency_group in EXTERNAL_AGENCIES:
+        return "打开外媒原文"
+    return "打开官方原文"
+
+
+def inspection_notice(article: Article) -> str:
+    meta = article.source_metadata
+    if meta.get("public_inspection") is True and meta.get("scheduled_publication_date"):
+        return f"联邦公报提前公示，预计正式刊登日期 {meta['scheduled_publication_date']}"
+    return ""
+
+
 def tracks(article: Article) -> str:
     return " · ".join(TRACK_LABELS[track] for track in article.match_tracks)
 
@@ -128,7 +143,7 @@ class WebhookNotifier(Notifier):
         self.base_web_url = web_url(base.strip().rstrip("/"))
 
     def links(self, article: Article) -> list[tuple[str, str]]:
-        links = [("打开官方原文", article.url)]
+        links = [(original_label(article), article.url)]
         if self.base_web_url:
             links.append(("查看云端完整原文页", f"{self.base_web_url}/{article.web_archive_path}"))
         return links

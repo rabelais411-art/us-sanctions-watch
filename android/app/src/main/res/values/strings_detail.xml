@@ -6,6 +6,12 @@
     <string name="detail_unbookmark">Remove bookmark</string>
     <string name="detail_share">Share bilingual brief</string>
     <string name="detail_official">Open official source</string>
+    <string name="detail_wikiran">Open WikIran investigation</string>
+    <string name="detail_media">Open media source</string>
+    <string name="detail_share_wikiran">WikIran investigation</string>
+    <string name="detail_share_media">Media source</string>
+    <string name="detail_media_lead">Only the public summary is included. Open the media source for the full report.</string>
+    <string name="detail_inspection">Federal Register Public Inspection filing; links update upon formal publication</string>
     <string name="detail_china_focus">China focus</string>
     <string name="detail_stage_update">Legislative update · %1$s</string>
     <string name="detail_guidance">Chinese brief and matching rules</string>
@@ -23,8 +29,8 @@
     <string name="detail_copy">Copy all text in this view</string>
     <string name="detail_copied">Text copied</string>
     <string name="detail_copy_error">Unable to copy the text. Touch and hold a passage to select it.</string>
-    <string name="detail_truncated">The feed contains only part of this document. Open the official source to read the full text.</string>
-    <string name="detail_empty">The feed has no body text for this article. Open the official source to read it.</string>
+    <string name="detail_truncated">The feed contains only part of this document. Open the source to read the full text.</string>
+    <string name="detail_empty">The feed has no body text for this article. Open the source to read it.</string>
     <string name="detail_excerpt">Excerpt from the index</string>
     <string name="detail_attachments">Attachments</string>
     <string name="detail_attachment">Attachment %1$d</string>
