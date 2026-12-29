@@ -1,0 +1,6 @@
+{
+  "bis_news": {
+    "consecutive_failures": 1,
+    "last_error": "ReadTimeout"
+  }
+}
