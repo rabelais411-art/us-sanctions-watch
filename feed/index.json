@@ -1,10 +1,44 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-30T13:03:50Z",
+  "generated_at": "2026-12-30T20:49:10Z",
   "feed_title": "US Sanctions & Legislation Watch",
   "base_web_url": "https://rabelais411-art.github.io/us-sanctions-watch/",
-  "total_count": 18,
+  "total_count": 19,
   "items": [
+    {
+      "source": "bis_news",
+      "title": "Correction of December 22 Entity List rule",
+      "url": "https://www.bis.gov/press-release/correction-december-22-entity-list-rule",
+      "published_at": "2026-12-30T17:00:21Z",
+      "agency_group": "COMMERCE",
+      "raw_category": "Regulations",
+      "fetched_at": "2026-12-30T20:49:10Z",
+      "content_truncated": false,
+      "match_tracks": [
+        "GLOBAL_SANCTIONS_CONTROL"
+      ],
+      "matched_rules": [
+        "sanctions:Entity List",
+        "agency:BIS"
+      ],
+      "ai_summary_zh": "美国商务部工业与安全局（BIS）就 2026 年 12 月 22 日发布的实体清单最终规则作出更正说明。最终用户审查委员会（ERC）一致同意，将“Accton Technology Corporation”从该规则所列别名中移除，理由是其为法律上独立的实体，并非被列名实体“Fortune Global Logistics Co.”的别名。BIS 发布该指引以澄清：在规则更正完成前，适用于 Fortune Global Logistics Co. 的实体清单限制不适用于 Accton Technology Corporation。",
+      "ai_reason_zh": "BIS 就实体清单最终规则中的别名认定作出更正指引，明确 Accton Technology Corporation 并非被列名实体 Fortune Global Logistics Co. 的别名，相关实体清单限制不适用于前者。材料未载明涉华主体。",
+      "ai_title_zh": "BIS 更正 12 月 22 日实体清单规则",
+      "is_china_related": false,
+      "china_focus_zh": "",
+      "legislative_stage": "",
+      "legislative_stage_label": "",
+      "is_stage_update": false,
+      "story_parent_id": "",
+      "story_update_note_zh": "",
+      "id": "bis-20261230-c4f4b47520",
+      "agency_label": "商务部 / BIS",
+      "article_path": "articles/bis-20261230-c4f4b47520.json",
+      "web_archive_path": "web/bis-20261230-c4f4b47520.html",
+      "content_excerpt": "On December 22, 2026, BIS published the final rule, “Additions and Revisions to the Entity List” (91 FR 84485). Subsequently, the End-User Review Committee (ERC) unanimously approved a request to remove the alias “Accton Technology Corporation” included in the December 22 rule because it is a legally distinct entity and not an alias of the listed entity, “Fortune Global Logistics Co.” BIS has post",
+      "content_length": 597,
+      "related_coverage_count": 0
+    },
     {
       "source": "kharon_rss",
       "title": "The Iran War, an Army Deal, and Alice Huang: The Brief’s Top 10 Investigations of the Year",
