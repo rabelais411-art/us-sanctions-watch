@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-30T14:25:22Z",
+  "updated_at": "2026-12-30T17:19:10Z",
   "seen_ids": {
     "fr-20261216-0a32e1a0f2": {
       "url": "https://www.federalregister.gov/documents/2026/12/16/2026-25537/notice-of-removal-of-designated-chinese-military-company",
@@ -460,6 +460,15 @@
       "pushed_channels": [],
       "retired": true,
       "vetoed": true
+    },
+    "kharon-20261230-db66b53929": {
+      "url": "https://www.kharon.com/brief/sanctions-export-controls-risk-compliance-poll-2026",
+      "title_hash": "2ae901f71cce95f8b82c3206027e532cd33cd33a",
+      "first_seen_at": "2026-12-30T17:19:10Z",
+      "notified": false,
+      "pushed_channels": [],
+      "retired": true,
+      "vetoed": true
     }
   },
   "seen_urls": {
@@ -511,7 +520,8 @@
     "https://theins.press/en/inv/301219": "theinsider-20261230-5d31a087e2",
     "https://theins.press/en/economics/301029": "theinsider-20261230-772c8a2111",
     "https://www.federalregister.gov/public-inspection/2026-26457/sanctions-action": "fr-20261228-a7b4420781",
-    "https://www.federalregister.gov/public-inspection/2026-26493/removal-of-designated-chinese-military-company": "fr-20261228-8e40697ad0"
+    "https://www.federalregister.gov/public-inspection/2026-26493/removal-of-designated-chinese-military-company": "fr-20261228-8e40697ad0",
+    "https://www.kharon.com/brief/sanctions-export-controls-risk-compliance-poll-2026": "kharon-20261230-db66b53929"
   },
   "bill_stages": {
     "119-s-6088": [
