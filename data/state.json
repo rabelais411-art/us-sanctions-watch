@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-30T00:49:09Z",
+  "updated_at": "2026-12-30T02:49:07Z",
   "seen_ids": {
     "fr-20261216-0a32e1a0f2": {
       "url": "https://www.federalregister.gov/documents/2026/12/16/2026-25537/notice-of-removal-of-designated-chinese-military-company",
@@ -302,8 +302,8 @@
       "retired": true
     },
     "fr-20261228-a7b4420781": {
-      "url": "https://www.federalregister.gov/public-inspection/2026-26457/sanctions-action",
-      "title_hash": "b69ea0fbf14b3ec881ed70b7fb1ac344f7425810",
+      "url": "https://www.federalregister.gov/documents/2026/12/29/2026-26457/notice-of-ofac-sanctions-actions",
+      "title_hash": "cb21d873cfb0f936d8781797442c3abfd3597ce9",
       "first_seen_at": "2026-12-29T03:37:14Z",
       "notified": true,
       "pushed_channels": [
@@ -313,8 +313,8 @@
       "document_number": "2026-26457"
     },
     "fr-20261228-8e40697ad0": {
-      "url": "https://www.federalregister.gov/public-inspection/2026-26493/removal-of-designated-chinese-military-company",
-      "title_hash": "ba8f20153521d35e083e1f8bfd65ccc82fd840a5",
+      "url": "https://www.federalregister.gov/documents/2026/12/29/2026-26493/notice-of-removal-of-designated-chinese-military-company",
+      "title_hash": "2399065775b99c036c3d73924953acfa1eafaa7c",
       "first_seen_at": "2026-12-29T03:37:14Z",
       "notified": true,
       "pushed_channels": [
@@ -390,6 +390,42 @@
       "pushed_channels": [],
       "retired": true,
       "vetoed": true
+    },
+    "fr-20261229-067c1dc6e5": {
+      "url": "https://www.federalregister.gov/documents/2026/12/29/2026-26434/notice-of-federal-advisory-committee-meeting-defense-policy-board",
+      "title_hash": "37e009dd7a3592b891ea2f30245f86958817f017",
+      "first_seen_at": "2026-12-30T02:49:07Z",
+      "notified": false,
+      "pushed_channels": [],
+      "retired": true,
+      "vetoed": true,
+      "document_number": "2026-26434"
+    },
+    "fr-20261229-4428859d75": {
+      "url": "https://www.federalregister.gov/documents/2026/12/29/2026-26474/numbering-policies-for-modern-communications",
+      "title_hash": "47e7c015c4460d508c23552528ecec30c11db9ae",
+      "first_seen_at": "2026-12-30T02:49:07Z",
+      "notified": false,
+      "pushed_channels": [],
+      "retired": true,
+      "vetoed": true,
+      "document_number": "2026-26474"
+    },
+    "fr-20261229-f9cb5f54e1": {
+      "url": "https://www.federalregister.gov/documents/2026/12/29/2026-26475/promoting-the-integrity-and-security-of-telecommunications-certification-bodies-measurement",
+      "title_hash": "5e7ee3b2f710f52e23f6ecb5b355f65d7d40f0e8",
+      "first_seen_at": "2026-12-30T02:49:07Z",
+      "notified": false,
+      "pushed_channels": [],
+      "document_number": "2026-26475"
+    },
+    "fr-20261229-9a5f2b0fae": {
+      "url": "https://www.federalregister.gov/documents/2026/12/29/2026-26454/notice-of-request-for-public-comments-on-section-232-national-security-investigation-of-imports-of",
+      "title_hash": "1c13d16a2594e22f7c9f968dc84703c8c8239948",
+      "first_seen_at": "2026-12-30T02:49:07Z",
+      "notified": false,
+      "pushed_channels": [],
+      "document_number": "2026-26454"
     }
   },
   "seen_urls": {
@@ -432,7 +468,13 @@
     "https://www.scmp.com/news/world/united-states-canada/article/3379605/us-removes-cxmt-pentagons-list-chinese-military-companies-notice-shows": "scmp-20261228-d5c72d69b2",
     "https://www.scmp.com/news/world/united-states-canada/article/3379725/world-powers-urge-us-halt-cuba-strikes-emergency-un-security-council-session": "scmp-20261229-512c0377c8",
     "https://www.kharon.com/brief/iran-war-alice-huang-china-stories-of-the-year": "kharon-20261229-c5acdef609",
-    "https://www.bloomberg.com/news/articles/2026-12-29/china-s-economic-support-to-cuba-faces-test-after-us-strikes": "bloomberg-20261229-ab2deb9574"
+    "https://www.bloomberg.com/news/articles/2026-12-29/china-s-economic-support-to-cuba-faces-test-after-us-strikes": "bloomberg-20261229-ab2deb9574",
+    "https://www.federalregister.gov/documents/2026/12/29/2026-26493/notice-of-removal-of-designated-chinese-military-company": "fr-20261228-8e40697ad0",
+    "https://www.federalregister.gov/documents/2026/12/29/2026-26457/notice-of-ofac-sanctions-actions": "fr-20261228-a7b4420781",
+    "https://www.federalregister.gov/documents/2026/12/29/2026-26434/notice-of-federal-advisory-committee-meeting-defense-policy-board": "fr-20261229-067c1dc6e5",
+    "https://www.federalregister.gov/documents/2026/12/29/2026-26474/numbering-policies-for-modern-communications": "fr-20261229-4428859d75",
+    "https://www.federalregister.gov/documents/2026/12/29/2026-26475/promoting-the-integrity-and-security-of-telecommunications-certification-bodies-measurement": "fr-20261229-f9cb5f54e1",
+    "https://www.federalregister.gov/documents/2026/12/29/2026-26454/notice-of-request-for-public-comments-on-section-232-national-security-investigation-of-imports-of": "fr-20261229-9a5f2b0fae"
   },
   "bill_stages": {
     "119-s-6088": [

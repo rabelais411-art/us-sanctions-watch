@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-29T20:49:09Z",
+  "generated_at": "2026-12-30T02:49:07Z",
   "feed_title": "US Sanctions & Legislation Watch",
   "base_web_url": "https://rabelais411-art.github.io/us-sanctions-watch/",
-  "total_count": 17,
+  "total_count": 19,
   "items": [
     {
       "source": "kharon_rss",
@@ -42,6 +42,72 @@
       "web_archive_path": "web/kharon-20261229-c5acdef609.html",
       "content_excerpt": "Kharon illustration\nYear in Review\nDec 29, 2026\nThe Iran War, an Army Deal, and Alice Huang: The Brief’s Top 10 Investigations of the Year\nBy Ryan Bacic\nIn my almost two years now editing The Brief, I’ve gotten to work on investigations — spanning issues of national security, sanctions evasion, illicit finance, and more — that unfold unlike investigations anywhere else.\nThat’s because Kharon’s glo",
       "content_length": 6960,
+      "related_coverage_count": 0
+    },
+    {
+      "source": "federal_register",
+      "title": "Promoting the Integrity and Security of Telecommunications Certification Bodies, Measurement Facilities, and the Equipment Authorization Program",
+      "url": "https://www.federalregister.gov/documents/2026/12/29/2026-26475/promoting-the-integrity-and-security-of-telecommunications-certification-bodies-measurement",
+      "published_at": "2026-12-29T00:00:00Z",
+      "agency_group": "FCC",
+      "raw_category": "Proposed Rule",
+      "fetched_at": "2026-12-30T02:49:07Z",
+      "content_truncated": false,
+      "match_tracks": [
+        "GLOBAL_SANCTIONS_CONTROL"
+      ],
+      "matched_rules": [
+        "sanctions:Secure and Trusted Communications Networks Act"
+      ],
+      "ai_summary_zh": "美国联邦通信委员会发布第三份进一步拟议规则通知，就强化设备授权计划征求意见。提案要求测试实验室、电信认证机构和实验室认可机构提供法律实体标识符，并扩大参与限制，包括针对与外国对手有关联的实体。提案还拟拓宽识别禁止实体的来源、处理共同所有权冲突并改进上市后监管。此外，提案要求通过供应商符合性声明程序授权的设备在美国或互惠经济体测试，并推动在这些司法辖区的测试与认证。评论截止日期为2027年1月28日，回复评论截止日期为2027年3月1日。",
+      "ai_reason_zh": "美国联邦通信委员会就强化设备授权计划发布拟议规则通知，拟扩大对与外国对手有关联实体的参与限制、拓宽禁止实体识别来源并加强上市后监管，属于出口管制与国家安全限制措施。材料未点名任何中国大陆、香港或澳门的具体实体或个人。",
+      "ai_title_zh": "FCC就电信认证机构、测量设施及设备授权计划的完整性与安全征求意见（ET Docket No. 24-136, FCC 26-73）",
+      "is_china_related": false,
+      "china_focus_zh": "",
+      "legislative_stage": "",
+      "legislative_stage_label": "",
+      "is_stage_update": false,
+      "story_parent_id": "",
+      "story_update_note_zh": "",
+      "id": "fr-20261229-f9cb5f54e1",
+      "agency_label": "联邦通信委员会",
+      "article_path": "articles/fr-20261229-f9cb5f54e1.json",
+      "web_archive_path": "web/fr-20261229-f9cb5f54e1.html",
+      "content_excerpt": "Federal Communications Commission\n47 CFR Part 2\n[ET Docket No. 24-136; FCC 26-73; FR ID 384312]\nAGENCY:\nFederal Communications Commission.\nACTION:\nProposed rule.\nSUMMARY:\nThe Federal Communications Commission (Commission or FCC) seeks comment on measures to strengthen its equipment authorization program. The proposals would require Legal Entity Identifiers (LEIs) for Test Labs, Telecommunications ",
+      "content_length": 12664,
+      "related_coverage_count": 0
+    },
+    {
+      "source": "federal_register",
+      "title": "Notice of Request for Public Comments on Section 232 National Security Investigation of Imports of Batteries and Their Derivatives, Extension of Comment Period",
+      "url": "https://www.federalregister.gov/documents/2026/12/29/2026-26454/notice-of-request-for-public-comments-on-section-232-national-security-investigation-of-imports-of",
+      "published_at": "2026-12-29T00:00:00Z",
+      "agency_group": "COMMERCE",
+      "raw_category": "Notice",
+      "fetched_at": "2026-12-30T02:49:07Z",
+      "content_truncated": false,
+      "match_tracks": [
+        "GLOBAL_SANCTIONS_CONTROL"
+      ],
+      "matched_rules": [
+        "agency:BIS"
+      ],
+      "ai_summary_zh": "美国商务部工业与安全局（BIS）就电池及其衍生物进口的232国家安全调查发布通知，延长公众意见征询期。原定截止日期为2027年1月6日，现延长至2027年1月15日，以便评论者审阅通知并准备意见。评论可通过regulations.gov提交，案卷编号为BIS-2026-0199，并须注明X-RIN 0694-XC148。涉及商业秘密的提交须分别标注“BC”和“P”版本。",
+      "ai_reason_zh": "美国商务部工业与安全局（BIS）就电池及其衍生物进口的232国家安全调查延长公众意见征询期至2027年1月15日，属于出口管制与国家安全限制措施相关立法程序。材料未点名任何中国主体。",
+      "ai_title_zh": "关于电池及其衍生物进口232国家安全调查公众意见征询的通知：评论期延长",
+      "is_china_related": false,
+      "china_focus_zh": "",
+      "legislative_stage": "",
+      "legislative_stage_label": "",
+      "is_stage_update": false,
+      "story_parent_id": "",
+      "story_update_note_zh": "",
+      "id": "fr-20261229-9a5f2b0fae",
+      "agency_label": "商务部 / BIS",
+      "article_path": "articles/fr-20261229-9a5f2b0fae.json",
+      "web_archive_path": "web/fr-20261229-9a5f2b0fae.html",
+      "content_excerpt": "Department of Commerce\nBureau of Industry and Security\n[Docket No. 261222-0009]\nX-RIN 0694-XC148\nAGENCY:\nBureau of Industry and Security, Office of Strategic Industries and Economic Security, U.S. Department of Commerce.\nACTION:\nNotice of request for public comments, extension of comment period.\nSUMMARY:\nOn December 16, 2025, the Bureau of Industry and Security (BIS) published in the\nFederal Regis",
+      "content_length": 3864,
       "related_coverage_count": 0
     },
     {
@@ -85,11 +151,11 @@
     },
     {
       "source": "federal_register",
-      "title": "Sanctions Action",
-      "url": "https://www.federalregister.gov/public-inspection/2026-26457/sanctions-action",
+      "title": "Notice of OFAC Sanctions Actions",
+      "url": "https://www.federalregister.gov/documents/2026/12/29/2026-26457/notice-of-ofac-sanctions-actions",
       "published_at": "2026-12-28T13:45:00Z",
       "agency_group": "OFAC",
-      "raw_category": "Notice · 提前公示",
+      "raw_category": "Notice",
       "fetched_at": "2026-12-29T03:37:14Z",
       "content_truncated": false,
       "match_tracks": [
@@ -110,20 +176,23 @@
       "legislative_stage": "",
       "legislative_stage_label": "",
       "is_stage_update": false,
+      "story_parent_id": "",
+      "story_update_note_zh": "",
       "id": "fr-20261228-a7b4420781",
       "agency_label": "财政部 OFAC",
       "article_path": "articles/fr-20261228-a7b4420781.json",
       "web_archive_path": "web/fr-20261228-a7b4420781.html",
-      "content_excerpt": "BILLING CODE 4810-AL\nDEPARTMENT OF THE TREASURY\nOffice of Foreign Assets Control\nNotice of OFAC Sanctions Actions\nAGENCY: Office of Foreign Assets Control, Treasury.\nACTION: Notice.\nSUMMARY: The U.S. Department of the Treasury’s Office of Foreign Assets Control\n(OFAC) is publishing the names of one or more persons whose property and interests in\nproperty have been unblocked and who have been remov",
-      "content_length": 7128
+      "content_excerpt": "Department of the Treasury\nOffice of Foreign Assets Control\nAGENCY:\nOffice of Foreign Assets Control, Treasury.\nACTION:\nNotice.\nSUMMARY:\nThe U.S. Department of the Treasury's Office of Foreign Assets Control (OFAC) is publishing the names of one or more persons whose property and interests in property have been unblocked and who have been removed from the Specially Designated Nationals and Blocked",
+      "content_length": 7087,
+      "related_coverage_count": 0
     },
     {
       "source": "federal_register",
-      "title": "Removal of Designated Chinese Military Company",
-      "url": "https://www.federalregister.gov/public-inspection/2026-26493/removal-of-designated-chinese-military-company",
+      "title": "Notice of Removal of Designated Chinese Military Company",
+      "url": "https://www.federalregister.gov/documents/2026/12/29/2026-26493/notice-of-removal-of-designated-chinese-military-company",
       "published_at": "2026-12-28T13:45:00Z",
       "agency_group": "DOD",
-      "raw_category": "Notice · 提前公示",
+      "raw_category": "Notice",
       "fetched_at": "2026-12-29T03:37:14Z",
       "content_truncated": false,
       "match_tracks": [
@@ -150,12 +219,15 @@
       "legislative_stage": "",
       "legislative_stage_label": "",
       "is_stage_update": false,
+      "story_parent_id": "",
+      "story_update_note_zh": "",
       "id": "fr-20261228-8e40697ad0",
       "agency_label": "美国国防部",
       "article_path": "articles/fr-20261228-8e40697ad0.json",
       "web_archive_path": "web/fr-20261228-8e40697ad0.html",
-      "content_excerpt": "BILLING CODE: 6001-FR\nDEPARTMENT OF DEFENSE\nOffice of the Secretary\n[Docket ID: DOD-2026-OS-2740]\nNotice of Removal of Designated Chinese Military Company\nAGENCY: Office of the Under Secretary of Defense (Acquisition and Sustainment),\nDepartment of Defense.\nACTION: Notice of removal of a Company from the Section 1260H List of Chinese\nmilitary companies operating in the United States.\nSUMMARY: The ",
-      "content_length": 2585
+      "content_excerpt": "Department of Defense\nOffice of the Secretary\n[Docket ID: DOD-2026-OS-2740]\nAGENCY:\nOffice of the Under Secretary of Defense (Acquisition and Sustainment), Department of Defense.\nACTION:\nNotice of removal of a Company from the Section 1260H List of Chinese military companies operating in the United States.\nSUMMARY:\nThe Deputy Secretary of Defense has decided to delist the entity listed in the\nSUPP",
+      "content_length": 2496,
+      "related_coverage_count": 0
     },
     {
       "source": "federal_register",

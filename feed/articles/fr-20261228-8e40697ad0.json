@@ -1,37 +1,43 @@
 {
   "source": "federal_register",
-  "title": "Removal of Designated Chinese Military Company",
-  "url": "https://www.federalregister.gov/public-inspection/2026-26493/removal-of-designated-chinese-military-company",
+  "title": "Notice of Removal of Designated Chinese Military Company",
+  "url": "https://www.federalregister.gov/documents/2026/12/29/2026-26493/notice-of-removal-of-designated-chinese-military-company",
   "published_at": "2026-12-28T13:45:00Z",
-  "content_text": "BILLING CODE: 6001-FR\nDEPARTMENT OF DEFENSE\nOffice of the Secretary\n[Docket ID: DOD-2026-OS-2740]\nNotice of Removal of Designated Chinese Military Company\nAGENCY: Office of the Under Secretary of Defense (Acquisition and Sustainment),\nDepartment of Defense.\nACTION: Notice of removal of a Company from the Section 1260H List of Chinese\nmilitary companies operating in the United States.\nSUMMARY: The Deputy Secretary of Defense has decided to delist the entity listed in\nthe SUPPLEMENTARY INFORMATION section of this notice from the list of Chinese\nmilitary companies operating in the United States, without prejudice to relisting the\ncompany on additional or supplementary grounds.\nFOR FURTHER INFORMATION CONTACT: Ms. Kathryn Collins, (703) 6972908.\nSUPPLEMENTARY INFORMATION: Section 1260H of the William M. (Mac)\nThornberry National Defense Authorization Act for Fiscal Year 2021 (Pub. L. 116-283,\nas amended (codified at 10 U.S.C. 113, note)) (Section 1260H) provides that the\nSecretary of Defense is to identify and publish a list of “Chinese military companies”\nannually until December 31, 2030, and to make additions or deletions to the list not less\nfrequently than annually. Section 1260H(b)(2) requires the Secretary of Defense to\npublish the unclassified portion of the list in the Federal Register.\nThe Deputy Secretary of Defense has decided to delist the following entity from the list\nof “Chinese military companies” in accordance with section 1260H, without prejudice to\nrelisting the entity on additional or supplementary grounds:\nChangXin Memory Technologies, Inc. (CXMT)\n•\nThe Deputy Secretary of Defense has determined that CXMT should be removed\nfrom the most recent Section 1260H List that was announced in the Federal\nRegister on June 10, 2026, in compliance with the August 18, 2026, decision\nissued by the United States Court of Appeals for the District of Columbia Circuit\nin Hesai Technology Co., Ltd. v. Department of Defense.\nThe entity delisted from the list of “Chinese military companies” is also identified in\nMandarin and can be found in notice’s docket on https://www.regulations.gov. Search by\nthe docket ID, DOD-2026-OS-2740. The Mandarin version of the delisting notice is\navailable for public viewing at the Supporting & Related Material tab.\nAny correspondence related to the 1260H List must be emailed to\nosd.pentagon.ousd-a-s.list.1260h-list@mail.mil.\nDated: December 23, 2026.\nAaron T. Siegel,\nAlternate OSD Federal Register Liaison Officer,\nDepartment of Defense.\n[FR Doc. 2026-26493 Filed: 12/28/2026 8:45 am; Publication Date: 12/29/2026]",
+  "content_text": "Department of Defense\nOffice of the Secretary\n[Docket ID: DOD-2026-OS-2740]\nAGENCY:\nOffice of the Under Secretary of Defense (Acquisition and Sustainment), Department of Defense.\nACTION:\nNotice of removal of a Company from the Section 1260H List of Chinese military companies operating in the United States.\nSUMMARY:\nThe Deputy Secretary of Defense has decided to delist the entity listed in the\nSUPPLEMENTARY INFORMATION\nsection of this notice from the list of Chinese military companies operating in the United States, without prejudice to relisting the company on additional or supplementary grounds.\nFOR FURTHER INFORMATION CONTACT:\nMs. Kathryn Collins, (703) 697-2908.\nSUPPLEMENTARY INFORMATION:\nSection 1260H of the William M. (Mac) Thornberry National Defense Authorization Act for Fiscal Year 2021 (Pub. L. 116-283, as amended (codified at 10 U.S.C. 113, note)) (Section 1260H) provides that the Secretary of Defense is to identify and publish a list of “Chinese military companies” annually until December 31, 2030, and to make additions or deletions to the list not less frequently than annually. Section 1260H(b)(2) requires the Secretary of Defense to publish the unclassified portion of the list in the\nFederal Register\n.\nThe Deputy Secretary of Defense has decided to delist the following entity from the list of “Chinese military companies” in accordance with section 1260H, without prejudice to relisting the entity on additional or supplementary grounds:\nChangXin Memory Technologies, Inc. (CXMT)\nThe Deputy Secretary of Defense has determined that CXMT should be removed from the most recent Section 1260H List that was announced in theFederal Register\non June 10, 2026, in compliance with the August 18, 2026, decision issued by the United States Court of Appeals for the District of Columbia Circuit in\nHesai Technology Co., Ltd.\nv.\nDepartment of Defense.\nThe entity delisted from the list of “Chinese military companies” is also identified in Mandarin and can be found in notice's docket on\nhttps://www.regulations.gov.\nSearch by the docket ID, DOD-2026-OS-2740. The Mandarin version of the delisting notice is available for public viewing at the Supporting & Related Material tab.\nAny correspondence related to the 1260H List must be emailed to\nosd.pentagon.ousd-a-s.list.1260h-list@mail.mil.\nDated: December 23, 2026.\nAaron T. Siegel,\nAlternate OSD Federal Register Liaison Officer, Department of Defense.\n[FR Doc. 2026-26493 Filed 12-28-26; 8:45 am]\nBILLING CODE 6001-FR-P",
   "agency_group": "DOD",
-  "raw_category": "Notice · 提前公示",
+  "raw_category": "Notice",
   "source_metadata": {
     "document_number": "2026-26493",
     "fr_type": "Notice",
     "agencies": [
       {
-        "raw_name": "Defense Department",
+        "raw_name": "DEPARTMENT OF DEFENSE",
         "name": "Defense Department",
         "id": 103,
         "url": "https://www.federalregister.gov/agencies/defense-department",
         "json_url": "https://www.federalregister.gov/api/v1/agencies/103",
         "parent_id": null,
         "slug": "defense-department"
+      },
+      {
+        "raw_name": "Office of the Secretary"
       }
     ],
     "primary_slug": "defense-department",
-    "abstract": "Removal of Designated Chinese Military Company\nRemoval of Designated Chinese Military Company",
-    "public_inspection": true,
+    "abstract": "The Deputy Secretary of Defense has decided to delist the entity listed in the SUPPLEMENTARY INFORMATION section of this notice from the list of Chinese military companies operating in the United States, without prejudice to relisting the company on additional or supplementary grounds.",
+    "public_inspection": false,
     "filed_at": "2026-12-28T13:45:00Z",
     "filing_type": "regular",
     "scheduled_publication_date": "2026-12-29",
-    "raw_text_url": "https://www.federalregister.gov/public-inspection/raw_text/202/626/493.txt"
+    "raw_text_url": "https://www.federalregister.gov/public-inspection/raw_text/202/626/493.txt",
+    "body_html_url": "https://www.federalregister.gov/documents/full_text/html/2026/12/29/2026-26493.html",
+    "previously_public_inspection": true,
+    "formal_publication_date": "2026-12-29"
   },
   "attachments": [
     {
-      "label": "提前公示 PDF",
-      "url": "https://public-inspection.federalregister.gov/2026-26493.pdf"
+      "label": "PDF",
+      "url": "https://www.govinfo.gov/content/pkg/FR-2026-12-29/pdf/2026-26493.pdf"
     }
   ],
   "fetched_at": "2026-12-29T03:37:14Z",
@@ -61,10 +67,13 @@
   "legislative_stage": "",
   "legislative_stage_label": "",
   "is_stage_update": false,
+  "related_coverage": [],
+  "story_parent_id": "",
+  "story_update_note_zh": "",
   "id": "fr-20261228-8e40697ad0",
   "agency_label": "美国国防部",
   "article_path": "articles/fr-20261228-8e40697ad0.json",
   "web_archive_path": "web/fr-20261228-8e40697ad0.html",
-  "content_excerpt": "BILLING CODE: 6001-FR\nDEPARTMENT OF DEFENSE\nOffice of the Secretary\n[Docket ID: DOD-2026-OS-2740]\nNotice of Removal of Designated Chinese Military Company\nAGENCY: Office of the Under Secretary of Defense (Acquisition and Sustainment),\nDepartment of Defense.\nACTION: Notice of removal of a Company from the Section 1260H List of Chinese\nmilitary companies operating in the United States.\nSUMMARY: The ",
-  "content_length": 2585
+  "content_excerpt": "Department of Defense\nOffice of the Secretary\n[Docket ID: DOD-2026-OS-2740]\nAGENCY:\nOffice of the Under Secretary of Defense (Acquisition and Sustainment), Department of Defense.\nACTION:\nNotice of removal of a Company from the Section 1260H List of Chinese military companies operating in the United States.\nSUMMARY:\nThe Deputy Secretary of Defense has decided to delist the entity listed in the\nSUPP",
+  "content_length": 2496
 }
