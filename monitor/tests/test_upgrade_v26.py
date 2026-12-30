@@ -22,8 +22,8 @@ from sanctions_watch.publisher import FeedBuilder, SourceHealthStore, StateStore
 NOW = datetime(2026, 12, 30, 10, tzinfo=timezone.utc)
 SITE = "https://example.test"
 HOUSE = "house_ccp_rss"
-SLOW = {HOUSE, "iranwatch_rss", "c4ads_rss", "occrp_rss"}
-NEW = SLOW | {"doj_api", "bloomberg_rss", "scmp_rss"}
+SLOW = {HOUSE, "iranwatch_rss", "c4ads_rss", "occrp_rss", "icij_rss"}
+NEW = SLOW | {"theinsider_rss", "doj_api", "bloomberg_rss", "scmp_rss"}
 
 
 @pytest.fixture
@@ -44,11 +44,11 @@ def item(path, title="Chinese bank under sanctions", guid="abc", lead="Lead", bo
 
 def test_groups_and_defaults(settings):
     groups = list(AGENCY_LABELS)
-    assert len(groups) == 19 and groups == list(AGENCY_SHORT_LABELS)
-    assert set(groups[:10]) == OFFICIAL_AGENCIES
-    assert groups[10:15] == ["WIKIRAN", "KHARON", "IRANWATCH", "C4ADS", "OCCRP"]
-    assert groups[15:] == ["FT", "NYT", "BLOOMBERG", "SCMP"]
-    assert set(groups[10:15]) == OSINT_AGENCIES and set(groups[15:]) == MEDIA_AGENCIES
+    assert len(groups) == 20 and groups == list(AGENCY_SHORT_LABELS)
+    assert set(groups[:9]) == OFFICIAL_AGENCIES
+    assert groups[9:16] == ["WIKIRAN", "KHARON", "IRANWATCH", "C4ADS", "OCCRP", "ICIJ", "THEINSIDER"]
+    assert groups[16:] == ["FT", "NYT", "BLOOMBERG", "SCMP"]
+    assert set(groups[9:16]) == OSINT_AGENCIES and set(groups[16:]) == MEDIA_AGENCIES
     assert NEW <= set(settings.rules["llm_review"]["allow_llm_drop_for_sources"])
     assert NEW <= _SOURCE_NAMES.keys() and not NEW.intersection(_FR_BACKED)
     sources = settings.rules["sources"]
@@ -276,7 +276,7 @@ def test_investigation_channels(settings, collector, tmp_path):
     assert calls == feeds and first.url == SITE + "/report" and second.content_text == full.strip()
     assert first.content_text.endswith("PDF") and first.attachments[0]["url"] == SITE + "/r.pdf"
     assert first.native_id == ("c4ads:abc" if collector is C4ADSCollector else "occrp:" + first.url)
-    assert RulesEngine(settings).classify(first).high_confidence
+    assert RulesEngine(settings).classify(first).gray_zone
     FeedBuilder(tmp_path, SITE).publish([first], now=NOW)
     assert f"{first.agency_group} 调查原文" in original_label(first)
     assert f"{first.agency_group} 调查原文" in (tmp_path / first.web_archive_path).read_text("utf-8")
@@ -336,7 +336,7 @@ def test_media_channel_key_fail_closed_and_silent(settings, source, count, key, 
         assert reviewer.failed_calls == 1 and not reviewer.llm_vetoed_ids
 
 
-@pytest.mark.parametrize("source", sorted(SLOW | {"doj_api"}))
+@pytest.mark.parametrize("source", sorted(SLOW | {"doj_api", "theinsider_rss"}))
 def test_repair_fetches_missing_detail(settings, source):
     row = Article(source, "China sanctions", SITE + "/report", NOW)
 

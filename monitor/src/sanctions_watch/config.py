@@ -152,7 +152,8 @@ def validate_rules(doc: dict) -> None:
     for path in ("sources.congress.govinfo_rss_url", "sources.congress.govinfo_plaw_rss_url",
                  "sources.dod_rss.rss_url", "sources.state_rss.rss_url", "sources.whitehouse_rss.rss_url",
                  "sources.doj_news.nsd_url", "sources.doj_news.rss_url", "sources.kharon_rss.rss_url",
-                 "sources.doj_api.api_url", "sources.house_ccp_rss.rss_url", "sources.iranwatch_rss.rss_url"):
+                 "sources.doj_api.api_url", "sources.house_ccp_rss.rss_url", "sources.iranwatch_rss.rss_url",
+                 "sources.icij_rss.rss_url", "sources.theinsider_rss.rss_url"):
         _validate_url(_require(doc, path, str), path)
     for key in ("page_size", "max_pages"):
         if key in doc["sources"]["doj_api"]:

@@ -267,18 +267,18 @@ def test_intersection_rejects_one_sided_reports_before_llm(settings, source, tit
 
 
 @pytest.mark.parametrize("title", [
-    "Chinese teapot refineries", "Hong Kong front company", "Macau shadow fleet",
-    "China shell companies", "Shenzhen entity list", "Macao sanctions evasion",
+    "Chinese teapot refineries", "Hong Kong front company", "Macau shadow fleet vessels",
+    "China shell companies", "Shenzhen firm on entity list", "Macao broker sanctions evasion",
 ])
 def test_strong_intersection_only_uses_china_track(settings, title):
     item = story("wikiran", title)
     rule = RulesEngine(settings).classify(item)
-    assert rule.high_confidence and not rule.gray_zone and rule.match_tracks == [CHINA]
+    assert not rule.high_confidence and rule.gray_zone and rule.match_tracks == [CHINA]
     assert item.is_china_related and any(tag.startswith("sanctions:") for tag in item.matched_rules)
 
 
 @pytest.mark.parametrize("source", EXTERNAL)
-@pytest.mark.parametrize("title", ["Chinese tariffs on sanctioned goods from Iran", "Sanctions on Cuba and Russia"])
+@pytest.mark.parametrize("title", ["Chinese tariffs on sanctioned Iranian firms", "Sanctions on Cuban and Russian firms"])
 def test_llm_can_veto_incidental_mentions_even_on_strong_matches(settings, source, title):
     settings.llm_api_base, settings.llm_api_key, settings.llm_model = "https://review.test", "fixture", "mock"
     metadata = {"categories": ["China", "Embargoes and Sanctions"]}
@@ -287,7 +287,7 @@ def test_llm_can_veto_incidental_mentions_even_on_strong_matches(settings, sourc
     item = story(source, title, **metadata)
     rule = RulesEngine(settings).classify(item)
     assert rule.match_tracks == [CHINA]
-    assert rule.high_confidence == (source == "wikiran") and rule.gray_zone == (source != "wikiran")
+    assert not rule.high_confidence and rule.gray_zone
     observed = []
     def respond(request):
         observed.extend(json.loads(request.content)["messages"])
@@ -300,8 +300,8 @@ def test_llm_can_veto_incidental_mentions_even_on_strong_matches(settings, sourc
     prompt, material = observed
     assert all(word in prompt["content"] for word in (
         *EXTERNAL, "CHINA_SANCTIONS", "两类情形之一", "具体中国主体", "中国大陆", "香港", "澳门",
-        "具名企业", "炼厂", "港口", "航运实体", "船舶", "科研机构", "个人", "次级制裁", "制裁规避",
-        "受制裁清单", "具名中资银行", "国有银行", "商业银行", "中小银行", "香港银行", "涉制裁交易对手",
+        "具名企业", "炼厂", "港口", "航运实体", "船舶", "贸易商", "个人", "次级制裁", "制裁规避",
+        "受制裁清单", "具名中资银行", "国有银行", "商业银行", "中小银行", "香港中资银行", "涉制裁交易对手",
         "资金结算", "清算", "融资", "账户往来", "贸易便利", "制裁风险", "审查", "警告", "业务收缩",
         "出口管制政策", "芯片禁令", "立法报道", "外交表态", "供应链警告", "电子市场", "地区商业特写",
         "俄伊石油", "中俄贸易增长", "Tariffs", "一般商业竞争", "不得编造付费墙", "顺带提及中国",
@@ -311,7 +311,7 @@ def test_llm_can_veto_incidental_mentions_even_on_strong_matches(settings, sourc
     assert all(data[key] == value for key, value in metadata.items())
 
 
-def test_three_media_false_positives_only_bazaar_needs_review(settings):
+def test_media_false_positives_require_entity_for_review(settings):
     settings.llm_api_base, settings.llm_api_key, settings.llm_model = "https://review.test", "fixture", "mock"
     engine = RulesEngine(settings)
     def respond(request):
@@ -327,6 +327,11 @@ def test_three_media_false_positives_only_bazaar_needs_review(settings):
         assert reviewer.total_calls == 0
         item = story("nyt_rss", "In Shenzhen Electronics Bazaar, Parts for Russia’s War Machine",
                      categories=["Embargoes and Sanctions", "Export Controls"])
+        result = engine.classify(item)
+        assert not result.matched
+        assert reviewer.review(item, result)["decision"] == "drop" and reviewer.total_calls == 0
+        item = story("nyt_rss", "Shenzhen Electronics Bazaar suppliers for Russia",
+                     categories=["Embargoes and Sanctions"])
         result = engine.classify(item)
         assert result.gray_zone and not result.high_confidence
         assert reviewer.review(item, result)["decision"] == "drop" and reviewer.succeeded_calls == 1
@@ -364,14 +369,12 @@ def test_specific_media_hits_require_review(settings, source, title):
         assert not item.match_tracks and not item.is_china_related
 
 
-def test_media_requires_subject_and_strict_signal_but_wikiran_keeps_two_conditions(settings):
+def test_external_sources_require_subject_and_strict_signal(settings):
     engine = RulesEngine(settings)
-    for source in ("ft_rss", "nyt_rss", "nyt_api"):
+    for source in EXTERNAL:
         assert not engine.classify(story(source, "Beijing comments on sanctions")).matched
         assert not engine.classify(story(source, "China and the Entity List")).matched
         assert not engine.classify(story(source, "Chinese banks in Russia", categories=["Export Controls"])).matched
-    rule = engine.classify(story("wikiran", "Beijing comments on sanctions"))
-    assert rule.high_confidence and not rule.gray_zone and rule.match_tracks == [CHINA]
 
 
 def test_default_silent_cards_official_mentions_and_opt_in(settings):
@@ -414,7 +417,7 @@ def test_default_silent_cards_official_mentions_and_opt_in(settings):
 def test_weekly_sections_and_agency_web_filters(settings, tmp_path):
     assert OFFICIAL_AGENCIES.isdisjoint(EXTERNAL_AGENCIES)
     assert set(AGENCY_LABELS) == OFFICIAL_AGENCIES | EXTERNAL_AGENCIES
-    items = [story("ofac_recent", "China sanctions bulletin"), story("wikiran", "China shadow fleet"),
+    items = [story("ofac_recent", "China sanctions bulletin"), story("wikiran", "China shadow fleet vessels"),
              story("ft_rss", "China sanctions Iranian firms", paywalled=True),
              story("nyt_rss", "Chinese banks face secondary sanctions", paywalled=True)]
     engine = RulesEngine(settings)

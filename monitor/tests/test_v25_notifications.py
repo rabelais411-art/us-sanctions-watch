@@ -56,12 +56,12 @@ def test_breaks_lists_and_markdown_injection():
     ("Updates", "列入与移除", False), ("Updates", "增列并移出", False),
 ])
 def test_removal_and_public_inspection_badges(en, zh, removal):
-    item = _article("federal_register", en, agency_group="FCC", ai_title_zh=zh,
+    item = _article("federal_register", en, agency_group="DHS", ai_title_zh=zh,
                     source_metadata={"public_inspection": True, "scheduled_publication_date": "2026-12-31"})
     prefix = "🔴【涉华】" + ("【清单移除】" if removal else "") + "【提前公示】"
     assert article_labels(item).prefix == prefix
     card = build_article_payload(item, use_action_card=False)["markdown"]
-    assert card["title"].startswith(prefix) and "FCC" in card["title"]
+    assert card["title"].startswith(prefix) and "国土部" in card["title"]
     assert "预计正式刊登日期 2026-12-31" in card["text"]
 
 

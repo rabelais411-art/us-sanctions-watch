@@ -25,7 +25,11 @@
     "sanctions:sanctions",
     "sanctions:evade sanctions",
     "sanctions:sanctions evasion",
-    "sanctions:Blacklists"
+    "sanctions:Blacklists",
+    "bank:Trusts",
+    "entity:entities",
+    "entity:individuals",
+    "entity:Tycoon"
   ],
   "ai_summary_zh": "Kharon 的 The Brief 编辑回顾 2026 年十大调查，涵盖乌克兰与伊朗战争、美国制裁重点调整以及与中国相关的竞争与丑闻。\n其中一项调查追踪欧洲 STM32 芯片如何可能经中国最大的国有背景无人机公司流入俄罗斯 Geran-2 无人机；另一项发现一家被美国强化出口管制的中国设备测试公司，其科罗拉多注册的关联公司获得了美国陆军未来作战合同的一部分。\n材料还涉及被指为中国间谍的科技高管 Alice Huang 及其与 Megaspeed 公司、加勒比离岸实体和与其姐妹有关联的中国公司的往来，以及东南亚“杀猪盘”网络中涉及的中国利益。\n其余条目涉及伊朗石油贸易、伊朗富豪 Babak Zanjani 被重新制裁、俄罗斯寡头信托以及加密货币腐败等议题。",
   "ai_reason_zh": "该年度调查合集包含多项实质涉华内容：Kharon 调查指欧洲 STM32 芯片可能经中国国有背景无人机公司流向俄罗斯军用无人机，并披露一家与中国导弹计划有关联的设备测试公司被美国强化出口管制后其关联公司获得美国陆军合同。材料还涉及被指为中国间谍的科技高管 Alice Huang 及其与 Megaspeed 等实体的往来，以及东南亚诈骗网络中涉及的中国利益。",

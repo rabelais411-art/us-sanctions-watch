@@ -30,12 +30,13 @@ fun agencyLabel(code: String, short: Boolean = false): Int = when (code) {
     "COMMERCE" -> if (short) R.string.short_commerce else R.string.commerce
     "DOJ" -> if (short) R.string.short_doj else R.string.doj
     "DHS" -> if (short) R.string.short_dhs else R.string.dhs
-    "FCC" -> if (short) R.string.short_fcc else R.string.fcc
     "WIKIRAN" -> if (short) R.string.short_wikiran else R.string.wikiran
     "KHARON" -> if (short) R.string.short_kharon else R.string.kharon
     "IRANWATCH" -> if (short) R.string.short_iranwatch else R.string.iranwatch
     "C4ADS" -> if (short) R.string.short_c4ads else R.string.c4ads
     "OCCRP" -> if (short) R.string.short_occrp else R.string.occrp
+    "ICIJ" -> if (short) R.string.short_icij else R.string.icij
+    "THEINSIDER" -> if (short) R.string.short_theinsider else R.string.theinsider
     "FT" -> if (short) R.string.short_ft else R.string.ft
     "NYT" -> if (short) R.string.short_nyt else R.string.nyt
     "BLOOMBERG" -> if (short) R.string.short_bloomberg else R.string.bloomberg
@@ -50,6 +51,8 @@ internal fun sourceLabel(agency: String, share: Boolean = false): Int = when (ag
     "IRANWATCH" -> if (share) R.string.detail_share_iranwatch else R.string.detail_iranwatch
     "C4ADS" -> if (share) R.string.detail_share_c4ads else R.string.detail_c4ads
     "OCCRP" -> if (share) R.string.detail_share_occrp else R.string.detail_occrp
+    "ICIJ" -> if (share) R.string.detail_share_icij else R.string.detail_icij
+    "THEINSIDER" -> if (share) R.string.detail_share_theinsider else R.string.detail_theinsider
     "BLOOMBERG" -> if (share) R.string.detail_share_bloomberg else R.string.detail_bloomberg
     "SCMP" -> if (share) R.string.detail_share_scmp else R.string.detail_scmp
     in MEDIA_AGENCIES -> if (share) R.string.detail_share_media else R.string.detail_media

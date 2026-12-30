@@ -28,11 +28,10 @@ MAPPING = {
     "justice-department": "DOJ",
     "u-s-customs-and-border-protection": "DHS",
     "homeland-security-department": "DHS",
-    "federal-communications-commission": "FCC",
     "commerce-department": "COMMERCE",
 }
 CORE_SLUGS = list(MAPPING)[:7]
-SECURITY_SLUGS = list(MAPPING)[7:11]
+SECURITY_SLUGS = list(MAPPING)[7:10]
 
 
 def document(number, *slugs, date="2026-12-26"):

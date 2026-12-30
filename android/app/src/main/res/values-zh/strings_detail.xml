@@ -12,6 +12,8 @@
     <string name="detail_iranwatch">打开 Iran Watch 调查原文</string>
     <string name="detail_c4ads">打开 C4ADS 调查原文</string>
     <string name="detail_occrp">打开 OCCRP 调查原文</string>
+    <string name="detail_icij">打开 ICIJ 调查原文</string>
+    <string name="detail_theinsider">打开 The Insider 调查原文</string>
     <string name="detail_bloomberg">打开彭博报道原文</string>
     <string name="detail_scmp">打开南华早报报道原文</string>
     <string name="detail_share_wikiran">WikIran 调查原文</string>
@@ -20,6 +22,8 @@
     <string name="detail_share_iranwatch">Iran Watch 调查原文</string>
     <string name="detail_share_c4ads">C4ADS 调查原文</string>
     <string name="detail_share_occrp">OCCRP 调查原文</string>
+    <string name="detail_share_icij">ICIJ 调查原文</string>
+    <string name="detail_share_theinsider">The Insider 调查原文</string>
     <string name="detail_share_bloomberg">彭博报道原文</string>
     <string name="detail_share_scmp">南华早报报道原文</string>
     <string name="detail_media_lead">仅收录外媒公开导语，完整报道请打开外媒原文链接。</string>

@@ -13,7 +13,6 @@
     <string name="dod">美国国防部</string>
     <string name="commerce">商务部 / BIS</string>
     <string name="doj">美国司法部 / NSD</string>
-    <string name="fcc">联邦通信委员会</string>
     <string name="wikiran">WikIran 调查</string>
     <string name="kharon">Kharon 制裁情报</string>
     <string name="ft">金融时报 FT</string>
@@ -21,6 +20,8 @@
     <string name="iranwatch">Iran Watch 调查</string>
     <string name="c4ads">C4ADS 开源调查</string>
     <string name="occrp">OCCRP 跨国调查</string>
+    <string name="icij">ICIJ 跨国调查</string>
+    <string name="theinsider">The Insider 调查</string>
     <string name="bloomberg">彭博 Bloomberg</string>
     <string name="scmp">南华早报 SCMP</string>
     <string name="short_congress">国会</string>
@@ -32,7 +33,6 @@
     <string name="short_dod">国防部</string>
     <string name="short_commerce">商务部</string>
     <string name="short_doj">司法部</string>
-    <string name="short_fcc">FCC</string>
     <string name="short_wikiran">WikIran</string>
     <string name="short_kharon">Kharon</string>
     <string name="short_ft">FT</string>
@@ -40,6 +40,8 @@
     <string name="short_iranwatch">IranWatch</string>
     <string name="short_c4ads">C4ADS</string>
     <string name="short_occrp">OCCRP</string>
+    <string name="short_icij">ICIJ</string>
+    <string name="short_theinsider">The Insider</string>
     <string name="short_bloomberg">彭博</string>
     <string name="short_scmp">SCMP</string>
     <string name="track_china">涉华焦点</string>

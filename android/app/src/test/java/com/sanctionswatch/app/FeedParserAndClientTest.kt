@@ -197,14 +197,15 @@ class FeedParserAndClientTest {
     }
 
     @Test
-    fun schemaOneSupportsStateReleasesAndDhsInspectionFilings() {
+    fun schemaOneSupportsOfficialFilingsAndInvestigations() {
         for ((agency, source, category) in listOf(
             Triple("WHITEHOUSE", "whitehouse_rss", "Presidential Actions"),
             Triple("STATE", "state_rss", "Press Release"),
             Triple("STATE", "federal_register", "Notice"),
             Triple("DOJ", "doj_news", "Press Release"),
             Triple("DHS", "federal_register", "Notice · 提前公示"),
-            Triple("FCC", "federal_register", "Covered List"),
+            Triple("ICIJ", "icij_rss", "Investigation"),
+            Triple("THEINSIDER", "theinsider_rss", "Investigation"),
             Triple("KHARON", "kharon_rss", "Investigation"),
         )) {
             val prefix = if (source == "federal_register") "fr" else agency.lowercase()

@@ -123,7 +123,7 @@ def test_authority_tiers_and_related_coverage_sanitization():
         assert source_authority_tier({"source": "kharon_rss", "agency_group": group}) == 2
     for group in MEDIA_AGENCIES:
         assert source_authority_tier({"source": "ft_rss", "agency_group": group}) == 3
-    assert len(AGENCY_LABELS) == 19
+    assert len(AGENCY_LABELS) == 20
 
     a = _article("scmp_rss", "SCMP report", "https://scmp.test/a?utm_source=x", ai_title_zh="南早报道")
     entry = make_related_coverage_entry(a)

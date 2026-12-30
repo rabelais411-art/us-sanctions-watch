@@ -236,7 +236,7 @@ def test_bis_uses_configured_timeouts_for_list_and_details(monkeypatch):
 def test_register_security_priority_and_skip_routine_bureaus_before_fetch():
     priority = [
         "executive-office-of-the-president", "u-s-customs-and-border-protection", "justice-department",
-        "homeland-security-department", "federal-communications-commission", "commerce-department",
+        "homeland-security-department", "commerce-department",
     ]
     core, doj = priority[0], priority[2]
     for i, slug in enumerate(priority):

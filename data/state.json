@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-30T12:49:09Z",
+  "updated_at": "2026-12-30T13:03:50Z",
   "seen_ids": {
     "fr-20261216-0a32e1a0f2": {
       "url": "https://www.federalregister.gov/documents/2026/12/16/2026-25537/notice-of-removal-of-designated-chinese-military-company",
@@ -420,7 +420,8 @@
         "dingtalk",
         "dingtalk_ops"
       ],
-      "document_number": "2026-26475"
+      "document_number": "2026-26475",
+      "retired": true
     },
     "fr-20261229-9a5f2b0fae": {
       "url": "https://www.federalregister.gov/documents/2026/12/29/2026-26454/notice-of-request-for-public-comments-on-section-232-national-security-investigation-of-imports-of",

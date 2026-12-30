@@ -6,7 +6,7 @@ import re
 
 from ..config import Settings, load_config
 from ..models import (
-    EXTERNAL_AGENCIES, LEGISLATIVE_STAGES, OSINT_AGENCIES, SOURCE_CONFIG, Article, RuleResult,
+    EXTERNAL_AGENCIES, LEGISLATIVE_STAGES, SOURCE_CONFIG, Article, RuleResult,
 )
 
 
@@ -211,14 +211,6 @@ _DOJ_ACTION = re.compile(
     rf"{_DOJ_FORFEITURE}\b.{{0,120}}\b{_DOJ_ASSET}|{_DOJ_ASSET}\b.{{0,120}}\b{_DOJ_FORFEITURE})\b",
     re.I,
 )
-_FCC_ACTION = re.compile(
-    r"\b(?:covered list|secure and trusted communications networks act)\b", re.I,
-)
-_FCC_SECTION = re.compile(r"(?:\bsection|§)\s*214\b", re.I)
-_FCC_RESTRICTION = re.compile(
-    r"\b(?:revok(?:e[ds]?|ing)|revocation|terminat(?:e[ds]?|ing|ion)|ban(?:s|ned|ning)?|"
-    r"prohibit(?:s|ed|ing|ion)?|den(?:y|ies|ied|ial))\b", re.I,
-)
 _DHS_UFLPA_ACTION = re.compile(
     r"\b(?:uflpa|uyghur forced labor prevention act|forced labor enforcement task force|"
     r"fletf|withhold release orders?|customs withhold release)\b", re.I,
@@ -277,8 +269,11 @@ _EXTERNAL_CORE = re.compile(
     r"NS-CMIC|UFLPA|blocked property|asset freezes?|secondary sanctions?)\b", re.I,
 )
 _CHINESE_BANK = re.compile(
-    r"\b(?:ICBC|CCB|BoCom|CIPS|Kunlun Bank|Bank of Kunlun|China Construction Bank|"
-    r"Bank of Communications|China Merchants Bank)\b", re.I,
+    r"\b(?:ICBC|Industrial and Commercial Bank of China|Bank of China|CCB|China Construction Bank|"
+    r"Agricultural Bank of China|BoCom|Bank of Communications|China Merchants Bank|"
+    r"Postal Savings Bank(?: of China)?|PSBC|CITIC Bank|Ping An Bank|SPDB|Shanghai Pudong Development Bank|"
+    r"China Minsheng Bank|CMBC|China Everbright Bank|Industrial Bank Co\.?|Kunlun Bank|Bank of Kunlun|"
+    r"China Development Bank|Export-Import Bank of China|China Exim Bank|UnionPay|CIPS)\b", re.I,
 )
 _CHINESE_COMPANY = re.compile(
     r"\b(?:Huawei|SMIC|YMTC|DJI|Hikvision|COSCO|CATL|Byte\s?Dance|TikTok|CXMT|ChangXin|"
@@ -342,7 +337,6 @@ class RulesEngine:
     def _external(self, article: Article, text: str) -> RuleResult:
         masked = self.china.mask(text)
         china = _hits(self.china.precise + self.china.standard, masked)
-        osint = article.agency_group in OSINT_AGENCIES
         named = _hits([_CHINESE_COMPANY, _CHINESE_BANK], masked)
         if not (china or named):
             return RuleResult([], [], False, False)
@@ -351,16 +345,14 @@ class RulesEngine:
                 if article.agency_group == "NYT" and tag.casefold() == "embargoes and sanctions"]
         if not (strict or tags):
             return RuleResult([], [], False, False)
+        banks = _hits(self.external_banks, text)
+        entities = _hits(self.external_entities, text)
+        if not (banks or entities or named):
+            return RuleResult([], [], False, False)
         evidence = (_evidence("china", china + named) + _evidence("sanctions", strict)
-                    + _evidence("category", tags))
-        if not osint:
-            banks = _hits(self.external_banks, text)
-            entities = _hits(self.external_entities, text)
-            if not (banks or entities or named):
-                return RuleResult([], [], False, False)
-            evidence += _evidence("bank", banks) + _evidence("entity", entities)
+                    + _evidence("category", tags) + _evidence("bank", banks) + _evidence("entity", entities))
         return RuleResult(["CHINA_SANCTIONS"], list(dict.fromkeys(evidence)),
-                          high_confidence=osint, gray_zone=not osint)
+                          high_confidence=False, gray_zone=True)
 
     def _evaluate(self, article: Article) -> RuleResult:
         source = article.source
@@ -442,14 +434,6 @@ class RulesEngine:
                     strong.clear()
             if not strong:
                 return RuleResult([], [], False, False)
-        if article.agency_group == "FCC":
-            action = _FCC_ACTION.search(text)
-            if not action and (china or re.search(r"\bnational security\b", text, re.I)):
-                if _FCC_RESTRICTION.search(text):
-                    action = _FCC_SECTION.search(text)
-            if not action:
-                return RuleResult([], [], False, False)
-            strong.append(action[0])
         if fincen and not china and (_hits(self.domestic, headline) or _FINCEN_SHORT_ROUTINE.search(headline)):
             lead = _APO_SANCTION.sub(
                 lambda m: " " * len(m[0]),

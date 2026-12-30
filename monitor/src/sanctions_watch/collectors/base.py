@@ -80,6 +80,13 @@ def absolute_url(base: str, href: str) -> str:
     return ""
 
 
+def _strip_noise(body: Tag, selectors: tuple[str, ...]) -> None:
+    if selectors:
+        for node in body.select(", ".join(selectors)):
+            if node.parent is not None:
+                node.decompose()
+
+
 def pdf_links(root: Tag, base: str) -> list[dict[str, str]]:
     links = {}
     for anchor in root.select("a[href]"):
@@ -274,6 +281,7 @@ class BaseCollector(ABC):
 
     def public_detail(
         self, url: str, selectors: tuple[str, ...], *, fallback_page: bool = False,
+        noise_selectors: tuple[str, ...] = (),
     ) -> tuple[str, list[dict]]:
         final_url, content = self.get_public(url, **self.source_timeouts(self.sources[0]))
         page = soup(content)
@@ -284,6 +292,7 @@ class BaseCollector(ABC):
             if not fallback_page:
                 return "", []
             body = page
+        _strip_noise(body, noise_selectors)
         links = pdf_links(body, final_url)
         return clean_text(body), links
 
@@ -363,11 +372,13 @@ class FullTextRSSCollector(BaseCollector):
 
     native_prefix: str
     detail_selectors: tuple[str, ...]
+    noise_selectors: tuple[str, ...] = ()
     inline_content = True
     fallback_page = False
 
     def detail(self, url: str) -> tuple[str, list[dict]]:
-        return self.public_detail(url, self.detail_selectors, fallback_page=self.fallback_page)
+        return self.public_detail(url, self.detail_selectors, fallback_page=self.fallback_page,
+                                  noise_selectors=self.noise_selectors)
 
     def collect_source(self, source: str) -> Iterable[Article]:
         feed_url, xml = self.get_public(self.source_config(source)["rss_url"], **self.source_timeouts(source))
@@ -388,6 +399,7 @@ class FullTextRSSCollector(BaseCollector):
             return None
         embedded = item.get("encoded") if self.inline_content else None
         body = soup(embedded or item.get("description", ""))
+        _strip_noise(body, self.noise_selectors)
         files = {link["url"]: link for link in pdf_links(body, url)}
         enclosure = absolute_url(feed_url, item.get("enclosure", ""))
         if enclosure and (urlsplit(enclosure).path.lower().endswith(".pdf")

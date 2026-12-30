@@ -58,9 +58,9 @@ def test_public_fallback_only_for_default_transport(monkeypatch, error):
 
 def test_source_order_and_state_validation():
     assert list(AGENCY_LABELS) == ["CONGRESS", "WHITEHOUSE", "OFAC", "FINCEN", "STATE", "DOD",
-                                  "COMMERCE", "DOJ", "DHS", "FCC", "WIKIRAN", "KHARON",
-                                  "IRANWATCH", "C4ADS", "OCCRP", "FT", "NYT", "BLOOMBERG", "SCMP"]
-    assert OFFICIAL_AGENCIES == set(list(AGENCY_LABELS)[:10])
+                                  "COMMERCE", "DOJ", "DHS", "WIKIRAN", "KHARON",
+                                  "IRANWATCH", "C4ADS", "OCCRP", "ICIJ", "THEINSIDER", "FT", "NYT", "BLOOMBERG", "SCMP"]
+    assert OFFICIAL_AGENCIES == set(list(AGENCY_LABELS)[:9])
     rules = load_config(environ={}).rules
     assert "state_rss" in rules["llm_review"]["allow_llm_drop_for_sources"]
     rules["sources"]["state_rss"]["rss_url"] = "file:///bad"

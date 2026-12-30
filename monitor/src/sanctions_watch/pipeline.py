@@ -15,13 +15,14 @@ from pathlib import Path
 from .classifier import LLMReviewer, RulesEngine, StoryDeduplicator
 from .collectors import (BISCommerceCollector, C4ADSCollector, CongressCollector, DoDCollector,
                          DOJCollector, FederalRegisterCollector, FinCENCollector, HouseCCPCollector,
-                         IranWatchCollector, KharonCollector, MediaCollector, OCCRPCollector, OFACCollector,
-                         StateDepartmentCollector, WhiteHouseCollector, WikIranCollector, collect_all)
+                         ICIJCollector, IranWatchCollector, KharonCollector, MediaCollector, OCCRPCollector,
+                         OFACCollector, StateDepartmentCollector, TheInsiderCollector, WhiteHouseCollector,
+                         WikIranCollector, collect_all)
 from .collectors.base import clean_text, default_client, empty_or_social, soup
 from .collectors.congress import LAW_PACKAGE, PACKAGE, VERSION_STAGES, action_stage
 from .collectors.federal_register import primary_agency, strip_fr_boilerplate
 from .config import Settings
-from .models import (AGENCY_LABELS, FR_AGENCIES, MEDIA_AGENCIES, Article, LEGISLATIVE_STAGES, SOURCE_CONFIG,
+from .models import (AGENCY_LABELS, FR_AGENCIES, EXTERNAL_AGENCIES, Article, LEGISLATIVE_STAGES, SOURCE_CONFIG,
                      RuleResult, deduplicate, make_related_coverage_entry, merge_related_coverage,
                      parse_date, source_authority_tier)
 from .notifiers import DingTalkNotifier, NotificationOutcome, Notifier, build_notifiers
@@ -578,7 +579,8 @@ def _refetch(settings: Settings, article: Article, client) -> tuple[str, list[di
         if not DOJCollector.needs_detail(article.title, article.content_text):
             return article.content_text, article.attachments
         return DOJCollector(settings, client=client).detail(url)
-    for collector_type in (KharonCollector, HouseCCPCollector, IranWatchCollector, C4ADSCollector, OCCRPCollector):
+    for collector_type in (KharonCollector, HouseCCPCollector, IranWatchCollector, C4ADSCollector,
+                           OCCRPCollector, ICIJCollector, TheInsiderCollector):
         if source in collector_type.sources:
             return collector_type(settings, client=client).detail(url)
     if source == "dod_rss":
@@ -627,7 +629,13 @@ def repair_feed(
         return result
     store = StateStore(state_dir)
     engine = RulesEngine(settings)
-    original = [feed.load_article(row["id"]) for row in index["items"]]
+    original = []
+    retired_legacy_ids = []
+    for row in index["items"]:
+        if row.get("agency_group") not in AGENCY_LABELS:
+            retired_legacy_ids.append(row["id"])
+            continue
+        original.append(feed.load_article(row["id"]))
     eligible = []
     rules = {}
     legacy = set()
@@ -666,14 +674,15 @@ def repair_feed(
 
     # Prefer an existing milestone archive over a v1 package copy on equal content.
     kept = deduplicate(sorted(eligible, key=lambda item: item.id in legacy))
-    result.removed = len(original) - len(kept)
+    result.removed = len(original) + len(retired_legacy_ids) - len(kept)
     if dry_run:
         return result
     if settings.llm_api_key and settings.rules["llm_review"]["enabled_when_api_key_present"]:
         allowed = settings.rules["llm_review"]["allow_llm_drop_for_sources"]
-        gray_media = {item.id for item in kept if item.agency_group in MEDIA_AGENCIES
-                      and rules[item.id].gray_zone}
-        missing = [item for item in kept if item.id in gray_media or not item.ai_translation_zh.strip()
+        gray_external = {
+            item.id for item in kept if item.agency_group in EXTERNAL_AGENCIES and rules[item.id].gray_zone
+        }
+        missing = [item for item in kept if item.id in gray_external or not item.ai_translation_zh.strip()
                    or "未取得有效复核结果" in item.ai_reason_zh
                    or (item.is_china_related and (not item.china_focus_zh.strip()
                        or "规则检测到涉华线索" in item.china_focus_zh
@@ -683,7 +692,7 @@ def repair_feed(
         decisions, review = _review_batch(settings, candidates)
         vetoed = set()
         for item, (reviewed, _), decision in zip(missing, candidates, decisions):
-            if ((item.id in gray_media or item.source in allowed)
+            if ((item.id in gray_external or item.source in allowed)
                     and review is not None and item.id in review.llm_vetoed_ids):
                 vetoed.add(item.id)
                 if item.id not in store.seen_ids:
@@ -699,6 +708,10 @@ def repair_feed(
             item.is_stage_update |= bool(prior.intersection(item.bill_ids))
             prior.update(item.bill_ids)
     store.reconcile(original, ordered)
+    for legacy_id in retired_legacy_ids:
+        if (record := store.seen_ids.get(legacy_id)) and not record.get("retired"):
+            record["retired"] = True
+            store._dirty = True
     feed.publish(kept, now=now, replace_index=True)
     store.save(now=now)
     return result

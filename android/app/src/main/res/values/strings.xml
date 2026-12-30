@@ -13,7 +13,6 @@
     <string name="dod">Department of Defense</string>
     <string name="commerce">Commerce / BIS</string>
     <string name="doj">Department of Justice</string>
-    <string name="fcc">FCC · Covered List</string>
     <string name="wikiran">WikIran</string>
     <string name="kharon">Kharon Brief</string>
     <string name="ft">Financial Times</string>
@@ -21,6 +20,8 @@
     <string name="iranwatch">Iran Watch</string>
     <string name="c4ads">C4ADS Investigations</string>
     <string name="occrp">OCCRP Investigations</string>
+    <string name="icij">ICIJ Investigations</string>
+    <string name="theinsider">The Insider Investigations</string>
     <string name="bloomberg">Bloomberg</string>
     <string name="scmp">South China Morning Post</string>
     <string name="short_congress">Congress</string>
@@ -32,7 +33,6 @@
     <string name="short_dod">Defense</string>
     <string name="short_commerce">Commerce</string>
     <string name="short_doj">DOJ</string>
-    <string name="short_fcc">FCC</string>
     <string name="short_wikiran">WikIran</string>
     <string name="short_kharon">Kharon</string>
     <string name="short_ft">FT</string>
@@ -40,6 +40,8 @@
     <string name="short_iranwatch">IranWatch</string>
     <string name="short_c4ads">C4ADS</string>
     <string name="short_occrp">OCCRP</string>
+    <string name="short_icij">ICIJ</string>
+    <string name="short_theinsider">The Insider</string>
     <string name="short_bloomberg">Bloomberg</string>
     <string name="short_scmp">SCMP</string>
     <string name="track_china">China focus</string>

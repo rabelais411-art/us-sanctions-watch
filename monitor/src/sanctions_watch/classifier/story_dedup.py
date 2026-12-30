@@ -1,4 +1,4 @@
-"""Cross-source story deduplication and related coverage attachment (v2.7.0).
+"""Cross-source story deduplication and related coverage attachment (v2.8.0).
 
 One-way authority invariant:
 - Tier 1 official primary releases are NEVER suppressed by lower-tier reporting.
@@ -49,7 +49,7 @@ _EXTERNAL_PROMPT = """你是美国制裁与立法监测系统的跨源事件去�
    - 若候选已有官方公告（authority_tier=1）或更早媒体/调查报道同一事件，且新报道仅是换标题转述同一决定、评论、市场反应或常规背景，未新增具名受制裁实体/银行/船舶、未新增具体罚单金额或法律状态反转，判为 SAME_EVENT_NO_NEW_INFO。
    - matched_id 必须选最权威的主条目（优先 authority_tier=1 的官方条目，其次发布时间最早的条目）。
    - 若新报道提供了此前候选未载明的实质新进展（如新曝光具名中资实体/银行/船舶、新增具体处罚或调查结论、事件从“传闻/拟议”实质转为“正式列名/移出/撤回”），判为 SAME_EVENT_MATERIAL_UPDATE，并用1句简明中文在 update_note_zh 写明比主条目多了什么新事实。
-3. 开源调查（authority_tier=2：WikIran/Kharon/IranWatch/C4ADS/OCCRP）：
+3. 开源调查（authority_tier=2：WikIran/Kharon/IranWatch/C4ADS/OCCRP/ICIJ/The Insider）：
    - 默认倾向独立推送。只要该调查提供了候选条目未载明的独立证据（如股权穿透、幕后实控人、新增关联壳公司/炼厂/港口/船舶IMO、贸易单据/AIS轨迹、银行清算路径或深度网络关联），必须判为 NEW_EVENT 或 SAME_EVENT_MATERIAL_UPDATE（独立推送），不得归并压制。
    - 仅当该条目纯粹复述、摘编或转述某条已归档公告/报道，且未提供任何新实体或新证据时，才判为 SAME_EVENT_NO_NEW_INFO。
 4. 单向权威原则：matched_id 指向的候选条目的 authority_tier 不得大于 incoming 的 authority_tier。

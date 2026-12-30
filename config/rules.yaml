@@ -1,4 +1,4 @@
-# 美国制裁动态监测 v2.7.0 分源三轨筛选规则
+# 美国制裁动态监测 v2.8.0 分源三轨筛选规则
 # 修改本文件无需改动代码即可调整筛选词典与策略
 
 general:
@@ -176,13 +176,14 @@ external_media_sanctions_signals:
   - '\bsanctioned (?:russian|iranian|north korean|entities|banks?|counterparties)\b'
 
 external_media_bank_signals:
-  - '\b(?:banks?|banking|lenders?|financial institutions?|payments?|settlements?|clearing|correspondent banking)\b'
-  - '\b(?:ICBC|Bank of China|CCB|China Construction Bank|Agricultural Bank of China|BoCom|Bank of Communications|China Merchants Bank|Postal Savings Bank|CITIC Bank|Ping An Bank|SPDB|Kunlun Bank|Bank of Kunlun|UnionPay|CIPS)\b'
+  - '\b(?:banks?|banking|lenders?|financial institutions?|financial services?|payments?|settlements?|clearing|correspondent (?:banking|accounts?)|trade finance|financing|loans?|credit|letters? of credit|cross[- ]border payments?|remittances?)\b'
+  - '\b(?:brokerages?|insurers?|insurance|trusts?|leasing|payment processors?|financial intermediar(?:y|ies)|securities firms?|guarantees?)\b'
+  - '\b(?:ICBC|Industrial and Commercial Bank of China|Bank of China|CCB|China Construction Bank|Agricultural Bank of China|BoCom|Bank of Communications|China Merchants Bank|Postal Savings Bank(?: of China)?|PSBC|CITIC Bank|Ping An Bank|SPDB|Shanghai Pudong Development Bank|China Minsheng Bank|CMBC|China Everbright Bank|Industrial Bank Co\.?|Kunlun Bank|Bank of Kunlun|China Development Bank|Export-Import Bank of China|China Exim Bank|UnionPay|CIPS)\b'
 
 external_media_counterparty_or_entity_signals:
-  - '\b(?:russian?|moscow|wagner|iran(?:ian)?|tehran|IRGC|north korean?|DPRK|pyongyang|houthis?|venezuelan?|belarus(?:ian)?|syrian?|cuban?)\b'
   - '\b(?:compan(?:y|ies)|firms?|corp(?:orations?)?|entities|entity(?! lists?\b)|limited|ltd|inc|refiner(?:s|y|ies)?|tankers?|vessels?|ships?|shipping|ports?|terminals?)\b'
   - '\b(?:makers?|manufacturers?|suppliers?|traders?|brokers?|intermediar(?:y|ies)|executives?|individuals?|institutes?|universit(?:y|ies)|counterpart(?:y|ies))\b'
+  - '\b(?:businessm[ae]n|businesswom[ae]n|businesspeople|tycoons?|billionaires?|founders?|chairm[ae]n|directors?|owners?|shareholders?|nationals?(?! security\b)|citizens?|officials?|agents?|holdings|groups?|persons?|entrepreneurs?|CEOs?)\b'
 
 # 通道B：全局制裁合规提示、指引与分析信号（无论是否涉华）
 guidance_alert_signals:
@@ -285,7 +286,6 @@ sources:
       - "justice-department"
       - "u-s-customs-and-border-protection"
       - "homeland-security-department"
-      - "federal-communications-commission"
       - "commerce-department"
     max_items_per_run: 80
   congress:
@@ -337,6 +337,16 @@ sources:
     poll_interval_hours: 6
     failure_alert_threshold: 3
     max_items_per_run: 25
+  icij_rss:
+    enabled: true
+    rss_url: "https://www.icij.org/feed/"
+    poll_interval_hours: 6
+    failure_alert_threshold: 3
+    max_items_per_run: 15
+  theinsider_rss:
+    enabled: true
+    rss_url: "https://theins.press/en/feed"
+    max_items_per_run: 35
   ft_rss:
     enabled: true
     feed_urls:
@@ -415,6 +425,8 @@ llm_review:
     - "iranwatch_rss"
     - "c4ads_rss"
     - "occrp_rss"
+    - "icij_rss"
+    - "theinsider_rss"
     - "bloomberg_rss"
     - "scmp_rss"
 
@@ -450,7 +462,7 @@ dingtalk:
   weekly_digest_days: 7
   weekly_heartbeat_when_empty: false
 
-# 跨源事件聚并与延伸报道挂靠（v2.7.0）
+# 跨源事件聚并与延伸报道挂靠（v2.8.0）
 story_dedup:
   enabled: true
   # 跨源事件比对时间窗口（小时）

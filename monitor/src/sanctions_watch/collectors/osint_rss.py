@@ -65,3 +65,25 @@ class OCCRPCollector(_InvestigationCollector):
     sources = ("occrp_rss",)
     native_prefix = "occrp"
     use_guid = False
+
+
+class ICIJCollector(_InvestigationCollector):
+    sources = ("icij_rss",)
+    native_prefix = "icij"
+    inline_content = False
+    detail_selectors = (".post-content", "article", "main")
+    noise_selectors = (
+        ".inline-shortcode-wrap", ".newsrelated-widget", ".signup-newsletter-widget",
+        ".banner-donation-default", "aside",
+    )
+
+    def include(self, url: str) -> bool:
+        return not urlsplit(url).path.casefold().startswith(("/donate", "/inside-icij"))
+
+
+class TheInsiderCollector(_InvestigationCollector):
+    sources = ("theinsider_rss",)
+    native_prefix = "theinsider"
+    inline_content = True
+    detail_selectors = ("article", "main")
+    noise_selectors = ("aside.related-posts", "aside")

@@ -44,12 +44,12 @@ def _reply(url, **fields):
 def test_agency_and_default_source_contract(settings):
     assert list(AGENCY_SHORT_LABELS) == list(AGENCY_LABELS)
     assert list(AGENCY_SHORT_LABELS.values()) == [
-        "国会", "白宫", "OFAC", "FinCEN", "国务院", "国防部", "BIS", "司法部", "国土部", "FCC",
-        "WikIran", "Kharon", "IranWatch", "C4ADS", "OCCRP", "FT", "NYT", "彭博", "SCMP"]
-    assert OSINT_AGENCIES == {"WIKIRAN", "KHARON", "IRANWATCH", "C4ADS", "OCCRP"}
+        "国会", "白宫", "OFAC", "FinCEN", "国务院", "国防部", "BIS", "司法部", "国土部",
+        "WikIran", "Kharon", "IranWatch", "C4ADS", "OCCRP", "ICIJ", "The Insider", "FT", "NYT", "彭博", "SCMP"]
+    assert OSINT_AGENCIES == {"WIKIRAN", "KHARON", "IRANWATCH", "C4ADS", "OCCRP", "ICIJ", "THEINSIDER"}
     assert MEDIA_AGENCIES == {"FT", "NYT", "BLOOMBERG", "SCMP"}
     assert EXTERNAL_AGENCIES == OSINT_AGENCIES | MEDIA_AGENCIES
-    assert OFFICIAL_AGENCIES == set(list(AGENCY_LABELS)[:10])
+    assert OFFICIAL_AGENCIES == set(list(AGENCY_LABELS)[:9])
     assert set(FR_AGENCIES.values()) == OFFICIAL_AGENCIES - {"CONGRESS"}
     sources = settings.rules["sources"]
     assert sources["federal_register"]["agencies"] == list(FR_AGENCIES)
@@ -63,7 +63,6 @@ def test_agency_and_default_source_contract(settings):
         assert item.agency_group == group and item.agency_label == label
         assert name in settings.rules["llm_review"]["allow_llm_drop_for_sources"]
         assert sources[name]["max_items_per_run"] == count
-    assert AGENCY_LABELS["FCC"] == "联邦通信委员会"
     assert "failure_alert_threshold" not in sources["bis_news"]
     assert settings.rules["dingtalk"]["quiet_hours_bj"] == "23:00-08:00"
     assert settings.rules["dingtalk"]["ops_alerts_enabled"] is True

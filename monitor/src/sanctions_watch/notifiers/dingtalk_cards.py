@@ -308,6 +308,8 @@ _SOURCE_NAMES = {
     "iranwatch_rss": "Iran Watch 调查",
     "c4ads_rss": "C4ADS 开源调查",
     "occrp_rss": "OCCRP 跨国调查",
+    "icij_rss": "ICIJ 跨国调查",
+    "theinsider_rss": "The Insider 调查",
     "bloomberg_rss": "彭博 Bloomberg",
     "scmp_rss": "南华早报 SCMP",
     "ft_rss": "金融时报 FT",

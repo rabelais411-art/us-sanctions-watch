@@ -12,6 +12,8 @@
     <string name="detail_iranwatch">Open Iran Watch investigation</string>
     <string name="detail_c4ads">Open C4ADS investigation</string>
     <string name="detail_occrp">Open OCCRP investigation</string>
+    <string name="detail_icij">Open ICIJ investigation</string>
+    <string name="detail_theinsider">Open The Insider investigation</string>
     <string name="detail_bloomberg">Open Bloomberg article</string>
     <string name="detail_scmp">Open South China Morning Post article</string>
     <string name="detail_share_wikiran">WikIran investigation</string>
@@ -20,6 +22,8 @@
     <string name="detail_share_iranwatch">Iran Watch investigation</string>
     <string name="detail_share_c4ads">C4ADS investigation</string>
     <string name="detail_share_occrp">OCCRP investigation</string>
+    <string name="detail_share_icij">ICIJ investigation</string>
+    <string name="detail_share_theinsider">The Insider investigation</string>
     <string name="detail_share_bloomberg">Bloomberg article</string>
     <string name="detail_share_scmp">South China Morning Post article</string>
     <string name="detail_media_lead">Only the public summary is included. Open the media source for the full report.</string>

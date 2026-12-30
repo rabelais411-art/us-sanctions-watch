@@ -20,12 +20,13 @@ AGENCY_LABELS = {
     "COMMERCE": "商务部 / BIS",
     "DOJ": "美国司法部 / NSD",
     "DHS": "国土安全部 / UFLPA",
-    "FCC": "联邦通信委员会",
     "WIKIRAN": "WikIran 调查",
     "KHARON": "Kharon 制裁情报",
     "IRANWATCH": "Iran Watch 调查",
     "C4ADS": "C4ADS 开源调查",
     "OCCRP": "OCCRP 跨国调查",
+    "ICIJ": "ICIJ 跨国调查",
+    "THEINSIDER": "The Insider 调查",
     "FT": "金融时报 FT",
     "NYT": "纽约时报 NYT",
     "BLOOMBERG": "彭博 Bloomberg",
@@ -34,11 +35,12 @@ AGENCY_LABELS = {
 AGENCY_SHORT_LABELS = {
     "CONGRESS": "国会", "WHITEHOUSE": "白宫", "OFAC": "OFAC", "FINCEN": "FinCEN",
     "STATE": "国务院", "DOD": "国防部", "COMMERCE": "BIS", "DOJ": "司法部",
-    "DHS": "国土部", "FCC": "FCC", "WIKIRAN": "WikIran", "KHARON": "Kharon",
+    "DHS": "国土部", "WIKIRAN": "WikIran", "KHARON": "Kharon",
     "IRANWATCH": "IranWatch", "C4ADS": "C4ADS", "OCCRP": "OCCRP",
+    "ICIJ": "ICIJ", "THEINSIDER": "The Insider",
     "FT": "FT", "NYT": "NYT", "BLOOMBERG": "彭博", "SCMP": "SCMP",
 }
-OSINT_AGENCIES = frozenset({"WIKIRAN", "KHARON", "IRANWATCH", "C4ADS", "OCCRP"})
+OSINT_AGENCIES = frozenset({"WIKIRAN", "KHARON", "IRANWATCH", "C4ADS", "OCCRP", "ICIJ", "THEINSIDER"})
 MEDIA_AGENCIES = frozenset({"FT", "NYT", "BLOOMBERG", "SCMP"})
 EXTERNAL_AGENCIES = OSINT_AGENCIES | MEDIA_AGENCIES
 OFFICIAL_AGENCIES = frozenset(AGENCY_LABELS) - EXTERNAL_AGENCIES
@@ -135,7 +137,6 @@ FR_AGENCIES = {
     "justice-department": "DOJ",
     "u-s-customs-and-border-protection": "DHS",
     "homeland-security-department": "DHS",
-    "federal-communications-commission": "FCC",
     "commerce-department": "COMMERCE",
 }
 # source -> (rules.yaml key, agency, stable filename prefix)
@@ -161,6 +162,8 @@ _SOURCES = {
     "iranwatch_rss": ("iranwatch_rss", "IRANWATCH", "iranwatch"),
     "c4ads_rss": ("c4ads_rss", "C4ADS", "c4ads"),
     "occrp_rss": ("occrp_rss", "OCCRP", "occrp"),
+    "icij_rss": ("icij_rss", "ICIJ", "icij"),
+    "theinsider_rss": ("theinsider_rss", "THEINSIDER", "theinsider"),
     "ft_rss": ("ft_rss", "FT", "ft"),
     "nyt_rss": ("nyt_rss", "NYT", "nyt"),
     "nyt_api": ("nyt_rss", "NYT", "nyt-api"),
@@ -369,9 +372,14 @@ def treasury_key(article: Article) -> str | None:
     return None
 
 
+def _same_record(previous: Article, incoming: Article) -> bool:
+    return not (previous.fr_document_number and incoming.fr_document_number
+                and previous.fr_document_number != incoming.fr_document_number)
+
+
 def _unique(articles: Iterable[Article], batch: list[Article] | None) -> Iterator[Article]:
     """Congress.gov reuses the same page as a bill advances through Congress."""
-    seen: dict[tuple, int] = {}
+    seen: dict[tuple, list[int]] = {}
     items: list[Article] = [] if batch is None else batch
     for item in articles:
         stage = item.legislative_stage
@@ -386,7 +394,7 @@ def _unique(articles: Iterable[Article], batch: list[Article] | None) -> Iterato
             keys.append((f"{item.agency_group.lower()}_guid", guid))
         if item.source == "scmp_rss" and (article_id := item.source_metadata.get("article_id")):
             keys.append(("scmp_article_id", article_id))
-        index = next((seen[k] for k in keys if k in seen), None)
+        index = next((idx for k in keys for idx in seen.get(k, ()) if _same_record(items[idx], item)), None)
         if index is not None:
             previous = items[index]
             # A Congress.gov summary can be longer than the complete GovInfo text
@@ -413,14 +421,17 @@ def _unique(articles: Iterable[Article], batch: list[Article] | None) -> Iterato
                 for bill in other.bill_ids:
                     if bill not in winner.bill_ids:
                         winner.source_metadata.setdefault(alias, bill)
-                        seen["stage", bill, stage] = index
+                        seen.setdefault(("stage", bill, stage), []).append(index)
             if replace:
                 items[index] = winner
                 for k in keys:
-                    seen.setdefault(k, index)
+                    bucket = seen.setdefault(k, [])
+                    if index not in bucket:
+                        bucket.append(index)
             continue
+        new_index = len(items)
         for k in keys:
-            seen[k] = len(items)
+            seen.setdefault(k, []).append(new_index)
         items.append(item)
         yield item
 

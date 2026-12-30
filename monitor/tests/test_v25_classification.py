@@ -45,10 +45,6 @@ def story(source, title, body="", **kwargs):
     ("DOJ", "doj_news", "IRGC assets seized"),
     ("DOJ", "doj_news", "E.O. 14117"),
     ("DOJ", "doj_news", "Countries of concern and bulk sensitive personal data"),
-    ("FCC", "federal_register", "Additions to the Covered List"),
-    ("FCC", "federal_register", "Secure and Trusted Communications Networks Act"),
-    ("FCC", "federal_register", "Section 214 revocation on national security grounds"),
-    ("FCC", "federal_register", "FCC bans Chinese carriers under § 214"),
 ])
 def test_official_action_gates_apply_to_feeds_and_register(engine, agency, source, action):
     for channel in {source, "federal_register"}:
@@ -68,10 +64,6 @@ def test_official_action_gates_apply_to_feeds_and_register(engine, agency, sourc
     ("DOJ", "doj_news", "FARA indictment in Russia"),
     ("DOJ", "doj_news", "Forfeiture of assets from drug smuggling"),
     ("DOJ", "doj_news", "Chinese semiconductor factory opens"),
-    ("FCC", "federal_register", "Sanctions for interference with broadcasts"),
-    ("FCC", "federal_register", "Section 214 application from a Chinese carrier"),
-    ("FCC", "federal_register", "Section 214 revocation for non-payment"),
-    ("FCC", "federal_register", "China and national security restrictions on equipment"),
 ])
 def test_official_routine_notices_do_not_leak_through_general_routes(engine, agency, source, title):
     for channel in {source, "federal_register"}:
@@ -84,14 +76,14 @@ def test_white_house_combined_china_and_supporting_signal(engine):
 
 
 @pytest.mark.parametrize("source", ["wikiran", "kharon_rss"])
-def test_open_investigation_gate_is_high_confidence_but_vetoable(engine, source):
+def test_open_investigation_gate_requires_review(engine, source):
     for headline in ("China and the economy", "US chip export controls on China", "Iran sanctions"):
         assert not engine.classify(story(source, headline)).matched
     for headline in ("ICBC finances sanctioned counterparties", "Hong Kong firms evade export bans",
                      "Chinese shipping network evades sanctions"):
         decision = engine.classify(story(source, headline))
         assert decision.match_tracks == ["CHINA_SANCTIONS"]
-        assert decision.high_confidence and not decision.gray_zone
+        assert not decision.high_confidence and decision.gray_zone
 
 
 @pytest.mark.parametrize("domestic", [
@@ -120,13 +112,13 @@ def test_domestic_fincen_headline_ignores_buried_pdf_appendix_mention_and_routin
         "Executive summary covers OFAC sanctions evasion networks.",
     )
     assert "GLOBAL_SANCTIONS_CONTROL" in engine.classify(real_lead).match_tracks
-    fcc_pra = story(
+    dhs_pra = story(
         "federal_register",
-        "Information Collection Being Reviewed by the Federal Communications Commission",
-        "Covered List paperwork burden renewal.",
-        agency_group="FCC",
+        "Information Collection Being Reviewed by the Department of Homeland Security",
+        "UFLPA Entity List paperwork burden renewal.",
+        agency_group="DHS",
     )
-    assert not engine.classify(fcc_pra).matched
+    assert not engine.classify(dhs_pra).matched
     doj_tunney = story(
         "federal_register",
         "United States et al. v. Example Corp.; Proposed Final Judgment and Competitive Impact Statement",

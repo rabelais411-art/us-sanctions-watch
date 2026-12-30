@@ -115,7 +115,9 @@ def original_label(article: Article) -> str:
         return "打开 WikIran 调查原文"
     if article.agency_group == "KHARON":
         return "打开 Kharon 调查原文"
-    if article.agency_group in {"IRANWATCH", "C4ADS", "OCCRP"}:
+    if article.agency_group == "THEINSIDER":
+        return "打开 The Insider 调查原文"
+    if article.agency_group in {"IRANWATCH", "C4ADS", "OCCRP", "ICIJ"}:
         name = "Iran Watch" if article.agency_group == "IRANWATCH" else article.agency_group
         return f"打开 {name} 调查原文"
     if article.agency_group in MEDIA_AGENCIES:

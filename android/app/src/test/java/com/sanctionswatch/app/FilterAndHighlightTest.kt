@@ -45,24 +45,23 @@ class FilterAndHighlightTest {
     private val guidance = "GLOBAL_SANCTIONS_GUIDANCE"
 
     @Test
-    fun nineteenAgenciesUseDistinctLabelsAndRespectMutes() {
+    fun twentyAgenciesUseDistinctLabelsAndRespectMutes() {
         assertEquals(
             listOf(
                 "CONGRESS", "WHITEHOUSE", "OFAC", "FINCEN", "STATE", "DOD", "COMMERCE",
-                "DOJ", "DHS", "FCC", "WIKIRAN", "KHARON", "IRANWATCH", "C4ADS", "OCCRP",
+                "DOJ", "DHS", "WIKIRAN", "KHARON", "IRANWATCH", "C4ADS", "OCCRP", "ICIJ", "THEINSIDER",
                 "FT", "NYT", "BLOOMBERG", "SCMP",
             ),
             AGENCIES,
         )
-        assertEquals(setOf("WIKIRAN", "KHARON", "IRANWATCH", "C4ADS", "OCCRP"), OSINT_AGENCIES)
+        assertEquals(setOf("WIKIRAN", "KHARON", "IRANWATCH", "C4ADS", "OCCRP", "ICIJ", "THEINSIDER"), OSINT_AGENCIES)
         assertEquals(setOf("FT", "NYT", "BLOOMBERG", "SCMP"), MEDIA_AGENCIES)
-        assertEquals(AGENCIES.drop(10).toSet(), EXTERNAL_AGENCIES)
+        assertEquals(AGENCIES.drop(9).toSet(), EXTERNAL_AGENCIES)
         for ((agency, full, short) in listOf(
             Triple("WHITEHOUSE", R.string.whitehouse, R.string.short_whitehouse),
             Triple("STATE", R.string.state, R.string.short_state),
             Triple("DOJ", R.string.doj, R.string.short_doj),
             Triple("DHS", R.string.dhs, R.string.short_dhs),
-            Triple("FCC", R.string.fcc, R.string.short_fcc),
             Triple("KHARON", R.string.kharon, R.string.short_kharon),
             Triple("CONGRESS", R.string.congress, R.string.short_congress),
             Triple("OFAC", R.string.ofac, R.string.short_ofac),
@@ -75,6 +74,8 @@ class FilterAndHighlightTest {
             Triple("IRANWATCH", R.string.iranwatch, R.string.short_iranwatch),
             Triple("C4ADS", R.string.c4ads, R.string.short_c4ads),
             Triple("OCCRP", R.string.occrp, R.string.short_occrp),
+            Triple("ICIJ", R.string.icij, R.string.short_icij),
+            Triple("THEINSIDER", R.string.theinsider, R.string.short_theinsider),
             Triple("BLOOMBERG", R.string.bloomberg, R.string.short_bloomberg),
             Triple("SCMP", R.string.scmp, R.string.short_scmp),
         )) {
@@ -108,6 +109,8 @@ class FilterAndHighlightTest {
             Triple("IRANWATCH", R.string.detail_iranwatch, R.string.detail_share_iranwatch),
             Triple("C4ADS", R.string.detail_c4ads, R.string.detail_share_c4ads),
             Triple("OCCRP", R.string.detail_occrp, R.string.detail_share_occrp),
+            Triple("ICIJ", R.string.detail_icij, R.string.detail_share_icij),
+            Triple("THEINSIDER", R.string.detail_theinsider, R.string.detail_share_theinsider),
             Triple("BLOOMBERG", R.string.detail_bloomberg, R.string.detail_share_bloomberg),
             Triple("SCMP", R.string.detail_scmp, R.string.detail_share_scmp),
         )) {
@@ -142,7 +145,7 @@ class FilterAndHighlightTest {
     @Test
     fun onlyChangesToDetailFieldsInvalidateAnExistingArticle() {
         val filing = item("fr-20261223-0123456789").copy(
-            source = "federal_register", agencyGroup = "FCC", rawCategory = "Notice · 提前公示", contentLength = 42,
+            source = "federal_register", agencyGroup = "DHS", rawCategory = "Notice · 提前公示", contentLength = 42,
         )
         assertFalse(detailRefreshNeeded(null, filing))
         assertFalse(detailRefreshNeeded(filing, filing.copy()))
@@ -150,7 +153,7 @@ class FilterAndHighlightTest {
         listOf(
             filing.copy(url = "https://example.org/formal"),
             filing.copy(rawCategory = "Notice"),
-            filing.copy(title = "Covered List update"),
+            filing.copy(title = "UFLPA Entity List update"),
             filing.copy(contentLength = 43),
             filing.copy(contentTruncated = true),
             filing.copy(aiTitleZh = "清单更新"),

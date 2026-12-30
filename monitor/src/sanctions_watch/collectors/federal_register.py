@@ -15,8 +15,7 @@ NOAA = "national-oceanic-and-atmospheric-administration"
 CBP = "u-s-customs-and-border-protection"
 DOJ = "justice-department"
 DHS = "homeland-security-department"
-FCC = "federal-communications-commission"
-SECURITY_GROUP = (DOJ, CBP, DHS, FCC)
+SECURITY_GROUP = (DOJ, CBP, DHS)
 CORE = set(FR_AGENCIES) - {COMMERCE, *SECURITY_GROUP}
 DHS_ROUTINE = {
     "federal-emergency-management-agency", "coast-guard", "transportation-security-administration",
@@ -42,7 +41,7 @@ def strip_fr_boilerplate(text: str) -> str:
 
 def primary_agency(slugs: list[str], enabled: list[str]) -> str | None:
     primary = next((s for s in slugs if s in enabled and s in CORE), None)
-    return primary or next((s for s in (CBP, DOJ, DHS, FCC, COMMERCE) if s in slugs and s in enabled), None)
+    return primary or next((s for s in (CBP, DOJ, DHS, COMMERCE) if s in slugs and s in enabled), None)
 
 
 def _primary(doc: dict, enabled: list[str]) -> str | None:

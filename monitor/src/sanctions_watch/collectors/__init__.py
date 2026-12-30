@@ -19,7 +19,7 @@ from .house_ccp import HouseCCPCollector
 from .kharon import KharonCollector
 from .media_rss import MediaCollector
 from .ofac import OFACCollector
-from .osint_rss import C4ADSCollector, IranWatchCollector, OCCRPCollector
+from .osint_rss import C4ADSCollector, ICIJCollector, IranWatchCollector, OCCRPCollector, TheInsiderCollector
 from .state_dept import StateDepartmentCollector
 from .whitehouse import WhiteHouseCollector
 from .wikiran import WikIranCollector
@@ -27,7 +27,7 @@ from .wikiran import WikIranCollector
 COLLECTORS = (WhiteHouseCollector, OFACCollector, FinCENCollector, StateDepartmentCollector, DoDCollector,
               BISCommerceCollector, DOJCollector, FederalRegisterCollector, CongressCollector,
               HouseCCPCollector, WikIranCollector, KharonCollector, IranWatchCollector,
-              C4ADSCollector, OCCRPCollector, MediaCollector)
+              C4ADSCollector, OCCRPCollector, ICIJCollector, TheInsiderCollector, MediaCollector)
 
 
 def collect_all(
@@ -65,5 +65,5 @@ __all__ = [
     "FederalRegisterCollector", "FinCENCollector", "OFACCollector", "WikIranCollector",
     "MediaCollector", "StateDepartmentCollector", "WhiteHouseCollector", "DOJCollector",
     "HouseCCPCollector", "KharonCollector", "IranWatchCollector", "C4ADSCollector",
-    "OCCRPCollector", "collect_all",
+    "OCCRPCollector", "ICIJCollector", "TheInsiderCollector", "collect_all",
 ]
