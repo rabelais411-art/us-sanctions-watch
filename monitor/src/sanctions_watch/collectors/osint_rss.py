@@ -1,5 +1,6 @@
 """Public investigation feeds with inline articles and occasional short leads."""
 
+import re
 from collections.abc import Iterable
 from urllib.parse import urlsplit
 
@@ -87,3 +88,34 @@ class TheInsiderCollector(_InvestigationCollector):
     inline_content = True
     detail_selectors = ("article", "main")
     noise_selectors = ("aside.related-posts", "aside")
+
+
+class TRMLabsCollector(_InvestigationCollector):
+    sources = ("trmlabs_rss",)
+    native_prefix = "trmlabs"
+    inline_content = False
+    detail_selectors = ("article", ".w-richtext", "main")
+    noise_selectors = ("aside", "[class*=related]", "[class*=newsletter]")
+
+
+class ChainalysisCollector(_InvestigationCollector):
+    sources = ("chainalysis_rss",)
+    native_prefix = "chainalysis"
+    inline_content = False
+    # On this site article elements are recommendations, not the post.
+    detail_selectors = (".single-post__content", ".post-content", ".entry-content")
+    noise_selectors = (".related-posts", ".related-posts__card", "aside", "[class*=newsletter]", "[class*=cta]")
+
+
+class SayariCollector(_InvestigationCollector):
+    sources = ("sayari_rss",)
+    native_prefix = "sayari"
+    inline_content = True
+    detail_selectors = (".entry-content", ".post-content", "article", "main")
+
+    def normalize_content(self, text: str) -> str:
+        return re.sub(r"\bThe post\s+.{1,240}?\s+appeared first on Sayari\s*\.\s*\Z", "", text, flags=re.I | re.S).rstrip()
+
+    def detail(self, url: str) -> tuple[str, list[dict]]:
+        text, links = super().detail(url)
+        return self.normalize_content(text), links

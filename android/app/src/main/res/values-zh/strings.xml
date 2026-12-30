@@ -21,6 +21,11 @@
     <string name="c4ads">C4ADS 开源调查</string>
     <string name="occrp">OCCRP 跨国调查</string>
     <string name="icij">ICIJ 跨国调查</string>
+    <string name="occ">货币监理署 OCC</string>
+    <string name="fed">美联储 FRB</string>
+    <string name="trmlabs">TRM Labs 调查</string>
+    <string name="chainalysis">Chainalysis 调查</string>
+    <string name="sayari">Sayari 调查</string>
     <string name="theinsider">The Insider 调查</string>
     <string name="bloomberg">彭博 Bloomberg</string>
     <string name="scmp">南华早报 SCMP</string>
@@ -41,6 +46,11 @@
     <string name="short_c4ads">C4ADS</string>
     <string name="short_occrp">OCCRP</string>
     <string name="short_icij">ICIJ</string>
+    <string name="short_occ">OCC</string>
+    <string name="short_fed">美联储</string>
+    <string name="short_trmlabs">TRM Labs</string>
+    <string name="short_chainalysis">Chainalysis</string>
+    <string name="short_sayari">Sayari</string>
     <string name="short_theinsider">The Insider</string>
     <string name="short_bloomberg">彭博</string>
     <string name="short_scmp">SCMP</string>

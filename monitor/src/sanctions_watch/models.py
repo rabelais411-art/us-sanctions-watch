@@ -20,6 +20,8 @@ AGENCY_LABELS = {
     "COMMERCE": "商务部 / BIS",
     "DOJ": "美国司法部 / NSD",
     "DHS": "国土安全部 / UFLPA",
+    "OCC": "货币监理署 OCC",
+    "FED": "美联储 FRB",
     "WIKIRAN": "WikIran 调查",
     "KHARON": "Kharon 制裁情报",
     "IRANWATCH": "Iran Watch 调查",
@@ -27,6 +29,9 @@ AGENCY_LABELS = {
     "OCCRP": "OCCRP 跨国调查",
     "ICIJ": "ICIJ 跨国调查",
     "THEINSIDER": "The Insider 调查",
+    "TRMLABS": "TRM Labs 调查",
+    "CHAINALYSIS": "Chainalysis 调查",
+    "SAYARI": "Sayari 调查",
     "FT": "金融时报 FT",
     "NYT": "纽约时报 NYT",
     "BLOOMBERG": "彭博 Bloomberg",
@@ -35,12 +40,17 @@ AGENCY_LABELS = {
 AGENCY_SHORT_LABELS = {
     "CONGRESS": "国会", "WHITEHOUSE": "白宫", "OFAC": "OFAC", "FINCEN": "FinCEN",
     "STATE": "国务院", "DOD": "国防部", "COMMERCE": "BIS", "DOJ": "司法部",
-    "DHS": "国土部", "WIKIRAN": "WikIran", "KHARON": "Kharon",
+    "DHS": "国土部", "OCC": "OCC", "FED": "美联储",
+    "WIKIRAN": "WikIran", "KHARON": "Kharon",
     "IRANWATCH": "IranWatch", "C4ADS": "C4ADS", "OCCRP": "OCCRP",
     "ICIJ": "ICIJ", "THEINSIDER": "The Insider",
+    "TRMLABS": "TRM Labs", "CHAINALYSIS": "Chainalysis", "SAYARI": "Sayari",
     "FT": "FT", "NYT": "NYT", "BLOOMBERG": "彭博", "SCMP": "SCMP",
 }
-OSINT_AGENCIES = frozenset({"WIKIRAN", "KHARON", "IRANWATCH", "C4ADS", "OCCRP", "ICIJ", "THEINSIDER"})
+BANK_REGULATOR_AGENCIES = frozenset({"OCC", "FED"})
+CONGRESS_INVESTIGATIONS = frozenset({"house_ccp_rss", "uscc_research"})
+OSINT_AGENCIES = frozenset({"WIKIRAN", "KHARON", "IRANWATCH", "C4ADS", "OCCRP", "ICIJ", "THEINSIDER",
+                            "TRMLABS", "CHAINALYSIS", "SAYARI"})
 MEDIA_AGENCIES = frozenset({"FT", "NYT", "BLOOMBERG", "SCMP"})
 EXTERNAL_AGENCIES = OSINT_AGENCIES | MEDIA_AGENCIES
 OFFICIAL_AGENCIES = frozenset(AGENCY_LABELS) - EXTERNAL_AGENCIES
@@ -54,7 +64,7 @@ def source_authority_tier(item: Any) -> int:
     group = item.agency_group if isinstance(item, Article) else item.get("agency_group", "")
     if group in MEDIA_AGENCIES:
         return 3
-    if group in OSINT_AGENCIES or source == "house_ccp_rss":
+    if group in OSINT_AGENCIES or source in CONGRESS_INVESTIGATIONS:
         return 2
     return 1
 
@@ -150,6 +160,8 @@ _SOURCES = {
     "state_rss": ("state_rss", "STATE", "state"),
     "dod_rss": ("dod_rss", "DOD", "dod"),
     "bis_news": ("bis_news", "COMMERCE", "bis"),
+    "occ_rss": ("occ_rss", "OCC", "occ"),
+    "fed_enforcement_rss": ("fed_enforcement_rss", "FED", "fed"),
     "doj_news": ("doj_news", "DOJ", "doj"),
     "doj_api": ("doj_api", "DOJ", "doj-api"),
     "federal_register": ("federal_register", None, "fr"),
@@ -157,6 +169,7 @@ _SOURCES = {
     "govinfo_plaw": ("congress", "CONGRESS", "govinfo-plaw"),
     "congress_api": ("congress", "CONGRESS", "congress"),
     "house_ccp_rss": ("house_ccp_rss", "CONGRESS", "house-ccp"),
+    "uscc_research": ("uscc_research", "CONGRESS", "uscc"),
     "wikiran": ("wikiran", "WIKIRAN", "wikiran"),
     "kharon_rss": ("kharon_rss", "KHARON", "kharon"),
     "iranwatch_rss": ("iranwatch_rss", "IRANWATCH", "iranwatch"),
@@ -164,6 +177,9 @@ _SOURCES = {
     "occrp_rss": ("occrp_rss", "OCCRP", "occrp"),
     "icij_rss": ("icij_rss", "ICIJ", "icij"),
     "theinsider_rss": ("theinsider_rss", "THEINSIDER", "theinsider"),
+    "trmlabs_rss": ("trmlabs_rss", "TRMLABS", "trmlabs"),
+    "chainalysis_rss": ("chainalysis_rss", "CHAINALYSIS", "chainalysis"),
+    "sayari_rss": ("sayari_rss", "SAYARI", "sayari"),
     "ft_rss": ("ft_rss", "FT", "ft"),
     "nyt_rss": ("nyt_rss", "NYT", "nyt"),
     "nyt_api": ("nyt_rss", "NYT", "nyt-api"),
@@ -318,7 +334,7 @@ class Article:
 
     @property
     def is_congress_bill(self) -> bool:
-        return self.agency_group == "CONGRESS" and self.source != "house_ccp_rss"
+        return self.agency_group == "CONGRESS" and self.source not in CONGRESS_INVESTIGATIONS
 
     @property
     def bill_ids(self) -> tuple[str, ...]:

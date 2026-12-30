@@ -308,7 +308,8 @@ def test_review_diagnostics_are_per_candidate_and_thread_safe(settings, code):
 
 def test_noop_and_two_phase_outage_retry_cooldown_recovery(settings, monkeypatch, tmp_path):
     settings.rules["general"]["source_failure_alert_threshold"] = 2
-    settings.rules["sources"]["bis_news"]["enabled"] = True
+    settings.rules["sources"]["bis_news"].pop("poll_interval_hours")
+    settings.rules["sources"]["bis_news"].pop("failure_alert_threshold")
     settings.rules["dingtalk"]["ops_alerts_enabled"] = True
     errors, sent = {}, []
     def collect(*args, errors_out, **kwargs):

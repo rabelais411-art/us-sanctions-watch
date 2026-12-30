@@ -62,6 +62,10 @@ def clean_text(value: Tag | bytes | str) -> str:
             block.insert_after("\n")
         for cell in root.find_all(("td", "th")):
             cell.insert_after(" ")
+        # Inline attachment labels can otherwise turn "consent order" into "consent orderPDF".
+        for anchor in root.select("a[href]"):
+            if re.search(r"\.pdf(?:[?#]|$)", anchor["href"], re.I) or anchor.get("type") == "application/pdf":
+                anchor.insert_before(" ")
         text = root.get_text()
     lines = (" ".join(line.split()) for line in text.splitlines())
     return "\n".join(line for line in lines if line)
@@ -376,6 +380,12 @@ class FullTextRSSCollector(BaseCollector):
     inline_content = True
     fallback_page = False
 
+    def needs_detail(self, title: str, text: str) -> bool:
+        return not self.inline_content or 0 < len(text) < 240
+
+    def normalize_content(self, text: str) -> str:
+        return text
+
     def detail(self, url: str) -> tuple[str, list[dict]]:
         return self.public_detail(url, self.detail_selectors, fallback_page=self.fallback_page,
                                   noise_selectors=self.noise_selectors)
@@ -406,7 +416,7 @@ class FullTextRSSCollector(BaseCollector):
                           or item.get("enclosure_type", "").lower() == "application/pdf"):
             files.setdefault(enclosure, {"url": enclosure, "label": "PDF"})
         text = clean_text(body)
-        if not self.inline_content or 0 < len(text) < 240:
+        if self.needs_detail(title, text):
             try:
                 detail, links = self.detail(url)
                 files.update((link["url"], link) for link in links)
@@ -421,7 +431,7 @@ class FullTextRSSCollector(BaseCollector):
         if item.get("categories") or not self.inline_content:
             metadata["categories"] = item.get("categories", [])
         return self.article(
-            source, title, url, date, content_text=text, attachments=list(files.values()),
+            source, title, url, date, content_text=self.normalize_content(text), attachments=list(files.values()),
             native_id=f"{self.native_prefix}:{guid}" if guid else canonical_url(url),
             raw_category=item.get("category", ""), source_metadata=metadata,
         )

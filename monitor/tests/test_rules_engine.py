@@ -233,8 +233,7 @@ def test_trade_filter_scope_and_fr_context(engine):
 
 def test_config_can_change_terms_and_disable_sources():
     settings = load_config()
-    assert settings.rules["sources"]["bis_news"]["enabled"] is False
-    settings.rules["sources"]["bis_news"]["enabled"] = True
+    assert settings.rules["sources"]["bis_news"]["enabled"] is True
     settings.rules["china_signals"]["standard"] = [r"\bExample Corp\b"]
     settings.rules["sources"]["fincen"]["enabled"] = False
     engine = RulesEngine(settings)

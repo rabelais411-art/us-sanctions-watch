@@ -44,13 +44,14 @@ def _reply(url, **fields):
 def test_agency_and_default_source_contract(settings):
     assert list(AGENCY_SHORT_LABELS) == list(AGENCY_LABELS)
     assert list(AGENCY_SHORT_LABELS.values()) == [
-        "国会", "白宫", "OFAC", "FinCEN", "国务院", "国防部", "BIS", "司法部", "国土部",
-        "WikIran", "Kharon", "IranWatch", "C4ADS", "OCCRP", "ICIJ", "The Insider", "FT", "NYT", "彭博", "SCMP"]
-    assert OSINT_AGENCIES == {"WIKIRAN", "KHARON", "IRANWATCH", "C4ADS", "OCCRP", "ICIJ", "THEINSIDER"}
+        "国会", "白宫", "OFAC", "FinCEN", "国务院", "国防部", "BIS", "司法部", "国土部", "OCC", "美联储",
+        "WikIran", "Kharon", "IranWatch", "C4ADS", "OCCRP", "ICIJ", "The Insider",
+        "TRM Labs", "Chainalysis", "Sayari", "FT", "NYT", "彭博", "SCMP"]
+    assert OSINT_AGENCIES == {"WIKIRAN", "KHARON", "IRANWATCH", "C4ADS", "OCCRP", "ICIJ", "THEINSIDER", "TRMLABS", "CHAINALYSIS", "SAYARI"}
     assert MEDIA_AGENCIES == {"FT", "NYT", "BLOOMBERG", "SCMP"}
     assert EXTERNAL_AGENCIES == OSINT_AGENCIES | MEDIA_AGENCIES
-    assert OFFICIAL_AGENCIES == set(list(AGENCY_LABELS)[:9])
-    assert set(FR_AGENCIES.values()) == OFFICIAL_AGENCIES - {"CONGRESS"}
+    assert OFFICIAL_AGENCIES == set(list(AGENCY_LABELS)[:11])
+    assert set(FR_AGENCIES.values()) == OFFICIAL_AGENCIES - {"CONGRESS", "OCC", "FED"}
     sources = settings.rules["sources"]
     assert sources["federal_register"]["agencies"] == list(FR_AGENCIES)
     for name, group, label, count in (
@@ -63,7 +64,7 @@ def test_agency_and_default_source_contract(settings):
         assert item.agency_group == group and item.agency_label == label
         assert name in settings.rules["llm_review"]["allow_llm_drop_for_sources"]
         assert sources[name]["max_items_per_run"] == count
-    assert "failure_alert_threshold" not in sources["bis_news"]
+    assert sources["bis_news"]["failure_alert_threshold"] == 3
     assert settings.rules["dingtalk"]["quiet_hours_bj"] == "23:00-08:00"
     assert settings.rules["dingtalk"]["ops_alerts_enabled"] is True
     assert settings.rules["dingtalk"]["ops_alerts_require_ops_webhook"] is True

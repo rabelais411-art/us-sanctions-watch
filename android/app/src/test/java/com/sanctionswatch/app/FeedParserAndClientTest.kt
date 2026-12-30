@@ -204,11 +204,21 @@ class FeedParserAndClientTest {
             Triple("STATE", "federal_register", "Notice"),
             Triple("DOJ", "doj_news", "Press Release"),
             Triple("DHS", "federal_register", "Notice · 提前公示"),
+            Triple("OCC", "occ_rss", "Enforcement"),
+            Triple("FED", "fed_enforcement_rss", "Enforcement"),
+            Triple("CONGRESS", "uscc_research", "Research"),
+            Triple("TRMLABS", "trmlabs_rss", "Investigation"),
+            Triple("CHAINALYSIS", "chainalysis_rss", "Investigation"),
+            Triple("SAYARI", "sayari_rss", "Investigation"),
             Triple("ICIJ", "icij_rss", "Investigation"),
             Triple("THEINSIDER", "theinsider_rss", "Investigation"),
             Triple("KHARON", "kharon_rss", "Investigation"),
         )) {
-            val prefix = if (source == "federal_register") "fr" else agency.lowercase()
+            val prefix = when (source) {
+                "federal_register" -> "fr"
+                "uscc_research" -> "uscc"
+                else -> agency.lowercase()
+            }
             val articleId = "$prefix-20261218-a1b2c3d4e5"
             val row = """
                 "id": "$articleId",

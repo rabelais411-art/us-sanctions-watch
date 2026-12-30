@@ -1,4 +1,4 @@
-# 美国制裁动态监测 v2.8.0 分源三轨筛选规则
+# 美国制裁动态监测 v2.9.0 分源三轨筛选规则
 # 修改本文件无需改动代码即可调整筛选词典与策略
 
 general:
@@ -176,6 +176,9 @@ external_media_sanctions_signals:
   - '\bsanctioned (?:russian|iranian|north korean|entities|banks?|counterparties)\b'
 
 external_media_bank_signals:
+  - '\b(?:BoComm?|BoComm? Leasing|Bank of Communications Financial Leasing|BOCHK|Bank of China \(Hong Kong\)|ICBC \(Asia\)|CCB \(Asia\))(?!\w)'
+  - '\b(?:(?:Zhejiang )?Chouzhou Commercial Bank|(?:China )?(?:Zheshang|Guangfa) Bank|Huaxia Bank|Bank of (?:Shanghai|Beijing|Ningbo|Jiangsu|Harbin|Dandong)|(?:Harbin|Dandong) Bank|Agricultural Development Bank of China)\b'
+  - '\b(?:Huione(?: Group| Guarantee)?|Xinbi|CMLN|(?:Chinese )?money laundering networks?|underground bank(?:ing|s)?|crypto(?:currency)? exchanges?|OTC brokers?|stablecoins?|USDT|shadow banking|(?:financial|ship|aircraft) leasing)\b'
   - '\b(?:banks?|banking|lenders?|financial institutions?|financial services?|payments?|settlements?|clearing|correspondent (?:banking|accounts?)|trade finance|financing|loans?|credit|letters? of credit|cross[- ]border payments?|remittances?)\b'
   - '\b(?:brokerages?|insurers?|insurance|trusts?|leasing|payment processors?|financial intermediar(?:y|ies)|securities firms?|guarantees?)\b'
   - '\b(?:ICBC|Industrial and Commercial Bank of China|Bank of China|CCB|China Construction Bank|Agricultural Bank of China|BoCom|Bank of Communications|China Merchants Bank|Postal Savings Bank(?: of China)?|PSBC|CITIC Bank|Ping An Bank|SPDB|Shanghai Pudong Development Bank|China Minsheng Bank|CMBC|China Everbright Bank|Industrial Bank Co\.?|Kunlun Bank|Bank of Kunlun|China Development Bank|Export-Import Bank of China|China Exim Bank|UnionPay|CIPS)\b'
@@ -256,11 +259,24 @@ sources:
     rss_url: "https://www.defense.gov/DesktopModules/ArticleCS/RSS.ashx?ContentType=9&Site=945&max=25"
     max_items_per_run: 25
   bis_news:
-    # bis.gov 源站长期挂起超时，暂停官网直连；商务部 BIS 规则与提前公示由联邦公报完整兜底
-    enabled: false
+    enabled: true
+    poll_interval_hours: 6
+    failure_alert_threshold: 3
     first_timeout_seconds: 8.0
     fallback_timeout_seconds: 10.0
-    max_items_per_run: 30
+    max_items_per_run: 15
+  occ_rss:
+    enabled: true
+    rss_url: "https://www.occ.gov/rss/occ_news.xml"
+    poll_interval_hours: 6
+    failure_alert_threshold: 3
+    max_items_per_run: 15
+  fed_enforcement_rss:
+    enabled: true
+    rss_url: "https://www.federalreserve.gov/feeds/press_enforcement.xml"
+    poll_interval_hours: 6
+    failure_alert_threshold: 3
+    max_items_per_run: 20
   doj_news:
     enabled: true
     nsd_url: "https://www.justice.gov/nsd/nsd-news"
@@ -305,6 +321,12 @@ sources:
     poll_interval_hours: 6
     failure_alert_threshold: 3
     max_items_per_run: 15
+  uscc_research:
+    enabled: true
+    listing_url: "https://www.uscc.gov/research"
+    poll_interval_hours: 6
+    failure_alert_threshold: 3
+    max_items_per_run: 10
   wikiran:
     enabled: true
     listing_urls:
@@ -347,6 +369,24 @@ sources:
     enabled: true
     rss_url: "https://theins.press/en/feed"
     max_items_per_run: 35
+  trmlabs_rss:
+    enabled: true
+    rss_url: "https://www.trmlabs.com/resources/blog/rss.xml"
+    poll_interval_hours: 6
+    failure_alert_threshold: 3
+    max_items_per_run: 20
+  chainalysis_rss:
+    enabled: true
+    rss_url: "https://www.chainalysis.com/blog/feed/"
+    poll_interval_hours: 6
+    failure_alert_threshold: 3
+    max_items_per_run: 15
+  sayari_rss:
+    enabled: true
+    rss_url: "https://sayari.com/feed/"
+    poll_interval_hours: 6
+    failure_alert_threshold: 3
+    max_items_per_run: 15
   ft_rss:
     enabled: true
     feed_urls:
@@ -402,8 +442,15 @@ llm_review:
   max_china_excerpt_chars: 3600
   # 高置信度规则命中时：即使LLM超时/报错也必须放行推送（Fail-Open）
   fail_open_on_high_confidence: true
-  # 仅对需要复核的来源或灰区启用LLM过滤否决；高置信度OFAC/BIS/FinCEN提示始终保留并生成导读与译文
+  # 灰区及以下来源允许模型否决，含 BIS 官网新闻。高置信度 OFAC 最新行动与 FinCEN 提示仍受保护。
   allow_llm_drop_for_sources:
+    - "bis_news"
+    - "occ_rss"
+    - "fed_enforcement_rss"
+    - "uscc_research"
+    - "trmlabs_rss"
+    - "chainalysis_rss"
+    - "sayari_rss"
     - "whitehouse_rss"
     - "doj_news"
     - "kharon_rss"
@@ -462,7 +509,7 @@ dingtalk:
   weekly_digest_days: 7
   weekly_heartbeat_when_empty: false
 
-# 跨源事件聚并与延伸报道挂靠（v2.8.0）
+# 跨源事件聚并与延伸报道挂靠（v2.9.0）
 story_dedup:
   enabled: true
   # 跨源事件比对时间窗口（小时）

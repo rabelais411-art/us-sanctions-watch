@@ -30,6 +30,8 @@ fun agencyLabel(code: String, short: Boolean = false): Int = when (code) {
     "COMMERCE" -> if (short) R.string.short_commerce else R.string.commerce
     "DOJ" -> if (short) R.string.short_doj else R.string.doj
     "DHS" -> if (short) R.string.short_dhs else R.string.dhs
+    "OCC" -> if (short) R.string.short_occ else R.string.occ
+    "FED" -> if (short) R.string.short_fed else R.string.fed
     "WIKIRAN" -> if (short) R.string.short_wikiran else R.string.wikiran
     "KHARON" -> if (short) R.string.short_kharon else R.string.kharon
     "IRANWATCH" -> if (short) R.string.short_iranwatch else R.string.iranwatch
@@ -37,6 +39,9 @@ fun agencyLabel(code: String, short: Boolean = false): Int = when (code) {
     "OCCRP" -> if (short) R.string.short_occrp else R.string.occrp
     "ICIJ" -> if (short) R.string.short_icij else R.string.icij
     "THEINSIDER" -> if (short) R.string.short_theinsider else R.string.theinsider
+    "TRMLABS" -> if (short) R.string.short_trmlabs else R.string.trmlabs
+    "CHAINALYSIS" -> if (short) R.string.short_chainalysis else R.string.chainalysis
+    "SAYARI" -> if (short) R.string.short_sayari else R.string.sayari
     "FT" -> if (short) R.string.short_ft else R.string.ft
     "NYT" -> if (short) R.string.short_nyt else R.string.nyt
     "BLOOMBERG" -> if (short) R.string.short_bloomberg else R.string.bloomberg
@@ -53,6 +58,11 @@ internal fun sourceLabel(agency: String, share: Boolean = false): Int = when (ag
     "OCCRP" -> if (share) R.string.detail_share_occrp else R.string.detail_occrp
     "ICIJ" -> if (share) R.string.detail_share_icij else R.string.detail_icij
     "THEINSIDER" -> if (share) R.string.detail_share_theinsider else R.string.detail_theinsider
+    "OCC" -> if (share) R.string.detail_share_occ else R.string.detail_occ
+    "FED" -> if (share) R.string.detail_share_fed else R.string.detail_fed
+    "TRMLABS" -> if (share) R.string.detail_share_trmlabs else R.string.detail_trmlabs
+    "CHAINALYSIS" -> if (share) R.string.detail_share_chainalysis else R.string.detail_chainalysis
+    "SAYARI" -> if (share) R.string.detail_share_sayari else R.string.detail_sayari
     "BLOOMBERG" -> if (share) R.string.detail_share_bloomberg else R.string.detail_bloomberg
     "SCMP" -> if (share) R.string.detail_share_scmp else R.string.detail_scmp
     in MEDIA_AGENCIES -> if (share) R.string.detail_share_media else R.string.detail_media

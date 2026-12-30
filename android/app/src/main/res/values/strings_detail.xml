@@ -13,6 +13,11 @@
     <string name="detail_c4ads">Open C4ADS investigation</string>
     <string name="detail_occrp">Open OCCRP investigation</string>
     <string name="detail_icij">Open ICIJ investigation</string>
+    <string name="detail_occ">Open OCC official source</string>
+    <string name="detail_fed">Open Fed official source</string>
+    <string name="detail_trmlabs">Open TRM Labs investigation</string>
+    <string name="detail_chainalysis">Open Chainalysis investigation</string>
+    <string name="detail_sayari">Open Sayari investigation</string>
     <string name="detail_theinsider">Open The Insider investigation</string>
     <string name="detail_bloomberg">Open Bloomberg article</string>
     <string name="detail_scmp">Open South China Morning Post article</string>
@@ -23,6 +28,11 @@
     <string name="detail_share_c4ads">C4ADS investigation</string>
     <string name="detail_share_occrp">OCCRP investigation</string>
     <string name="detail_share_icij">ICIJ investigation</string>
+    <string name="detail_share_occ">OCC official source</string>
+    <string name="detail_share_fed">Fed official source</string>
+    <string name="detail_share_trmlabs">TRM Labs investigation</string>
+    <string name="detail_share_chainalysis">Chainalysis investigation</string>
+    <string name="detail_share_sayari">Sayari investigation</string>
     <string name="detail_share_theinsider">The Insider investigation</string>
     <string name="detail_share_bloomberg">Bloomberg article</string>
     <string name="detail_share_scmp">South China Morning Post article</string>

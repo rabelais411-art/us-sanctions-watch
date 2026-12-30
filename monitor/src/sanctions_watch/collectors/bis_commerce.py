@@ -68,7 +68,7 @@ class BISCommerceCollector(BaseCollector):
                 yield article
 
     def _release(self, source: str, teaser: dict) -> Article | None:
-        date = next((stamp["time"] for key in ("publishedOn", "created", "changed")
+        date = next((stamp["time"] for key in ("publishedOn", "created")
                      if isinstance(stamp := teaser.get(key), dict) and stamp.get("time")), None)
         if date is None or not self.in_window(date):
             return None

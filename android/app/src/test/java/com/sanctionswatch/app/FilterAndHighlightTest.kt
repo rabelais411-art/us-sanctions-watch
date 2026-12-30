@@ -45,22 +45,28 @@ class FilterAndHighlightTest {
     private val guidance = "GLOBAL_SANCTIONS_GUIDANCE"
 
     @Test
-    fun twentyAgenciesUseDistinctLabelsAndRespectMutes() {
+    fun twentyFiveAgenciesUseDistinctLabelsAndRespectMutes() {
         assertEquals(
             listOf(
                 "CONGRESS", "WHITEHOUSE", "OFAC", "FINCEN", "STATE", "DOD", "COMMERCE",
-                "DOJ", "DHS", "WIKIRAN", "KHARON", "IRANWATCH", "C4ADS", "OCCRP", "ICIJ", "THEINSIDER",
-                "FT", "NYT", "BLOOMBERG", "SCMP",
+                "DOJ", "DHS", "OCC", "FED", "WIKIRAN", "KHARON", "IRANWATCH", "C4ADS", "OCCRP", "ICIJ", "THEINSIDER",
+                "TRMLABS", "CHAINALYSIS", "SAYARI", "FT", "NYT", "BLOOMBERG", "SCMP",
             ),
             AGENCIES,
         )
-        assertEquals(setOf("WIKIRAN", "KHARON", "IRANWATCH", "C4ADS", "OCCRP", "ICIJ", "THEINSIDER"), OSINT_AGENCIES)
+        assertEquals(setOf("WIKIRAN", "KHARON", "IRANWATCH", "C4ADS", "OCCRP", "ICIJ", "THEINSIDER",
+            "TRMLABS", "CHAINALYSIS", "SAYARI"), OSINT_AGENCIES)
         assertEquals(setOf("FT", "NYT", "BLOOMBERG", "SCMP"), MEDIA_AGENCIES)
-        assertEquals(AGENCIES.drop(9).toSet(), EXTERNAL_AGENCIES)
+        assertEquals(AGENCIES.drop(11).toSet(), EXTERNAL_AGENCIES)
         for ((agency, full, short) in listOf(
             Triple("WHITEHOUSE", R.string.whitehouse, R.string.short_whitehouse),
             Triple("STATE", R.string.state, R.string.short_state),
             Triple("DOJ", R.string.doj, R.string.short_doj),
+            Triple("OCC", R.string.occ, R.string.short_occ),
+            Triple("FED", R.string.fed, R.string.short_fed),
+            Triple("TRMLABS", R.string.trmlabs, R.string.short_trmlabs),
+            Triple("CHAINALYSIS", R.string.chainalysis, R.string.short_chainalysis),
+            Triple("SAYARI", R.string.sayari, R.string.short_sayari),
             Triple("DHS", R.string.dhs, R.string.short_dhs),
             Triple("KHARON", R.string.kharon, R.string.short_kharon),
             Triple("CONGRESS", R.string.congress, R.string.short_congress),
@@ -92,8 +98,10 @@ class FilterAndHighlightTest {
     @Test
     fun sourceButtonsAndShareLabelsDistinguishInvestigationsAndMedia() {
         for (agency in AGENCIES - EXTERNAL_AGENCIES) {
-            assertEquals(R.string.detail_official, sourceLabel(agency))
-            assertEquals(R.string.detail_share_source, sourceLabel(agency, share = true))
+            if (agency !in setOf("OCC", "FED")) {
+                assertEquals(R.string.detail_official, sourceLabel(agency))
+                assertEquals(R.string.detail_share_source, sourceLabel(agency, share = true))
+            }
             assertFalse(showsMediaLead(agency))
             assertEquals(R.string.notification_china, chinaPrefixRes(agency))
         }
@@ -106,6 +114,11 @@ class FilterAndHighlightTest {
             assertEquals(R.string.notification_china_osint, chinaPrefixRes(agency))
         }
         for ((agency, button, share) in listOf(
+            Triple("OCC", R.string.detail_occ, R.string.detail_share_occ),
+            Triple("FED", R.string.detail_fed, R.string.detail_share_fed),
+            Triple("TRMLABS", R.string.detail_trmlabs, R.string.detail_share_trmlabs),
+            Triple("CHAINALYSIS", R.string.detail_chainalysis, R.string.detail_share_chainalysis),
+            Triple("SAYARI", R.string.detail_sayari, R.string.detail_share_sayari),
             Triple("IRANWATCH", R.string.detail_iranwatch, R.string.detail_share_iranwatch),
             Triple("C4ADS", R.string.detail_c4ads, R.string.detail_share_c4ads),
             Triple("OCCRP", R.string.detail_occrp, R.string.detail_share_occrp),

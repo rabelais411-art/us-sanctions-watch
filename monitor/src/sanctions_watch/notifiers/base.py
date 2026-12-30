@@ -14,7 +14,8 @@ import httpx
 
 from ..classifier.rules_engine import _CHINESE_BANK, _CHINESE_COMPANY, _ChinaSignals
 from ..config import Settings, load_config
-from ..models import EXTERNAL_AGENCIES, MEDIA_AGENCIES, OFFICIAL_AGENCIES, OSINT_AGENCIES, Article
+from ..models import (AGENCY_SHORT_LABELS, CONGRESS_INVESTIGATIONS, EXTERNAL_AGENCIES,
+                      MEDIA_AGENCIES, OFFICIAL_AGENCIES, OSINT_AGENCIES, Article)
 from ..text_format import clean_english_punctuation_in_zh, strip_invisible
 
 TRACK_LABELS = {
@@ -71,7 +72,8 @@ def _is_removal(item: Mapping) -> bool:
 
 def is_congress_investigation(article: Article | Mapping) -> bool:
     item = vars(article) if isinstance(article, Article) else article
-    return item.get("source") == "house_ccp_rss" or bool(item.get("source_metadata", {}).get("congress_investigation"))
+    return item.get("source") in CONGRESS_INVESTIGATIONS or bool(
+        item.get("source_metadata", {}).get("congress_investigation"))
 
 
 def article_labels(article: Article | Mapping, settings: Settings | None = None) -> ArticleLabels:
@@ -98,7 +100,7 @@ def article_labels(article: Article | Mapping, settings: Settings | None = None)
     else:
         prefix = "📌【合规提示】"
     if is_congress_investigation(item):
-        prefix += "【国会调查函】"
+        prefix += "【USCC研究报告】" if item.get("source") == "uscc_research" else "【国会调查函】"
     if (item.get("story_update_note_zh") or "").strip():
         prefix += "【进展更新】"
     if _is_removal(item):
@@ -111,14 +113,8 @@ def article_labels(article: Article | Mapping, settings: Settings | None = None)
 
 
 def original_label(article: Article) -> str:
-    if article.agency_group == "WIKIRAN":
-        return "打开 WikIran 调查原文"
-    if article.agency_group == "KHARON":
-        return "打开 Kharon 调查原文"
-    if article.agency_group == "THEINSIDER":
-        return "打开 The Insider 调查原文"
-    if article.agency_group in {"IRANWATCH", "C4ADS", "OCCRP", "ICIJ"}:
-        name = "Iran Watch" if article.agency_group == "IRANWATCH" else article.agency_group
+    if article.agency_group in OSINT_AGENCIES:
+        name = "Iran Watch" if article.agency_group == "IRANWATCH" else AGENCY_SHORT_LABELS[article.agency_group]
         return f"打开 {name} 调查原文"
     if article.agency_group in MEDIA_AGENCIES:
         return "打开外媒原文"

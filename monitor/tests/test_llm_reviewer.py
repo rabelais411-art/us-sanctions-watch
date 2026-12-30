@@ -102,7 +102,7 @@ def test_legacy_response_optional_fields(config, summary):
 
 
 @pytest.mark.parametrize("source", [
-    "treasury_press", "govinfo_bills", "govinfo_plaw", "congress_api", "dod_rss", "federal_register",
+    "treasury_press", "govinfo_bills", "govinfo_plaw", "congress_api", "dod_rss", "federal_register", "bis_news",
 ])
 def test_authorized_drop_even_if_strong(config, source):
     stage = {"govinfo_bills": "PASSED_SENATE", "govinfo_plaw": "SIGNED_INTO_LAW",
@@ -117,9 +117,8 @@ def test_authorized_drop_even_if_strong(config, source):
     assert "china:PRC" in entry.matched_rules
 
 
-@pytest.mark.parametrize("source", ["ofac_recent", "bis_news", "fincen_advisories"])
+@pytest.mark.parametrize("source", ["ofac_recent", "fincen_advisories"])
 def test_high_confidence_protected_from_veto(config, source):
-    config.rules["sources"]["bis_news"]["enabled"] = True
     entry = article(source)
     with httpx.Client(transport=httpx.MockTransport(lambda r: response(DROP))) as client:
         decision = LLMReviewer(config, client=client).review(entry)

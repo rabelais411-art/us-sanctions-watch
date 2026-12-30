@@ -13,7 +13,9 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from .classifier import LLMReviewer, RulesEngine, StoryDeduplicator
-from .collectors import (BISCommerceCollector, C4ADSCollector, CongressCollector, DoDCollector,
+from .collectors import (BISCommerceCollector, C4ADSCollector, ChainalysisCollector, CongressCollector,
+                         DoDCollector, FedEnforcementCollector, OCCCollector, SayariCollector,
+                         TRMLabsCollector, USCCCollector,
                          DOJCollector, FederalRegisterCollector, FinCENCollector, HouseCCPCollector,
                          ICIJCollector, IranWatchCollector, KharonCollector, MediaCollector, OCCRPCollector,
                          OFACCollector, StateDepartmentCollector, TheInsiderCollector, WhiteHouseCollector,
@@ -22,7 +24,8 @@ from .collectors.base import clean_text, default_client, empty_or_social, soup
 from .collectors.congress import LAW_PACKAGE, PACKAGE, VERSION_STAGES, action_stage
 from .collectors.federal_register import primary_agency, strip_fr_boilerplate
 from .config import Settings
-from .models import (AGENCY_LABELS, FR_AGENCIES, EXTERNAL_AGENCIES, Article, LEGISLATIVE_STAGES, SOURCE_CONFIG,
+from .models import (AGENCY_LABELS, BANK_REGULATOR_AGENCIES, FR_AGENCIES, EXTERNAL_AGENCIES,
+                     Article, LEGISLATIVE_STAGES, SOURCE_CONFIG,
                      RuleResult, deduplicate, make_related_coverage_entry, merge_related_coverage,
                      parse_date, source_authority_tier)
 from .notifiers import DingTalkNotifier, NotificationOutcome, Notifier, build_notifiers
@@ -580,7 +583,9 @@ def _refetch(settings: Settings, article: Article, client) -> tuple[str, list[di
             return article.content_text, article.attachments
         return DOJCollector(settings, client=client).detail(url)
     for collector_type in (KharonCollector, HouseCCPCollector, IranWatchCollector, C4ADSCollector,
-                           OCCRPCollector, ICIJCollector, TheInsiderCollector):
+                           OCCRPCollector, ICIJCollector, TheInsiderCollector, OCCCollector,
+                           FedEnforcementCollector, USCCCollector, TRMLabsCollector,
+                           ChainalysisCollector, SayariCollector):
         if source in collector_type.sources:
             return collector_type(settings, client=client).detail(url)
     if source == "dod_rss":
@@ -679,10 +684,12 @@ def repair_feed(
         return result
     if settings.llm_api_key and settings.rules["llm_review"]["enabled_when_api_key_present"]:
         allowed = settings.rules["llm_review"]["allow_llm_drop_for_sources"]
-        gray_external = {
-            item.id for item in kept if item.agency_group in EXTERNAL_AGENCIES and rules[item.id].gray_zone
+        strict_review = {
+            item.id for item in kept if rules[item.id].gray_zone and (
+                item.agency_group in EXTERNAL_AGENCIES or item.agency_group in BANK_REGULATOR_AGENCIES
+                or item.source == "uscc_research")
         }
-        missing = [item for item in kept if item.id in gray_external or not item.ai_translation_zh.strip()
+        missing = [item for item in kept if item.id in strict_review or not item.ai_translation_zh.strip()
                    or "未取得有效复核结果" in item.ai_reason_zh
                    or (item.is_china_related and (not item.china_focus_zh.strip()
                        or "规则检测到涉华线索" in item.china_focus_zh
@@ -692,7 +699,7 @@ def repair_feed(
         decisions, review = _review_batch(settings, candidates)
         vetoed = set()
         for item, (reviewed, _), decision in zip(missing, candidates, decisions):
-            if ((item.id in gray_external or item.source in allowed)
+            if ((item.id in strict_review or item.source in allowed)
                     and review is not None and item.id in review.llm_vetoed_ids):
                 vetoed.add(item.id)
                 if item.id not in store.seen_ids:

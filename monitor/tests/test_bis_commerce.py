@@ -48,7 +48,7 @@ def test_null_publication_dates_fall_back_in_order_without_refreshing_old_news(c
         settings=_bis_settings(), fetch=lambda url: next_page({"pressReleaseTeasers": rows}), now=NOW,
     ).collect()
     assert [(a.title, a.published_at[:10]) for a in items] == [
-        ("Published", "2026-12-26"), ("Created", "2026-12-25"), ("Changed", "2026-12-27"),
+        ("Published", "2026-12-26"), ("Created", "2026-12-25"),
     ]
     assert not caplog.records
 

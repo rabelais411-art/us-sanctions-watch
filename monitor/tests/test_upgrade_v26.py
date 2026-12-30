@@ -44,11 +44,11 @@ def item(path, title="Chinese bank under sanctions", guid="abc", lead="Lead", bo
 
 def test_groups_and_defaults(settings):
     groups = list(AGENCY_LABELS)
-    assert len(groups) == 20 and groups == list(AGENCY_SHORT_LABELS)
-    assert set(groups[:9]) == OFFICIAL_AGENCIES
-    assert groups[9:16] == ["WIKIRAN", "KHARON", "IRANWATCH", "C4ADS", "OCCRP", "ICIJ", "THEINSIDER"]
-    assert groups[16:] == ["FT", "NYT", "BLOOMBERG", "SCMP"]
-    assert set(groups[9:16]) == OSINT_AGENCIES and set(groups[16:]) == MEDIA_AGENCIES
+    assert len(groups) == 25 and groups == list(AGENCY_SHORT_LABELS)
+    assert set(groups[:11]) == OFFICIAL_AGENCIES
+    assert groups[11:21] == ["WIKIRAN", "KHARON", "IRANWATCH", "C4ADS", "OCCRP", "ICIJ", "THEINSIDER", "TRMLABS", "CHAINALYSIS", "SAYARI"]
+    assert groups[21:] == ["FT", "NYT", "BLOOMBERG", "SCMP"]
+    assert set(groups[11:21]) == OSINT_AGENCIES and set(groups[21:]) == MEDIA_AGENCIES
     assert NEW <= set(settings.rules["llm_review"]["allow_llm_drop_for_sources"])
     assert NEW <= _SOURCE_NAMES.keys() and not NEW.intersection(_FR_BACKED)
     sources = settings.rules["sources"]
@@ -391,7 +391,10 @@ def test_poll_cadence_health_and_bypass(settings, tmp_path, monkeypatch):
         return calls[-1]
 
     assert SLOW <= run(0)
-    stamps = {key: iso_utc(NOW) for key in SLOW}
+    stamps = {key: iso_utc(NOW) for key in SLOW | {
+        "occ_rss", "fed_enforcement_rss", "bis_news", "uscc_research",
+        "trmlabs_rss", "chainalysis_rss", "sayari_rss",
+    }}
     assert StateStore(tmp_path).source_polled_at == stamps
     baseline = (tmp_path / "state.json").read_bytes()
     for step in range(1, 12):

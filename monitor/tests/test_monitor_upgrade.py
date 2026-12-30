@@ -76,7 +76,7 @@ def test_health_threshold_recovery_partial_selection_and_noop(tmp_path, monkeypa
     run()
     errors.clear()
     before = snapshot(tmp_path)
-    run("bis_news")
+    run("dod_rss")
     assert snapshot(tmp_path) == before
     errors["ofac_recent"] = "ConnectError"
     run()

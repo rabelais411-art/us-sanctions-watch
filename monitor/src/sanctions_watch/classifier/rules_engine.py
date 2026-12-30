@@ -6,7 +6,7 @@ import re
 
 from ..config import Settings, load_config
 from ..models import (
-    EXTERNAL_AGENCIES, LEGISLATIVE_STAGES, SOURCE_CONFIG, Article, RuleResult,
+    BANK_REGULATOR_AGENCIES, EXTERNAL_AGENCIES, LEGISLATIVE_STAGES, SOURCE_CONFIG, Article, RuleResult,
 )
 
 
@@ -105,7 +105,8 @@ def extract_china_excerpts(article: Article, settings: Settings) -> str:
             break
     cutoff = config.get("max_input_chars", 4500)
     precise, standard, early = set(), set(), set()
-    for patterns, late in ((signals.precise, precise), (signals.standard, standard)):
+    for patterns, late in (([*signals.precise, _CHINESE_BANK, _CHINESE_COMPANY, _FINANCE_NETWORK], precise),
+                           (signals.standard, standard)):
         for pattern in patterns:
             for match in pattern.finditer(text):
                 (late if match.start() >= cutoff else early).add(match.span())
@@ -269,11 +270,37 @@ _EXTERNAL_CORE = re.compile(
     r"NS-CMIC|UFLPA|blocked property|asset freezes?|secondary sanctions?)\b", re.I,
 )
 _CHINESE_BANK = re.compile(
-    r"\b(?:ICBC|Industrial and Commercial Bank of China|Bank of China|CCB|China Construction Bank|"
-    r"Agricultural Bank of China|BoCom|Bank of Communications|China Merchants Bank|"
+    r"\b(?:(?:ICBC|CCB)(?: \(Asia\))?|Industrial and Commercial Bank of China|Bank of China(?: \(Hong Kong\))?|"
+    r"BOCHK|China Construction Bank|Agricultural (?:Development )?Bank of China|BoComm?(?: Leasing)?|"
+    r"Bank of Communications(?: Financial Leasing)?|China Merchants Bank|"
+    r"(?:Zhejiang )?Chouzhou Commercial Bank|(?:China )?(?:Zheshang|Guangfa) Bank|Huaxia Bank|"
+    r"Bank of (?:Shanghai|Beijing|Ningbo|Jiangsu|Harbin|Dandong)|(?:Harbin|Dandong) Bank|"
     r"Postal Savings Bank(?: of China)?|PSBC|CITIC Bank|Ping An Bank|SPDB|Shanghai Pudong Development Bank|"
     r"China Minsheng Bank|CMBC|China Everbright Bank|Industrial Bank Co\.?|Kunlun Bank|Bank of Kunlun|"
-    r"China Development Bank|Export-Import Bank of China|China Exim Bank|UnionPay|CIPS)\b", re.I,
+    r"China Development Bank|Export-Import Bank of China|China Exim Bank)(?!\w)", re.I,
+)
+# Network names can trigger investigation review, but cannot identify a regulated bank.
+_FINANCE_NETWORK = re.compile(
+    r"\b(?:UnionPay|CIPS|Huione(?: Group| Guarantee)?|Xinbi|CMLN|Chinese money laundering networks?)\b", re.I,
+)
+_BANK_UNIT = re.compile(
+    r"\b(?:banks?|banking|branch(?:es)?|financial institutions?|leasing|clearing|correspondent)\b", re.I,
+)
+_BANK_ORDER = re.compile(
+    r"\b(?:enforcement actions?|cease[ -]and[ -]desist|consent orders?|(?:formal|written) agreements?|"
+    r"civil money penalt(?:y|ies)|terminat(?:ions?|es?|ed|ing))\b", re.I,
+)
+_BANK_COMPLIANCE = re.compile(
+    r"\b(?:BSA|Bank Secrecy Act|AML|(?:anti[ -]?)?money[ -]laundering|OFAC|sanctions?|"
+    r"suspicious activit(?:y|ies)|correspondent|dollar clearing|compliance)\b", re.I,
+)
+_BANK_ROUTINE = re.compile(
+    r"\b(?:mortgages?|home loans?|statistics|statistical|(?:final|proposed|interim) rules?|"
+    r"rulemaking|public comment|policy statements?|requests? for comment)\b", re.I,
+)
+_FOREIGN_BANK = re.compile(
+    r"\b(?:HSBC|TD Bank|Deutsche Bank|Barclays|Standard Chartered|BNP Paribas|Mizuho|MUFG|"
+    r"Sumitomo Mitsui|Wells Fargo|Bank of America|Citibank|JPMorgan Chase)\b", re.I,
 )
 _CHINESE_COMPANY = re.compile(
     r"\b(?:Huawei|SMIC|YMTC|DJI|Hikvision|COSCO|CATL|Byte\s?Dance|TikTok|CXMT|ChangXin|"
@@ -337,7 +364,7 @@ class RulesEngine:
     def _external(self, article: Article, text: str) -> RuleResult:
         masked = self.china.mask(text)
         china = _hits(self.china.precise + self.china.standard, masked)
-        named = _hits([_CHINESE_COMPANY, _CHINESE_BANK], masked)
+        named = _hits([_CHINESE_COMPANY, _CHINESE_BANK, _FINANCE_NETWORK], masked)
         if not (china or named):
             return RuleResult([], [], False, False)
         strict = _hits(self.external_sanctions, text)
@@ -351,6 +378,23 @@ class RulesEngine:
             return RuleResult([], [], False, False)
         evidence = (_evidence("china", china + named) + _evidence("sanctions", strict)
                     + _evidence("category", tags) + _evidence("bank", banks) + _evidence("entity", entities))
+        return RuleResult(["CHINA_SANCTIONS"], list(dict.fromkeys(evidence)),
+                          high_confidence=False, gray_zone=True)
+
+    def _bank_regulator(self, article: Article, text: str) -> RuleResult:
+        masked = self.china.mask(text)
+        named = _hits([_CHINESE_BANK], masked)
+        china = _hits(self.china.precise + self.china.standard, masked)
+        units = _hits([_BANK_UNIT], text)
+        # A foreign bank's Shanghai or Hong Kong branch alone is not a Chinese bank.
+        if not named and (not china or not units or _FOREIGN_BANK.search(article.title)):
+            return RuleResult([], [], False, False)
+        orders = _hits([_BANK_ORDER], text)
+        compliance = _hits([_BANK_COMPLIANCE], text)
+        if not orders and (not compliance or _BANK_ROUTINE.search(article.title)):
+            return RuleResult([], [], False, False)
+        evidence = (_evidence("china", china + named) + _evidence("bank", units)
+                    + _evidence("enforcement", orders + compliance))
         return RuleResult(["CHINA_SANCTIONS"], list(dict.fromkeys(evidence)),
                           high_confidence=False, gray_zone=True)
 
@@ -374,7 +418,9 @@ class RulesEngine:
         bis = _is_bis(article)
         fincen = article.agency_group == "FINCEN"
         signal_text = _APO_SANCTION.sub(lambda m: " " * len(m[0]), text)
-        if article.agency_group in EXTERNAL_AGENCIES:
+        if article.agency_group in BANK_REGULATOR_AGENCIES:
+            return self._bank_regulator(article, signal_text)
+        if article.agency_group in EXTERNAL_AGENCIES or source == "uscc_research":
             return self._external(article, signal_text)
         strong = _hits(self.strong, signal_text)
         if _EAR.search(text):

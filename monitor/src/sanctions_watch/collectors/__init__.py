@@ -9,6 +9,7 @@ import httpx
 from ..config import Settings, load_config
 from ..models import Article, SOURCE_CONFIG, deduplicate
 from .base import BaseCollector, Fetch
+from .bank_regulators import FedEnforcementCollector, OCCCollector
 from .bis_commerce import BISCommerceCollector
 from .congress import CongressCollector
 from .dod import DoDCollector
@@ -19,15 +20,19 @@ from .house_ccp import HouseCCPCollector
 from .kharon import KharonCollector
 from .media_rss import MediaCollector
 from .ofac import OFACCollector
-from .osint_rss import C4ADSCollector, ICIJCollector, IranWatchCollector, OCCRPCollector, TheInsiderCollector
+from .osint_rss import (C4ADSCollector, ChainalysisCollector, ICIJCollector, IranWatchCollector,
+                        OCCRPCollector, SayariCollector, TheInsiderCollector, TRMLabsCollector)
 from .state_dept import StateDepartmentCollector
+from .uscc import USCCCollector
 from .whitehouse import WhiteHouseCollector
 from .wikiran import WikIranCollector
 
 COLLECTORS = (WhiteHouseCollector, OFACCollector, FinCENCollector, StateDepartmentCollector, DoDCollector,
               BISCommerceCollector, DOJCollector, FederalRegisterCollector, CongressCollector,
-              HouseCCPCollector, WikIranCollector, KharonCollector, IranWatchCollector,
-              C4ADSCollector, OCCRPCollector, ICIJCollector, TheInsiderCollector, MediaCollector)
+              OCCCollector, FedEnforcementCollector, HouseCCPCollector, USCCCollector,
+              WikIranCollector, KharonCollector, IranWatchCollector, C4ADSCollector, OCCRPCollector,
+              ICIJCollector, TheInsiderCollector, TRMLabsCollector, ChainalysisCollector,
+              SayariCollector, MediaCollector)
 
 
 def collect_all(
@@ -66,4 +71,6 @@ __all__ = [
     "MediaCollector", "StateDepartmentCollector", "WhiteHouseCollector", "DOJCollector",
     "HouseCCPCollector", "KharonCollector", "IranWatchCollector", "C4ADSCollector",
     "OCCRPCollector", "ICIJCollector", "TheInsiderCollector", "collect_all",
+    "OCCCollector", "FedEnforcementCollector", "USCCCollector",
+    "TRMLabsCollector", "ChainalysisCollector", "SayariCollector",
 ]

@@ -13,6 +13,11 @@
     <string name="detail_c4ads">打开 C4ADS 调查原文</string>
     <string name="detail_occrp">打开 OCCRP 调查原文</string>
     <string name="detail_icij">打开 ICIJ 调查原文</string>
+    <string name="detail_occ">打开 OCC 官方原文</string>
+    <string name="detail_fed">打开 美联储 官方原文</string>
+    <string name="detail_trmlabs">打开 TRM Labs 调查原文</string>
+    <string name="detail_chainalysis">打开 Chainalysis 调查原文</string>
+    <string name="detail_sayari">打开 Sayari 调查原文</string>
     <string name="detail_theinsider">打开 The Insider 调查原文</string>
     <string name="detail_bloomberg">打开彭博报道原文</string>
     <string name="detail_scmp">打开南华早报报道原文</string>
@@ -23,6 +28,11 @@
     <string name="detail_share_c4ads">C4ADS 调查原文</string>
     <string name="detail_share_occrp">OCCRP 调查原文</string>
     <string name="detail_share_icij">ICIJ 调查原文</string>
+    <string name="detail_share_occ">OCC 官方原文</string>
+    <string name="detail_share_fed">美联储 官方原文</string>
+    <string name="detail_share_trmlabs">TRM Labs 调查原文</string>
+    <string name="detail_share_chainalysis">Chainalysis 调查原文</string>
+    <string name="detail_share_sayari">Sayari 调查原文</string>
     <string name="detail_share_theinsider">The Insider 调查原文</string>
     <string name="detail_share_bloomberg">彭博报道原文</string>
     <string name="detail_share_scmp">南华早报报道原文</string>

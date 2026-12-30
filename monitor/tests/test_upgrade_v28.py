@@ -24,7 +24,8 @@ from sanctions_watch.publisher import FeedBuilder
 NOW = datetime(2026, 12, 30, 12, tzinfo=timezone.utc)
 SITE = "https://example.test"
 EXTERNAL = ("wikiran", "kharon_rss", "iranwatch_rss", "c4ads_rss", "occrp_rss", "icij_rss",
-            "theinsider_rss", "ft_rss", "nyt_rss", "nyt_api", "bloomberg_rss", "scmp_rss")
+            "theinsider_rss", "trmlabs_rss", "chainalysis_rss", "sayari_rss",
+            "ft_rss", "nyt_rss", "nyt_api", "bloomberg_rss", "scmp_rss")
 
 
 @pytest.fixture
@@ -33,7 +34,7 @@ def settings():
 
 
 def test_groups_and_removed_agency(settings):
-    assert (len(OFFICIAL_AGENCIES), len(OSINT_AGENCIES), len(MEDIA_AGENCIES)) == (9, 7, 4)
+    assert (len(OFFICIAL_AGENCIES), len(OSINT_AGENCIES), len(MEDIA_AGENCIES)) == (11, 10, 4)
     assert "FCC" not in AGENCY_LABELS and "FCC" not in AGENCY_SHORT_LABELS
     slug = "federal-communications-commission"
     assert slug not in settings.rules["sources"]["federal_register"]["agencies"]
@@ -200,7 +201,7 @@ def test_tier_labels_filters_and_repair(settings, tmp_path, monkeypatch, source,
     assert [el["id"] for el in home.select('input[name="agency"]')] == [
         "agency-all", *(f"agency-{group}" for group in AGENCY_LABELS),
     ]
-    assert len(AGENCY_LABELS) == 20 and feed.read_index()["schema_version"] == 1
+    assert len(AGENCY_LABELS) == 25 and feed.read_index()["schema_version"] == 1
     detail = (tmp_path / "feed" / item.web_archive_path).read_text("utf-8")
     assert f"{name} 调查原文" in detail
 
