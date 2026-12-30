@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-30T13:03:50Z",
+  "updated_at": "2026-12-30T13:04:26Z",
   "seen_ids": {
     "fr-20261216-0a32e1a0f2": {
       "url": "https://www.federalregister.gov/documents/2026/12/16/2026-25537/notice-of-removal-of-designated-chinese-military-company",
@@ -433,6 +433,33 @@
         "dingtalk_ops"
       ],
       "document_number": "2026-26454"
+    },
+    "theinsider-20261229-2729753657": {
+      "url": "https://theins.press/en/news/301205",
+      "title_hash": "f81fef60bd52d2add447d046d4d44fbd605de158",
+      "first_seen_at": "2026-12-30T13:04:26Z",
+      "notified": false,
+      "pushed_channels": [],
+      "retired": true,
+      "vetoed": true
+    },
+    "theinsider-20261230-5d31a087e2": {
+      "url": "https://theins.press/en/inv/301219",
+      "title_hash": "a73200dd0a689c26b14291207799363b2149fc77",
+      "first_seen_at": "2026-12-30T13:04:26Z",
+      "notified": false,
+      "pushed_channels": [],
+      "retired": true,
+      "vetoed": true
+    },
+    "theinsider-20261230-772c8a2111": {
+      "url": "https://theins.press/en/economics/301029",
+      "title_hash": "50ab97ef59410338fc96b966dcbc83d2aab07e31",
+      "first_seen_at": "2026-12-30T13:04:26Z",
+      "notified": false,
+      "pushed_channels": [],
+      "retired": true,
+      "vetoed": true
     }
   },
   "seen_urls": {
@@ -481,7 +508,10 @@
     "https://www.federalregister.gov/documents/2026/12/29/2026-26475/promoting-the-integrity-and-security-of-telecommunications-certification-bodies-measurement": "fr-20261229-f9cb5f54e1",
     "https://www.federalregister.gov/documents/2026/12/29/2026-26454/notice-of-request-for-public-comments-on-section-232-national-security-investigation-of-imports-of": "fr-20261229-9a5f2b0fae",
     "https://www.federalregister.gov/public-inspection/2026-26457/sanctions-action": "fr-20261228-a7b4420781",
-    "https://www.federalregister.gov/public-inspection/2026-26493/removal-of-designated-chinese-military-company": "fr-20261228-8e40697ad0"
+    "https://www.federalregister.gov/public-inspection/2026-26493/removal-of-designated-chinese-military-company": "fr-20261228-8e40697ad0",
+    "https://theins.press/en/news/301205": "theinsider-20261229-2729753657",
+    "https://theins.press/en/inv/301219": "theinsider-20261230-5d31a087e2",
+    "https://theins.press/en/economics/301029": "theinsider-20261230-772c8a2111"
   },
   "bill_stages": {
     "119-s-6088": [
@@ -492,6 +522,7 @@
     "c4ads_rss": "2026-12-30T12:49:09Z",
     "occrp_rss": "2026-12-30T12:49:09Z",
     "iranwatch_rss": "2026-12-30T12:49:09Z",
-    "house_ccp_rss": "2026-12-30T12:49:09Z"
+    "house_ccp_rss": "2026-12-30T12:49:09Z",
+    "icij_rss": "2026-12-30T13:04:26Z"
   }
 }
