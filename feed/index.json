@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-30T20:49:10Z",
+  "generated_at": "2026-12-30T22:49:18Z",
   "feed_title": "US Sanctions & Legislation Watch",
   "base_web_url": "https://rabelais411-art.github.io/us-sanctions-watch/",
-  "total_count": 19,
+  "total_count": 20,
   "items": [
     {
       "source": "bis_news",
@@ -37,6 +37,40 @@
       "web_archive_path": "web/bis-20261230-c4f4b47520.html",
       "content_excerpt": "On December 22, 2026, BIS published the final rule, “Additions and Revisions to the Entity List” (91 FR 84485). Subsequently, the End-User Review Committee (ERC) unanimously approved a request to remove the alias “Accton Technology Corporation” included in the December 22 rule because it is a legally distinct entity and not an alias of the listed entity, “Fortune Global Logistics Co.” BIS has post",
       "content_length": 597,
+      "related_coverage_count": 0
+    },
+    {
+      "source": "fincen_press",
+      "title": "FinCEN Extends Effective Date of 9714 Order Prohibiting Certain Transmittals of Funds Involving MEXC Global",
+      "url": "https://www.fincen.gov/news/news-releases/fincen-extends-effective-date-9714-order-prohibiting-certain-transmittals-funds-involving-mexc-global",
+      "published_at": "2026-12-30T12:00:00Z",
+      "agency_group": "FINCEN",
+      "raw_category": "",
+      "fetched_at": "2026-12-30T22:49:18Z",
+      "content_truncated": false,
+      "match_tracks": [
+        "GLOBAL_SANCTIONS_CONTROL"
+      ],
+      "matched_rules": [
+        "sanctions:primary money laundering concern",
+        "sanctions:Special Measure"
+      ],
+      "ai_summary_zh": "美国财政部金融犯罪执法网络（FinCEN）发布命令，修订其 2026 年 11 月命令及 2026 年 12 月修订命令，将禁止涉及 MEXC Global 的特定资金转移的生效日期延长至 2027 年 2 月 8 日。MEXC Global 为在美国境外运营的可兑换虚拟货币交易所，FinCEN 认定其因涉俄罗斯非法金融活动构成主要洗钱关注。原命令于 2026 年 11 月 10 日在《联邦公报》公布，原定 2026 年 12 月 10 日生效，此前已延长至 2027 年 1 月 9 日。命令其余条款保持不变，相关方可向 FinCEN 提交与该命令有关的信息。",
+      "ai_reason_zh": "FinCEN 依据 31 CFR Part 1010 对境外虚拟货币交易所 MEXC Global 采取特别措施，认定其因涉俄罗斯非法金融活动构成主要洗钱关注，并再次延长禁令生效日期至 2027 年 2 月 8 日。材料未涉及中国大陆、香港或澳门主体。",
+      "ai_title_zh": "FinCEN 延长禁止涉及 MEXC Global 的特定资金转移的 9714 号命令生效日期",
+      "is_china_related": false,
+      "china_focus_zh": "",
+      "legislative_stage": "",
+      "legislative_stage_label": "",
+      "is_stage_update": false,
+      "story_parent_id": "",
+      "story_update_note_zh": "",
+      "id": "fincen-press-20261230-7839316b9c",
+      "agency_label": "财政部 FinCEN",
+      "article_path": "articles/fincen-press-20261230-7839316b9c.json",
+      "web_archive_path": "web/fincen-press-20261230-7839316b9c.html",
+      "content_excerpt": "The U.S. Department of the Treasury's Financial Crimes Enforcement Network (FinCEN) is amending its November 2026 order, as amended by its December 2026 order, prohibiting certain transmittals of funds involving MEXC Global, a financial institution operating outside of the United States determined to be of primary money laundering concern in connection with Russian illicit finance. The amended ord",
+      "content_length": 4498,
       "related_coverage_count": 0
     },
     {
