@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-31T03:20:31Z",
+  "updated_at": "2026-12-31T05:19:09Z",
   "seen_ids": {
     "fr-20261216-0a32e1a0f2": {
       "url": "https://www.federalregister.gov/documents/2026/12/16/2026-25537/notice-of-removal-of-designated-chinese-military-company",
@@ -518,6 +518,44 @@
         "dingtalk",
         "dingtalk_ops"
       ]
+    },
+    "govinfo-plaw-20261231-fe0eaeafdb": {
+      "url": "https://www.govinfo.gov/content/pkg/PLAW-119publ74/html/PLAW-119publ74.htm",
+      "title_hash": "e6b82bf939309e59ba8a02705dfdd4b0725f0124",
+      "first_seen_at": "2026-12-31T05:19:09Z",
+      "notified": false,
+      "pushed_channels": [],
+      "retired": true,
+      "vetoed": true,
+      "legislative_stage": "SIGNED_INTO_LAW",
+      "bill_ids": [
+        "119-plaw-74",
+        "119-hr-6938"
+      ]
+    },
+    "govinfo-plaw-20261231-8c48fa12ab": {
+      "url": "https://www.govinfo.gov/content/pkg/PLAW-119publ86/html/PLAW-119publ86.htm",
+      "title_hash": "1d3f359ff5359a5e00f1f9a6f7ff7c7fe4edaa9a",
+      "first_seen_at": "2026-12-31T05:19:09Z",
+      "notified": false,
+      "pushed_channels": [],
+      "legislative_stage": "SIGNED_INTO_LAW",
+      "bill_ids": [
+        "119-plaw-86",
+        "119-hr-7147"
+      ]
+    },
+    "govinfo-plaw-20261231-a66661214c": {
+      "url": "https://www.govinfo.gov/content/pkg/PLAW-119publ60/html/PLAW-119publ60.htm",
+      "title_hash": "876978a239180a61a50910c15a056830dc6a4169",
+      "first_seen_at": "2026-12-31T05:19:09Z",
+      "notified": false,
+      "pushed_channels": [],
+      "legislative_stage": "SIGNED_INTO_LAW",
+      "bill_ids": [
+        "119-plaw-60",
+        "119-s-1071"
+      ]
     }
   },
   "seen_urls": {
@@ -575,11 +613,26 @@
     "https://www.whitehouse.gov/presidential-actions/2026/12/to-take-certain-actions-under-the-african-growth-and-opportunity-act-and-for-other-purposes": "whitehouse-20261231-1fee122f1a",
     "https://ofac.treasury.gov/recent-actions/20261230": "ofac-20261230-9d8cd3e6c9",
     "https://www.federalregister.gov/public-inspection/2026-26457/sanctions-action": "fr-20261228-a7b4420781",
-    "https://www.federalregister.gov/public-inspection/2026-26493/removal-of-designated-chinese-military-company": "fr-20261228-8e40697ad0"
+    "https://www.federalregister.gov/public-inspection/2026-26493/removal-of-designated-chinese-military-company": "fr-20261228-8e40697ad0",
+    "https://www.govinfo.gov/content/pkg/PLAW-119publ74/html/PLAW-119publ74.htm": "govinfo-plaw-20261231-fe0eaeafdb",
+    "https://www.govinfo.gov/content/pkg/PLAW-119publ86/html/PLAW-119publ86.htm": "govinfo-plaw-20261231-8c48fa12ab",
+    "https://www.govinfo.gov/content/pkg/PLAW-119publ60/html/PLAW-119publ60.htm": "govinfo-plaw-20261231-a66661214c"
   },
   "bill_stages": {
     "119-s-6088": [
       "PASSED_SENATE"
+    ],
+    "119-plaw-86": [
+      "SIGNED_INTO_LAW"
+    ],
+    "119-hr-7147": [
+      "SIGNED_INTO_LAW"
+    ],
+    "119-plaw-60": [
+      "SIGNED_INTO_LAW"
+    ],
+    "119-s-1071": [
+      "SIGNED_INTO_LAW"
     ]
   },
   "source_polled_at": {
