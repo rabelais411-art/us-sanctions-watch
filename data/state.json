@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-31T02:49:32Z",
+  "updated_at": "2026-12-31T02:50:45Z",
   "seen_ids": {
     "fr-20261216-0a32e1a0f2": {
       "url": "https://www.federalregister.gov/documents/2026/12/16/2026-25537/notice-of-removal-of-designated-chinese-military-company",
@@ -494,8 +494,11 @@
       "url": "https://www.whitehouse.gov/presidential-actions/2026/12/addressing-threats-to-the-united-states-posed-by-the-situation-in-somalia",
       "title_hash": "72286e48fbd0730643fae6d8615034a1d34bff1f",
       "first_seen_at": "2026-12-31T02:49:32Z",
-      "notified": false,
-      "pushed_channels": []
+      "notified": true,
+      "pushed_channels": [
+        "dingtalk",
+        "dingtalk_ops"
+      ]
     }
   },
   "seen_urls": {
@@ -549,9 +552,9 @@
     "https://www.kharon.com/brief/sanctions-export-controls-risk-compliance-poll-2026": "kharon-20261230-db66b53929",
     "https://www.bis.gov/press-release/correction-december-22-entity-list-rule": "bis-20261230-c4f4b47520",
     "https://www.fincen.gov/news/news-releases/fincen-extends-effective-date-9714-order-prohibiting-certain-transmittals-funds-involving-mexc-global": "fincen-press-20261230-7839316b9c",
+    "https://www.whitehouse.gov/presidential-actions/2026/12/addressing-threats-to-the-united-states-posed-by-the-situation-in-somalia": "whitehouse-20261231-2e37371ee3",
     "https://www.federalregister.gov/public-inspection/2026-26457/sanctions-action": "fr-20261228-a7b4420781",
-    "https://www.federalregister.gov/public-inspection/2026-26493/removal-of-designated-chinese-military-company": "fr-20261228-8e40697ad0",
-    "https://www.whitehouse.gov/presidential-actions/2026/12/addressing-threats-to-the-united-states-posed-by-the-situation-in-somalia": "whitehouse-20261231-2e37371ee3"
+    "https://www.federalregister.gov/public-inspection/2026-26493/removal-of-designated-chinese-military-company": "fr-20261228-8e40697ad0"
   },
   "bill_stages": {
     "119-s-6088": [
