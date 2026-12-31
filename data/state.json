@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-31T21:49:06Z",
+  "updated_at": "2026-12-31T23:44:58Z",
   "seen_ids": {
     "fr-20261216-0a32e1a0f2": {
       "url": "https://www.federalregister.gov/documents/2026/12/16/2026-25537/notice-of-removal-of-designated-chinese-military-company",
@@ -573,6 +573,19 @@
       "pushed_channels": [],
       "retired": true,
       "vetoed": true
+    },
+    "govinfo-20261231-4544e7c6bc": {
+      "url": "https://www.govinfo.gov/content/pkg/BILLS-119sres738ats/html/BILLS-119sres738ats.htm",
+      "title_hash": "e6cee0fb39d95602e1ab5a0a7be827a0f11b1561",
+      "first_seen_at": "2026-12-31T23:44:58Z",
+      "notified": false,
+      "pushed_channels": [],
+      "retired": true,
+      "vetoed": true,
+      "legislative_stage": "PASSED_SENATE",
+      "bill_ids": [
+        "119-sres-738"
+      ]
     }
   },
   "seen_urls": {
@@ -632,9 +645,10 @@
     "https://www.govinfo.gov/content/pkg/PLAW-119publ74/html/PLAW-119publ74.htm": "govinfo-plaw-20261231-fe0eaeafdb",
     "https://www.govinfo.gov/content/pkg/PLAW-119publ86/html/PLAW-119publ86.htm": "govinfo-plaw-20261231-8c48fa12ab",
     "https://www.govinfo.gov/content/pkg/PLAW-119publ60/html/PLAW-119publ60.htm": "govinfo-plaw-20261231-a66661214c",
+    "https://www.whitehouse.gov/presidential-actions/2026/12/strengthening-actions-taken-to-adjust-imports-of-automobiles-and-their-parts-into-the-united-states": "whitehouse-20261231-0a41d3262b",
     "https://www.federalregister.gov/public-inspection/2026-26457/sanctions-action": "fr-20261228-a7b4420781",
     "https://www.federalregister.gov/public-inspection/2026-26493/removal-of-designated-chinese-military-company": "fr-20261228-8e40697ad0",
-    "https://www.whitehouse.gov/presidential-actions/2026/12/strengthening-actions-taken-to-adjust-imports-of-automobiles-and-their-parts-into-the-united-states": "whitehouse-20261231-0a41d3262b"
+    "https://www.govinfo.gov/content/pkg/BILLS-119sres738ats/html/BILLS-119sres738ats.htm": "govinfo-20261231-4544e7c6bc"
   },
   "bill_stages": {
     "119-s-6088": [
