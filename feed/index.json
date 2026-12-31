@@ -1,10 +1,43 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-30T22:49:18Z",
+  "generated_at": "2026-12-31T02:49:32Z",
   "feed_title": "US Sanctions & Legislation Watch",
   "base_web_url": "https://rabelais411-art.github.io/us-sanctions-watch/",
-  "total_count": 20,
+  "total_count": 21,
   "items": [
+    {
+      "source": "whitehouse_rss",
+      "title": "Addressing Threats to the United States Posed by the Situation in Somalia",
+      "url": "https://www.whitehouse.gov/presidential-actions/2026/12/addressing-threats-to-the-united-states-posed-by-the-situation-in-somalia",
+      "published_at": "2026-12-31T02:36:36Z",
+      "agency_group": "WHITEHOUSE",
+      "raw_category": "Executive Orders",
+      "fetched_at": "2026-12-31T02:49:32Z",
+      "content_truncated": false,
+      "match_tracks": [
+        "GLOBAL_SANCTIONS_CONTROL"
+      ],
+      "matched_rules": [
+        "sanctions:International Emergency Economic Powers Act"
+      ],
+      "ai_summary_zh": "美国总统签署行政令，认定第13536号和第13620号行政令所宣布的索马里国家紧急状态继续有效。行政令指出，青年党（al-Shabaab）在索马里的广泛存在及其与胡塞武装（Ansar Allah/Houthis）的合作，继续对美国国家安全和外交政策构成异常且特殊的威胁。文件还称，美国及全球索马里侨民的汇款、援助资金和勒索收入部分流向青年党等暴力极端组织，而索马里政府的技术与调查能力有限，难以发现和阻断相关资金渠道。该行政令属于总统行动，未点名任何中国实体或个人。",
+      "ai_reason_zh": "该行政令依据《国际紧急经济权力法》等法律，认定索马里局势及青年党（al-Shabaab）持续构成国家紧急状态威胁，并涉及汇款、慈善与援助资金流向该组织的制裁与执法背景。材料未涉及中国主体。",
+      "ai_title_zh": "应对索马里局势对美国构成的威胁",
+      "is_china_related": false,
+      "china_focus_zh": "",
+      "legislative_stage": "",
+      "legislative_stage_label": "",
+      "is_stage_update": false,
+      "story_parent_id": "",
+      "story_update_note_zh": "",
+      "id": "whitehouse-20261231-2e37371ee3",
+      "agency_label": "白宫 / 总统令",
+      "article_path": "articles/whitehouse-20261231-2e37371ee3.json",
+      "web_archive_path": "web/whitehouse-20261231-2e37371ee3.html",
+      "content_excerpt": "Presidential Actions\nBy the authority vested in me as President by the Constitution and the laws of the United States of America, including the International Emergency Economic Powers Act (50 U.S.C. 1701 et seq.) (IEEPA), the National Emergencies Act (50 U.S.C. 1601 et seq.), and section 301 of title 3, United States Code, it is hereby ordered:\nSection 1. Background. Executive Order 13536 of April",
+      "content_length": 11488,
+      "related_coverage_count": 0
+    },
     {
       "source": "bis_news",
       "title": "Correction of December 22 Entity List rule",
