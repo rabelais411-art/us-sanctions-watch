@@ -1,10 +1,10 @@
 {
   "doj_api": {
-    "consecutive_failures": 1,
+    "consecutive_failures": 2,
     "last_error": "HTTPStatusError"
   },
   "doj_news": {
-    "consecutive_failures": 1,
+    "consecutive_failures": 2,
     "last_error": "HTTPStatusError"
   }
 }
