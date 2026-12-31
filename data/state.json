@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-31T02:50:45Z",
+  "updated_at": "2026-12-31T03:19:28Z",
   "seen_ids": {
     "fr-20261216-0a32e1a0f2": {
       "url": "https://www.federalregister.gov/documents/2026/12/16/2026-25537/notice-of-removal-of-designated-chinese-military-company",
@@ -499,6 +499,22 @@
         "dingtalk",
         "dingtalk_ops"
       ]
+    },
+    "whitehouse-20261231-1fee122f1a": {
+      "url": "https://www.whitehouse.gov/presidential-actions/2026/12/to-take-certain-actions-under-the-african-growth-and-opportunity-act-and-for-other-purposes",
+      "title_hash": "73609f88fd86a8b763bbed795e634f786ca0988c",
+      "first_seen_at": "2026-12-31T03:19:28Z",
+      "notified": false,
+      "pushed_channels": [],
+      "retired": true,
+      "vetoed": true
+    },
+    "ofac-20261230-9d8cd3e6c9": {
+      "url": "https://ofac.treasury.gov/recent-actions/20261230",
+      "title_hash": "c22e9efe4e026ae1cbbdc572839da9a104a089d4",
+      "first_seen_at": "2026-12-31T03:19:28Z",
+      "notified": false,
+      "pushed_channels": []
     }
   },
   "seen_urls": {
@@ -554,7 +570,9 @@
     "https://www.fincen.gov/news/news-releases/fincen-extends-effective-date-9714-order-prohibiting-certain-transmittals-funds-involving-mexc-global": "fincen-press-20261230-7839316b9c",
     "https://www.whitehouse.gov/presidential-actions/2026/12/addressing-threats-to-the-united-states-posed-by-the-situation-in-somalia": "whitehouse-20261231-2e37371ee3",
     "https://www.federalregister.gov/public-inspection/2026-26457/sanctions-action": "fr-20261228-a7b4420781",
-    "https://www.federalregister.gov/public-inspection/2026-26493/removal-of-designated-chinese-military-company": "fr-20261228-8e40697ad0"
+    "https://www.federalregister.gov/public-inspection/2026-26493/removal-of-designated-chinese-military-company": "fr-20261228-8e40697ad0",
+    "https://www.whitehouse.gov/presidential-actions/2026/12/to-take-certain-actions-under-the-african-growth-and-opportunity-act-and-for-other-purposes": "whitehouse-20261231-1fee122f1a",
+    "https://ofac.treasury.gov/recent-actions/20261230": "ofac-20261230-9d8cd3e6c9"
   },
   "bill_stages": {
     "119-s-6088": [

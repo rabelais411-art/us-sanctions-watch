@@ -1,0 +1,55 @@
+{
+  "source": "ofac_recent",
+  "title": "Issuance of Executive Order Addressing Threats to the United States Posed by the Situation in Somalia; Issuance of Somalia General License",
+  "url": "https://ofac.treasury.gov/recent-actions/20261230",
+  "published_at": "2026-12-30T00:00:00Z",
+  "content_text": "Issuance of Executive Order Addressing Threats to the United States Posed by the Situation in Somalia; Issuance of Somalia General License\nRelease Date\n12/30/2026\nRecent Actions Body\nToday, the President has signed a new Executive Order, “Addressing Threats to the United States Posed by the Situation in Somalia.”\nAdditionally, the United States Department of the Treasury’s Office of Foreign Assets Control (OFAC) is issuing Somalia General License 1, “Authorizing Certain Transactions Prohibited by Executive Order of December 30, 2026.”",
+  "agency_group": "OFAC",
+  "raw_category": "Regulations and Guidance",
+  "source_metadata": {
+    "id": "issuance-executive-order-addressing-threats-united-states-posed-situation-somalia-issuance-somalia-general-license",
+    "category": "regulations-and-guidance",
+    "category_label": "Regulations and Guidance"
+  },
+  "attachments": [
+    {
+      "label": "Executive Order",
+      "url": "https://ofac.treasury.gov/system/files/100/eo_20261230.pdf"
+    },
+    {
+      "label": "Somalia General License 1",
+      "url": "https://ofac.treasury.gov/system/files/100/somalia_gl1.pdf"
+    }
+  ],
+  "fetched_at": "2026-12-31T03:19:28Z",
+  "content_truncated": false,
+  "match_tracks": [
+    "GLOBAL_SANCTIONS_CONTROL",
+    "GLOBAL_SANCTIONS_GUIDANCE"
+  ],
+  "matched_rules": [
+    "sanctions:OFAC",
+    "agency:OFAC",
+    "category:regulations-and-guidance",
+    "guidance:Guidance",
+    "guidance:General License"
+  ],
+  "ai_summary_zh": "美国总统签署题为“应对索马里局势对美国所构成威胁”的新行政令。美国财政部外国资产控制办公室（OFAC）同时发布索马里一般许可 1，授权 2026 年 12 月 30 日行政令所禁止的特定交易。材料未提及具体受制裁对象或中国主体。",
+  "ai_reason_zh": "美国总统签署针对索马里局势的行政令，OFAC 同步发布索马里一般许可 1，授权行政令所禁止的特定交易，属于制裁行动与合规指引，未涉及中国主体。",
+  "ai_title_zh": "发布应对索马里局势对美国所构成威胁的行政令；发布索马里一般许可",
+  "ai_translation_zh": "发布应对索马里局势对美国所构成威胁的行政令；发布索马里一般许可\n\n发布日期\n2026 年 12 月 30 日\n\n近期行动正文\n\n今日，总统签署了一项新的行政令，题为“应对索马里局势对美国所构成威胁”。\n\n此外，美国财政部外国资产控制办公室（OFAC）正在发布索马里一般许可 1，题为“授权 2026 年 12 月 30 日行政令所禁止的特定交易”。",
+  "is_china_related": false,
+  "china_focus_zh": "",
+  "legislative_stage": "",
+  "legislative_stage_label": "",
+  "is_stage_update": false,
+  "related_coverage": [],
+  "story_parent_id": "",
+  "story_update_note_zh": "",
+  "id": "ofac-20261230-9d8cd3e6c9",
+  "agency_label": "财政部 OFAC",
+  "article_path": "articles/ofac-20261230-9d8cd3e6c9.json",
+  "web_archive_path": "web/ofac-20261230-9d8cd3e6c9.html",
+  "content_excerpt": "Issuance of Executive Order Addressing Threats to the United States Posed by the Situation in Somalia; Issuance of Somalia General License\nRelease Date\n12/30/2026\nRecent Actions Body\nToday, the President has signed a new Executive Order, “Addressing Threats to the United States Posed by the Situation in Somalia.”\nAdditionally, the United States Department of the Treasury’s Office of Foreign Assets",
+  "content_length": 540
+}
