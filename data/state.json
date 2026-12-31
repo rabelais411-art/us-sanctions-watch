@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-31T15:19:30Z",
+  "updated_at": "2026-12-31T16:20:41Z",
   "seen_ids": {
     "fr-20261216-0a32e1a0f2": {
       "url": "https://www.federalregister.gov/documents/2026/12/16/2026-25537/notice-of-removal-of-designated-chinese-military-company",
@@ -546,7 +546,8 @@
       "bill_ids": [
         "119-plaw-86",
         "119-hr-7147"
-      ]
+      ],
+      "retired": true
     },
     "govinfo-plaw-20261231-a66661214c": {
       "url": "https://www.govinfo.gov/content/pkg/PLAW-119publ60/html/PLAW-119publ60.htm",
@@ -561,7 +562,8 @@
       "bill_ids": [
         "119-plaw-60",
         "119-s-1071"
-      ]
+      ],
+      "retired": true
     }
   },
   "seen_urls": {
