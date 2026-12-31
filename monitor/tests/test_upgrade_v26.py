@@ -183,7 +183,7 @@ def silent_card(settings, row):
     payloads = []
     bot = DingTalkNotifier(environ={"DINGTALK_WEBHOOK_URL": SITE + "/hook"},
                            dingtalk_config=dict(settings.rules["dingtalk"], quiet_hours_bj="",
-                                                 mention_policy="all", min_interval_seconds=0))
+                                                 mention_policy="all", at_all_on_mention=True, min_interval_seconds=0))
     bot._post_payload = lambda payload, **kwargs: payloads.append(payload)
     assert not bot.should_mention(row) and bot.send(row).sent
     assert payloads[0]["msgtype"] == "actionCard" and "at" not in payloads[0]
@@ -253,7 +253,7 @@ def test_iranwatch_full_text_podcast_filter_and_short_detail(settings):
     assert calls == [url, SITE + "/policy-briefs/2"]
     assert supplier.content_text == brief.content_text == full.strip()
     assert short.content_text == "More detailed story" and supplier.native_id == "iranwatch:123"
-    assert original_label(supplier) == "打开 Iran Watch 调查原文"
+    assert original_label(supplier) == "打开 Iran Watch 调查原文（example.test）"
 
 
 @pytest.mark.parametrize("collector", [C4ADSCollector, OCCRPCollector])
@@ -359,7 +359,7 @@ def test_investigation_cannot_inherit_mentions_from_burst(settings):
     payloads = []
     bot = DingTalkNotifier(environ={"DINGTALK_WEBHOOK_URL": SITE + "/hook"},
                            dingtalk_config=dict(settings.rules["dingtalk"], quiet_hours_bj="",
-                                                 mention_policy="all", min_interval_seconds=0))
+                                                 mention_policy="all", at_all_on_mention=True, min_interval_seconds=0))
     bot._post_payload = lambda payload, **kwargs: payloads.append(payload)
     bot.send_batch(rows)
     assert len(payloads) == 2 and "at" not in payloads[0]

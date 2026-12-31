@@ -144,7 +144,9 @@ def test_card_metadata_parentheses_and_excerpt(source, stage):
     expected = f"**{article.agency_label}** · 2026-12-27 11:00 (北京时间)"
     if stage:
         expected += " · **【立法环节：众议院通过】**"
-    assert text.split("\n\n---")[0].splitlines()[-1] == expected
+    header_lines = [line for line in text.split("\n\n---")[0].splitlines() if line.strip()]
+    assert header_lines[-2] == expected
+    assert header_lines[-1].startswith("来源：") and "(example.gov)" in header_lines[-1]
     assert r"(OFAC) \[official\]" in text and r"\(OFAC\)" not in text
     assert CLEAN in text and r"Original \[text\] (OFAC) and other agencies." in text
 

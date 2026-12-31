@@ -184,7 +184,7 @@ def test_uscc_card_report_and_silent_delivery(settings, tag, stamp, path):
     assert "【USCC研究报告】" in article_labels(row).prefix and "国会调查函" not in article_labels(row).prefix
     bot = DingTalkNotifier(environ={"DINGTALK_WEBHOOK_URL": SITE + "/hook"},
                            dingtalk_config=dict(settings.rules["dingtalk"], mention_policy="all",
-                                                 quiet_hours_bj="", min_interval_seconds=0))
+                                                 quiet_hours_bj="", at_all_on_mention=True, min_interval_seconds=0))
     payloads = []
     bot._post_payload = lambda payload, **kw: payloads.append(payload)
     assert not bot.should_mention(row)
@@ -208,7 +208,7 @@ def test_investigation_full_text_and_original(settings, tmp_path, source, html):
     row, = _collect(settings, source, _item("story", body=inline), pages)
     assert row.content_text == body.strip() and RulesEngine(settings).classify(row).gray_zone
     name = AGENCY_SHORT_LABELS[row.agency_group]
-    assert name in _EXTERNAL_PROMPT and original_label(row) == f"打开 {name} 调查原文"
+    assert name in _EXTERNAL_PROMPT and original_label(row) == f"打开 {name} 调查原文（example.test）"
     feed = FeedBuilder(tmp_path, SITE)
     feed.publish([row], now=NOW)
     assert feed.read_index()["schema_version"] == 1

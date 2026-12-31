@@ -219,6 +219,7 @@ def test_mirror_burst_and_single_ops_delivery(settings, requests, monkeypatch, t
 def test_self_test_budget_and_status():
     healthy = build_ops_test_payload(now=NOW.replace(hour=0, minute=0),
                                      health_failures={"ofac_recent": {"consecutive_failures": 0}})
+    assert healthy["msgtype"] == "markdown" and "at" not in healthy
     assert "2026-12-29 08:00" in healthy["markdown"]["text"]
     assert "当前全部启用信源正常" in healthy["markdown"]["text"]
     failures = {"federal_register": {"consecutive_failures": 4, "last_error": "*[error]"}}

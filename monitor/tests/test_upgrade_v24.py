@@ -110,7 +110,7 @@ def test_state_rss_full_html_short_detail_and_empty_body():
 def test_state_actions(engine, source, action):
     item = Article(source, action, URL, NOW, "Chinese companies", agency_group="STATE")
     assert engine.classify(item).high_confidence and item.is_china_related
-    assert DingTalkNotifier(dingtalk_config={}, environ={}).should_mention(item)
+    assert not DingTalkNotifier(dingtalk_config={}, environ={}).should_mention(item)
 
 
 @pytest.mark.parametrize("title", ["Meeting with China's ambassador", "Visa processing hours"])
@@ -128,7 +128,7 @@ def test_dhs_only_forced_labor_actions(engine, text, china):
     result = engine.classify(item)
     assert result.high_confidence and not result.gray_zone and item.is_china_related is china
     assert "GLOBAL_SANCTIONS_GUIDANCE" in result.match_tracks
-    assert DingTalkNotifier(dingtalk_config={}, environ={}).should_mention(item) is china
+    assert not DingTalkNotifier(dingtalk_config={}, environ={}).should_mention(item)
 
 
 @pytest.mark.parametrize("title", [

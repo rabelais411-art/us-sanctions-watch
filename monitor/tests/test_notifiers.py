@@ -93,8 +93,9 @@ def test_bilingual_email_preserves_text_order_and_escapes_html(entry, long_relea
     plain = message.get_body(("plain",)).get_content()
     html = BeautifulSoup(message.get_body(("html",)).get_content(), "html.parser")
     assert not html.select("script") and html.h2.get_text() == f"🔴【涉华】 {title}"
-    assert html.find("a", string="打开官方原文")["href"] == entry.url
+    assert html.find("a", string="打开官方原文（agency.test）")["href"] == entry.url
     for body in (plain, html.get_text()):
+        assert "来源：财政部 OFAC 官网 (agency.test)" in body
         body = body.replace("\r\n", "\n")
         order = [title, "原标题：" + entry.title, "中文导读", entry.ai_summary_zh, "研判理由",
                  entry.ai_reason_zh, "打开官方原文", "中文译文", entry.ai_translation_zh,
@@ -301,6 +302,7 @@ def test_feishu_signed_card(entry, monkeypatch, china):
         card = payload["card"]
         assert card["header"]["template"] == ("red" if china else "turquoise")
         content = json.dumps(card, ensure_ascii=False)
+        assert "来源：财政部 OFAC 官网 (agency.test)" in content
         for value in (entry.title, entry.agency_label, entry.published_at, "china:PRC",
                       entry.ai_summary_zh if china else "Final paragraph"):
             assert value in content

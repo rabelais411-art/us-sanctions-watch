@@ -377,7 +377,7 @@ def test_external_sources_require_subject_and_strict_signal(settings):
         assert not engine.classify(story(source, "Chinese banks in Russia", categories=["Export Controls"])).matched
 
 
-def test_default_silent_cards_official_mentions_and_opt_in(settings):
+def test_default_silent_cards_and_explicit_opt_in(settings):
     requests = []
     def handle(request):
         requests.append(json.loads(request.content))
@@ -398,19 +398,20 @@ def test_default_silent_cards_official_mentions_and_opt_in(settings):
             assert content["btns"][1]["actionURL"] == item.url
             if source == "wikiran":
                 assert content["title"].startswith("🕵️【开源调查·涉华】")
-                assert content["btns"][1]["title"] == "🕵️ 打开 WikIran 调查原文"
+                assert content["btns"][1]["title"] == "🕵️ 打开 WikIran 调查原文（example.test）"
                 assert "官方RSS" not in content["text"]
             else:
                 assert content["title"].startswith("📰【外媒·涉华】")
-                assert content["btns"][1]["title"] == "📰 打开外媒原文"
+                assert content["btns"][1]["title"] == "📰 打开外媒原文（example.test）"
                 assert "> 注：外媒报道仅收录官方RSS公开导语，完整正文请打开原文链接。" in content["text"]
         official = story("ofac_recent")
         engine.classify(official)
-        assert channel.send(official).sent and requests[-1]["at"] == {"isAtAll": True}
-        assert requests[-1]["markdown"]["title"].startswith("🔴【涉华】")
-        assert "🏛️ 打开官方原文" in requests[-1]["markdown"]["text"]
+        assert channel.send(official).sent and "at" not in requests[-1]
+        assert requests[-1]["actionCard"]["title"].startswith("🔴【涉华】")
+        assert requests[-1]["actionCard"]["btns"][1]["title"] == "🏛️ 打开官方原文（example.test）"
         override = DingTalkNotifier(environ=env, client=client,
-                                    dingtalk_config=dict(config, mention_external_sources=True))
+                                    dingtalk_config=dict(config, mention_external_sources=True,
+                                                         mention_policy="all", at_all_on_mention=True))
         assert override.send(item).sent and requests[-1]["at"]["isAtAll"]
 
 

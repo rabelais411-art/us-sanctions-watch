@@ -78,6 +78,7 @@ import com.sanctionswatch.app.data.repository.SanctionsRepository
 import com.sanctionswatch.app.ui.agencyName
 import com.sanctionswatch.app.ui.formatDate
 import com.sanctionswatch.app.ui.legislativeStageName
+import com.sanctionswatch.app.ui.sourceDisplay
 import com.sanctionswatch.app.ui.trackColor
 import com.sanctionswatch.app.ui.trackName
 import kotlinx.coroutines.flow.collect
@@ -390,6 +391,17 @@ private fun ArticleCard(article: ArticleEntity, onOpen: () -> Unit, onBookmark: 
                     text = formatDate(article.publishedAt),
                     style = MaterialTheme.typography.labelMedium,
                     color = colors.onSurfaceVariant,
+                )
+                Text(
+                    text = stringResource(
+                        R.string.detail_source_line,
+                        sourceDisplay(LocalContext.current, article.source, article.url),
+                    ),
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = colors.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }

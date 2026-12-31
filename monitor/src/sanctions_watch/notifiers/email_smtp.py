@@ -13,7 +13,7 @@ from html import escape
 from ..models import EXTERNAL_AGENCIES, Article, canonical_url
 from ..text_format import clean_reason_zh
 from .base import (Notifier, TRACK_LABELS, article_labels, inspection_notice, original_label,
-                   related_coverage_summary, story_update_notice, web_url)
+                   related_coverage_summary, source_display, story_update_notice, web_url)
 
 
 def _prose(text: str) -> str:
@@ -45,10 +45,13 @@ def _bodies(article: Article, text: str, attached: bool, base_web_url: str = "")
         plain.append(f"原标题：{article.title}")
         html.append(f'<p style="color:#536c7b">原标题：<span lang="en">{escape(article.title)}</span></p>')
     plain.append(" · ".join([article.agency_label, *labels, article.published_at]))
+    source = f"来源：{source_display(article)}"
+    plain.append(source)
     html.extend([
         f'<span style="background:#073956;color:white;padding:4px 8px;border-radius:4px">'
         f'{escape(article.agency_label)}</span> {badges}',
         f'<p style="color:#536c7b">发布时间　{escape(article.published_at)}</p>',
+        f'<p style="color:#536c7b">{escape(source)}</p>',
     ])
     if notice := inspection_notice(article):
         plain.append(notice)

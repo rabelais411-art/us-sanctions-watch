@@ -31,6 +31,7 @@ def _article(source="bis_news", title="Export restrictions", **kwargs):
 ])
 def test_original_links_and_push_title(source, label, prefix):
     item = _article(source, source_metadata={"paywalled": True})
+    label += "（example.test）"
     assert original_label(item) == label and article_labels(item).prefix == prefix
     assert all(label in text for text in _bodies(item, "", False))
     assert FeishuNotifier(environ={}).links(item)[0] == (label, item.url)
@@ -71,8 +72,9 @@ def test_incidental_reference_is_silent_by_default(focus, monkeypatch):
     item = _article(china_focus_zh=focus, content_text="China is one of several destinations.")
     assert is_incidental_china(item)
     assert article_labels(item).prefix == "🔴【涉华】【附带提及】"
-    bot = DingTalkNotifier(environ={}, dingtalk_config={})
-    assert DINGTALK_DEFAULTS["mention_policy"] == "direct_china_and_major_law"
+    bot = DingTalkNotifier(environ={"DINGTALK_AT_ALL": "true"}, dingtalk_config={})
+    assert DINGTALK_DEFAULTS["mention_policy"] == "none"
+    bot.config["mention_policy"] = "direct_china_and_major_law"
     assert not bot.should_mention(item)
     sent = []
     monkeypatch.setattr(bot, "_post_payload", sent.append)
@@ -93,14 +95,18 @@ def test_direct_china_signals_preserve_mentions(changes):
     for key, value in changes.items():
         setattr(item, key, value)
     assert not is_incidental_china(item)
-    assert DingTalkNotifier(environ={}, dingtalk_config={}).should_mention(item)
+    assert DingTalkNotifier(environ={}, dingtalk_config={
+        "mention_policy": "direct_china_and_major_law", "at_all_on_mention": True,
+    }).should_mention(item)
     assert not is_incidental_china(_article("kharon_rss", china_focus_zh="未点名任何中国企业，仅列国家组。"))
 
 
 def test_incidental_uses_active_high_precision_patterns():
     settings = load_config(environ={})
     settings.rules["china_signals"]["high_precision"].append("Example Holdings")
-    bot = DingTalkNotifier(environ={}, dingtalk_config={}, settings=settings)
+    bot = DingTalkNotifier(environ={}, dingtalk_config={
+        "mention_policy": "direct_china_and_major_law", "at_all_on_mention": True,
+    }, settings=settings)
     item = _article(china_focus_zh="并列，未点名任何中国实体", content_text="Example Holdings")
     assert bot.should_mention(item)
     assert "附带提及" not in build_article_payload(item, settings=settings)["actionCard"]["title"]
@@ -118,7 +124,8 @@ def test_quiet_hours_beijing_boundaries(window, utc, minute, quiet):
 
 
 def test_quiet_hours_override_all_and_preserve_action_card(monkeypatch):
-    bot = DingTalkNotifier(environ={}, dingtalk_config={"quiet_hours_bj": "23:00-07:00", "mention_policy": "all"})
+    bot = DingTalkNotifier(environ={"DINGTALK_AT_ALL": "true"},
+                           dingtalk_config={"quiet_hours_bj": "23:00-07:00", "mention_policy": "all"})
     monkeypatch.setattr("sanctions_watch.notifiers.dingtalk._in_quiet_hours", lambda w: w == "23:00-07:00")
     item = _article()
     assert not bot.should_mention(item)
@@ -128,7 +135,7 @@ def test_quiet_hours_override_all_and_preserve_action_card(monkeypatch):
     assert sent[0]["msgtype"] == "actionCard" and "at" not in sent[0]
 
 
-def test_compact_translation_and_single_line_links(monkeypatch):
+def test_compact_translation_and_vertical_buttons(monkeypatch):
     item = _article(ai_translation_zh="译" * 650, ai_summary_zh="摘要",
                     attachments=[{"url": "https://example.test/file(1).pdf", "label": "PDF"}])
     assert "中文译文" not in build_article_payload(item)["actionCard"]["text"]
@@ -136,16 +143,18 @@ def test_compact_translation_and_single_line_links(monkeypatch):
     sent = []
     monkeypatch.setattr(bot, "_post_payload", sent.append)
     bot._deliver(item)
-    card = sent[0]["markdown"]
+    card = sent[0]["actionCard"]
     assert item.ai_translation_zh in card["text"] and "BIS" in card["title"]
-    bar = card["text"].splitlines()[-1]
-    assert bar.count(" · ") == 2 and item.url in bar and "file%281%29.pdf" in bar
+    assert card["btnOrientation"] == "0"
+    assert [button["actionURL"] for button in card["btns"]] == [
+        "https://archive.test/" + item.web_archive_path, item.url, "https://example.test/file(1).pdf",
+    ]
     item.ai_translation_zh += "。"
     bot._deliver(item)
-    assert "中文译文" not in sent[1]["markdown"]["text"]
+    assert "中文译文" not in sent[1]["actionCard"]["text"]
     bot.config["card_mode"] = "full"
     bot._deliver(item)
-    assert item.ai_translation_zh in sent[2]["markdown"]["text"]
+    assert item.ai_translation_zh in sent[2]["actionCard"]["text"]
 
 
 def test_maintenance_alerts_only_claim_healthy_applicable_fallback():

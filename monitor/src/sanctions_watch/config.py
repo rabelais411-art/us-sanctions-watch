@@ -17,9 +17,9 @@ from .models import FR_AGENCIES, SOURCE_CONFIG
 DEFAULT_RULES_PATH = Path(__file__).resolve().parents[3] / "config" / "rules.yaml"
 
 DINGTALK_DEFAULTS = {
-    "card_mode": "compact", "message_type": "smart", "mention_policy": "direct_china_and_major_law",
+    "card_mode": "compact", "message_type": "smart", "mention_policy": "none",
     "inline_translation_max_chars": 650, "quiet_hours_bj": "",
-    "at_all_on_mention": True, "burst_digest_threshold": 4, "min_interval_seconds": 3.1,
+    "at_all_on_mention": False, "burst_digest_threshold": 4, "min_interval_seconds": 3.1,
     "max_retries": 2, "retry_backoff_seconds": 4.0, "ops_alerts_enabled": True,
     "ops_alerts_require_ops_webhook": False,
     "ops_mirror_articles": False,

@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 
 import pytest
 
-from sanctions_watch.collectors.congress import CongressCollector
+from sanctions_watch.collectors.congress import CongressCollector, extract_plaw_enacted_date
 from sanctions_watch.config import load_config
 
 NOW = datetime(2026, 12, 27, 12, tzinfo=timezone.utc)
@@ -66,6 +66,60 @@ def test_reject_drafts_historical_and_unknown_stages_before_detail_requests():
     collector = CongressCollector(settings, now=NOW, fetch=fetch)
     assert collector.collect(sources=["govinfo_bills", "congress_api"]) == []
     assert calls == [BILLS, API]
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("<<NOTE: Dec. 18, 2025 - [S. 1071]>>", "2025-12-18"),
+    ("<<NOTE: Sept. 2, 2026 - [H.R. 6500]>>", "2026-09-02"),
+    ("<<NOTE: July 11, 2026 - [H.R. 6644]>>", "2026-07-11"),
+    ("Be it enacted ...\nApproved November 20, 2026.", "2026-11-20"),
+    ("<< NOTE:\nSept 2,\n2026 -\n[H.R.\n6500] >>\nBe it enacted\nApproved Dec. 1, 2026", "2026-09-02"),
+    ("Be it\nenacted <<NOTE: Dec. 18, 2025 - [S. 1071]>>\nApproved Sep. 3, 2026", "2026-09-03"),
+    ("<<NOTE: Feb. 31, 2026 - [S. 1]>>\nApproved April 1, 2026", "2026-04-01"),
+])
+def test_enactment_dates(text, expected):
+    assert extract_plaw_enacted_date(text) == datetime.fromisoformat(expected + "T00:00:00+00:00")
+
+
+def test_only_header_note_or_final_approval_counts():
+    assert extract_plaw_enacted_date("Approved Dec. 18, 2025\n" + "x" * 4000
+                                     + "<<NOTE: Dec. 18, 2025 - [S. 1071]>>") is None
+    assert extract_plaw_enacted_date("Be it enacted <<NOTE: Dec. 18, 2025 - [S. 1071]>>") is None
+    assert extract_plaw_enacted_date("Approved February 30, 2026") is None
+
+
+def test_repackaged_public_law_rechecked_without_filtering_bill_milestones():
+    def fetch(url):
+        if url == PLAW:
+            return rss("PLAW-119publ1", "PLAW-119publ2", "PLAW-119publ3").replace(
+                "2026-12-26", "Sat, 26 Dec 2026 11:30:00 -0500")
+        if url == BILLS:
+            return rss("BILLS-119s1071enr")
+        if "publ1" in url:
+            return "<pre><<NOTE: Dec. 18, 2025 - [S. 1071]>>\nBe it enacted</pre>"
+        date = ("Dec. 25, 2026" if "publ3" in url else
+                "Sept. 2, 2026" if "publ2" in url else "Dec. 18, 2025")
+        return f"<pre>&lt;&lt;NOTE: {date} - [S. 1071]&gt;&gt;\nBe it enacted\nExport controls</pre>"
+
+    collector = CongressCollector(now=NOW, fetch=fetch)
+    law, = collector.collect(sources=["govinfo_plaw"])
+    assert law.published_at == "2026-12-25T00:00:00Z"
+    assert law.id.startswith("govinfo-plaw-20261225-")
+    assert law.source_metadata["packageId"] == "PLAW-119publ3"
+    assert law.source_metadata["govinfo_pub_date"] == "2026-12-26T16:30:00Z"
+    assert law.source_metadata["enacted_date"] == "2026-12-25"
+    assert law.source_metadata["origin_bill_id"] == "119-s-1071"
+    bill, = collector.collect(sources=["govinfo_bills"])
+    assert bill.published_at == "2026-12-26T00:00:00Z" and bill.legislative_stage == "ENROLLED"
+    assert "enacted_date" not in bill.source_metadata
+
+
+def test_missing_body_never_treats_rss_description_as_approval():
+    collector = CongressCollector(now=NOW, fetch=lambda url: "<pre></pre>")
+    item = collector._govinfo({"packageId": "PLAW-119publ4", "title": "Public Law", "pubDate": "2026-12-27",
+                               "description": "Approved December 18, 2025"}, "govinfo_plaw")
+    assert item.published_at == "2026-12-27T00:00:00Z"
+    assert "enacted_date" not in item.source_metadata
 
 
 def test_plaw_only_current_public_law_fetches_text_and_identifies_origin():

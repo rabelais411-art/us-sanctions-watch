@@ -193,7 +193,7 @@ def test_tier_labels_filters_and_repair(settings, tmp_path, monkeypatch, source,
     assert _SOURCE_NAMES[source] == item.agency_label == ("ICIJ 跨国调查" if name == "ICIJ" else "The Insider 调查")
     card = build_article_payload(item)["actionCard"]
     assert card["title"].startswith("🕵️【开源调查·涉华】") and name in card["title"]
-    assert original_label(item) == f"打开 {name} 调查原文"
+    assert original_label(item) == f"打开 {name} 调查原文（example.test）"
     assert card["btns"][0]["title"].endswith(original_label(item))
     feed = FeedBuilder(tmp_path / "feed", SITE)
     feed.publish([item], now=NOW)

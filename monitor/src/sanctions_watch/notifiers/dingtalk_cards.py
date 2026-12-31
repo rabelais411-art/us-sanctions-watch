@@ -14,7 +14,7 @@ from ..models import (AGENCY_LABELS, AGENCY_SHORT_LABELS, EXTERNAL_AGENCIES, MED
                       OFFICIAL_AGENCIES, OSINT_AGENCIES, Article, parse_date)
 from ..text_format import clean_english_punctuation_in_zh, format_english_paragraphs, strip_invisible
 from .base import (article_labels, inspection_notice, is_congress_investigation, original_label,
-                   related_coverage_summary, story_update_notice, web_url)
+                   related_coverage_summary, source_display, story_update_notice, web_url)
 
 _LIMIT = 16_000
 _LIST_ITEM = re.compile(r"^[ \t]*(?:[-•]|\d+\.)[ \t]+")
@@ -135,7 +135,9 @@ def build_article_payload(article: Article, base_web_url: str = "", *, card_mode
     if zh:
         parts["original"] = "> 原标题：" + _markdown(article.title)
     meta = f"**{article.agency_label}** · {format_beijing_time(article.published_at)}"
-    parts["meta"] = meta + (f" · **{labels.stage}**" if labels.stage else "") + "\n\n---"
+    if labels.stage:
+        meta += f" · **{labels.stage}**"
+    parts["meta"] = f"{meta}\n\n来源：{_markdown(source_display(article))}\n\n---"
     if notice := inspection_notice(article):
         parts["inspection"] = "> " + _markdown(notice)
     if update := story_update_notice(article):
@@ -193,6 +195,7 @@ def _entry(i, article, base, *, summary=False):
     line = f"{i}. **{title}**\n\n{article.agency_label} · {article.published_at[:10]}"
     if article.legislative_stage_label:
         line += " · " + article.legislative_stage_label
+    line += f" · 来源：{_markdown(source_display(article))}"
     if summary:
         brief = article.ai_summary_zh.strip() or article.content_excerpt
         if brief:

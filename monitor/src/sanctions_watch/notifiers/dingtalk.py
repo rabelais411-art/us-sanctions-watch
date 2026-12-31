@@ -16,8 +16,8 @@ import httpx
 from ..config import DINGTALK_DEFAULTS
 from ..models import AGENCY_SHORT_LABELS, EXTERNAL_AGENCIES, Article
 from .base import (NotificationOutcome, WebhookNotifier, WebhookRejected, article_labels,
-                   is_congress_investigation, is_incidental_china, tracks)
-from .dingtalk_cards import (_LIMIT, _markdown, _shorten, _size, build_article_payload,
+                   is_congress_investigation, is_incidental_china, source_display, tracks)
+from .dingtalk_cards import (_LIMIT, _card, _home, _markdown, _shorten, _size, build_article_payload,
                              build_burst_digest_payload, build_ops_alert_payload,
                              build_ops_test_payload, build_weekly_digest_payload)
 
@@ -46,6 +46,7 @@ def _message(article: Article, links: list[tuple[str, str]]) -> dict:
     parts["meta"] = f"**{article.agency_label}** · {article.published_at} · {tracks(article)}"
     if labels.stage:
         parts["meta"] += f" · **{_markdown(labels.stage)}**"
+    parts["meta"] += f"\n\n来源：{_markdown(source_display(article))}"
     if labels.focus:
         parts["focus"] = "**涉华专项标注**\n\n" + _markdown(labels.focus, multiline=True)
     if article.ai_summary_zh.strip():
@@ -119,6 +120,8 @@ class DingTalkNotifier(WebhookNotifier):
             self.at_all = flag in ("true", "1", "yes")
 
     def should_mention(self, article: Article) -> bool:
+        if self.config["mention_policy"] == "none":
+            return False
         if is_congress_investigation(article):
             return False
         if article.agency_group in EXTERNAL_AGENCIES and not self.config.get("mention_external_sources", False):
@@ -168,7 +171,8 @@ class DingTalkNotifier(WebhookNotifier):
         if article is None:
             title = "美制裁动态 · 推送测试"
             text = f"### {title}\n\n钉钉通知已连通。"
-            payload = {"msgtype": "markdown", "markdown": {"title": title, "text": text}}
+            use_card = not self.legacy and self.config["message_type"] == "smart"
+            payload = _card(title, text, _home(self.base_web_url) if use_card else [], action=use_card)
         elif self.legacy:
             payload = _message(article, self.links(article))
         else:

@@ -26,6 +26,7 @@ SKIP_DIRS = {
     ".git", ".github", ".idea", ".vscode", ".venv", "venv", ".tox", ".nox", ".eggs",
     "__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache", ".gradle", ".kotlin",
     ".cxx", ".wrangler", "node_modules", "build", "dist", "out", "target", "htmlcov",
+    "存档", "材料",
 }
 SKIP_FILES = {
     "local.properties", ".coverage", ".ds_store", "thumbs.db", "credentials.json",

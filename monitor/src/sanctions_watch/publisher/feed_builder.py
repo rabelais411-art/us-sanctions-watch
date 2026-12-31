@@ -17,7 +17,7 @@ from xml.etree import ElementTree as ET
 
 from ..models import (AGENCY_LABELS, EXTERNAL_AGENCIES, MEDIA_AGENCIES, Article, canonical_url,
                       iso_utc, merge_related_coverage, parse_date)
-from ..notifiers.base import TRACK_LABELS as TRACK_NAMES, article_labels
+from ..notifiers.base import TRACK_LABELS as TRACK_NAMES, article_labels, source_display, source_domain
 from ..text_format import (clean_english_punctuation_in_zh, clean_reason_zh, format_chinese_paragraphs,
                            format_english_paragraphs, strip_invisible)
 
@@ -93,6 +93,7 @@ span{display:inline-block;background:#dcf2f3;color:#075f62;padding:2px 9px;borde
 font-size:14px;margin:2px 6px 2px 0;font-weight:600}
 .china{background:#ffebe5;color:#962c21}
 .stage{background:#f0eafa;color:#50357d}
+.source{background:#e8f0f6;color:#264e69;overflow-wrap:anywhere}
 .coverage-badge{background:#e7eef6;color:#274c6b}
 .focus{background:#fff1ef;color:#962c21;border-color:#b02a20}
 .update{background:#eef7f1;color:#185538;border-color:#2b7a52}
@@ -133,6 +134,7 @@ article:has(#read-zh:checked) .english,article:has(#read-en:checked) .chinese{di
   aside{background:#20394c}.focus,.china{background:#502c32;color:#ffc7bd}
   .update{background:#183829;color:#a8e5c3;border-color:#4aa374}
   .coverage-badge{background:#22384c;color:#b8d7f0}
+  .source{background:#263d52;color:#c3e2fa}
   .coverage-list{border-color:#3d5162}
   .coverage-item{background:#162430;border-color:#3d5162}
   span{background:#103f46;color:#9aefeb}.stage{background:#392d58;color:#e4d6ff}
@@ -170,6 +172,7 @@ def _page(title: str, content: str, home: str) -> str:
 
 def _meta(item: dict, stage: str) -> str:
     badges = f'<span>{escape(item["agency_label"])}</span>'
+    badges += f'<span class="source">来源：{escape(source_display(item))}</span>'
     if stage:
         badges += f'<span class="stage">{escape(stage)}</span>'
     for track in item["match_tracks"]:
@@ -284,7 +287,9 @@ def _article_html(item: dict) -> str:
                 "TRMLABS": "TRM Labs 调查原文", "CHAINALYSIS": "Chainalysis 调查原文",
                 "SAYARI": "Sayari 调查原文"}.get(
         item["agency_group"], "外媒原文" if external else "官方原文")
-    link = f'<a class="button" href="{escape(item["url"])}">打开{original} ↗</a>'
+    domain = source_domain(item["url"])
+    suffix = f"（{escape(domain)}）" if domain else ""
+    link = f'<a class="button" href="{escape(item["url"])}">打开{original}{suffix} ↗</a>'
     heading_en = original
     notice = f"<p>此处收录节选，全文请查看{original}。</p>" if item["content_truncated"] else ""
     if item["agency_group"] in MEDIA_AGENCIES and metadata.get("paywalled") is True:

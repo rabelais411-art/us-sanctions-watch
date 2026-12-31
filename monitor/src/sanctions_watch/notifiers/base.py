@@ -15,7 +15,7 @@ import httpx
 from ..classifier.rules_engine import _CHINESE_BANK, _CHINESE_COMPANY, _ChinaSignals
 from ..config import Settings, load_config
 from ..models import (AGENCY_SHORT_LABELS, CONGRESS_INVESTIGATIONS, EXTERNAL_AGENCIES,
-                      MEDIA_AGENCIES, OFFICIAL_AGENCIES, OSINT_AGENCIES, Article)
+                      MEDIA_AGENCIES, OFFICIAL_AGENCIES, OSINT_AGENCIES, SOURCE_LABELS, Article)
 from ..text_format import clean_english_punctuation_in_zh, strip_invisible
 
 TRACK_LABELS = {
@@ -112,13 +112,36 @@ def article_labels(article: Article | Mapping, settings: Settings | None = None)
     return ArticleLabels(prefix + stage, stage, focus)
 
 
+def source_domain(url: str) -> str:
+    if not isinstance(url, str) or not url:
+        return ""
+    try:
+        parts = urlsplit(url)
+        _ = parts.port  # urlsplit validates the port only on access.
+        host = (parts.hostname or "").removeprefix("www.")
+    except ValueError:
+        return ""
+    return host if not re.search(r"[\s<>\\]", host) else ""
+
+
+def source_display(article: Article | Mapping) -> str:
+    item = vars(article) if isinstance(article, Article) else article
+    source = item.get("source") or ""
+    label = SOURCE_LABELS.get(source, source)
+    domain = source_domain(item.get("url", ""))
+    return f"{label} ({domain})" if label and domain else label or domain
+
+
 def original_label(article: Article) -> str:
     if article.agency_group in OSINT_AGENCIES:
         name = "Iran Watch" if article.agency_group == "IRANWATCH" else AGENCY_SHORT_LABELS[article.agency_group]
-        return f"打开 {name} 调查原文"
-    if article.agency_group in MEDIA_AGENCIES:
-        return "打开外媒原文"
-    return "打开官方原文"
+        label = f"打开 {name} 调查原文"
+    elif article.agency_group in MEDIA_AGENCIES:
+        label = "打开外媒原文"
+    else:
+        label = "打开官方原文"
+    domain = source_domain(article.url)
+    return f"{label}（{domain}）" if domain else label
 
 
 def inspection_notice(article: Article) -> str:

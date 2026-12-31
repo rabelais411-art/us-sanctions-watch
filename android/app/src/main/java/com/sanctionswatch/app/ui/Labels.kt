@@ -18,6 +18,7 @@ import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
 import java.time.format.FormatStyle
 import java.util.Locale
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 @StringRes
 fun agencyLabel(code: String, short: Boolean = false): Int = when (code) {
@@ -47,6 +48,54 @@ fun agencyLabel(code: String, short: Boolean = false): Int = when (code) {
     "BLOOMBERG" -> if (short) R.string.short_bloomberg else R.string.bloomberg
     "SCMP" -> if (short) R.string.short_scmp else R.string.scmp
     else -> R.string.agency_other
+}
+
+@StringRes
+fun sourceChannelLabel(source: String): Int? = when (source) {
+    "whitehouse_rss" -> R.string.source_whitehouse_rss
+    "ofac_recent" -> R.string.source_ofac_recent
+    "treasury_press" -> R.string.source_treasury_press
+    "fincen_advisories" -> R.string.source_fincen_advisories
+    "fincen_press" -> R.string.source_fincen_press
+    "fincen_enforcement" -> R.string.source_fincen_enforcement
+    "state_rss" -> R.string.source_state_rss
+    "dod_rss" -> R.string.source_dod_rss
+    "bis_news" -> R.string.source_bis_news
+    "occ_rss" -> R.string.source_occ_rss
+    "fed_enforcement_rss" -> R.string.source_fed_enforcement_rss
+    "doj_news" -> R.string.source_doj_news
+    "doj_api" -> R.string.source_doj_api
+    "federal_register" -> R.string.source_federal_register
+    "govinfo_bills" -> R.string.source_govinfo_bills
+    "govinfo_plaw" -> R.string.source_govinfo_plaw
+    "congress_api" -> R.string.source_congress_api
+    "house_ccp_rss" -> R.string.source_house_ccp_rss
+    "uscc_research" -> R.string.source_uscc_research
+    "wikiran" -> R.string.source_wikiran
+    "kharon_rss" -> R.string.source_kharon_rss
+    "iranwatch_rss" -> R.string.source_iranwatch_rss
+    "c4ads_rss" -> R.string.source_c4ads_rss
+    "occrp_rss" -> R.string.source_occrp_rss
+    "icij_rss" -> R.string.source_icij_rss
+    "theinsider_rss" -> R.string.source_theinsider_rss
+    "trmlabs_rss" -> R.string.source_trmlabs_rss
+    "chainalysis_rss" -> R.string.source_chainalysis_rss
+    "sayari_rss" -> R.string.source_sayari_rss
+    "ft_rss" -> R.string.source_ft_rss
+    "nyt_rss" -> R.string.source_nyt_rss
+    "nyt_api" -> R.string.source_nyt_api
+    "bloomberg_rss" -> R.string.source_bloomberg_rss
+    "scmp_rss" -> R.string.source_scmp_rss
+    else -> null
+}
+
+fun sourceDisplay(context: Context, source: String, url: String): String =
+    sourceDisplay(source, url) { context.getString(it) }
+
+internal fun sourceDisplay(source: String, url: String, resolve: (Int) -> String): String {
+    val domain = url.toHttpUrlOrNull()?.host.orEmpty().removePrefix("www.")
+    val label = sourceChannelLabel(source)?.let(resolve) ?: return domain.ifBlank { source }
+    return if (domain.isBlank()) label else "$label ($domain)"
 }
 
 @StringRes

@@ -9,7 +9,7 @@ import time
 
 from ..models import Article
 from .base import (WebhookNotifier, article_labels, inspection_notice, related_coverage_summary,
-                   story_update_notice, tracks)
+                   source_display, story_update_notice, tracks)
 
 
 def _plain(content: str) -> dict:
@@ -37,6 +37,7 @@ class FeishuNotifier(WebhookNotifier):
         info = f"{article.agency_label} · {article.published_at} · {tracks(article)}"
         if labels.stage:
             info += f" · {labels.stage}"
+        info += f"\n来源：{source_display(article)}"
         if rules:
             info += f"\n命中规则　{rules}"
         blocks = []

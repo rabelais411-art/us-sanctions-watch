@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterator
+from datetime import datetime, timezone
 from urllib.parse import unquote
 
 from ..models import Article, iso_utc
@@ -18,6 +19,15 @@ PACKAGE = re.compile(
 LAW_PACKAGE = re.compile(r"\bPLAW-(?P<congress>\d+)publ(?P<number>\d+)\b", re.IGNORECASE)
 LAW_BILL = re.compile(r"\[\s*(H\.\s*R\.|S\.|[HS]\.\s*J\.\s*Res\.)\s*(\d+)\s*\]", re.IGNORECASE)
 LAW_NUMBER = re.compile(r"\bbecame (?:a )?public law(?: no\.?)?[:\s]+(\d+)[-–](\d+)\b", re.IGNORECASE)
+_LAW_DATE = r"([a-z]+)\.?\s+(\d{1,2})\s*,\s*(\d{4})\b"
+_MONTHS = {
+    key: number
+    for number, month in enumerate((
+        "january", "february", "march", "april", "may", "june",
+        "july", "august", "september", "october", "november", "december",
+    ), 1)
+    for key in (month, month[:3])
+}
 BILL_TYPES = {
     "hr": "house-bill", "s": "senate-bill",
     "hjres": "house-joint-resolution", "sjres": "senate-joint-resolution",
@@ -40,6 +50,26 @@ ACTION_STAGES = (
 )
 
 
+def extract_plaw_enacted_date(content: str) -> datetime | None:
+    """Use the GPO signing note before the enacting clause, then the approval line."""
+    header = re.split(r"\bbe\s+it\s+enacted\b", content[:4000], maxsplit=1, flags=re.I)[0]
+    for pattern, text in (
+        (rf"<<\s*NOTE\s*:\s*{_LAW_DATE}\s*-\s*\[[^\]]+\]\s*>>", header),
+        (rf"\bApproved\s+{_LAW_DATE}", content[-3000:]),
+    ):
+        for match in re.finditer(pattern, text, re.I):
+            month, day, year = match.groups()
+            month = month.lower()
+            if month == "sept":
+                month = "sep"
+            if month in _MONTHS:
+                try:
+                    return datetime(int(year), _MONTHS[month], int(day), tzinfo=timezone.utc)
+                except ValueError:
+                    continue
+    return None
+
+
 def action_stage(text: str) -> str:
     line = " ".join(text.split())
     return next((stage for stage, pattern in ACTION_STAGES
@@ -55,7 +85,11 @@ class CongressCollector(BaseCollector):
     sources = ("govinfo_bills", "govinfo_plaw", "congress_api")
 
     def govinfo_text(self, url: str) -> str:
-        page = soup(self.get(url).text)
+        html = self.get(url).text
+        if "/PLAW-" in url:
+            # A literal <<NOTE: ...>> in a pre block otherwise looks like an HTML tag.
+            html = re.sub(r"<<(?=\s*NOTE\s*:)", "&lt;&lt;", html, flags=re.I)
+        page = soup(html)
         blocks = page.select("pre") or [page.select_one("main, body") or page]
         return "\n\n".join(filter(None, map(clean_text, blocks)))
 
@@ -114,9 +148,9 @@ class CongressCollector(BaseCollector):
         pkg = package[0]
         root = f"{GOVINFO}/{pkg}"
         url = f"{root}/html/{pkg}.htm"
-        content = clean_text(row.get("description", ""))
+        content = ""
         try:
-            content = self.govinfo_text(url) or content
+            content = self.govinfo_text(url)
         except Exception as exc:
             self.warn(source, exc)
 
@@ -124,6 +158,13 @@ class CongressCollector(BaseCollector):
             "packageId": pkg, "congress": congress, "bill_id": bill_id,
             "bill_type": kind, "bill_number": number, "version": version,
         }
+        if is_law and content and (enacted_dt := extract_plaw_enacted_date(content)):
+            if not self.in_window(enacted_dt):
+                return None
+            metadata["govinfo_pub_date"] = iso_utc(date)
+            metadata["enacted_date"] = enacted_dt.date().isoformat()
+            date = enacted_dt
+        content = content or clean_text(row.get("description", ""))
         if is_law:
             # Only a bracketed bill citation in the enacting header identifies the
             # originating bill. References in the operative text can be unrelated.

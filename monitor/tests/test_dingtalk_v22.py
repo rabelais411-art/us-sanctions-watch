@@ -178,6 +178,7 @@ def test_json_envelope_exact_limit_and_oversize(action):
 def test_mention_policy(settings, policy, expected):
     settings.rules["dingtalk"]["quiet_hours_bj"] = ""
     settings.rules["dingtalk"]["mention_policy"] = policy
+    settings.rules["dingtalk"]["at_all_on_mention"] = True
     channel = build_notifiers(settings, environ=ENV)[-1]
     rows = [article(), article(china=True), article(stage="PASSED_HOUSE"), article(stage="ENROLLED"),
             article(stage="SIGNED_INTO_LAW")]
@@ -189,11 +190,12 @@ def test_mention_policy(settings, policy, expected):
 def test_smart_mention_override_and_mobiles(flag):
     sent = []
     enabled = flag.lower() in {"true", "1", "yes"}
-    channel = bot(sent, env={"DINGTALK_AT_ALL": flag}, at_all_on_mention=not enabled)
+    channel = bot(sent, env={"DINGTALK_AT_ALL": flag}, at_all_on_mention=not enabled, mention_policy="china_only")
     assert channel.send(article(china=True)).sent
     assert sent[0]["msgtype"] == ("markdown" if enabled else "actionCard")
     assert sent[0].get("at") == ({"isAtAll": True} if enabled else None)
-    channel = bot(sent, env={"DINGTALK_AT_MOBILES": " 123, ,456,123,invalid", "DINGTALK_AT_ALL": flag})
+    channel = bot(sent, env={"DINGTALK_AT_MOBILES": " 123, ,456,123,invalid", "DINGTALK_AT_ALL": flag},
+                  mention_policy="china_only")
     channel.send(article(china=True))
     assert sent[-1]["at"] == {"atMobiles": ["123", "456"], "isAtAll": False}
     bot(sent, message_type="markdown").send(article())
@@ -278,7 +280,8 @@ def test_weekly_active_index_and_inclusive_boundaries(tmp_path, settings):
     opts["notifiers"] = [bot(requests)]
     assert not pipeline.run_weekly_digest(settings, dry_run=True, **opts).sent and not requests
     assert pipeline.run_weekly_digest(settings, **opts).sent
-    assert [r.url in body(requests[-1]) for r in records] == [True, True, False, False, True, False]
+    text = body(requests[-1])
+    assert [r.url in text for r in records] == [True, True, False, False, True, False]
     opts["now"] += timedelta(days=30)
     assert not pipeline.run_weekly_digest(settings, days=1, **opts).sent
     settings.rules["dingtalk"]["weekly_heartbeat_when_empty"] = True
@@ -394,7 +397,7 @@ def test_notification_only_batch_partial_receipts_and_no_network_review(settings
     monkeypatch.setattr(pipeline, "LLMReviewer", lambda *a, **kw: pytest.fail("review"))
     result = pipeline.notify_pending(settings, **opts)
     assert result.pending_notifications and len(sent) > 1
-    failed = [a.id for a in rows if a.url + ")" in body(sent[0])]
+    failed = [a.id for a in rows if a.url in body(sent[0])]
     assert list(dict(StateStore(opts["state_dir"]).pending(["dingtalk"], now=NOW))) == failed
     again = pipeline.notify_pending(settings, **opts)
     assert again.attempted == len(failed) and not again.pending_notifications

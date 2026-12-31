@@ -477,19 +477,19 @@ llm_review:
     - "bloomberg_rss"
     - "scmp_rss"
 
-# 钉钉主力推送行为配置（v2.6.0）
+# 钉钉主力推送行为配置（v2.9.1）
 dingtalk:
   # 卡片详略：compact（决策速览卡，默认）或 full（完整译文长卡）
   card_mode: "compact"
-  # 卡片载体：smart（默认：不@时用ActionCard独立底部按钮，触发@时自动切Markdown）或 markdown
+  # 静默消息统一用 ActionCard，每个按钮独占一行。
   message_type: "smart"
-  # 默认直接涉华或重大立法，另可选 china_and_major_law、china_only、all、none
-  mention_policy: "direct_china_and_major_law"
+  # 全天不 @ 任何人，包括直接涉华与重大立法。残留的手机号和全员提醒环境变量均不生效。
+  mention_policy: "none"
   inline_translation_max_chars: 650
-  # 北京时间免打扰窗口（当前已启用 23:00-08:00，期间改发静默 ActionCard 不触发@）；置空 "" 表示全天按策略提醒
+  # 北京时间免打扰窗口，仅在显式启用提醒策略时生效。
   quiet_hours_bj: "23:00-08:00"
-  # 未配置 DINGTALK_AT_MOBILES 时，命中强提醒策略是否自动 @所有人
-  at_all_on_mention: true
+  # 关闭默认 @所有人。
+  at_all_on_mention: false
   # 外部开源调查与外媒渠道（WikIran / Kharon / FT / NYT）默认用ActionCard按钮卡静默入群，不触发@所有人
   mention_external_sources: false
   # 同轮非涉华且非国会立法的常规动态数 >= 此阈值时自动合并为1张合集卡（0表示关闭）

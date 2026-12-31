@@ -102,6 +102,7 @@ import com.sanctionswatch.app.ui.formatPublication
 import com.sanctionswatch.app.ui.isPublicInspection
 import com.sanctionswatch.app.ui.legislativeStageName
 import com.sanctionswatch.app.ui.showsMediaLead
+import com.sanctionswatch.app.ui.sourceDisplay
 import com.sanctionswatch.app.ui.sourceLabel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collect
@@ -285,8 +286,11 @@ private fun ArticleReader(
                     }
                 }
                 Text(
-                    listOf(formatPublication(article.publishedAt), article.rawCategory)
-                        .filter { it.isNotBlank() }.joinToString("  ·  "),
+                    listOf(
+                        formatPublication(article.publishedAt),
+                        article.rawCategory,
+                        stringResource(R.string.detail_source_line, sourceDisplay(context, article.source, article.url)),
+                    ).filter { it.isNotBlank() }.joinToString("  ·  "),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodySmall,
                 )
@@ -705,6 +709,7 @@ private fun Context.shareArticle(article: ArticleEntity, baseUrl: String) {
             listOf(getString(agencyLabel(article.agencyGroup)), stage, formatPublication(article.publishedAt))
                 .filter { it.isNotBlank() }.joinToString(" · ")
         )
+        appendLine(getString(R.string.detail_source_line, sourceDisplay(this@shareArticle, article.source, url)))
         fun section(label: Int, value: String) {
             if (value.isBlank()) return
             appendLine()
