@@ -1,1 +1,6 @@
-{}
+{
+  "kharon_rss": {
+    "consecutive_failures": 1,
+    "last_error": "HTTPStatusError"
+  }
+}
