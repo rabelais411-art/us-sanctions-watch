@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2027-01-01T10:19:25Z",
+  "updated_at": "2027-01-01T14:49:10Z",
   "seen_ids": {
     "fr-20261216-0a32e1a0f2": {
       "url": "https://www.federalregister.gov/documents/2026/12/16/2026-25537/notice-of-removal-of-designated-chinese-military-company",
@@ -604,6 +604,15 @@
       "pushed_channels": [],
       "retired": true,
       "vetoed": true
+    },
+    "state-20270101-b7f2f9c595": {
+      "url": "https://www.state.gov/releases/office-of-the-spokesman/2027/01/state-department-delivers-historic-victories-for-the-american-people-in-2026",
+      "title_hash": "910d3d4cac4ad5d8579d5eea24d3c8ac44735dff",
+      "first_seen_at": "2027-01-01T14:49:10Z",
+      "notified": false,
+      "pushed_channels": [],
+      "retired": true,
+      "vetoed": true
     }
   },
   "seen_urls": {
@@ -668,7 +677,8 @@
     "https://www.scmp.com/news/china/politics/article/3379958/what-arts-body-chinas-first-lady-peng-liyuan-helps-lead": "scmp-20270101-636bd919b8",
     "https://www.justice.gov/usao-cdca/pr/us-attorneys-office-highlights-10-its-most-significant-law-enforcement-accomplishments": "doj-api-20261231-771acf55a5",
     "https://www.federalregister.gov/public-inspection/2026-26457/sanctions-action": "fr-20261228-a7b4420781",
-    "https://www.federalregister.gov/public-inspection/2026-26493/removal-of-designated-chinese-military-company": "fr-20261228-8e40697ad0"
+    "https://www.federalregister.gov/public-inspection/2026-26493/removal-of-designated-chinese-military-company": "fr-20261228-8e40697ad0",
+    "https://www.state.gov/releases/office-of-the-spokesman/2027/01/state-department-delivers-historic-victories-for-the-american-people-in-2026": "state-20270101-b7f2f9c595"
   },
   "bill_stages": {
     "119-s-6088": [
@@ -688,10 +698,10 @@
     ]
   },
   "source_polled_at": {
-    "c4ads_rss": "2027-01-01T08:19:24Z",
-    "occrp_rss": "2027-01-01T08:19:24Z",
-    "iranwatch_rss": "2027-01-01T08:19:24Z",
-    "house_ccp_rss": "2027-01-01T08:19:24Z",
+    "c4ads_rss": "2027-01-01T14:49:10Z",
+    "occrp_rss": "2027-01-01T14:49:10Z",
+    "iranwatch_rss": "2027-01-01T14:49:10Z",
+    "house_ccp_rss": "2027-01-01T14:49:10Z",
     "icij_rss": "2027-01-01T08:49:31Z",
     "trmlabs_rss": "2027-01-01T10:19:25Z",
     "chainalysis_rss": "2027-01-01T10:19:25Z",
