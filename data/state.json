@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2027-01-01T03:49:06Z",
+  "updated_at": "2027-01-01T04:19:08Z",
   "seen_ids": {
     "fr-20261216-0a32e1a0f2": {
       "url": "https://www.federalregister.gov/documents/2026/12/16/2026-25537/notice-of-removal-of-designated-chinese-military-company",
@@ -586,6 +586,15 @@
       "bill_ids": [
         "119-sres-738"
       ]
+    },
+    "scmp-20270101-636bd919b8": {
+      "url": "https://www.scmp.com/news/china/politics/article/3379958/what-arts-body-chinas-first-lady-peng-liyuan-helps-lead",
+      "title_hash": "cc1700ac7a1f15bbb3265795dafe86a826d44e39",
+      "first_seen_at": "2027-01-01T04:19:08Z",
+      "notified": false,
+      "pushed_channels": [],
+      "retired": true,
+      "vetoed": true
     }
   },
   "seen_urls": {
@@ -648,7 +657,8 @@
     "https://www.whitehouse.gov/presidential-actions/2026/12/strengthening-actions-taken-to-adjust-imports-of-automobiles-and-their-parts-into-the-united-states": "whitehouse-20261231-0a41d3262b",
     "https://www.govinfo.gov/content/pkg/BILLS-119sres738ats/html/BILLS-119sres738ats.htm": "govinfo-20261231-4544e7c6bc",
     "https://www.federalregister.gov/public-inspection/2026-26457/sanctions-action": "fr-20261228-a7b4420781",
-    "https://www.federalregister.gov/public-inspection/2026-26493/removal-of-designated-chinese-military-company": "fr-20261228-8e40697ad0"
+    "https://www.federalregister.gov/public-inspection/2026-26493/removal-of-designated-chinese-military-company": "fr-20261228-8e40697ad0",
+    "https://www.scmp.com/news/china/politics/article/3379958/what-arts-body-chinas-first-lady-peng-liyuan-helps-lead": "scmp-20270101-636bd919b8"
   },
   "bill_stages": {
     "119-s-6088": [
