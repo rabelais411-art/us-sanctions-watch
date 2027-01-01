@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2027-01-01T04:19:08Z",
+  "updated_at": "2027-01-01T08:19:24Z",
   "seen_ids": {
     "fr-20261216-0a32e1a0f2": {
       "url": "https://www.federalregister.gov/documents/2026/12/16/2026-25537/notice-of-removal-of-designated-chinese-military-company",
@@ -595,6 +595,15 @@
       "pushed_channels": [],
       "retired": true,
       "vetoed": true
+    },
+    "doj-api-20261231-771acf55a5": {
+      "url": "https://www.justice.gov/usao-cdca/pr/us-attorneys-office-highlights-10-its-most-significant-law-enforcement-accomplishments",
+      "title_hash": "7bbcc5885e7cb6851e090739fb02ba3124470aed",
+      "first_seen_at": "2027-01-01T08:19:24Z",
+      "notified": false,
+      "pushed_channels": [],
+      "retired": true,
+      "vetoed": true
     }
   },
   "seen_urls": {
@@ -656,9 +665,10 @@
     "https://www.govinfo.gov/content/pkg/PLAW-119publ60/html/PLAW-119publ60.htm": "govinfo-plaw-20261231-a66661214c",
     "https://www.whitehouse.gov/presidential-actions/2026/12/strengthening-actions-taken-to-adjust-imports-of-automobiles-and-their-parts-into-the-united-states": "whitehouse-20261231-0a41d3262b",
     "https://www.govinfo.gov/content/pkg/BILLS-119sres738ats/html/BILLS-119sres738ats.htm": "govinfo-20261231-4544e7c6bc",
+    "https://www.scmp.com/news/china/politics/article/3379958/what-arts-body-chinas-first-lady-peng-liyuan-helps-lead": "scmp-20270101-636bd919b8",
     "https://www.federalregister.gov/public-inspection/2026-26457/sanctions-action": "fr-20261228-a7b4420781",
     "https://www.federalregister.gov/public-inspection/2026-26493/removal-of-designated-chinese-military-company": "fr-20261228-8e40697ad0",
-    "https://www.scmp.com/news/china/politics/article/3379958/what-arts-body-chinas-first-lady-peng-liyuan-helps-lead": "scmp-20270101-636bd919b8"
+    "https://www.justice.gov/usao-cdca/pr/us-attorneys-office-highlights-10-its-most-significant-law-enforcement-accomplishments": "doj-api-20261231-771acf55a5"
   },
   "bill_stages": {
     "119-s-6088": [
@@ -678,10 +688,10 @@
     ]
   },
   "source_polled_at": {
-    "c4ads_rss": "2027-01-01T02:19:06Z",
-    "occrp_rss": "2027-01-01T02:19:06Z",
-    "iranwatch_rss": "2027-01-01T02:19:06Z",
-    "house_ccp_rss": "2027-01-01T02:19:06Z",
+    "c4ads_rss": "2027-01-01T08:19:24Z",
+    "occrp_rss": "2027-01-01T08:19:24Z",
+    "iranwatch_rss": "2027-01-01T08:19:24Z",
+    "house_ccp_rss": "2027-01-01T08:19:24Z",
     "icij_rss": "2027-01-01T02:49:13Z",
     "trmlabs_rss": "2027-01-01T03:49:06Z",
     "chainalysis_rss": "2027-01-01T03:49:06Z",
