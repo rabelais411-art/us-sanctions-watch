@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2027-01-02T05:49:02Z",
+  "updated_at": "2027-01-02T08:49:09Z",
   "seen_ids": {
     "fr-20261216-0a32e1a0f2": {
       "url": "https://www.federalregister.gov/documents/2026/12/16/2026-25537/notice-of-removal-of-designated-chinese-military-company",
@@ -613,6 +613,15 @@
       "pushed_channels": [],
       "retired": true,
       "vetoed": true
+    },
+    "theinsider-20270102-6cfaa8e4ce": {
+      "url": "https://theins.press/en/politics/300780",
+      "title_hash": "6dd97153b8ff45bd15fbba349667c5f407f088e1",
+      "first_seen_at": "2027-01-02T08:49:09Z",
+      "notified": false,
+      "pushed_channels": [],
+      "retired": true,
+      "vetoed": true
     }
   },
   "seen_urls": {
@@ -678,7 +687,8 @@
     "https://www.justice.gov/usao-cdca/pr/us-attorneys-office-highlights-10-its-most-significant-law-enforcement-accomplishments": "doj-api-20261231-771acf55a5",
     "https://www.state.gov/releases/office-of-the-spokesman/2027/01/state-department-delivers-historic-victories-for-the-american-people-in-2026": "state-20270101-b7f2f9c595",
     "https://www.federalregister.gov/public-inspection/2026-26457/sanctions-action": "fr-20261228-a7b4420781",
-    "https://www.federalregister.gov/public-inspection/2026-26493/removal-of-designated-chinese-military-company": "fr-20261228-8e40697ad0"
+    "https://www.federalregister.gov/public-inspection/2026-26493/removal-of-designated-chinese-military-company": "fr-20261228-8e40697ad0",
+    "https://theins.press/en/politics/300780": "theinsider-20270102-6cfaa8e4ce"
   },
   "bill_stages": {
     "119-s-6088": [
