@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2027-01-01T23:19:07Z",
+  "updated_at": "2027-01-02T03:19:06Z",
   "seen_ids": {
     "fr-20261216-0a32e1a0f2": {
       "url": "https://www.federalregister.gov/documents/2026/12/16/2026-25537/notice-of-removal-of-designated-chinese-military-company",
@@ -698,11 +698,11 @@
     ]
   },
   "source_polled_at": {
-    "c4ads_rss": "2027-01-01T21:19:05Z",
-    "occrp_rss": "2027-01-01T21:19:05Z",
-    "iranwatch_rss": "2027-01-01T21:19:05Z",
-    "house_ccp_rss": "2027-01-01T21:19:05Z",
-    "icij_rss": "2027-01-01T21:19:05Z",
+    "c4ads_rss": "2027-01-02T03:19:06Z",
+    "occrp_rss": "2027-01-02T03:19:06Z",
+    "iranwatch_rss": "2027-01-02T03:19:06Z",
+    "house_ccp_rss": "2027-01-02T03:19:06Z",
+    "icij_rss": "2027-01-02T03:19:06Z",
     "trmlabs_rss": "2027-01-01T23:19:07Z",
     "chainalysis_rss": "2027-01-01T23:19:07Z",
     "occ_rss": "2027-01-01T23:19:07Z",
